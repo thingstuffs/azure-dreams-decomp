@@ -42,7 +42,8 @@ void begin_cyclone_appetite_change_missed(ActorRecord *body, ObjectPosition *pos
 
 void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void *create_directional_target_object(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
+ObjectNodeHeader *create_directional_target_object(ActorRecord *actor, ObjectPosition *position,
+                                                   SpriteFrameState *sprite);
 ObjectNodeHeader *create_directional_effect(ActorRecord *body, ObjectPosition *initial_motion,
                                             SpriteFrameState *source_sprite);
 ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosition *position,
@@ -63,7 +64,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
 
 /* Callback entry points. */
 s32 try_inflict_anorexia(ActorRecord *actor);
-void *create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origin);
+ObjectNodeHeader *create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origin);
 
 void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 

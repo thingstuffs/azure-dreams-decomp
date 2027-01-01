@@ -32,7 +32,7 @@ void update_slot_reel(SlotReelBody *reel) {
         if (reel->scroll_y < 0) {
             do {
                 reel->scroll_y += 32;
-                reel->strip_position = (reel->strip_position + 1) % 12;
+                reel->strip_position = (reel->strip_position + 1) % SLOTS_STRIP_LENGTH;
             } while (reel->scroll_y < 0);
         }
         draw_scrolling_column(reel->index, reel->strip_position, reel->scroll_y);

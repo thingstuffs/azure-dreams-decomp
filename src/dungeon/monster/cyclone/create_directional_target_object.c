@@ -12,7 +12,8 @@
 #include "dungeon/level/movement_limits.h"
 
 /* Create a render object and initialize its position and motion toward a directional target. */
-void *create_directional_target_object(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
+ObjectNodeHeader *create_directional_target_object(ActorRecord *actor, ObjectPosition *position,
+                                                   SpriteFrameState *sprite) {
     ObjectPosition target_position;
     SVECTOR position_offset;
     u16 facing;
@@ -21,7 +22,7 @@ void *create_directional_target_object(ActorRecord *actor, ObjectPosition *posit
     ObjectNodeHeader *object;
     ObjectPosition *transform;
     SpriteFrameState *render;
-    void *result;
+    ObjectNodeHeader *result;
     facing = actor->creature.facing;
     target_position = *position;
     direction_index = FACING_DIRECTION(facing);
@@ -55,9 +56,5 @@ void *create_directional_target_object(ActorRecord *actor, ObjectPosition *posit
         result = object;
         return result;
     }
-    if (position || sprite) {
-        return NULL;
-    } else {
-        return NULL;
-    }
+    return NULL;
 }

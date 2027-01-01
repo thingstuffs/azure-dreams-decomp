@@ -81,13 +81,13 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
     case MANDARA_SLEEP_CHANGE_COLOURS: {
         s16 palette = body->tail.scratch.mandara.palette;
         s16 column = palette % 8;
-        u16 timer;
+        s16 timer;
 
         sprite->clut = GetClut(((column >> 2) << 6) + MANDARA_BLEND_X, (palette >> 3) + MANDARA_BLEND_SLEEP_Y) -
                        body->tail.scratch.mandara.part_clut_row;
 
         timer = --body->action_timer;
-        if ((s16)timer > 0) {
+        if (timer > 0) {
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 return;
             }

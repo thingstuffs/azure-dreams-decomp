@@ -31,12 +31,10 @@
 
 void (*const ice_finger_entry)(StagedParticleSpell *, ObjectPosition *, SpriteFrameState *) = update_ice_finger_spell;
 const EffectDirectionOffsets target_effect_direction_steps = { { { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 } } };
-const RectTable target_particle_texture_rects = { { { 832, 320, 64, 64 }, { 832, 384, 64, 64 }, { 832, 448, 64, 64 }, { 896, 256, 64, 64 }, { 896, 320, 64, 64 }, { 896, 384, 64, 64 }, { 896, 448, 64, 64 }, { 832, 256, 64, 64 } } };
+const RectTable target_particle_texture_rects = PLAYER_AFTERIMAGE_RECTS;
 
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "dungeon/effect/screen.h"
-
-#define STAGED_RECT_SLOT_COUNT 8
 
 /* Shifts the sprite color toward blue, lowers its depth bias, and clears its owner's indexed slot when
    the timer ends. */
@@ -135,7 +133,7 @@ void fade_out_point(PointRecord *point) {
     }
 }
 
-/* Spawns an effect under its parent with random offsets of up to 15 in X and Y and 31 in Z. The supplied offsets subtract half the jitter range. */
+/* Add the supplied offsets to the parent's position, then jitter by -8 through 7 in x and y and -16 through 15 in z. */
 void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 color, s32 brightness,
                                 s16 x_offset, s16 y_offset, s16 z_offset) {
     ObjectNodeHeader *spawned;
@@ -504,11 +502,11 @@ void spawn_blue_player_afterimage(StagedRectangleSpriteBody *owner) {
     particle_activity = 1;
 
     slot = 0;
-    while (slot < STAGED_RECT_SLOT_COUNT && owner->occupied_slots[slot] != AFTERIMAGE_SLOT_FREE) {
+    while (slot < AFTERIMAGE_SLOT_COUNT && owner->occupied_slots[slot] != AFTERIMAGE_SLOT_FREE) {
         slot++;
     }
 
-    if (slot != STAGED_RECT_SLOT_COUNT) {
+    if (slot != AFTERIMAGE_SLOT_COUNT) {
         owner->occupied_slots[slot] = AFTERIMAGE_SLOT_RESERVED;
         capture_origin[0] = slot_rects.rect[slot].x + (slot_rects.rect[slot].w >> 1);
         capture_origin[1] = slot_rects.rect[slot].y + 0x30;
@@ -787,7 +785,7 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
 /* spell.phase of the spell. */
 enum StagedParticlesPhase {
     STAGED_PARTICLES_BEGIN = 0,
-    STAGED_PARTICLES_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the rectangle */
+    STAGED_PARTICLES_WAIT_RELEASE = 1, /* wait for release, then start the blue player afterimages */
     STAGED_PARTICLES_CAST = 2, /* create the parts of the effect in 45 ticks */
     STAGED_PARTICLES_SCATTER = 3, /* throw particles from the player in the first four of 17 ticks, fewer without a target; no damage; with the player off screen go on at once */
     STAGED_PARTICLES_WAIT_PARTS = 4, /* wait until no part reports, then remove */

@@ -13,8 +13,8 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Run Metal's attack: wind up, swing and strike (at once off screen), then spend 1 MP and return to its action
- * dispatch. */
+/* Metal hits immediately if the attack starts off screen. Otherwise the hit is timed for the
+ * second tick of the strike. The base cost is 1 MP. */
 void update_metal_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_TIMED_ATTACK_BEGIN:

@@ -59,14 +59,14 @@
 /* ActorRecord.action_phase of PLAYER_STATE_HATCH_EGG. */
 enum PlayerHatchPhase {
     PLAYER_HATCH_TURN = 0, /* turn to the camera */
-    PLAYER_HATCH_RAISE_EGG = 1, /* wait for the end of the frames, then show the two buttons */
+    PLAYER_HATCH_RAISE_EGG = 1, /* Wait for a loop, the end of the animation or an off-screen sprite. Show both buttons outside playback. */
     PLAYER_HATCH_WAIT_INPUT = 2, /* wait for a button: spend a turn on the egg or stop */
     PLAYER_HATCH_SPEND_TURN = 3, /* wait for the end of the frames, let the others act, go back to WAIT_INPUT */
     PLAYER_HATCH_STOP = 4, /* wait for the end of the frames, then give control back */
     PLAYER_HATCH_HOLD_UP = 5, /* hold the used-up egg up */
     PLAYER_HATCH_BURST = 6, /* wait for the end of the frames, then scatter particles */
     PLAYER_HATCH_CREATE_MONSTER = 7, /* create the monster, raise it to the level of the player and show the message */
-    PLAYER_HATCH_SHOW_MONSTER = 8, /* wait for other actions, then for 32 ticks or a button */
+    PLAYER_HATCH_SHOW_MONSTER = 8, /* After pending actions finish, wait up to 32 ticks. A button press or an off-screen sprite ends the wait early. */
     PLAYER_HATCH_STORE = 9, /* wait for the end of the frames, then store the monster as a familiar */
     PLAYER_HATCH_WAIT_SHRINK = 10, /* wait until the monster has shrunk, then remove its body */
     PLAYER_HATCH_FINISH = 11, /* wait for the end of the frames, then give control back */
@@ -94,7 +94,7 @@ void update_player_egg_hatching(
     s32 floor_flags;
     s32 item_word;
     s16 use_item;
-    void *message_end;
+    u8 *message_end;
     s32 save_slot;
     u8 command;
     u16 sprite_flags;
@@ -400,7 +400,6 @@ void update_player_egg_hatching(
         sprite->frameTable = familiar_save_frames;
         set_sprite_animation_frame(sprite, familiar_save_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
                                    PLAYER_SPRITE_SLOT);
-read_next_state:
         player->actor.action_phase++;
         return;
     case PLAYER_HATCH_FINISH:

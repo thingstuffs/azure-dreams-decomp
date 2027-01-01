@@ -26,7 +26,7 @@ void begin_cyclone_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_callback.handler = NULL;
-            body->action_phase = 0;
+            body->action_phase = ACTOR_STAGED_ATTACK_WIND_UP;
             SELECT_VIEW_FRAMES(sprite, cyclone_attack_start_direction_frames, actor->creature.facing);
             actor->creature.pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;

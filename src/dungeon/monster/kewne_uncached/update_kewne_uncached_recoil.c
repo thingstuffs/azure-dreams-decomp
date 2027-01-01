@@ -62,10 +62,8 @@ void update_kewne_uncached_recoil(ActorRecord *body, ObjectPosition *position, S
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
                 g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
-                body->action_callback.handler = update_kewne_uncached_turn;
-            } else {
-                body->action_callback.handler = update_kewne_uncached_turn;
             }
+            body->action_callback.handler = update_kewne_uncached_turn;
         }
         return;
     default:

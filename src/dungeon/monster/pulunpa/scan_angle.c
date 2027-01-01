@@ -13,13 +13,14 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/monster/pulunpa_direction_frames.h"
 #include "shared/actor_property_flags.h"
+#include "dungeon/monster/dragon/transition_effect.h"
 
 /*
  * Converts the direction index to an angle by shifting it left nine bits, returning the signed low
  * halfword.
  */
 static __inline__ s16 scan_angle(s32 direction) {
-    return direction << 9;
+    return direction << DIRECTION_SHIFT;
 }
 
 /* Starts Pulunpa's familiar replacement if the player and a familiar are both next to it. Returns 1 if started, 0 if
@@ -36,7 +37,7 @@ s32 try_begin_pulunpa_familiar_replacement(ActorRecord *body, ObjectPosition *un
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if ((g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) ||
         (has_pending_actor_or_turn_action(actor) != 0)) {
-        return -1;
+        return MONSTER_ATTACK_DEFERRED;
     }
     for (direction = 0; direction < DIRECTION_COUNT; direction++) {
         neighbor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, scan_angle(direction));
@@ -62,7 +63,7 @@ s32 try_begin_pulunpa_familiar_replacement(ActorRecord *body, ObjectPosition *un
             sprite->tile_x, sprite->tile_y, target_sprite->tile_x, target_sprite->tile_y, &rounding_flag);
         SELECT_VIEW_FRAMES(sprite, pulunpa_target_facing_frames, actor->creature.facing);
         show_collar_jack_attack_message(actor);
-        return 1;
+        return MONSTER_ATTACK_STARTED;
     }
-    return 0;
+    return MONSTER_ATTACK_REJECTED;
 }

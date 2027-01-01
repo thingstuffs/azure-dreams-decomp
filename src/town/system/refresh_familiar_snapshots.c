@@ -1,4 +1,5 @@
-/* State entry processing. */
+/* Restore familiar stats in hut and carried-item snapshots. For familiar entries within hut capacity,
+ * also set the slot's resident bit, skipping flag IDs 0 and 1. */
 #include "shared/dungeon_item_entries.h"
 #include "town/system/refresh_familiar_snapshots.h"
 #include "engine/town.h"
@@ -28,7 +29,7 @@ void refresh_active_slot_snapshots(void) {
     game = GAME_STATE;
     for (entry_index = 0; entry_index < entry_count; entry_index++) {
         item_kind = game->town_monster_entries[entry_index].kind;
-        if (item_kind != 0) {
+        if (item_kind != ITEM_KIND_NONE) {
             if (item_kind == ITEM_KIND_FAMILIAR) {
                 refresh_entity_slot_snapshot(&GAME_STATE->town_monsters[game->town_monster_entries[entry_index].flags &
                                                                         TOWN_MONSTER_RECORD_MASK]);

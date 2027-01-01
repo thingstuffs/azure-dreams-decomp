@@ -12,8 +12,6 @@
 #include "town/minigame/image_labels.h"
 #include "shared/item_ids.h"
 
-#define CURSOR_STATE_COUNT 6
-
 /* Turn the mesh by one interaction and back by the next. Before the first turn, choose the picture by storage and
  * money; during it, add 4 to the player's Y per tick while it is less than the mesh's Y plus 128. */
 void update_turning_mesh_and_swap_picture(TurningMeshBody *self, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
@@ -71,7 +69,7 @@ void update_turning_mesh_and_swap_picture(TurningMeshBody *self, ObjectPosition 
         }
         next_state = self->phase;
         next_state += 1;
-        next_state %= CURSOR_STATE_COUNT;
+        next_state %= TURNING_MESH_PHASES;
         self->phase = next_state;
         return;
 

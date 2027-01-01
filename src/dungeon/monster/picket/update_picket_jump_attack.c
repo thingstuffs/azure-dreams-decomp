@@ -29,7 +29,7 @@ enum PicketAttackPhase {
     PICKET_ATTACK_RETURN = 0xFF, /* glide back to the tile centre, spend MP, give control back */
 };
 
-/* Runs Picket's leaping attack: it leaps forward, strikes, glides back to its own tile and spends 1 MP. Off screen it
+/* Picket leaps forward, strikes and glides back to its tile. The base cost is 1 MP. Off screen it
  * strikes at once. */
 void update_picket_jump_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                ActorRecord *actor) {

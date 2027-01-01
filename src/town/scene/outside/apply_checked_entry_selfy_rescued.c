@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "town/data.h"
 #include "town/scene/hooks/entry_buffer_data.h"
 #include "town/scene/map_entry_responses.h"
@@ -11,7 +12,7 @@
 #include "town/scene/hooks.h"
 
 s32 apply_checked_entry_selfi_rescued(SceneObjectSet *set, s32 entry_index) {
-    if (get_script_flag_mask(5000) != 0) {
+    if (get_script_flag_mask(F_selfy_dungeon_tasuketa) != 0) {
         set_script_flag_bit(set->entry_flag);
     }
     return apply_choice_flag_if_entry_flagged(set, entry_index);

@@ -85,21 +85,18 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
         }
 
         timer_snapshot = effect->ticks;
-        ramp_count = 0;
-        if (timer_snapshot >= 10) {
+        if (timer_snapshot < 10) {
+            ramp_count = 0;
+        } else if (timer_snapshot < 20) {
             ramp_count = 1;
-            if (timer_snapshot >= 20) {
-                ramp_count = 2;
-                if (timer_snapshot >= 30) {
-                    ramp_count = 3;
-                    if (timer_snapshot >= 40) {
-                        ramp_count = 5;
-                        if (timer_snapshot < 50) {
-                            ramp_count = 4;
-                        }
-                    }
-                }
-            }
+        } else if (timer_snapshot < 30) {
+            ramp_count = 2;
+        } else if (timer_snapshot < 40) {
+            ramp_count = 3;
+        } else if (timer_snapshot < 50) {
+            ramp_count = 4;
+        } else {
+            ramp_count = 5;
         }
         timer_snapshot = effect->ticks;
         if (ramp_count > 0) {
@@ -131,7 +128,6 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
                 create_offset_half_scale_sprite(&view_reference_entity, (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
                                                 -(rand() & 0x3F) - 0x10);
             }
-        } else {
         }
         if (reference_tile_object.color.c.r >= 0x81) {
             shade = reference_tile_object.color.c.b - 3;

@@ -6,14 +6,6 @@
 #include "dungeon/monster/blume/fading_motion.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 
-/* Include the last texel, backing up one more when the end crosses the page. */
-#define SET_BLUME_UV_END(extent, start) { \
-    (extent) += (start) - 1;              \
-    if ((extent) & BLUME_UV_CARRY) {      \
-        (extent)--;                       \
-    }                                     \
-}
-
 /*
  * Projects flipped sprite quads with depth and screen checks, dispatches custom drawing entries,
  * and queues packets. The spell attaches the sprite commands to this same
@@ -55,8 +47,8 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
         s16 rotation_y;
 
         PushMatrix();
-        scratch_page->screen_origin.point.x -= BLUME_CENTER_X;
-        scratch_page->screen_origin.point.y -= BLUME_CENTER_Y;
+        scratch_page->screen_origin.point.x -= SPRITE_GEOM_OFFSET_X;
+        scratch_page->screen_origin.point.y -= SPRITE_GEOM_OFFSET_Y;
 
         /* The scale vector holds the camera angles until RotMatrix. */
         scratch_page->scale.vx = render_state->view.camera_rotation.parts.camera_rotation_x;
@@ -97,7 +89,9 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                 scratch_page->uv_v_extent = part_cmd->data.texture.height;
 
                 if ((part_cmd->flags ^ scratch_page->render_flags) & SPRITE_PART_FLIP_X) {
-                    x_edge = -(-effect->width / 2) - scratch_page->sprite_offset_x;
+                    s16 left = -effect->width / 2;
+
+                    x_edge = -left - scratch_page->sprite_offset_x;
                     scratch_page->vertices[0].vx = scratch_page->vertices[2].vx = x_edge;
                     edge_x_13 = x_edge - effect->width;
                 } else {
@@ -144,8 +138,8 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                     SPRITE_ON_SCREEN(packet->xy3.parts.x, packet->xy3.parts.y)) {
                     packet->tag.len = GPU_POLY_FT4_LENGTH;
                     sprite->flags &= ~SPRITE_OFFSCREEN;
-                    SET_BLUME_UV_END(scratch_page->uv_u_extent, scratch_page->uv_u_start);
-                    SET_BLUME_UV_END(scratch_page->uv_v_extent, scratch_page->uv_v_start);
+                    mesh_extent_to_last_texel(&scratch_page->uv_u_extent, scratch_page->uv_u_start);
+                    mesh_extent_to_last_texel(&scratch_page->uv_v_extent, scratch_page->uv_v_start);
                     scratch_page->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
                     scratch_page->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
                     if (scratch_page->render_flags & SPRITE_OWN_CLUT) {

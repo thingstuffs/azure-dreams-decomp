@@ -1,3 +1,4 @@
+/* Scroll the catalog description, turn to another available entry or return to the grid. */
 #include "common.h"
 #include "shared/game_work.h"
 #include "town/menu.h"

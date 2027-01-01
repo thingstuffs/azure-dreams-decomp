@@ -25,7 +25,7 @@ enum PicketThrowUpPhase {
  * base 2 MP and end its turn. */
 void update_picket_throw_up(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *facing_frames;
-    void *entity_arg;
+    ActorRecord *entity_arg;
     s16 ticks_left;
 
     switch (body->action_phase) {

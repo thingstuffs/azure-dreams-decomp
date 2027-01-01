@@ -5,7 +5,7 @@
 #include "town/scene/flags.h"
 #include "town/scene.h"
 
-/* Return the state of the clear flag in the dependency row that the keyed entry selects. */
+/* Return the mask of the repeat flag selected by the keyed entry. */
 s32 resolve_entry_flag(ScenePositionEntry *entries, SceneObjectSet *set, s32 entry_key) {
     s32 flag_index;
 

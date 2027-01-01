@@ -4,15 +4,13 @@
 
 /* Returns the index of a matching table entry address, or -1. */
 s16 find_item_slot_index(DungeonItemEntry *item) {
-    s32 entry_index = CARRIED_ITEM_LAST_INDEX;
+    s32 entry_index;
 
-    do {
-        if (&GAME_STATE->items[entry_index] != item) {
-            entry_index -= 1;
-            continue;
+    for (entry_index = CARRIED_ITEM_LAST_INDEX; entry_index >= 0; entry_index--) {
+        if (&GAME_STATE->items[entry_index] == item) {
+            return entry_index;
         }
-        return entry_index;
-    } while (entry_index >= 0);
+    }
     return -1;
 }
 

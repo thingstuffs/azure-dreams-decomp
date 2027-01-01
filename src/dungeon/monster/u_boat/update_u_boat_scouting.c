@@ -24,8 +24,9 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 
-/* U-Boat scouts the floor: it dives, follows the walls, shows the floor map and comes up where it dived. Off screen
- * it only shows the map. The familiar menu orders this as the first special action. */
+/* The first special command sends U-Boat along the walls to reveal the floor map. Off screen while
+ * sinking, it shows the map and skips to the finish delay. Once diving, it still raises the periscope.
+ * Going off screen while following a wall ends the search and sends it back to the dive point. */
 void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 height_delta;
     s16 view_dir;

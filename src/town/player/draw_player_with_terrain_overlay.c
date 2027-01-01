@@ -71,7 +71,6 @@ static __inline__ void draw_overlay_pass(SpriteFrameState *sprite, s16 x, s16 y,
 /* Draws the town player; where the terrain calls for it, with a colored band over the lower part of the sprite. */
 s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosition *unused_position,
                                      SpriteFrameState *unused_sprite) {
-    s32 shift_page_y;
     s32 texture_y;
     s32 bottom_v;
     s32 biased_texture_y;
@@ -79,7 +78,6 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
     s16 draw_x;
     s32 rect_y;
     s32 texture_top;
-    s32 alternate_page;
     s16 page_index;
     s32 overlay_height;
     s32 height_index;
@@ -102,9 +100,8 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
 
     work = &g_game_work;
     player_sprite = &reference_tile_object;
-    alternate_page = CUR_PAGE != upper_draw_context;
+    page_index = CUR_PAGE != upper_draw_context;
     depth_bias = player_sprite->depth_bias;
-    page_index = alternate_page;
     if (!(player_sprite->flags & SPRITE_HIDDEN)) {
         coord = &view_reference_entity;
         overlay_height_in_range = 0;
@@ -145,11 +142,10 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                 textured->u3 = (player_overlay_texture_rect.x % OVERLAY_PAGE_SIZE) + texture_rect->width;
                 texture_y = texture_rect->y;
                 if (texture_y < 0) {
-                    biased_texture_y = texture_y + (OVERLAY_PAGE_SIZE - 1);
-                    shift_page_y = alternate_page;
+                    biased_texture_y = texture_y;
+                    biased_texture_y += OVERLAY_PAGE_SIZE - 1;
                 } else {
                     biased_texture_y = texture_y;
-                    shift_page_y = page_index;
                 }
                 bottom_v = texture_y - ((biased_texture_y >> 8) * OVERLAY_PAGE_SIZE) +
                            (u8)texture_rect->height;
@@ -157,8 +153,7 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                 draw_rect = &player_overlay_draw_rect;
                 quad_x = draw_rect->x;
                 rect_y = draw_rect->y;
-                shift_page_y = page_index;
-                if (shift_page_y != 0) {
+                if (page_index != 0) {
                     rect_y -= OVERLAY_BUFFER_HEIGHT;
                 }
                 SET_OVERLAY_RECT(textured, quad_x, rect_y, draw_rect->w, draw_rect->h);
@@ -197,7 +192,7 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                 texture_top = texture_rect->y;
                 saved_flags = draw_entry->flags;
                 saved_tpage_abr = draw_entry->tpage_abr;
-                if (shift_page_y != 0) {
+                if (page_index != 0) {
                     texture_top -= OVERLAY_BUFFER_HEIGHT;
                 }
                 draw_x = quad_x + OVERLAY_ORIGIN_X;

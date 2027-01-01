@@ -25,7 +25,7 @@ struct SpriteFrameState;
 /* Update entity callbacks, appearance, movement, and floor contact. */
 void update_stealth_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *call_body;
-    void *call_motion;
+    ObjectPosition *call_motion;
     SpriteFrameState *call_sprite;
     ActorRecord *call_entity;
     ActorActionHandler callback;

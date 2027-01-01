@@ -26,7 +26,7 @@
 #include "dungeon/level/tile.h"
 #include "shared/audio_commands.h"
 
-/* Runs Pulunpa's takeover: recalls the target familiar off the floor, then spends 8 MP, joins the player's side and
+/* Pulunpa recalls the target familiar, pays a base cost of 8 MP, joins the player's side and
  * follows. */
 void update_pulunpa_familiar_takeover(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
                                       ActorRecord *actor) {

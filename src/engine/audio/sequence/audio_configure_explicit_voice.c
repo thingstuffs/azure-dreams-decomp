@@ -53,7 +53,7 @@ s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, u
             voice_attr.volume.left = audio_voice_records[voice_id].left_volume;
             voice_attr.volume.right = audio_voice_records[voice_id].right_volume;
             voice_attr.note = pitch;
-            if (center_fine & 0xFFFF) {
+            if (center_fine != 0) {
                 voice_attr.sample_note = ((center_note - 1) << 8) | (SPU_FINE_NOTE_MAX - center_fine);
             } else {
                 voice_attr.sample_note = center_fine | (center_note << 8);

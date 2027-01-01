@@ -2,7 +2,7 @@
 #include "frontend/card/slot_details.h"
 #include "common.h"
 
-/* Builds the menu drawing and assigns screen positions and sources to its four entries. */
+/* Build the slot details panel and place it and its three trim pieces in the first four of the 21 entries. */
 void init_menu_item_positions(CardDevSlotDetails *panel) {
     CommandSlot *storage = panel->border_packets.slots;
     CardDevMenuEntry *item;

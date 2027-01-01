@@ -74,7 +74,6 @@ void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             body->action_phase++;
         }
         break;
-        break;
     case ACTOR_HOP_RECOVER:
         if (sprite->frameTable != baloon_direction_frames) {
             SELECT_VIEW_FRAMES(sprite, baloon_direction_frames, actor->creature.facing);

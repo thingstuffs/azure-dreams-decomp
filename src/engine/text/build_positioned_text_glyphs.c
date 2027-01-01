@@ -1,3 +1,4 @@
+/* Turn text and formatting commands into positioned sprite parts with a palette for each glyph. */
 #include "common.h"
 #include "engine/text.h"
 #include "slus.h"

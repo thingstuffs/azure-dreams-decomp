@@ -1,3 +1,4 @@
+/* Find a familiar by its record index, including the one the player is carrying, and use its menu actor when available. */
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/entity.h"
@@ -9,7 +10,7 @@
 
 /* Test whether a familiar record index is 20, which stands for the familiar the player lifts. */
 int is_lifted_familiar_index(int familiar_index) {
-    return familiar_index == 0x14;
+    return familiar_index == FAMILIAR_RECORD_LIFTED;
 }
 
 /* Test whether a familiar item stands for the familiar the player lifts: its record index is 20, one past the last record. */

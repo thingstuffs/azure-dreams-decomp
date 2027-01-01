@@ -66,9 +66,4 @@ s16 *get_cached_catalog_glyph(u16 char_code) {
     last_entry->next = old_head;
     catalog_lookup_count++;
     return glyph_data;
-
-    catalog_lookup_count++;
-    return glyph_data;
-
-    return NULL;
 }

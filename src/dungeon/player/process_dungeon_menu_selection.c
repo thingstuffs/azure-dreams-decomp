@@ -62,7 +62,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
     s32 item_result;
     s32 direction;
     void *text_buffer;
-    void *text_end;
+    u8 *text_end;
     s32 skip_command_selection;
     u8 species_flags;
     s32 action_code;

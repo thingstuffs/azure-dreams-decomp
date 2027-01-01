@@ -3,15 +3,13 @@
 #include "engine/effect.h"
 #include "dungeon/level/movement_limits.h"
 
-#define SCAN_QUAD_EDGES 4
-
 /* Initialize four polygon edges for rasterization and return the aligned minimum y. */
 s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count) {
     s32 min_y = 0x7FFF;
     s32 i;
     ScanEdge *edge = edges;
 
-    for (i = 0; i < SCAN_QUAD_EDGES; i++, edge++) {
+    for (i = 0; i < SCAN_EDGE_COUNT; i++, edge++) {
         s32 dy = vertices[i].vy - vertices[i + 1].vy;
 
         if (dy == 0) {
@@ -30,7 +28,7 @@ s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count) {
                 bottom = i;
             }
             edge->x = vertices[top].vx;
-            top_y = vertices[top].vy & -0x40;
+            top_y = vertices[top].vy & -TILE_SIZE;
             edge->start_y = top_y;
             if (top_y < min_y) {
                 min_y = top_y;
@@ -43,7 +41,7 @@ s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count) {
             if (edge->x_inc > 0) {
                 edge->x_inc = TILE_SIZE;
             } else if (edge->x_inc < 0) {
-                edge->x_inc = -64;
+                edge->x_inc = -TILE_SIZE;
             }
             edge->remaining_x += 32;
             edge->pad_24 = edge->remaining_x;
@@ -51,5 +49,5 @@ s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count) {
         }
     }
 
-    return min_y & -0x40;
+    return min_y & -TILE_SIZE;
 }

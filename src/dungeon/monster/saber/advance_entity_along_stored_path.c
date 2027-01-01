@@ -81,15 +81,13 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *positio
     if (move_result == MOVE_UP) {
         if (!(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             begin_monster_hop_to_tile_from_ground(body, position, sprite, actor);
-            body->action_callback.handler = NULL;
         } else {
             body->action_id = ACTOR_STATE_WALK;
-            body->action_callback.handler = NULL;
         }
     } else {
         body->action_id = ACTOR_STATE_WALK;
-        body->action_callback.handler = NULL;
     }
+    body->action_callback.handler = NULL;
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
     if (g_dungeon_status.flags & TURN_FAST) {
         body->action_timer = 0;

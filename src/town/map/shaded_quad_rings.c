@@ -29,8 +29,7 @@ void copy_position_integer_parts(SVECTOR *destination, const ObjectPosition *pos
 /* Updates three offset points, their projected coordinates, and phase-based intensities. */
 void update_projected_effect_points(SpriteLinkedScratch *ring, s32 phase, ObjectPosition *position,
                                     SpriteFrameState *sprite) {
-    u32 phase_bits;
-    s32 offset_phase;
+    s16 offset_phase;
     s32 double_phase;
     s32 y_offset;
     s32 x_offset;
@@ -41,20 +40,19 @@ void update_projected_effect_points(SpriteLinkedScratch *ring, s32 phase, Object
     SVECTOR *end_point;
     s16 z_extent;
 
-    phase_bits = phase + 0x800;
-    offset_phase = (s16)(phase_bits + 0);
+    offset_phase = phase + ANGLE_HALF_TURN;
     double_phase = offset_phase << 1;
-    ring->ring_color.c.r = ((rsin((position->velocity_x.v >> 16) + double_phase) + 0x1000) / 128);
-    ring->ring_color.c.g = ((rsin((position->velocity_y.v >> 16) + double_phase) + 0x1000) / 128);
-    ring->ring_color.c.b = ((rsin((position->velocity_z.v >> 16) + double_phase) + 0x1000) / 128);
+    ring->ring_color.c.r = ((rsin((position->velocity_x.v >> 16) + double_phase) + ONE) / 128);
+    ring->ring_color.c.g = ((rsin((position->velocity_y.v >> 16) + double_phase) + ONE) / 128);
+    ring->ring_color.c.b = ((rsin((position->velocity_z.v >> 16) + double_phase) + ONE) / 128);
     start_point = &ring->vertices[0];
     copy_position_integer_parts(start_point, position);
     mid_point = &ring->vertices[1];
     copy_position_integer_parts(mid_point, position);
     end_point = &ring->vertices[2];
     copy_position_integer_parts(end_point, position);
-    x_offset = (rsin(offset_phase) * sprite->scale_x) / 4096;
-    y_offset = (rcos(offset_phase) * sprite->scale_y) / 4096;
+    x_offset = (rsin(offset_phase) * sprite->scale_x) / ONE;
+    y_offset = (rcos(offset_phase) * sprite->scale_y) / ONE;
     depth_cue = &ring->depth_cue;
     projection_flags = &ring->gte_flag;
     ring->vertices[0].vx += x_offset;

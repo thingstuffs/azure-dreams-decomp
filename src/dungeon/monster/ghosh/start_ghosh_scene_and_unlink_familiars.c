@@ -12,10 +12,9 @@
 #include "shared/action_log_codes.h"
 #include "shared/direction.h"
 
-/* Start Ghosh's scripted playback with the scripts for its direction, turn it to the player and take familiars out of
- * the actor ring. */
+/* Start playback with the log selected by actor_direction_dispatch_key. Face Ghosh toward the player,
+ * select the action script for that facing and unlink the familiars from the actor ring. */
 void start_ghosh_scene_and_unlink_familiars(void) {
-    void *body;
     ActorRecord *script_actor;
     u16 facing_flags;
     s16 familiar_index;
@@ -27,10 +26,8 @@ void start_ghosh_scene_and_unlink_familiars(void) {
     ObjectNodeHeader *familiar_node;
     GameState *game;
 
-    familiar_index = 0;
     game = GAME_STATE;
-    body = ghosh_actor_node + 1;
-    script_actor = body;
+    script_actor = NODE_BODY(ghosh_actor_node);
     script_actor->tail.scratch.ghosh.script_active = GHOSH_SCRIPT_ACTIVE;
     game->log.head.cursor = 0;
     game->log.head.repeat = 0;

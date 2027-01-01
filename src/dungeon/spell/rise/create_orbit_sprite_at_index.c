@@ -38,7 +38,7 @@ ObjectNodeHeader *create_orbit_sprite_at_index(ObjectPosition *origin, s16 index
         shade = ~color_index;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
         select_record_entry_and_value(sprite, high_particle_sprite_entries, 7 - orbit_index % 8);
-        scale = (orbit_index << 6) + 0x1000;
+        scale = (orbit_index << 6) + ONE;
         sprite->scale_x = sprite->scale_y = scale;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

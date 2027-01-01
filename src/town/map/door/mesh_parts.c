@@ -1,3 +1,4 @@
+/* Create the mesh parts of a door and turn them as the door opens and closes. */
 #include "shared/sprite_frame_state.h"
 #include "slus.h"
 #include "town/map/door/mesh_parts.h"
@@ -25,7 +26,7 @@ struct ObjectNodeHeader *create_door_display_object(struct TownObjectRecord *own
     payload->origin = origin;
     payload->part_index = part_index;
     payload->spawn_entry = spawn_entry;
-    mesh->offset_x = 0x1000;
+    mesh->offset_x = ONE;
     mesh->scale_y = ONE;
     mesh->scale_x = ONE;
     mesh->clut = 0;

@@ -1,3 +1,4 @@
+/* Dearock sends three spinning sprites toward the tile ahead of the player and raises a wall of fire if the tile and actor limit allow it. */
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "shared/gpu_packets.h"
@@ -6,7 +7,6 @@
 #include "shared/object_node.h"
 #include "shared/audio_commands.h"
 #include "shared/monster_ids.h"
-/* Rotating sprites, vertical motion, ring rendering, and staged particle bursts and impacts. */
 #include "dungeon/spell/dearock.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/system.h"
@@ -47,8 +47,8 @@ void spin_sprite_and_accelerate_upward(AcceleratingSpinSpriteBody *spin, ObjectP
 }
 
 /* Create an object with a randomly rotated sprite and initialize its copied data. */
-void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, ObjectPosition *origin,
-                                            s16 tick_limit) {
+ObjectNodeHeader *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, ObjectPosition *origin,
+                                                        s16 tick_limit) {
     ObjectNodeHeader *obj;
     AcceleratingSpinSpriteBody *spin;
     SpriteFrameState *sprite;
@@ -110,8 +110,8 @@ void accelerate_and_expire_animated_sprite(DearockChildBody *step_state, ObjectP
 }
 
 /* Creates a sprite object with initialized state and a copied, adjusted transform. */
-void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, ObjectPosition *source_transform,
-                                          s16 update_limit) {
+ObjectNodeHeader *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner,
+                                                      ObjectPosition *source_transform, s16 update_limit) {
     ObjectPosition *transform;
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
@@ -126,7 +126,7 @@ void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, Ob
         body->update_limit = update_limit;
         sprite = object->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(sprite, &wall_of_fire_sprite_entries, 0);
+        select_record_entry_and_value(sprite, wall_of_fire_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         register_node(object, project_sprite_chain);
         transform = object->position;
@@ -249,7 +249,7 @@ s32 draw_expanding_red_ring(DearockChildBody *effect, ObjectPosition *position,
                 draw_context = game_work->draw_buffer;
                 draw_mode_packet = draw_context->packetCursor;
                 draw_context->packetCursor = draw_mode_packet + 1;
-                SetDrawMode(draw_mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF,
+                SetDrawMode(draw_mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0),
                             NULL);
 
                 addPrim(scratch->ordering_table + scratch->ot_index, draw_mode_packet);
@@ -267,7 +267,8 @@ s32 draw_expanding_red_ring(DearockChildBody *effect, ObjectPosition *position,
 }
 
 /* Creates a red ring at the origin, moved in z by z_offset, that lives for frame_limit updates. */
-void *create_timed_red_ring(LaunchedProjectileSpellBody *owner, ObjectPosition *origin, s16 frame_limit, s16 z_offset) {
+ObjectNodeHeader *create_timed_red_ring(LaunchedProjectileSpellBody *owner, ObjectPosition *origin, s16 frame_limit,
+                                        s16 z_offset) {
     ObjectNodeHeader *object;
     DearockChildBody *body;
     ObjectPosition *position;
@@ -336,7 +337,7 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
         body->update_limit = update_limit;
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(sprite, &wall_of_fire_sprite_entries, 0);
+        select_record_entry_and_value(sprite, wall_of_fire_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         register_node(effect, project_sprite_chain);
         position = effect->position;

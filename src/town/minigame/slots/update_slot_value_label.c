@@ -4,7 +4,6 @@
 #include "town/minigame.h"
 #include "shared/object_node.h"
 
-#define SLOT_LABEL_DIGITS 5
 #define SLOTS_BET_UNIT 100
 
 /* Updates the display value and retires the label once it leaves the screen.
@@ -18,7 +17,7 @@ void update_slot_value_label(SlotValueLabel *label) {
 
     switch (state) {
     case SLOT_LABEL_SHOW:
-        format_decimal_field_space_padded((*label->units) * SLOTS_BET_UNIT, SLOT_LABEL_DIGITS,
+        format_decimal_field_space_padded((*label->units) * SLOTS_BET_UNIT, SLOT_LABEL_VALUE_WIDTH,
                                           label->text + SLOT_LABEL_VALUE_OFFSET);
 
         if (machine->state != SLOTS_CLOSE) {

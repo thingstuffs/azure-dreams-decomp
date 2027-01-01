@@ -27,6 +27,19 @@
 
 /* Keeps the monster asleep, passing its turns with a 1 in 8 chance to wake near the player, then plays its wake-up
  * frames and resumes its actions. */
+
+static __inline__ void begin_grounded_monster_wake(ActorRecord *body, SpriteFrameState *sprite, ActorRecord *actor) {
+    SELECT_VIEW_FRAMES(sprite, saber_action_direction_frames, actor->creature.facing);
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        body->action_callback.handler = saber_behavior_entry;
+        return;
+    }
+    g_dungeon_status.activity_counts.parts.pending_action_count++;
+
+    body->action_phase++;
+}
+
+/* Offscreen monsters resume immediately and skip the last rest phase. */
 void update_sleeping_grounded_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                       ActorRecord *actor) {
     DungeonGlobalStatus *dungeon_status;
@@ -101,24 +114,10 @@ void update_sleeping_grounded_monster(ActorRecord *body, ObjectPosition *positio
                 return;
             }
 
-            SELECT_VIEW_FRAMES(sprite, saber_action_direction_frames, actor->creature.facing);
-            if (sprite->flags & SPRITE_OFFSCREEN) {
-                body->action_callback.handler = saber_behavior_entry;
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count++;
-
-            body->action_phase++;
+            begin_grounded_monster_wake(body, sprite, actor);
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, saber_action_direction_frames, actor->creature.facing);
-        if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_callback.handler = saber_behavior_entry;
-            return;
-        }
-        g_dungeon_status.activity_counts.parts.pending_action_count++;
-
-        body->action_phase++;
+        begin_grounded_monster_wake(body, sprite, actor);
         return;
 
     case ACTOR_REST_END:

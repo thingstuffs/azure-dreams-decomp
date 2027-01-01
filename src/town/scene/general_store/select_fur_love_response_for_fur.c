@@ -17,7 +17,7 @@ u8 *select_fur_love_response_for_fur(struct SceneObjectSet *set, s32 entry_index
         result = update_entry_flags_and_get_response(fur_shop_fur_love_response_entries,
                                                      fur_shop_response_required_flags, set, TOWN_PERSON_FUR);
         if (resolve_entry_flag(fur_shop_fur_love_response_entries, set, TOWN_PERSON_FUR) != 0) {
-            result = select_response_by_deepest_floor(set, entry_index, 9);
+            result = select_response_by_deepest_floor(set, entry_index, TOWN_PERSON_FUR);
         }
     } else {
         result = fur_shop_other_person_response;

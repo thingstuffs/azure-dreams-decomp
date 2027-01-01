@@ -1,7 +1,7 @@
+/* LoBlind leaves a fading trail, draws particles back to the point of impact and tries to blind the target. */
 #include "dungeon/effect.h"
 #include "shared/dungeon_effect_views.h"
 #include "slus/imports.h"
-/* Shaded particle drawing, accelerating return particles, and staged actor effect cleanup. */
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "dungeon/effect/particle/actor_particle_images.h"
@@ -30,7 +30,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/system.h"
 
-void (*const loblind_entry)(struct Actor33 *, ObjectPosition *, SpriteFrameState *) = update_loblind_spell;
+void (*const loblind_entry)(struct LoBlindSpell *, ObjectPosition *, SpriteFrameState *) = update_loblind_spell;
 const UnalignedDirectionSteps dungeon_18f4800_offsets = { {
     {16, 0}, {16, 16}, {0, 16}, {-16, 16},
     {-16, 0}, {-16, 0xFFF0}, {0, 0xFFF0}, {16, 0xFFF0}
@@ -185,18 +185,18 @@ void fade_and_rotate_timed_effect(TimedEffectBody *body, ObjectPosition *unused_
 enum BlindSpellPhase {
     BLIND_SPELL_BEGIN = 0,
     BLIND_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
-    BLIND_SPELL_FLY = 2, /* fly to the target; at a wall or without a target go to the end */
+    BLIND_SPELL_FLY = 2, /* Fly to the target. Without one, finish over a floor gap or when the countdown runs out. */
     BLIND_SPELL_GROW = 3, /* grow for four ticks, then shrink, 81 ticks in all */
     BLIND_SPELL_BLIND = 4, /* turn and draw particles in, then try to blind the target */
     BLIND_SPELL_SHRINK = 5, /* keep turning while it shrinks and dims, for 20 ticks */
     BLIND_SPELL_FINISH = 6, /* wait until no part was updated, then remove */
 };
 
-/* Actor33.draw_flags tracks registration of the LoBlind projectile. */
+/* LoBlindSpell.draw_flags tracks registration of the LoBlind projectile. */
 #define LOBLIND_DRAW_REGISTERED 4 /* Register the subtractive sprite only once after release */
 
 /* Updates the actor effect through movement, particle emission, fading, and cleanup. */
-void update_loblind_spell(Actor33 *spell, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_loblind_spell(LoBlindSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR position_delta;
     UnalignedDirectionSteps offsets;
     ActorRecord *caster;

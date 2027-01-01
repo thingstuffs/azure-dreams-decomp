@@ -21,7 +21,8 @@ enum KillerAttackPhase {
                                * and give control back */
 };
 
-/* Runs Killer's attack: strikes after 7 frames (at once off screen), then spends 1 MP and returns to its behavior. */
+/* Start with seven ticks, or one off screen. On subsequent updates strike at zero or off screen.
+ * At animation end or off screen, apply the base cost of 1 MP and resume taking turns. */
 void update_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case KILLER_ATTACK_BEGIN:

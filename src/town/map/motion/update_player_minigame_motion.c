@@ -76,7 +76,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *posi
     if (ground_height > 0) {
         ground_height = 0;
     }
-    if ((controls->controller.pressed & PAD_CIRCLE) && (actor->speed <= WORLD_UNITS(32))) {
+    if ((controls->controller.pressed & PAD_CIRCLE) && (actor->speed <= KEIMA_SPURT_LIMIT)) {
         spawn_person_radial_effects(position);
         actor->speed += WORLD_UNITS(8);
     }
@@ -90,7 +90,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *posi
         speed = actor->speed;
         if (speed < 0) {
             actor->speed = speed + WORLD_UNITS(2);
-        } else if (speed < WORLD_UNITS(16)) {
+        } else if (speed < KEIMA_FASTER_LIMIT) {
             actor->speed = speed + WORLD_UNITS(3) / 2;
         }
     } else if (controls->controller.held & PAD_CROSS) {
@@ -110,10 +110,10 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *posi
         actor->speed = 0;
     }
     if (controls->controller.held & PAD_LEFT) {
-        heading_or_speed = (u16)actor->facing + 0x20;
+        heading_or_speed = (u16)actor->facing + KEIMA_TURN_STEP;
         actor->facing = heading_or_speed & ANGLE_MASK;
     } else if (controls->controller.held & PAD_RIGHT) {
-        heading_or_speed = (u16)actor->facing + (ANGLE_FULL_TURN - 0x20);
+        heading_or_speed = (u16)actor->facing + (ANGLE_FULL_TURN - KEIMA_TURN_STEP);
         actor->facing = heading_or_speed & ANGLE_MASK;
     }
     position->velocity_x.v =

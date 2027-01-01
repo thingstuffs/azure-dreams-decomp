@@ -3,6 +3,8 @@
 #include "shared/object_node.h"
 #include "town/minigame.h"
 
+/* When the race closes its displays, subtract eight per channel each tick and mark the time panel for removal
+ * at 0x080808 or below. */
 void fade_completed_race_track_color(KeimaFadeState *effect) {
     s32 phase;
     u16 phase_value;

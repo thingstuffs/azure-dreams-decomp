@@ -34,7 +34,7 @@ void old_snowball_create_line_cage(TownCollectionSequence *sequence) {
     if (corner_index_or_shade < 0)
         corner_index_or_shade = 0;
     else if (corner_index_or_shade >= 0x100)
-        corner_index_or_shade = 0xFF;
+        corner_index_or_shade = COLOR_CHANNEL_MAX;
     color[1].word = corner_index_or_shade + (corner_index_or_shade << 8) + (corner_index_or_shade << 16);
     color[0].word = COLOR_WHITE - color[1].word;
     for (layer = 2; layer >= 0; layer--) {

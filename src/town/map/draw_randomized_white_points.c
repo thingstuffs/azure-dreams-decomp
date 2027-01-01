@@ -42,7 +42,7 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *posit
             packet->b0 = COLOR_CHANNEL_MAX;
 
             random_value = rand();
-            angle = random_value % 0x1000;
+            angle = random_value % ANGLE_FULL_TURN;
 
             x_scale = rsin(angle) >> 4;
             base_radius = object->work_97;
@@ -56,9 +56,9 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *posit
                 position->z.w.i - (((rsin((point_index % 16) << 6) >> 4) * (object->work_66 + 0x10)) >> 8);
 
             scratch->ot_index = RotTransPers(
-                &scratch->position, (s32 *)scratch, &scratch->depth_cue, &scratch->gte_flag);
-            packet->x0 = scratch->screen.x;
-            packet->y0 = scratch->screen.y;
+                &scratch->position, &scratch->screen.word, &scratch->depth_cue, &scratch->gte_flag);
+            packet->x0 = scratch->screen.point.x;
+            packet->y0 = scratch->screen.point.y;
 
             if (scratch->ot_index < GPU_ORDER_DEPTH_COUNT) {
                 addPrim(&scratch->ordering_table[scratch->ot_index], packet);

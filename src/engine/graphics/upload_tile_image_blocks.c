@@ -4,7 +4,6 @@
 #include "engine/texture/sprite_part_list.h"
 
 #define IMAGE_PAGE_X_MASK 0x3C0
-#define IMAGE_PAGE_Y_MASK 0x100
 
 /* Uploads consecutive 0x2000-byte image blocks at offsets derived from the selected VRAM tile. */
 void upload_tile_image_blocks(u32 *image, s32 tile_id, s32 num_blocks) {
@@ -21,7 +20,7 @@ void upload_tile_image_blocks(u32 *image, s32 tile_id, s32 num_blocks) {
             x += IMAGE_BLOCK_WIDTH;
         }
         image_block_upload_rect.x = x;
-        y = (tile << 4) & IMAGE_PAGE_Y_MASK;
+        y = (tile << 4) & TPAGE_VRAM_Y_MASK;
         if ((block_index & 1) != 0) {
             y += IMAGE_BLOCK_HEIGHT;
         }

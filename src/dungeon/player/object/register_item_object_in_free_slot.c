@@ -62,8 +62,9 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
             primary_actor_record->creature.state_flags &= ~ACTOR_CARRYING;
         } else {
 
-            ground_index = get_bounded_stride_index((unsigned long)dungeon_player_actor->selected_floor_entry,
-                                                    (unsigned long)dungeon_ground_items, DUNGEON_ITEM_BYTES, 0x40);
+            ground_index =
+                get_bounded_stride_index((unsigned long)dungeon_player_actor->selected_floor_entry,
+                                         (unsigned long)dungeon_ground_items, DUNGEON_ITEM_BYTES, GROUND_ITEM_COUNT);
             if (ground_index >= 0) {
                 positions = dungeon_ground_item_positions;
                 entry = positions + ground_index;

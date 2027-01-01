@@ -12,10 +12,10 @@
 #include "town/scene/dialogue/close_dialogue_data.h"
 #include "shared/town_building_ids.h"
 
-/* Return the Hal house response for the speaker, overridden when the entry's flag is set and again while a building
- * slot has 7 as its pending building. */
+/* If the selected dependency's target flag is set, choose the reply by F_sbs36_pad19. Otherwise clear
+ * F_sbs36_pad19. A pending library overrides the reply in either case. */
 u8 *select_slot_record_with_flag_override(SceneObjectSet *set, s32 unused, s32 selection) {
-    void *result;
+    u8 *result;
 
     result = update_entry_flags_and_get_response(hal_house_slot_override_response_entries,
                                                  hal_house_entry_required_flags, set, selection);

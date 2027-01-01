@@ -1,3 +1,5 @@
+/* Run the race from the starting line through the payout and resolve collisions between runners
+ * and with the track. */
 #include "script_symbols.h"
 #include "town/system.h"
 #include "shared/minigame_body.h"
@@ -189,13 +191,13 @@ void update_race_track_minigame(KeimaState *game) {
         game->runner_positions[KEIMA_PLAYER_LANE] = &view_reference_entity;
         game->angle[KEIMA_PLAYER_LANE] = &player->facing;
         for (index = KEIMA_PATH_ACTORS - 1; index >= 0; index--) {
-            game->runner_positions[index + 1] = game->node[index]->header.position;
+            game->runner_positions[index + KEIMA_FIRST_PATH_LANE] = game->node[index]->header.position;
             runner = &game->node[index]->body;
             runner->state = KEIMA_RUNNER_SET_FRAMES;
             runner->speed = 0;
             runner->progress.checkpoint_index = 0;
             runner->progress.lap_count = 0;
-            game->angle[index + 1] = &runner->facing;
+            game->angle[index + KEIMA_FIRST_PATH_LANE] = &runner->facing;
         }
 
         /* Space the racers one tile apart on the starting line. */
@@ -456,7 +458,7 @@ void update_race_track_minigame(KeimaState *game) {
                 deflect_race_player(player, swap_or_impulse, impulse_y);
                 break;
             }
-            runner = &game->node[index - 1]->body;
+            runner = &game->node[index - KEIMA_FIRST_PATH_LANE]->body;
             deflect_path_runner(runner, swap_or_impulse, impulse_y);
 
             /* Two path actors each get an impulse based on their own velocity. */
@@ -474,7 +476,7 @@ void update_race_track_minigame(KeimaState *game) {
                 deflect_race_player(player, swap_or_impulse, impulse_y);
                 break;
             }
-            runner = &game->node[partner_index - 1]->body;
+            runner = &game->node[partner_index - KEIMA_FIRST_PATH_LANE]->body;
             deflect_path_runner(runner, swap_or_impulse, impulse_y);
         }
     }
@@ -484,7 +486,7 @@ void update_race_track_minigame(KeimaState *game) {
         player->speed = 0;
     }
     for (index = KEIMA_FIRST_PATH_LANE; index < KEIMA_LANES; index++) {
-        runner = &game->node[index - 1]->body;
+        runner = &game->node[index - KEIMA_FIRST_PATH_LANE]->body;
         if (resolve_race_zone(game, index, &runner->impulse_x, &runner->impulse_y) != 0) {
             runner->speed = 0;
         }

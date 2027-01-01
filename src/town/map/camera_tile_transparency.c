@@ -1,3 +1,4 @@
+/* Mark a strip of tiles see-through for the current camera angle and keep a list for clearing the marks. */
 #include "town/map/camera_tile_transparency.h"
 #include "slus/tile_key_pair_count_data.h"
 #include "town/map.h"
@@ -160,9 +161,6 @@ void clear_see_through_cells_and_list(void) {
     tile_coordinate_records->tile_x = 0;
 }
 
-/* The fade scan rotates indices into the eight direction steps. */
-#define FADE_SCAN_HALF_STEPS 4 /* Reverse the scan direction for the opposite camera angles */
-
 /* Clears the see-through marks, then, unless the view angle is a multiple of a quarter turn, marks anew from the tile
  * of the camera position in direction 0 or 4, by the angle. */
 void refresh_see_through_tiles_from_camera(void) {
@@ -178,7 +176,7 @@ void refresh_see_through_tiles_from_camera(void) {
     if (controlAngle & FADE_SCAN_QUARTER_MASK) {
         mark_see_through_rows_along_direction(
             (((ANGLE_QUARTER_TURN - controlAngle) & ANGLE_MASK) - ANGLE_QUARTER_TURN <= ANGLE_HALF_TURN) *
-                FADE_SCAN_HALF_STEPS,
+                DIRECTION_HALF_TURN,
             tile_x,
             tile_y);
     }

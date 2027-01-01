@@ -15,7 +15,7 @@ void fade_keima_panel_when_menu_closes(MenuLineBody *fade) {
 
     switch (fade->state) {
     case KEIMA_PANEL_WAIT_CLOSE:
-        if (menu->flags & -KEIMA_MENU_DISMISS) {
+        if (menu->flags & KEIMA_MENU_DISMISS) {
             fade->state++;
         }
         break;

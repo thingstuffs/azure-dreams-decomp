@@ -182,26 +182,30 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
                         }
                     }
                     if (voice_idx == VOICE_SLOT_NONE) {
+                        s32 voice_search_limit;
+
                         voice_idx = 0;
                         match_channel = channel_key;
                         match_note = note & 0xFF;
+                        voice_search_limit = D_80073734_late[0];
                         while (1) {
                             if ((match_channel == audio_voice_records[voice_idx].channel) &&
                                 (audio_voice_records[voice_idx].note == match_note)) {
                                 break;
                             }
-                            if (++voice_idx >= D_80073734_late[0]) {
+                            if (++voice_idx >= voice_search_limit) {
                                 voice_idx = VOICE_SLOT_NONE;
                                 break;
                             }
                         }
                         if (voice_idx == VOICE_SLOT_NONE) {
                             voice_idx = 0;
+                            voice_search_limit = D_80073734_late[0];
                             while (1) {
                                 if (audio_voice_records[voice_idx].slot_state == VOICE_SLOT_FREE) {
                                     break;
                                 }
-                                if (++voice_idx >= D_80073734_late[0]) {
+                                if (++voice_idx >= voice_search_limit) {
                                     voice_idx = VOICE_SLOT_NONE;
                                     break;
                                 }
@@ -305,7 +309,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
                     s16 pitch = voice->vibrato_offset + (channel->vibrato_offset + channel->portamento_offset);
                     pitch += (voice->base_note << 7) + audio_compute_pitch_bend_offset(voice, channel->pitch_bend);
                     semitone = pitch >> 7;
-                    pitch = (pitch & 0x7F) + (semitone << 8);
+                    pitch = (pitch & SPU_FINE_NOTE_MAX) + (semitone << 8);
                     audio_voice_request.note = pitch;
                 } else {
                     channel->pitch_bend = PITCH_BEND_CENTER;

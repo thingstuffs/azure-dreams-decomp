@@ -1,9 +1,9 @@
+/* Load the code for a normal or combined cast, set the sound cue and create the spell effect. */
 #include "slus/stream_cue.h"
 #include "dungeon/data.h"
 #include "shared/entity.h"
 #include "dungeon/system.h"
 #include "dungeon/item.h"
-/* Resolves spell resource IDs and creates the corresponding actor effect. */
 #include "shared/object_node.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/spell_effect.h"
@@ -136,15 +136,11 @@ ObjectNodeHeader *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ab
             effect_position->y.w.i = actor_position->y.w.i;
             effect_position->z.w.i = actor_position->z.w.i;
             roll = rand();
-            if (!(system_update_flags & LOG_PLAYBACK)) {
-                target = actor->creature.target;
-                if (target != NULL) {
-                    get_tile_chebyshev_distance(NODE_HEADER(actor)->sprite,
-                                                NODE_HEADER(target)->sprite);
-                    start_camera_tracking_if_near(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
-                } else {
-                    start_camera_tracking_if_near(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
-                }
+            if (system_update_flags & LOG_PLAYBACK) {
+                start_camera_tracking_if_near(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+            } else if ((target = actor->creature.target) != NULL) {
+                get_tile_chebyshev_distance(NODE_HEADER(actor)->sprite, NODE_HEADER(target)->sprite);
+                start_camera_tracking_if_near(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             } else {
                 start_camera_tracking_if_near(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             }
@@ -174,22 +170,22 @@ ObjectNodeHeader *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ab
         } else {
             spend_actor_mp(actor, spell_mp_costs[effect_id] << 8);
         }
-        if ((effect != NULL) && ((s8)actor->creature.species > MONSTER_PLAYER)) {
-            message_start = get_unused_text_buffer();
-            message = append_entity_display_text(actor, message_start);
-            message = expand_text_control_codes(spell_cast_verb_text, message);
-            if (mode != SPELL_CAST_NORMAL) {
-                effect_id = get_weapon_spell_id(effect_id);
-                name_text = spell_definitions[effect_id].alternate_name;
-                message = expand_text_control_codes(name_text, message);
-            } else {
-                name_text = spell_definitions[effect_id].normal_name;
-                message = expand_text_control_codes(name_text, message);
-            }
-            clear_byte_and_advance(expand_text_control_codes(spell_period, message));
-            display_text_with_fullwidth_adjustment(message_start);
-            return effect;
+    }
+
+    if (effect != NULL && (s8)actor->creature.species > MONSTER_PLAYER) {
+        message_start = get_unused_text_buffer();
+        message = append_entity_display_text(actor, message_start);
+        message = expand_text_control_codes(spell_cast_verb_text, message);
+        if (mode != SPELL_CAST_NORMAL) {
+            effect_id = get_weapon_spell_id(effect_id);
+            name_text = spell_definitions[effect_id].alternate_name;
+            message = expand_text_control_codes(name_text, message);
+        } else {
+            name_text = spell_definitions[effect_id].normal_name;
+            message = expand_text_control_codes(name_text, message);
         }
+        clear_byte_and_advance(expand_text_control_codes(spell_period, message));
+        display_text_with_fullwidth_adjustment(message_start);
     }
     return effect;
 }
@@ -205,10 +201,8 @@ enum SpellLoadState {
 /* Queues a CD read of the spell-effect code when the spell or table changes and sets the spell's sound cue.
  * Returns the module's update function once the code is loaded, else NULL. */
 SpellEffectUpdate load_spell_effect_code(s16 selection_id, s16 alternate_table, s32 unused) {
-    register s32 changed;
-    s32 change_result;
-    u32 index_hi;
-    s32 doubled_index;
+    s16 changed;
+    s16 doubled_index;
     s32 *audio_cues;
     SpellEffectModule *module;
     struct CdReadCommand *read_descriptor;
@@ -222,8 +216,7 @@ SpellEffectUpdate load_spell_effect_code(s16 selection_id, s16 alternate_table, 
             (((spell_effect_selector_cache >> 6) & 1) != alternate_table)) {
             changed = 1;
         }
-        change_result = changed;
-        if (change_result != 0) {
+        if (changed != 0) {
             if (alternate_table != SPELL_CAST_NORMAL) {
                 start_sector =
                     (resolve_spell_effect_resource_id(selection_id) * SPELL_EFFECT_SECTORS) + DISC_SPELL_EFFECTS;
@@ -239,21 +232,17 @@ SpellEffectUpdate load_spell_effect_code(s16 selection_id, s16 alternate_table, 
 
         if (alternate_table != SPELL_CAST_NORMAL) {
             audio_cues = alternate_spell_audio_cues;
-            index_hi = get_weapon_spell_id(selection_id) << 16;
-            doubled_index = index_hi >> 15;
-            cue_base = cd_cue_base;
+            doubled_index = get_weapon_spell_id(selection_id) * 2;
         } else {
             audio_cues = spell_audio_cues;
-            index_hi = selection_id << 16;
-            doubled_index = index_hi >> 15;
-            cue_base = cd_cue_base;
+            doubled_index = selection_id * 2;
         }
-        sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, cue_base, audio_cues[(s16)doubled_index],
-                                    audio_cues[(s16)doubled_index + 1]);
+        cue_base = cd_cue_base;
+        sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, cue_base, audio_cues[doubled_index],
+                                    audio_cues[doubled_index + 1]);
         Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), NULL);
 
-        change_result = changed;
-        if (change_result != 0) {
+        if (changed) {
             spell_resource_load_state = SPELL_LOAD_PENDING;
             return NULL;
         }

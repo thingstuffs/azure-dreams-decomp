@@ -16,6 +16,8 @@ typedef struct {
     Rect16 rect[AFTERIMAGE_SLOT_COUNT];
 } RectTable;
 
+#define PLAYER_AFTERIMAGE_RECTS { { { 832, 320, 64, 64 }, { 832, 384, 64, 64 }, { 832, 448, 64, 64 }, { 896, 256, 64, 64 }, { 896, 320, 64, 64 }, { 896, 384, 64, 64 }, { 896, 448, 64, 64 }, { 832, 256, 64, 64 } } }
+
 typedef Rect16 Rect __attribute__((aligned(1)));
 
 /* Packed 12-byte sprite command copied without assuming word alignment. Some particles replace the texture corner

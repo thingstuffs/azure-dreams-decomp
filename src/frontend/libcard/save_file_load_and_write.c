@@ -10,17 +10,17 @@ s32 card_boot_verify_save_xor_checksum(CardSaveImage *save) {
     s32 *data_word;
     s32 checksum;
     s32 word_index;
+    s32 more_words;
 
     checksum = 0;
     data_word = save->data.words;
-    word_index = checksum;
-    for (;;) {
+    word_index = 0;
+    do {
         checksum ^= *data_word++;
-        word_index += 1;
-        if (word_index < 6014) continue;
-        break;
-    }
-    return (save->checksum ^ checksum) == 0;
+        word_index++;
+        more_words = word_index < 6014;
+    } while (more_words);
+    return save->checksum == checksum;
 }
 
 /* Updates slot data using a temporary filename before restoring the slot filename. */

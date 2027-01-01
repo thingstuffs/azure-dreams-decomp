@@ -1,3 +1,5 @@
+/* Update Hikewne's actions, sprite and motion. Both idle animations share one bob.
+ * Adjust the hover height relative to the floor before subtracting the bob. */
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "slus.h"
 #include "common.h"
@@ -22,9 +24,6 @@ struct SpriteFrameState;
 #include "engine/texture.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
-
-/* Hikewne's height is kept relative to the floor. Keeping the idle bob separate lets the
- * hover correction act on the base height throughout both animations. */
 
 /* Both idle animations share a bob counter. Each count adds ANGLE_FULL_TURN / 18 to the angle, so 18 counts make
  * about one turn. */

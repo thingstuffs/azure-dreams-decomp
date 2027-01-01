@@ -6,7 +6,7 @@
 /* After a short countdown, switch to the twin shop input if multi_select_mode is set, else show the item name and switch
  * to grid input. */
 void update_shop_input_delay(GridMenuObject *grid) {
-    void *handler;
+    void (*handler)(GridMenuObject *);
 
     if (--grid->repeat_ticks == 0) {
         if (grid->multi_select_mode != 0) {

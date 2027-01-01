@@ -11,7 +11,7 @@
 /* Stores the function that gives the object sets, chosen by F_veld_kill, sn_open_sekkyo_end and a flag that depends
  * on the scene entry. */
 void select_object_set_callback_by_flags(SceneObjectSet *(**getter_out)()) {
-    u16 condition_ids[4] = { 0, 1013, 1056, 1099 };
+    u16 condition_ids[4] = { 0, F_sbs01_pad00, F_sbs02_pad00, F_sbs03_pad00 };
     SceneObjectSet *(*set_getter)();
 
     if (get_script_flag_mask(F_veld_kill) != 0) {

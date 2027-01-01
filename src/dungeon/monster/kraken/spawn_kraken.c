@@ -53,7 +53,8 @@ ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
 
     spawned_actor = NULL;
     saved_tile_y = tile_y;
-    obj = alloc_list_node(NODE_WITH_ANIMATION, (saved_tile_x = tile_x, &scene_object_list_anchor.next));
+    saved_tile_x = tile_x;
+    obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != NULL) {
         spawned_actor = NODE_BODY(obj);
         obj->update_callback = update_kraken_motion_and_facing;

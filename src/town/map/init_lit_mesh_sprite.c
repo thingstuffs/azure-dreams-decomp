@@ -10,6 +10,7 @@
 #include "town/map/object/lit_mesh_objects.h"
 #include "town/scene.h"
 
+/* Set mesh 6 at Z -160 with the view tint. The player's speed nearby adds to its spin. */
 void init_lit_mesh_sprite(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     LitMeshSprite *mesh = (LitMeshSprite *)sprite;
     NODE_HEADER(object)->update_callback = update_player_spun_object;

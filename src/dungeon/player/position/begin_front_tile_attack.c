@@ -22,8 +22,8 @@ typedef struct Ent Ent;
 
 typedef long long s64;
 
-/* Starts the player's attack on the tile ahead, with or without a target; an option keeps a seeing, unconfused
- * player from hitting a party member. */
+/* Start an attack on the tile ahead, even without a target. Outside playback, party protection
+ * cancels the attack on a party member unless the player is blind or confused. */
 s16 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite,
                             ActorRecord *actor) {
     s32 direction;

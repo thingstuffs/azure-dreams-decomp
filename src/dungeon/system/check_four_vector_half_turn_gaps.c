@@ -10,7 +10,6 @@ s32 check_four_vector_half_turn_gaps(
     s32 base_angle;
     s32 angle_c;
     s32 angle_b;
-    s32 accepted;
     s32 gap_bc;
     s32 gap_cd;
     s32 y_a_shifted;
@@ -29,15 +28,8 @@ s32 check_four_vector_half_turn_gaps(
         if (x_c == 0)
             return 1;
     }
-    if (y_d == 0) {
-        if (x_d == 0) {
-            accepted = 1;
-            return accepted;
-        }
-        y_a_shifted = y_a << 16;
-    } else {
-        y_a_shifted = y_a << 16;
-    }
+    if (y_d == 0 && x_d == 0) return 1;
+    y_a_shifted = y_a << 16;
 
     base_angle = ratan2(y_a_shifted >> 16, x_a) & ANGLE_MASK;
     angle_b = ratan2(y_b, x_b) & ANGLE_MASK;
@@ -55,15 +47,11 @@ s32 check_four_vector_half_turn_gaps(
 
     if (angle_b <= ANGLE_HALF_TURN && gap_bc <= ANGLE_HALF_TURN) {
         if (gap_cd > ANGLE_HALF_TURN) {
-            accepted = 0;
-            return accepted;
+            return 0;
         }
-        angle_d_or_gap_da = angle_d_or_gap_da <= ANGLE_HALF_TURN;
-        if (angle_d_or_gap_da != 0) {
-            accepted = 1;
-            return accepted;
+        if (angle_d_or_gap_da <= ANGLE_HALF_TURN) {
+            return 1;
         }
     }
-    accepted = 0;
-    return accepted;
+    return 0;
 }

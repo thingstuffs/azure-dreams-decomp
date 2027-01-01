@@ -23,7 +23,6 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *p
     u16 update_count;
     u16 relative_z;
     s16 frames_left;
-    s32 frames_test;
 
     scratch->vertices[0].vx = effect->vertices[0].xy.parts.x - position->x.w.i;
     scratch->vertices[1].vx = effect->vertices[1].xy.parts.x - position->x.w.i;
@@ -90,9 +89,8 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *p
     effect->edge_23.c.g -= effect->edge_23.c.g / effect->frames_left;
     effect->edge_23.c.b -= effect->edge_23.c.b / effect->frames_left;
     frames_left = --effect->frames_left;
-    frames_test = frames_left << 16;
 
-    if (frames_test <= 0) {
+    if (frames_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

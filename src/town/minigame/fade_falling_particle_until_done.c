@@ -4,8 +4,8 @@
 #include "slus.h"
 #include "town/minigame.h"
 
-/* Moves a falling particle along Z under gravity while darkening it, and marks it for removal when its animation
- * ends. */
+/* Move the particle, apply gravity and change its shade only when Z velocity is nonzero.
+ * Mark it for removal when the animation loops or ends. */
 void fade_falling_particle_until_done(void *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 velocity;
     u8 shade;

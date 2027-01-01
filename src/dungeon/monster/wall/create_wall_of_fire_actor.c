@@ -53,14 +53,14 @@ ActorRecord *spawn_wall_of_fire(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 heig
         sprite->tile_x = saved_x;
         sprite->tile_y = saved_y;
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
-        select_record_entry_and_value(sprite, &wall_of_fire_sprite_entries, 0);
+        select_record_entry_and_value(sprite, wall_of_fire_sprite_entries, 0);
         object->update_callback = &update_wall_of_fire;
         actor->action_callback.handler = &update_wall_of_fire_turn;
         sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         actor->creature.ground_height =
             sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);
-        sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
+        sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, COLOR_NEUTRAL);
         sprite->flags |= SPRITE_OFFSCREEN;
         insert_node_before_primary_actor(object);
         call_x = sprite->tile_x;

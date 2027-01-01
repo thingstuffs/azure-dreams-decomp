@@ -6,8 +6,7 @@
 int advance_index_with_single_wrap(int index, int delta, int limit) {
     index += delta;
     if (delta > 0) {
-        if (index < limit) {
-        } else {
+        if (index >= limit) {
             index -= limit;
         }
     } else {

@@ -1,3 +1,4 @@
+/* Shutdown of sequence playback, sound banks and the SPU. */
 #include "shared/sound_state.h"
 #include "common.h"
 #include "engine/audio/sequence.h"

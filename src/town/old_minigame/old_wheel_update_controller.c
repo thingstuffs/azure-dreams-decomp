@@ -69,7 +69,7 @@ void old_wheel_update_controller(BettingGame *game) {
                 old_wheel_create_bouncing_pickup(&payout.coin, &payout.position);
             } while (--payout.coin.stack_index >= 0);
         } while (--payout.coin.kind >= WHEEL_COIN_ONES);
-        sprite_index = 2;
+        sprite_index = WHEEL_FIELD_TWOFOLD;
         sprite_scale = ONE;
         sprite_entry = betting_game_score_sprite_sources_end;
         do {
@@ -93,7 +93,7 @@ void old_wheel_update_controller(BettingGame *game) {
             }
             sprite_index--;
             sprite_entry--;
-        } while (sprite_index >= 0);
+        } while (sprite_index >= WHEEL_FIELD_SIXFOLD);
         break;
     case WHEEL_CHOOSE:
         if (game->selection != WHEEL_NO_FIELD) {

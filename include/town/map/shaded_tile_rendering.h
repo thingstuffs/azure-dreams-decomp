@@ -64,7 +64,7 @@ typedef struct MapQuadScratch {
     s32 unused_10;
     s32 min_x;
     s32 max_x;
-    ScanEdge edges[4];
+    ScanEdge edges[SCAN_EDGE_COUNT];
     u32 *chain_tag;
     s32 shade;
     s32 last_shade;

@@ -41,7 +41,7 @@ enum ViperAttackPhase {
 };
 
 /* Chance argument to roll_actor_attack_loss after Viper’s strike. */
-#define VIPER_ATTACK_LOSS_CHANCE 0x10 /* A luck roll below this lowers the attack of an unprotected target */
+#define VIPER_ATTACK_LOSS_CHANCE 0x10 /* A luck roll below this lowers an unprotected target's attack by one if the attack is at least 2. */
 
 /* ViperTrailBody.segment_count sets the strike trail subdivision count. */
 #define VIPER_TRAIL_SEGMENTS 0x10 /* Divide the trail between consecutive attachments into this many intervals */

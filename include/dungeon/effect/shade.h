@@ -104,7 +104,7 @@ void create_colored_effect_with_event(ObjectNodeHeader *anchor, s32 color, unsig
 s32 draw_linked_effect_quads(struct RadialEffectSegmentBody *segment, struct ObjectPosition *position,
                              struct SpriteFrameState *sprite);
 
-void *create_effect_object_groups(s16 x, s16 y, s16 z);
+ObjectNodeHeader *create_effect_object_groups(s16 x, s16 y, s16 z);
 s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct ObjectPosition *unused_position,
                             struct SpriteFrameState *unused_sprite);
 void project_depth_sliced_quads(struct RadialEffectSegmentBody *geometry, ObjectPosition *position,

@@ -1,4 +1,5 @@
 /* Display the actions for an item. Record the chosen action for the player or open the next menu. */
+/* Display the actions for an item. Record the chosen action for the player or open the next menu. */
 #include "shared/dungeon_item_entries.h"
 #include "town.h"
 #include "town/menu/motion.h"
@@ -228,6 +229,7 @@ s32 request_familiar_slot_change(CachedPagedMenu *menu) {
     return PAGED_MENU_ACTION_DONE;
 }
 
+/* Mark the first item and resume the owner so the player can choose a second item. */
 /* Mark the first item and resume the owner so the player can choose a second item. */
 s32 request_marked_item_use(CachedPagedMenu *menu) {
     DungeonItemEntry *item;

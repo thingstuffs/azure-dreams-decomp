@@ -1,3 +1,4 @@
+/* Select a sprite frame and set its tick count. Direct source tables supply the ticks from their first entry. */
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/animation_views.h"

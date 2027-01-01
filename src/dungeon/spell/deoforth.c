@@ -36,8 +36,6 @@
 /* The spell Deoforth: a sprite flies to the target and gives it a random amount of HP. The other routines are the
  * copies and the sprites it leaves on its way. */
 
-#define BURST_PALETTE_COUNT 4
-
 #define SET_DEOFORTH_DURATION(ticks, delta, axis) { \
     (ticks) = (delta).vx; \
     for ((axis) = 1; (axis) < 3; (axis)++) { \
@@ -172,7 +170,7 @@ static s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, ObjectPosition *p
     g_game_work.draw_buffer->packetCursor = poly + 1;
     setlen(poly, GPU_POLY_GT4_LENGTH);
     poly->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
-    poly->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 640, 256);
+    poly->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, GLOW_PAGE_X, GLOW_PAGE_Y);
     poly->clut = quad->clut;
     poly->r0 = 0;
     poly->g0 = 0;
@@ -186,15 +184,15 @@ static s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, ObjectPosition *p
     poly->r3 = quad->intensity;
     poly->g3 = quad->intensity;
     poly->b3 = quad->intensity;
-    texture_v = (quad->timer % 4) << 3;
+    texture_v = (quad->timer % GLOW_FRAMES) << GLOW_V_SHIFT;
     poly->u0 = 0;
     poly->v0 = texture_v;
-    poly->u1 = 63;
+    poly->u1 = GLOW_LAST_TEXEL;
     poly->v1 = texture_v;
-    poly->u2 = 63;
-    poly->v2 = texture_v + 63;
+    poly->u2 = GLOW_LAST_TEXEL;
+    poly->v2 = texture_v + GLOW_LAST_TEXEL;
     poly->u3 = 0;
-    poly->v3 = texture_v + 63;
+    poly->v3 = texture_v + GLOW_LAST_TEXEL;
     ot_index = RotAverage4(
         &scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
         &scratch->screen[0].word, &scratch->screen[1].word,
@@ -217,28 +215,28 @@ static s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, ObjectPosition *p
         s32 reset_page_y;
         reset_depth = TEXTURE_4BIT;
         reset_blend = BLEND_RATE_ADD;
-        reset_page_y = 256;
+        reset_page_y = GLOW_PAGE_Y;
         texture_window.x = texture_window.y = 0;
-        texture_window.h = 255;
-        texture_window.w = 255;
+        texture_window.h = GLOW_FULL_WINDOW;
+        texture_window.w = GLOW_FULL_WINDOW;
         draw_mode = g_game_work.draw_buffer->packetCursor;
         g_game_work.draw_buffer->packetCursor = draw_mode + 1;
         SetDrawMode(draw_mode, 0, GPU_DITHER_OFF,
-                    GetTPage(reset_depth, reset_blend, 640, reset_page_y) & 0xFFFF,
+                    GetTPage(reset_depth, reset_blend, GLOW_PAGE_X, reset_page_y) & 0xFFFF,
                     &texture_window);
         tex_depth = TEXTURE_4BIT;
         blend_mode = BLEND_RATE_ADD;
-        page_x = 640;
+        page_x = GLOW_PAGE_X;
         addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode);
         addPrim(&scratch->ordering_table[scratch->ot_index], poly);
-        texture_window.y = 128;
+        texture_window.y = GLOW_WINDOW_Y;
         texture_window.x = 0;
-        texture_window.h = 64;
-        texture_window.w = 64;
+        texture_window.h = GLOW_TILE_SIZE;
+        texture_window.w = GLOW_TILE_SIZE;
         draw_mode_2 = g_game_work.draw_buffer->packetCursor;
         g_game_work.draw_buffer->packetCursor = draw_mode_2 + 1;
         SetDrawMode(draw_mode_2, 0, GPU_DITHER_OFF,
-                    GetTPage(tex_depth, blend_mode, page_x, 256) & 0xFFFF, &texture_window);
+                    GetTPage(tex_depth, blend_mode, page_x, GLOW_PAGE_Y) & 0xFFFF, &texture_window);
         addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode_2);
     }
     return 0;
@@ -309,7 +307,7 @@ static void *create_random_rotation_effect(ColorCyclingBurstEffect *source, Obje
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_OWN_CLUT;
 
-        variant = source->color_step % BURST_PALETTE_COUNT;
+        variant = source->color_step % RAMP_CLUT_PALETTE_COUNT;
 
         switch (variant) {
         case 0:
@@ -422,7 +420,6 @@ static void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, 
     s16 angle;
     s16 next_color_step;
     s16 phase;
-    s32 color_bias;
     s16 half_color;
     s16 channel_bit;
     s32 velocity_y;
@@ -430,7 +427,6 @@ static void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, 
     s32 opposite_angle;
     s32 position_x;
     s32 velocity_x;
-    s32 opposite_bias;
     s32 roll;
     u16 wait_phase;
 
@@ -442,13 +438,9 @@ static void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, 
     color_cycle = (color_cycle % 7) + 1;
     advance_sprite_animation_and_textures(sprite);
     color_bits = color_cycle;
-    color_bias = color_bits;
     sprite->angle_z += 0x300;
-    if (color_bits < 0) {
-        color_bias = color_bits + 3;
-    }
+    sprite->color.c.r = (color_bits / 4) * COLOR_NEUTRAL_LEVEL;
     half_color = color_bits / 2;
-    sprite->color.c.r = (color_bias >> 2) << 7;
     channel_bit = half_color % 2;
     sprite->color.c.g = channel_bit * COLOR_NEUTRAL_LEVEL;
     channel_bit = color_bits % 2;
@@ -485,11 +477,7 @@ static void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, 
         angle = roll % ANGLE_FULL_TURN;
         create_random_rotation_effect(effect, position, angle);
         opposite_angle = angle + ANGLE_HALF_TURN;
-        opposite_bias = opposite_angle;
-        if (opposite_angle < 0) {
-            opposite_bias = angle + 0x17FF;
-        }
-        create_random_rotation_effect(effect, position, opposite_angle - ((opposite_bias >> 12) << 12));
+        create_random_rotation_effect(effect, position, opposite_angle % ANGLE_FULL_TURN);
         if (effect->elapsed_ticks < 33) {
             return;
         }
@@ -532,7 +520,7 @@ static ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *own
         render_data->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_data, &random_variant_sprite_entries, 0);
         angle_random = rand();
-        render_data->angle_z = angle_random % 0x1000;
+        render_data->angle_z = angle_random % ANGLE_FULL_TURN;
         scale = 0x1400 / burst->duration;
         render_data->scale_x = render_data->scale_y = scale;
         register_node(object, draw_linked_sprites_clipped);
@@ -546,7 +534,7 @@ static ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *own
 static void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, ObjectPosition *position,
                                                  SpriteFrameState *sprite) {
     s16 size;
-    s32 color_step;
+    s16 color_step;
     s32 color_index;
     s32 quarter_bias;
     s32 half_color;
@@ -561,16 +549,15 @@ static void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effec
     color_step %= 7;
     color_step += 1;
     advance_sprite_animation_and_textures(sprite);
-    color_index = (s16)color_step;
+    color_index = color_step;
     sprite->angle_z += 0x300;
     quarter_bias = color_index;
     if (color_index < 0) {
         quarter_bias = color_index + 3;
     }
-    half_color = (s32)(color_index + ((u32)(color_step << 16) >> 31)) >> 1;
+    half_color = color_index / 2;
     sprite->color.c.r = (quarter_bias >> 2) << 7;
-    sprite->color.c.g =
-        (((s16)half_color - (((s32)((s16)half_color + ((u32)(half_color << 16) >> 31)) >> 1) * 2)) << 16) >> 9;
+    sprite->color.c.g = ((s16)half_color % 2) * COLOR_NEUTRAL_LEVEL;
     sprite->color.c.b = ((color_index - (half_color * 2)) << 16) >> 9;
     size = (0x1400 / effect->lifetime) * effect->elapsed_ticks;
     sprite->scale_x = sprite->scale_y = size;
@@ -612,7 +599,7 @@ static ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *ow
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, sprite_entries, entry_index);
 
-        sprite->angle_z = rand() % 4096;
+        sprite->angle_z = rand() % ANGLE_FULL_TURN;
 
         scale = 0x1400 / effect_state->lifetime;
         sprite->scale_x = sprite->scale_y = scale;
@@ -675,10 +662,8 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
         if (*action->spell.context & ACTION_SPELL_RELEASED) {
             ObjectPosition *target;
             if (owner->creature.target != NULL) {
-                s32 x_delta;
-
                 target = NODE_HEADER(owner->creature.target)->position;
-                offset.vx = x_delta = abs(target->x.w.i - motion->x.w.i);
+                offset.vx = abs(target->x.w.i - motion->x.w.i);
                 offset.vy = abs(target->y.w.i - motion->y.w.i);
                 offset.vz = abs(owner->creature.target->creature.ground_height - motion->z.w.i);
 
@@ -718,7 +703,7 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
                     step_entry = &dir_step_x[action->direction];
                     step_x = step_entry;
                     floor_height = sample_terrain_surface_height(
-                        tile_center(grid_x + *step_x), tile_center(grid_y + *(&dir_step_y[action->direction])),
+                        tile_center(grid_x + *step_x), tile_center(grid_y + dir_step_y[action->direction]),
                         owner->creature.ground_height - HEIGHT_STEP);
                     if (floor_height > TERRAIN_NO_FLOOR ||
                         (s16)(floor_height - owner->creature.ground_height) < -SPELL_ASTRAY_MAX_RISE) {

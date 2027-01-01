@@ -8,8 +8,8 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 
-/* Moves a falling particle along Z under gravity while darkening it, and marks it for removal when its animation
- * ends. */
+/* Move and tint the particle only while its Z speed is nonzero. Mark it for removal when the animation
+ * loops or ends. */
 void old_tako_update_tinted_particle(void *object, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 velocity;
     u8 brightness;

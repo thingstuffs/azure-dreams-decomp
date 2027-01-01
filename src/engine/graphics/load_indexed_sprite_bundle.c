@@ -1,3 +1,4 @@
+/* Load the dungeon or town sprite bundle and upload its palettes before relocating the frame data. */
 #include "common.h"
 #include "engine/cd.h"
 #include "engine/graphics.h"

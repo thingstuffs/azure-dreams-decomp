@@ -31,7 +31,7 @@ void unlink_active_node(ObjectNodeHeader *node) {
 
 /* Push a node onto the free list and clear its second word. */
 void push_node_onto_free_list(ObjectNodeHeader *node) {
-    void *old_head;
+    ObjectNodeHeader *old_head;
     old_head = free_node_list_head;
     free_node_list_head = node;
     node->pprev = NULL;

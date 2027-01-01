@@ -60,7 +60,7 @@ typedef struct AudioChannelControl {
     /* 0x4E */ u8 tone_value;
     u8 pad4F;
     /* 0x50 */ s16 portamento_time;
-    /* 0x52 */ u16 portamento_offset;
+    /* 0x52 */ s16 portamento_offset;
     /* 0x54 */ s16 portamento_step;
     /* 0x56 */ u16 portamento_span;
     /* 0x58 */ s32 portamento_rising;

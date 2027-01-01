@@ -11,7 +11,7 @@ void old_mole_retire_on_countdown(TextGlyphBody *label) {
     u16 countdown;
 
     countdown = --label->timer;
-    if ((countdown << 16) <= 0) {
+    if ((s16)countdown <= 0) {
         NODE_SET_REMOVE(label);
         scene_object_flags |= OBJECT_REMOVE_PENDING;
     }

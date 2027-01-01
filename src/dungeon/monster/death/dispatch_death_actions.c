@@ -1,3 +1,4 @@
+/* Death follows queued moves or checks its status and chooses an attack, a spell or a move. */
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "common.h"

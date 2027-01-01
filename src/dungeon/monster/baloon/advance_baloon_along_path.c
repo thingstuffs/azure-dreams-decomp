@@ -20,11 +20,12 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
                                ActorRecord *actor) {
     s32 tile_mask;
     s16 heading;
-    s32 x;
-    s32 y;
+    s32 result;
 
     if (((s8)actor->creature.movement_queue_state > 0) &&
         (actor->creature.movement_queue_state > actor->creature.action_param)) {
+        s32 start_x;
+        s32 start_y;
         s32 next_x;
         s32 next_y;
 
@@ -33,19 +34,19 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
             body->action_count = 0;
         }
 
-        x = sprite->tile_x;
-        y = sprite->tile_y;
+        start_x = sprite->tile_x;
+        start_y = sprite->tile_y;
         tile_mask = (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK
                                                                       : TILE_OTHER_SIDE_COUNT_MASK;
-        update_map_cell_flags_with_item_limit(x, y, tile_mask);
+        update_map_cell_flags_with_item_limit(start_x, start_y, tile_mask);
 
         heading = get_rounded_facing_and_rounding_flag(
-            x,
-            y,
+            start_x,
+            start_y,
             actor->creature.path_x[actor->creature.action_param],
             actor->creature.path_y[actor->creature.action_param],
             &body->action_state_flags);
-        x = check_movement_clearance_and_height(heading, sprite, actor, HEIGHT_STEP);
+        result = check_movement_clearance_and_height(heading, sprite, actor, HEIGHT_STEP);
 
         sprite->tile_x =
             actor->creature.path_x[actor->creature.action_param];
@@ -63,7 +64,7 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
         set_tile_flags_or_count_occupant(next_x, next_y, tile_mask);
 
         actor->creature.facing = heading;
-        if (x == MOVE_UP && !(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
+        if (result == MOVE_UP && !(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             begin_baloon_hop_to_tile(body, position, sprite, actor);
             body->action_callback.handler = NULL;
         } else {
@@ -78,9 +79,9 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
         }
 
         body->action_timer = 8;
-        x = actor->creature.movement_queue_state;
-        if (x > 0) {
-            body->action_timer = 8 / x;
+        result = actor->creature.movement_queue_state;
+        if (result > 0) {
+            body->action_timer = 8 / result;
         }
     }
 }

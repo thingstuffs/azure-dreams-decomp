@@ -31,7 +31,7 @@ enum TyrantGoWildPhase {
     TYRANT_GO_WILD_FINISH = 7, /* wait for their end, set status 0x1A for 8 to 15 turns, then give control back */
 };
 
-/* Tyrant hops twice on its tile, then goes wild: it takes any actor for a target, its own side too, and
+/* Tyrant hops twice before going wild, skipping any remaining hops if off screen at takeoff. It can attack either side, and
  * STATUS_GO_WILD starts for 8 to 15 turns. */
 void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     enum { ANIMATION_STOP_FLAGS = SPRITE_ANIM_DONE | SPRITE_OFFSCREEN };

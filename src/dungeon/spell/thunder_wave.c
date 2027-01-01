@@ -272,9 +272,8 @@ void update_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPos
                 ((attachment_offset.vy + view_reference_entity.y.w.i) - position->y.w.i) << 14;
             position->z.v +=
                 ((attachment_offset.vz + view_reference_entity.z.w.i) - position->z.w.i) << 14;
-            spawn_index = 0;
             position->z.v -= rsin((body->stage_ticks << 11) / 10) << 9;
-            do {
+            for (spawn_index = 0; spawn_index >= 0; spawn_index--) {
                 effect = alloc_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 trail = NODE_BODY(effect);
                 if (effect != NULL) {
@@ -294,8 +293,7 @@ void update_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPos
                     trail->points[4].vz = position->z.w.i;
                     trail->owner = body->owner;
                 }
-                spawn_index -= 1;
-            } while (spawn_index >= 0);
+            }
         }
         if (body->stage_ticks <= 0) {
             body->stage_ticks = 8;
@@ -471,7 +469,7 @@ void update_randomized_intermediate_points(SpriteTrailBody *self) {
     s32 point_index;
     ObjectNodeHeader *node;
     FadingProjectileSpellBody *owner;
-    void *draw_callback;
+    s32 (*draw_callback)(SpriteTrailBody *, ObjectPosition *, SpriteFrameState *);
 
     owner = self->owner;
     owner->flags |= SPELL_PART_ALIVE;

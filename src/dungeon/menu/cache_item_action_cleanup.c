@@ -1,4 +1,5 @@
 /* Restore or remove the selection menu when an item dialog closes, and handle cancellation of a standalone floor exit prompt. */
+/* Restore or remove the selection menu when an item dialog closes, and handle cancellation of a standalone floor exit prompt. */
 #include "dungeon/menu_cache_close.h"
 #include "dungeon/menu_cache_selection.h"
 #include "shared/audio_commands.h"

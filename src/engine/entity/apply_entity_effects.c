@@ -7,7 +7,7 @@
 #include "shared/monster_ids.h"
 #include "shared/spell_ids.h"
 
-/* These bounds cap boosted_stat before it becomes an ability level. */
+/* Cap the doubled spell level at 99 before storing the effective level. */
 enum BoostedAbilityLimit {
     BOOSTED_ABILITY_MAX = 0x63, /* Store this maximum effective level after the magic talent doubles the level */
     BOOSTED_ABILITY_LIMIT = 0x64, /* Clamp doubled ability levels at or above this threshold */

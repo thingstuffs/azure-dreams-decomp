@@ -9,7 +9,7 @@
 void remove_gym_text_when_gym_state_clears(TextGlyphBody *sprite_object) {
     GymState *controller = sprite_object->owner;
 
-    if (controller->state == 0) {
+    if (controller->state == GYM_BEGIN) {
         NODE_MARK_REMOVE(sprite_object);
     }
 }

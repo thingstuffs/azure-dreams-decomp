@@ -15,16 +15,14 @@ void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, O
     SignedPair16 center;
     u16 angle;
     u16 next_angle;
-    s32 angle_sign;
 
     center.x = rect.x + (rect.w >> 1);
     center.y = rect.y + (rect.h >> 1);
 
     angle = sprite->angle_z;
     next_angle = angle - 0x28;
-    angle_sign = next_angle << 16;
     angle = next_angle;
-    if (angle_sign <= 0) {
+    if ((s16)angle <= 0) {
         angle += ANGLE_FULL_TURN;
     }
     sprite->angle_z = angle;

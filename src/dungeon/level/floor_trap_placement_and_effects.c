@@ -1,4 +1,5 @@
 /* Place floor traps, run their effects and restart animated traps when the effect finishes. */
+/* Place floor traps, run their effects and restart animated traps when the effect finishes. */
 #include "shared/dungeon_item_entries.h"
 #include "engine/graphics/sprite_animation.h"
 #include "shared/item_ids.h"

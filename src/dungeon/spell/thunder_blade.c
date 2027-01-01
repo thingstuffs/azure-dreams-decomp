@@ -155,7 +155,7 @@ void update_thunder_blade_spell(TargetTintWork *body) {
     target_tint_part_updates = 0;
 }
 
-/* Waits at the caster; nine ticks after release traces an eight-step arc to the player, leaving trail effects,
+/* Holds for nine updates after release. On the tenth it traces eight steps to the anchor, leaves a trail,
  * flashes there and removes itself. */
 static void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition *coords) {
     SVECTOR delta;
@@ -373,7 +373,7 @@ static ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32
             render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         }
         jitter->fade_step = 8;
-        jitter->fade = 0x80;
+        jitter->fade = COLOR_NEUTRAL_LEVEL;
         jitter->anchor = anchor;
         jitter->segment_index = segment_index;
     }

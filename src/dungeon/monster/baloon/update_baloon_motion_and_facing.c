@@ -42,9 +42,7 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *positio
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         first_callback = actor->action_callback.handler;
         if (first_callback == update_baloon_turn) {
-            ActorRecord *callback_actor = actor;
-
-            first_callback(callback_actor, position, sprite, callback_actor);
+            first_callback(actor, position, sprite, actor);
             return;
         }
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;

@@ -6,7 +6,7 @@
 #include "slus.h"
 #include "town/minigame/effect.h"
 
-/* Moves the particle by its velocity, animates it and marks it for removal when the animation ends. */
+/* Move the particle by its velocity, advance its animation and mark it for removal on a loop or end marker. */
 void move_particle_until_animation_ends(void *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 delta_y;
     s32 delta_z;

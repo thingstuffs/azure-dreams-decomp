@@ -5,7 +5,7 @@
 /*
  * Searches the byte table for audio_sequence_track_tag's four bytes, returning the index after the match or
  * -1.
- * audio_sequence_stream_limit is the table length or bound.
+ * The scan includes audio_sequence_stream_limit as a possible starting offset.
  * The four bytes are fixed data compared against entries in the audio_sequence_data_base table.
  */
 s32 find_sequence_tag(s32 start_index) {

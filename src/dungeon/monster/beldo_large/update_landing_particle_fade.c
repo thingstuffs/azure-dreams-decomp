@@ -21,8 +21,6 @@ enum LandingSparkPhase {
 void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPosition *position,
                                   SpriteFrameState *sprite) {
     s32 height;
-    s32 counter_check;
-    s32 next_tick;
     s32 scale;
 
     switch (body->phase) {
@@ -41,11 +39,7 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPo
             body->ticks = 0;
             body->phase++;
         }
-        counter_check = body->ticks;
-        next_tick = counter_check + 1;
-        counter_check = (s16)counter_check < 60;
-        body->ticks = next_tick;
-        if (counter_check) {
+        if (body->ticks++ < 60) {
             return;
         }
 
@@ -71,7 +65,7 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPo
         return;
 
     case LANDING_SPARK_DELAY_BLEND:
-        if ((s16)body->ticks++ < 20) {
+        if (body->ticks++ < 20) {
             return;
         }
         sprite->tpage_abr = 0;
@@ -83,14 +77,10 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPo
 
     case LANDING_SPARK_FADE:
         sprite->color.c.r =
-            ((10 - (s16)body->ticks) * LANDING_SPARK_RED) / 10;
+            ((10 - body->ticks) * LANDING_SPARK_RED) / 10;
         sprite->color.c.g = sprite->color.c.b =
-            ((10 - (s16)body->ticks) * LANDING_SPARK_GREEN_BLUE) / 10;
-        counter_check = body->ticks;
-        next_tick = counter_check + 1;
-        counter_check = (s16)counter_check < 10;
-        body->ticks = next_tick;
-        if (counter_check) {
+            ((10 - body->ticks) * LANDING_SPARK_GREEN_BLUE) / 10;
+        if (body->ticks++ < 10) {
             return;
         }
 

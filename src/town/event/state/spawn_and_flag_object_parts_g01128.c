@@ -1,3 +1,4 @@
+/* Break a town object into flying parts and try to put the first queued item in its place. */
 #include "shared/entity.h"
 #include "sdk/libc.h"
 #include "shared/object_node.h"

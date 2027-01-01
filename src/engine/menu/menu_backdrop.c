@@ -1,3 +1,4 @@
+/* Build the backdrop glows and texture commands, link the display nodes and record the owner. */
 #include "engine/graphics/sprite_packet.h"
 #include "slus.h"
 #include "engine/menu.h"

@@ -11,7 +11,7 @@ void fade_color_to_gray(ItemMenuPart *part, s32 stop_at_gray) {
         return;
     }
 
-    if (((&part->position->color)->word << 8) != COLOR_NEUTRAL_SHIFTED) {
+    if ((part->position->color.word << 8) != COLOR_NEUTRAL_SHIFTED) {
         part->position->color.c.r -= 0x10;
         part->position->color.c.g -= 0x10;
         part->position->color.c.b -= 0x10;

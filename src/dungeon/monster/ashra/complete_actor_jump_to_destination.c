@@ -108,7 +108,6 @@ void complete_actor_jump_to_destination(ActorRecord *body, ObjectPosition *posit
             }
         }
 
-finish:
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = dispatch_monster_actions_without_special;
             on_actor_status_updated(actor);

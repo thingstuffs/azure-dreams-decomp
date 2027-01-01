@@ -7,11 +7,7 @@ s32 check_position_thresholds(void) {
     s16 position[4];
 
     copy_scene_payload_position(position);
-    if (position[0] < 0xF45) {
-        if (position[1] < 0x1127) {
-            return 1;
-        }
-    } else {
+    if (position[0] >= 3909 || position[1] < 4391) {
         return 1;
     }
     return 0;

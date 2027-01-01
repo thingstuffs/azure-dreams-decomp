@@ -1,7 +1,6 @@
+/* Burning Blade draws two ellipses, darkens any target, then signals the spirals to scatter and fade. */
 #include "shared/audio_commands.h"
 #include "dungeon/effect.h"
-/* Draws two ellipses for Burning Blade, tints the target and sends sprites spiraling out. Waits for the parts to
- * finish fading. */
 #include "dungeon/spell/burning_blade.h"
 #include "dungeon/effect/screen/menu.h"
 #include "shared/object_node.h"
@@ -300,7 +299,7 @@ void update_spiral_spawner(SpiralingEffectObjectBody *effect_state) {
     }
 }
 
-/* Creates a spawner of spiral sprites for the target, with the facing and spell variant, set to run for 64 updates. */
+/* Start the spiral spawner with a count of 64. It stops when the count drops below zero or the spell signals it to stop. */
 void create_spiral_spawner(ObjectNodeHeader *parent, s16 facing, s16 spell_variant, ActorRecord *target) {
     ObjectNodeHeader *object;
     SpiralingEffectObjectBody *body;

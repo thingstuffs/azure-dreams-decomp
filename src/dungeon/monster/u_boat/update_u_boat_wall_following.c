@@ -1,3 +1,4 @@
+/* U-Boat searches for a wall, follows it and shows the floor map before returning to its dive point. */
 #include "dungeon/level/floor_flags.h"
 #include "common.h"
 #include "shared/entity.h"
@@ -20,6 +21,7 @@ enum {
 };
 #define U_BOAT_HISTORY_COUNT 6
 
+/* Hide U-Boat and start its return trip as the map opens. The next update restores the dive position. */
 static __inline__ void reveal_u_boat_map(ActorRecord *body, SpriteFrameState *sprite, ActorRecord *actor) {
     actor->creature.facing &= ~(ANGLE_QUARTER_TURN - 1);
     body->action_phase++;
@@ -135,7 +137,7 @@ void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, S
         } else {
             if (body->tail.scratch.u_boat.ticks++ >= 300) {
                 body->tail.scratch.u_boat.phase = U_BOAT_WALL_FINISH;
-                body->tail.scratch.u_boat.step = U_BOAT_FOLLOW_PROBE;
+                body->tail.scratch.u_boat.step = U_BOAT_FINISH_START_DELAY;
                 goto finish;
             }
             if (body->tail.scratch.u_boat.effect != NULL) {
@@ -144,7 +146,7 @@ void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, S
                     spot->history[U_BOAT_HISTORY_ORIGIN].x == position->x.w.i &&
                     spot->history[U_BOAT_HISTORY_ORIGIN].y == position->y.w.i) {
                     body->tail.scratch.u_boat.phase = U_BOAT_WALL_FINISH;
-                    body->tail.scratch.u_boat.step = U_BOAT_FOLLOW_PROBE;
+                    body->tail.scratch.u_boat.step = U_BOAT_FINISH_START_DELAY;
                     goto finish;
                 }
                 if (body->tail.scratch.u_boat.effect != NULL) {
@@ -156,7 +158,7 @@ void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, S
                             if (history_x == spot->history[i].x &&
                                 spot->history[U_BOAT_HISTORY_LATEST].y == spot->history[i].y) {
                                 body->tail.scratch.u_boat.phase = U_BOAT_WALL_FINISH;
-                                body->tail.scratch.u_boat.step = U_BOAT_FOLLOW_PROBE;
+                                body->tail.scratch.u_boat.step = U_BOAT_FINISH_START_DELAY;
                                 goto finish;
                             }
                         }
@@ -270,7 +272,7 @@ state1_minus_angle:
 finish:
     if (body->tail.scratch.u_boat.phase == U_BOAT_WALL_FINISH) {
         switch (body->tail.scratch.u_boat.step) {
-        case U_BOAT_FOLLOW_PROBE:
+        case U_BOAT_FINISH_START_DELAY:
             body->action_timer = 10;
             body->tail.scratch.u_boat.step++;
             /* fallthrough */

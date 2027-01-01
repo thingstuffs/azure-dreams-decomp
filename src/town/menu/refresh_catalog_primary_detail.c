@@ -9,7 +9,7 @@
 #include "town/menu/catalog_scroll_data.h"
 #include "town/menu/catalog_grid_data.h"
 
-/* Redraw the main detail for the selected entry, reset scrolling, choose its page graphic (entry 49 has its own) and
+/* Redraw the main detail for the selected entry, reset scrolling, choose its page graphic (entry 50, at index 49, has its own) and
  * place one part by its detail value. */
 void refresh_catalog_primary_detail(CatalogDisplay *obj) {
     draw_catalog_primary_detail(obj);

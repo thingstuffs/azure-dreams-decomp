@@ -1,5 +1,5 @@
+/* LaSleep leaves falling points along the orb's path and scatters sprites around the target. */
 #include "engine/node/registration.h"
-/* Linked particle creation with jittered coordinates, color, and lifetime settings. */
 #include "shared/object_node.h"
 #include "dungeon/spell/lasleep/orb_trail_and_scatter.h"
 #include "shared/object_flags.h"

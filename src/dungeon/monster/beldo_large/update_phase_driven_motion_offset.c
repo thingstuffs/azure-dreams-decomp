@@ -41,7 +41,6 @@ void update_phase_driven_motion_offset(ActorRecord *actor, ObjectPosition *posit
             fast_count = actor->action_count++;
             signed_count = fast_count;
             phase = signed_count * 0x155;
-            fast_count++;
             actor->action_work.height += rsin(phase) << 5;
         } else {
             fast_wide_count = actor->action_count;

@@ -44,7 +44,7 @@ static __inline__ s32 from_end(s32 length, s32 position) {
 /* Points on each side of the grid that draw_rotated_grid_surface draws for each object in the linked list. */
 #define GRID_AXIS_VERTICES 16
 
-/* spell.phase of the spell. */
+/* TimedSpellBody.effect.phase for Aqua Wheel. */
 enum FragmentGridSpellPhase {
     FRAGMENT_GRID_SPELL_BEGIN = 0,
     FRAGMENT_GRID_SPELL_WAIT_RELEASE = 1, /* wait until the caster lets the spell go */
@@ -274,7 +274,7 @@ static void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *emitter
     ObjectNodeHeader *effect;
     FragmentSpawningEffectBody *fragment;
     SpriteFrameState *child;
-    void *callback;
+    void (*callback)(FragmentSpawningEffectBody *, ObjectPosition *, SpriteFrameState *);
     SpriteSourceEntry *frame_entry;
     emitter->frame++;
     emitter->spell->particle_flags |= SPELL_PART_ALIVE;
@@ -401,7 +401,7 @@ static void update_directional_grid_segments(DirectionalGridEffectBody *effect) 
     switch (effect->stage) {
     case GRID_SURFACE_INIT:
         effect->stage_ticks = 0;
-        effect->color = 0;
+        effect->color = GPU_RGB_BLACK;
         effect->stage++;
                         /* fallthrough */
     case GRID_SURFACE_BRIGHTEN: {

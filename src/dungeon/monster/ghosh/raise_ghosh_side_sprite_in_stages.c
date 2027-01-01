@@ -42,9 +42,9 @@ void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPositi
         entity->timer++;
         if (entity->timer >= 20) {
             GhoshSideSpriteBody *side_sprite = NODE_BODY(ghosh_side_sprite_node);
-            NODE_HEADER(side_sprite)->flags |= NODE_REMOVE;
+
+            NODE_MARK_REMOVE(side_sprite);
             ghosh_side_sprite_node = NULL;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
 
         return;

@@ -23,7 +23,7 @@ struct CardChooserBody;
 /* Declared without alignment: the copies of the two templates load them as unaligned words. */
 extern ShadedQuadCommand card_message_window_fill_template __attribute__((aligned(1)));
 extern u8 card_shaded_panel_packet_tags[];
-extern u8 card_boot_slot_details_chain_indices;
+extern u8 card_boot_slot_details_chain_indices[];
 extern s16 card_saved_flag_bit_indices[8];
 extern u8 card_saved_building_lookup_bytes[];
 extern u8 card_paired_choice_slot_order[][2];

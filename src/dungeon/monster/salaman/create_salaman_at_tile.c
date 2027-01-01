@@ -56,7 +56,7 @@ ActorRecord *spawn_salaman(u16 tile_x, u16 tile_y, s16 height) {
         sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(pos, sprite->tile_x, sprite->tile_y);
         spawned_actor->creature.ground_height =
-            sample_terrain_surface_height(pos->x.w.i, pos->y.w.i, pos->z.w.i - 32);
+            sample_terrain_surface_height(pos->x.w.i, pos->y.w.i, pos->z.w.i - HEIGHT_STEP);
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.word = COLOR_NEUTRAL_FT4;
         spawned_actor->action_data.frames = salam_tile_actor_frames;

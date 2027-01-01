@@ -15,7 +15,7 @@ void itm_mon_koyaw_set(s32 slot, DungeonItemEntry *entry, TownSlotSnapshot *snap
     s32 flags_offset;
 
     entry_base = (u8 *)0x80010000;
-    entry_base += slot * 4;
+    entry_base += slot * DUNGEON_ITEM_BYTES;
     entry_base[0x980] = entry->subtype;
     entry_base[0x981] = entry->kind;
     entry_base[0x982] = entry->amount;
@@ -23,7 +23,7 @@ void itm_mon_koyaw_set(s32 slot, DungeonItemEntry *entry, TownSlotSnapshot *snap
 
     if (entry->kind == ITEM_KIND_FAMILIAR) {
         GAME_STATE->town_monsters[slot] = *snapshot;
-        flags_offset = slot * 4;
+        flags_offset = slot * DUNGEON_ITEM_BYTES;
         game_base = (u8 *)0x80010000;
         town_entry_base = game_base + flags_offset;
         record_base = game_base + (slot * 0x54);

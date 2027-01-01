@@ -17,7 +17,7 @@
  * actor. Update its side's tile count, unlink it and mark it for removal. */
 void remove_defeated_manoeva_item_disguise(ActorRecord *unused_body, ObjectPosition *unused_position,
                                            SpriteFrameState *sprite, ActorRecord *actor) {
-    void *target_body;
+    ActorRecord *target_body;
     s32 update_mask;
     s32 target_flags;
     u8 tile_x;

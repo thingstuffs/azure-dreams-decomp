@@ -242,7 +242,7 @@ static void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition 
 
     mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = mode + 1;
-    SetDrawMode(mode, 0, GPU_DITHER_ON, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0) & 0xFFFF, NULL);
+    SetDrawMode(mode, 0, GPU_DITHER_ON, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0), NULL);
     addPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
 
     render_context = g_game_work.draw_buffer;
@@ -295,7 +295,7 @@ static void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition 
 
             mode = game_work->draw_buffer->packetCursor;
             game_work->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, GPU_DITHER_ON, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, NULL);
+            SetDrawMode(mode, 0, GPU_DITHER_ON, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
@@ -482,8 +482,8 @@ static void create_positioned_render_effect(ResolvedItemProjectile *projectile, 
    removal. */
 static void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, ObjectPosition *unused_position,
                                        SpriteFrameState *sprite) {
-    u16 ticks_left;
-    u16 next_ticks;
+    s16 ticks_left;
+    s16 next_ticks;
     s32 fade_level;
 
     ticks_left = effect_body->ticks_left;
@@ -503,7 +503,7 @@ static void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, Obje
     }
 
     next_ticks = effect_body->ticks_left - 1;
-    fade_level = ((next_ticks << 16) >> 9) / effect_body->tick_total;
+    fade_level = (next_ticks * COLOR_NEUTRAL_LEVEL) / effect_body->tick_total;
     effect_body->ticks_left = next_ticks;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = fade_level;
 

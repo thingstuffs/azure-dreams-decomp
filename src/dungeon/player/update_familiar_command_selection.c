@@ -1,3 +1,4 @@
+/* Select a familiar, set its facing and handle commands from the pad or menu. */
 #include "slus.h"
 #include "shared/game_state.h"
 #include "dungeon/effect/screen.h"
@@ -117,7 +118,8 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
 
             command_familiar = player->selected_familiar;
             if (command_familiar != NULL && (game_work->controller.pressed & PAD_SQUARE)) {
-                if ((reject_forbidden_familiar_recall(0) == 0) && !(actor->creature.state_flags & ACTOR_CARRYING)) {
+                if ((reject_forbidden_familiar_recall(COLLAR_SLOT_RED) == 0) &&
+                    !(actor->creature.state_flags & ACTOR_CARRYING)) {
                     s32 floor_flags;
 
                     actor->creature.action_param = player->selected_familiar !=

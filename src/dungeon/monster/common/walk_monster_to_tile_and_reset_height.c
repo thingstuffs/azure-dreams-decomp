@@ -10,7 +10,7 @@
 void walk_monster_to_tile_and_reset_height(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite,
                                            ActorRecord *actor_arg) {
     SpriteFrameState *sprite_alias = sprite;
-    void *actor = actor_arg;
+    ActorRecord *actor = actor_arg;
 
     if (update_actor_movement_to_tile(entity, motion, sprite_alias, actor_arg) != 0) {
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);

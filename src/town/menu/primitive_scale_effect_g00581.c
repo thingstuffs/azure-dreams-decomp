@@ -7,7 +7,7 @@
 
 /* Update scale from elapsed ticks and advance when the countdown expires. */
 void update_scale_effect_and_advance(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    sprite->scale_x = ((object->work_90 - object->timer) * 8) + 0x1000;
+    sprite->scale_x = ((object->work_90 - object->timer) * 8) + ONE;
     sprite->scale_y = ONE - ((object->work_90 - object->timer) * 2);
     object->timer--;
     if (object->timer < 0) {

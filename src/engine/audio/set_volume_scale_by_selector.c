@@ -1,3 +1,4 @@
+/* Set the volume scales for sound effects, sequences and CD streams. */
 #include "common.h"
 #include "shared/sound_volume.h"
 #include "engine/audio.h"

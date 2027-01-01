@@ -23,8 +23,8 @@ enum HikewneAttackPhase {
     HIKEWNE_ATTACK_FINISH = 4, /* end the animation, spend MP, give control back */
 };
 
-/* Runs Hikewne's attack: after a short pause and landing, resolves the strike (at once off screen), then spends 1 MP
- * and returns to its behavior. */
+/* Hikewne waits for the integer bob offset to reach zero before striking. Off screen the waits are skipped.
+ * The attack costs a base 1 MP. */
 void update_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 state;
     s16 timer;

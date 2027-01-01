@@ -108,8 +108,8 @@ masked_tile:
             flags_or_color_count |= PALETTES_NOT_KEPT;
 convert_flags:
             index_flags_or_relocations = flags_or_color_count << 16;
-
-            upload_vram_row_and_cache(palette_colors, clut_id, palette_count, index_flags_or_relocations >> 16);
+            flags_or_color_count = index_flags_or_relocations >> 16;
+            upload_vram_row_and_cache(palette_colors, clut_id, palette_count, flags_or_color_count);
             DrawSync(GPU_SYNC_WAIT);
             break;
 

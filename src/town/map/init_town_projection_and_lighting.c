@@ -15,6 +15,7 @@ void init_town_projection_and_lighting(void) {
     s32 ambient_red;
     s32 ambient_green;
     s32 ambient_blue;
+    DRAWENV *draw;
 
     render_data = &g_game_work;
     view_state = &render_data->view;
@@ -73,7 +74,8 @@ void init_town_projection_and_lighting(void) {
     upper_draw_context[0].draw.r0 = 0;
     upper_draw_context[0].draw.g0 = 0;
     upper_draw_context[0].draw.b0 = 0;
-    (&upper_draw_context[1].draw)->r0 = 0;
-    (&upper_draw_context[1].draw)->g0 = 0;
-    (&upper_draw_context[1].draw)->b0 = 0;
+    draw = &upper_draw_context[1].draw;
+    draw->r0 = 0;
+    draw->g0 = 0;
+    draw->b0 = 0;
 }

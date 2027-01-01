@@ -20,15 +20,13 @@
 #include "shared/spell_ids.h"
 #include "shared/audio_commands.h"
 
-#define ITEM_BYTE_FLAGS 3
-
 /* Applies the extra effects of an attack's spell and of the attacker's wand, such as blindness, paralysis, healing,
  * coins or a magic bind. */
 s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *caster) {
     s16 defeated;
     s32 hp_after_hit;
     u8 *message_start;
-    u8 *item_bytes;
+    DungeonItemEntry *drop;
     u8 *text_cursor;
     s16 weapon_spell_id;
     s32 drain_hp;
@@ -120,30 +118,30 @@ s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *cas
         if (!defeated) {
             return 0;
         }
-        item_bytes = &target->creature.carried_item.subtype;
-        if (item_bytes[1] != ITEM_KIND_NONE) {
+        drop = &target->creature.carried_item;
+        if (drop->kind != ITEM_KIND_NONE) {
             return 0;
         }
         if ((generate_random_value() & 3) != 0) {
             return 0;
         }
-        item_bytes[1] = ITEM_KIND_COIN;
+        drop->kind = ITEM_KIND_COIN;
         if ((GAME_STATE->dungeon_mode_state != DUNGEON_MODE_SECOND_TOWER) && (current_dungeon_floor < 0xC)) {
             low = 0x10;
             high = 0x18;
-            item_bytes[0] = ITEM_COPPER_COIN;
-            item_bytes[2] = random_dungeon_range_16(low, high);
-            item_bytes[ITEM_BYTE_FLAGS] = COIN_VALUE_UNITS;
+            drop->subtype = ITEM_COPPER_COIN;
+            drop->amount = random_dungeon_range_16(low, high);
+            drop->flags = COIN_VALUE_UNITS;
         } else if ((GAME_STATE->dungeon_mode_state != DUNGEON_MODE_SECOND_TOWER) && (current_dungeon_floor < 0x16)) {
             low = 0x50;
             high = 0x78;
-            item_bytes[0] = ITEM_SILVER_COIN;
-            item_bytes[2] = random_dungeon_range_16(low, high);
-            item_bytes[ITEM_BYTE_FLAGS] = COIN_VALUE_UNITS;
+            drop->subtype = ITEM_SILVER_COIN;
+            drop->amount = random_dungeon_range_16(low, high);
+            drop->flags = COIN_VALUE_UNITS;
         } else {
             target->creature.carried_item.subtype = ITEM_GOLD_COIN;
-            item_bytes[2] = random_dungeon_range_16(0x10, 0x18);
-            item_bytes[ITEM_BYTE_FLAGS] = COIN_VALUE_TENS;
+            drop->amount = random_dungeon_range_16(0x10, 0x18);
+            drop->flags = COIN_VALUE_TENS;
         }
         return 0;
     }

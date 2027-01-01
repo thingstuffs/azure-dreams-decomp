@@ -8,7 +8,7 @@
 
 /* Passes a nonzero table entry to display_message_after_actor_name in DUNGEON_MODE_FIRST_VISIT. */
 s32 reject_forbidden_familiar_recall(s32 entry_index) {
-    void *familiar;
+    ActorRecord *familiar;
 
     familiar = dungeon_player_actor->actor.tail.player.familiars[(s16)entry_index];
     if (familiar != NULL) {

@@ -1,5 +1,6 @@
 /* Build home spawn lists from the selection or script flags and place the spawns using offsets for the player's home
  * rank. */
+#include "script_symbols.h"
 #include "town/scene/player_home/spawn_lists_and_rank_offsets.h"
 #include "town/scene.h"
 #include "town/player/state.h"
@@ -21,12 +22,12 @@ TownSpawnEntry *build_home_spawn_list_by_flags(s32 selected_index) {
             entry = &output_base[entry_index];
             if (get_script_flag_mask(record->flag) != 0) {
                 if (record->always_mark != 0) {
-                    entry->bitmap_bit = 0x400;
+                    entry->bitmap_bit = F_sbs01_pad11;
                     if (entry_index == 1) {
                         first_marked = 1;
                     }
                 } else if (selected_index == entry_index) {
-                    entry->bitmap_bit = 0x400;
+                    entry->bitmap_bit = F_sbs01_pad11;
                 }
             }
         }
@@ -35,10 +36,10 @@ TownSpawnEntry *build_home_spawn_list_by_flags(s32 selected_index) {
     fill_records_from_selection_kinds(output_base, home_entry_list_kind_entries);
     copy_spawn_offsets_of_home_rank(output_base, home_entry_list_mode_spawn_offsets);
     if (first_marked != 0) {
-        output_base[HOME_SPAWN_FIRST_COMPANION].bitmap_bit = 0x400;
+        output_base[HOME_SPAWN_FIRST_COMPANION].bitmap_bit = F_sbs01_pad11;
         copy_spawn_offsets_of_home_rank(&output_base[HOME_SPAWN_FIRST_COMPANION], home_entry_one_marked_spawn_offsets);
     } else {
-        output_base[HOME_SPAWN_OTHER_COMPANION].bitmap_bit = 0x400;
+        output_base[HOME_SPAWN_OTHER_COMPANION].bitmap_bit = F_sbs01_pad11;
         copy_spawn_offsets_of_home_rank(&output_base[HOME_SPAWN_OTHER_COMPANION], home_alternate_mode_spawn_offsets);
     }
     copy_spawn_offsets_of_home_rank(&output_base[HOME_SPAWN_LARGE_BLOCK], home_large_block_mode_spawn_offsets);
@@ -52,17 +53,17 @@ TownSpawnEntry *build_home_spawn_list_for_selection(s32 entry_index) {
     TownSpawnEntry *entries = town_selected_entry_output;
 
     if (entry_index != 0) {
-        entries[entry_index].bitmap_bit = 0x400;
+        entries[entry_index].bitmap_bit = F_sbs01_pad11;
     }
 
     fill_records_from_selection_kinds(entries, home_entry_list_kind_entries);
     copy_spawn_offsets_of_home_rank(entries, home_entry_list_mode_spawn_offsets);
 
     if (entry_index == 1) {
-        entries[HOME_SPAWN_FIRST_COMPANION].bitmap_bit = 0x400;
+        entries[HOME_SPAWN_FIRST_COMPANION].bitmap_bit = F_sbs01_pad11;
         copy_spawn_offsets_of_home_rank(&entries[HOME_SPAWN_FIRST_COMPANION], home_entry_one_marked_spawn_offsets);
     } else {
-        entries[HOME_SPAWN_OTHER_COMPANION].bitmap_bit = 0x400;
+        entries[HOME_SPAWN_OTHER_COMPANION].bitmap_bit = F_sbs01_pad11;
         copy_spawn_offsets_of_home_rank(&entries[HOME_SPAWN_OTHER_COMPANION], home_alternate_mode_spawn_offsets);
     }
 

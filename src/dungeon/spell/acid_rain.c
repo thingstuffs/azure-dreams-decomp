@@ -223,7 +223,8 @@ void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition 
     }
 }
 
-/* Moves a particle toward the terrain, spawns a random impact sprite on contact, and retires it afterward. */
+/* Try to spawn an impact on landing. End the streak when the tail passes the landing height
+ * or when the head is below z = 0 over a gap. The next update removes the streak. */
 static void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect) {
     s32 ticks_left;
     s32 surface_height;
@@ -339,7 +340,7 @@ static s32 draw_gradient_line_chain(FallingParticleEffectBody *body, struct Obje
     do {
         line = game_work->draw_buffer->packetCursor;
         game_work->draw_buffer->packetCursor = line + 1;
-        init_line_colors(line, 0x202020, 0);
+        init_line_colors(line, 0x202020, GPU_RGB_BLACK);
         SetLineG2(line);
         SetSemiTrans(line, GPU_SEMITRANS_ON);
         endpoint.vx = body->pos_x.w.i;
@@ -358,21 +359,19 @@ static s32 draw_gradient_line_chain(FallingParticleEffectBody *body, struct Obje
             addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], draw_mode);
         }
         next_node = NODE_HEADER(body)->chain_next;
-        if (next_node != NULL) {
-            body = NODE_BODY(next_node);
-            continue;
+        if (next_node == NULL) {
+            break;
         }
-        break;
+        body = NODE_BODY(next_node);
     } while (1);
     return 0;
 }
 
-/* Animates a falling particle's impact in a new random color each update, keeps the spell marked alive and removes it
- * when done. */
+/* Give the impact a random color each update and keep the spell alive.
+ * Remove the impact when its animation ends or loops. */
 static void animate_random_color_impact(struct FallingParticleImpactBody *action, ObjectPosition *unused_position,
                                         SpriteFrameState *sprite) {
-    FallingParticleFieldSpellBody *owner = action->owner;
-    owner->particle_flags |= SPELL_PART_ALIVE;
+    action->owner->particle_flags |= SPELL_PART_ALIVE;
     advance_sprite_animation_and_textures(sprite);
     sprite->color.c.r = (rand() & 0x7F) + 0x20;
     sprite->color.c.g = (rand() & 0x7F) + 0x20;

@@ -2,7 +2,7 @@
 #include "engine/audio/slots.h"
 #include "engine/audio/bank_table.h"
 
-/* Copies an entry's 32-byte block to dst and returns 0, or returns -1 for an invalid slot. */
+/* Return -1 if the slot is free. For an occupied slot, copy 32 bytes from its source and return 0. */
 s16 copy_sound_slot_info(s16 idx, u8 *dst) {
     u8 *src;
     u32 i;

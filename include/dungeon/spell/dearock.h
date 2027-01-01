@@ -65,15 +65,17 @@ typedef struct AcceleratingSpinSpriteBody {
 } AcceleratingSpinSpriteBody;
 void spin_sprite_and_accelerate_upward(AcceleratingSpinSpriteBody *spin, ObjectPosition *position,
                                        SpriteFrameState *sprite);
-void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, ObjectPosition *origin, s16 tick_limit);
+ObjectNodeHeader *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, ObjectPosition *origin,
+                                                        s16 tick_limit);
 void accelerate_and_expire_animated_sprite(DearockChildBody *step_state, ObjectPosition *position,
                                            SpriteFrameState *sprite);
-void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, ObjectPosition *source_transform,
-                                          s16 update_limit);
+ObjectNodeHeader *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner,
+                                                      ObjectPosition *source_transform, s16 update_limit);
 void expire_counted_child_effect(DearockChildBody *counter_state);
 s32 draw_expanding_red_ring(DearockChildBody *effect, struct ObjectPosition *position,
                             struct SpriteFrameState *unused_sprite);
-void *create_timed_red_ring(LaunchedProjectileSpellBody *owner, ObjectPosition *origin, s16 frame_limit, s16 z_offset);
+ObjectNodeHeader *create_timed_red_ring(LaunchedProjectileSpellBody *owner, ObjectPosition *origin, s16 frame_limit,
+                                        s16 z_offset);
 void animate_sprite_and_emit_red_rings(DearockChildBody *body, ObjectPosition *position,
                                        SpriteFrameState *sprite);
 void step_sprite_height_and_animation(DearockChildBody *body, ObjectPosition *position,

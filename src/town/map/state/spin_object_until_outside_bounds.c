@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/direction.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "engine/node.h"
@@ -21,5 +22,5 @@ void spin_object_until_outside_bounds(TownObjectRecord *object, ObjectPosition *
     }
 
     object->work_66 += object->work_97;
-    object->work_66 %= 0x1000;
+    object->work_66 %= ANGLE_FULL_TURN;
 }

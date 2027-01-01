@@ -1,9 +1,9 @@
+/* LeBlind sends a star after the target. The star scatters sparks and tries to confuse the target before shrinking away. */
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/audio_commands.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
-/* Shaded particles, terrain collisions, chasing-star trails, and owner-following effects. */
 #include "dungeon/spell/leblind.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
@@ -81,10 +81,8 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
             color_or_tpage = packet->color.c.b * node->brightness;
             if (color_or_tpage < 0) {
                 color_or_tpage += 0xFF;
-                texture_depth = TEXTURE_4BIT;
-            } else {
-                texture_depth = TEXTURE_4BIT;
             }
+            texture_depth = TEXTURE_4BIT;
             blend_mode = BLEND_RATE_ADD;
             packet->color.c.b = color_or_tpage >> 8;
             setlen(packet, GPU_TILE_1_LENGTH);
@@ -255,8 +253,9 @@ void update_damped_ground_sliding_sprite(SlidingGroundSpriteBody *body, ObjectPo
     body->velocity_x += body->accel_x;
     x = position->x.w.i;
     y = position->y.w.i;
-    if (is_position_blocked_or_without_floor(
-            x, y, (collision_z = position->z.w.i, linked_point_effect_updated[0] = 1, collision_z)) != 0) {
+    collision_z = position->z.w.i;
+    linked_point_effect_updated[0] = 1;
+    if (is_position_blocked_or_without_floor(x, y, collision_z) != 0) {
         /* The acceleration is already part of the velocity here, so the subtraction would take back too much; harmless,
          * because no sprite with this callback gets an acceleration in x or y. */
         position->x.v -= body->velocity_x;

@@ -11,7 +11,7 @@
 void begin_glacier_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                ActorRecord *actor) {
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
-    body->action_phase = 0;
+    body->action_phase = ACTOR_HOP_TAKE_OFF;
     sprite->scale_x = ONE * 5 / 4;
     sprite->scale_y = ONE * 3 / 4;
     SELECT_VIEW_FRAMES(sprite, glacier_hop_start_frames, actor->creature.facing);

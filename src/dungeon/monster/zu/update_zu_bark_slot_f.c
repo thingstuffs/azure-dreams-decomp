@@ -1,5 +1,5 @@
 #include "dungeon/effect/motion.h"
-/* A second copy of other code. Only the symbols it refers to differ. */
+/* Slot F uses its own frames and scales and keeps the target pointer for the scale update. */
 #define zu_bark_scale_x_steps zu_slot_f_bark_scale_x_steps
 #define zu_bark_scale_y_steps zu_slot_f_bark_scale_y_steps
 #define zu_object_callback draw_linked_gradient_quads
@@ -41,10 +41,8 @@ void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *position, SpriteFr
             target = actor->creature.target;
             if (target != NULL) {
                 apply_bark_to_actor(target, ZU_BARK_PARALYSIS_CHANCE_LIMIT, ZU_BARK_PARALYSIS_DURATION);
-                body->action_phase = ZU_BARK_FINISH;
-            } else {
-                body->action_phase = ZU_BARK_FINISH;
             }
+            body->action_phase = ZU_BARK_FINISH;
             return;
         }
 

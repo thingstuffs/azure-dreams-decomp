@@ -48,7 +48,6 @@ s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *position,
     u8 command;
     s32 command_byte;
     s32 opcode;
-    EncounterScriptStep *jump_script;
     u8 repeat_limit;
     s32 action_phase;
     s32 final_transform_phase;
@@ -78,10 +77,8 @@ top:
         opcode = command_byte & BELDO_CMD_OPCODE_MASK;
         switch (opcode) {
         case BELDO_CMD_JUMP_RELATIVE:
-            jump_script = encounter_script_cursor;
             beldo_script_timer = 0;
-            jump_script += jump_script->ticks;
-            encounter_script_cursor = jump_script;
+            encounter_script_cursor += encounter_script_cursor->ticks;
             goto top;
 
         case BELDO_CMD_MOVE:

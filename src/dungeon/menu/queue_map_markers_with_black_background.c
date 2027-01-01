@@ -9,7 +9,7 @@
 #include "shared/gpu_packets.h"
 #include "town/player/overlay_height_data.h"
 
-/* Draws the nearby map markers over a black 64 by 64 square in VRAM, limited to that square, and restores the clip
+/* Draws the floor map dots over a black 64 by 64 square in VRAM, clips them to that square and restores the clip
  * area. */
 void queue_map_markers_with_black_background(MapViewportTransition *transition) {
     GpuRectBuffer draw_rect;

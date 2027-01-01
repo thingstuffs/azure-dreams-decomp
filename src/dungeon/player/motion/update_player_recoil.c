@@ -24,7 +24,6 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
     s16 frames_left;
     s32 pos_y;
     s32 pos_x;
-    u32 velocity_x;
     u8 *anim_table;
     u8 *frames;
 
@@ -54,8 +53,7 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
         motion->x.v = pos_x + (((((sprite->tile_x << TILE_SHIFT) + TILE_SIZE / 2) << 16) - pos_x) / frames_left);
         motion->y.v =
             pos_y + (((((sprite->tile_y << TILE_SHIFT) + TILE_SIZE / 2) << 16) - pos_y) / player->actor.action_timer);
-        velocity_x = motion->velocity_x.v;
-        motion->velocity_x.v = (s32)(velocity_x + (velocity_x >> 31)) >> 1;
+        motion->velocity_x.v /= 2;
         motion->velocity_y.v /= 2;
         player->actor.action_timer--;
         if (player->actor.action_timer == 0) {

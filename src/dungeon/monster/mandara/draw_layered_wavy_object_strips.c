@@ -2,6 +2,7 @@
 #include "shared/gpu_packets.h"
 #include "common.h"
 #include "shared/game_work.h"
+#include "shared/vector.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/monster/mandara.h"
 #include "shared/object_node.h"
@@ -11,7 +12,7 @@
 #include "sdk/libc.h"
 
 typedef struct {
-    s16 screen[2];
+    PackedScreenPoint screen;
     s32 outer;
 } LayeredStripProjectionWork;
 
@@ -31,10 +32,8 @@ enum MandaraStripLayout {
     MANDARA_STRIP_LAYERS = 4, /* Draw a separate wave pass for each layer */
 };
 
-/*
- * Projects linked objects into four layers of wavy textured strips and queues them at the average depth of their
- * corners. The sum is not cleared between objects, so each depth holds part of the one before.
- */
+/* Draw four layers of wavy strips. Start each object with the previous depth (zero for the first).
+ * Add each of the four projected depths minus eight, then shift the total right by two. */
 s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused_position,
                                     SpriteFrameState *sprite) {
     RECT bounds;
@@ -89,16 +88,16 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
         min_xy.parts.x = min_xy.parts.y = 30000;
         max_xy.parts.x = max_xy.parts.y = -30000;
         for (i = 3; i >= 0; i--) {
-            depth += RotTransPers(&vertices[i], (s32 *)scratch.screen, &scratch.outer, &scratch.outer) - 8;
-            if (max_xy.parts.x < scratch.screen[0]) {
-                max_xy.parts.x = scratch.screen[0];
-            } else if (scratch.screen[0] < min_xy.parts.x) {
-                min_xy.parts.x = scratch.screen[0];
+            depth += RotTransPers(&vertices[i], &scratch.screen.word, &scratch.outer, &scratch.outer) - 8;
+            if (max_xy.parts.x < scratch.screen.parts.x) {
+                max_xy.parts.x = scratch.screen.parts.x;
+            } else if (scratch.screen.parts.x < min_xy.parts.x) {
+                min_xy.parts.x = scratch.screen.parts.x;
             }
-            if (max_xy.parts.y < scratch.screen[1]) {
-                max_xy.parts.y = scratch.screen[1];
-            } else if (scratch.screen[1] < min_xy.parts.y) {
-                min_xy.parts.y = scratch.screen[1];
+            if (max_xy.parts.y < scratch.screen.parts.y) {
+                max_xy.parts.y = scratch.screen.parts.y;
+            } else if (scratch.screen.parts.y < min_xy.parts.y) {
+                min_xy.parts.y = scratch.screen.parts.y;
             }
         }
         bounds.x = min_xy.parts.x;

@@ -6,16 +6,11 @@
 /* Returns the slot (0 to 3) that holds the actor among the player's familiars, or -1 if none does. */
 s16 find_player_familiar_slot(ActorRecord *actor) {
     s32 slot;
-    s16 match_index;
 
-    slot = 0;
-    do {
-        if (dungeon_player_actor->actor.tail.player.familiars[slot] != actor) {
-            slot++;
-            continue;
+    for (slot = 0; slot < 4; slot++) {
+        if (dungeon_player_actor->actor.tail.player.familiars[slot] == actor) {
+            return slot;
         }
-        match_index = slot;
-        return match_index;
-    } while (slot < 4);
+    }
     return -1;
 }

@@ -10,7 +10,7 @@
 /* If the map that the player came from has an enabled entry, calls mia_storker_set with the entry's variant, at the
  * entry's offset from the scene anchor. */
 void spawn_mia_storker_for_slot(s32 previous_map_index) {
-    s16 position[2];
+    s16 position[3];
     u8 entry_index;
     u8 *entry;
     u8 variant;

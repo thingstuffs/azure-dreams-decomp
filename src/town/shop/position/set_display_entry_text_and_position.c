@@ -5,7 +5,7 @@
 
 /* Replace the entry's label with new text, move it to x, y and set its position type to 2. */
 void set_display_entry_text_and_position(ItemMenuPart *part, const char *text, s32 text_style, s16 x, s32 y) {
-    void *old_text;
+    SpritePartTexture *old_text;
 
     old_text = part->handler;
     if (old_text != NULL) {

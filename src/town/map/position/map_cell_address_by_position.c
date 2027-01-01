@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared/game_work.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Returns the address of the town map cell (a halfword) at the tile, with x and y wrapped by the map masks. */
 static s16 *map_cell_address_at_tile(s32 tile_x, s32 tile_y) {
@@ -21,7 +22,7 @@ s16 *town_map_mod_read_p(s16 world_x, s16 world_y) {
     s32 tile_x;
     s32 y;
 
-    tile_x = world_x / 64;
+    tile_x = world_x / TILE_SIZE;
     y = world_y;
-    return map_cell_address_at_tile(tile_x, (y / 64));
+    return map_cell_address_at_tile(tile_x, (y / TILE_SIZE));
 }

@@ -32,6 +32,7 @@
 #include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/monster/path_choice.h"
 
+/* Face the chosen familiar. Test whether the first familiar is adjacent even when facing the second. */
 static __inline__ s16 face_familiar_and_check_first(ActorRecord *body, SpriteFrameState *sprite, ActorRecord *actor,
                                                     SpriteFrameState *goal, SpriteFrameState *first) {
     actor->creature.facing = get_rounded_facing_and_rounding_flag(

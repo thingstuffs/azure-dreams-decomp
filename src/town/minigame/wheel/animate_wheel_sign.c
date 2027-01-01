@@ -47,7 +47,7 @@ void animate_wheel_sign(BettingSign *sign, ObjectPosition *motion) {
         position = motion->z.v;
         position += 0xFFF00000;
         motion->z.v = position;
-        if ((s32)0xFE000000 < position) {
+        if (position > WORLD_UNITS(-512)) {
             return;
         }
         NODE_MARK_REMOVE(sign);

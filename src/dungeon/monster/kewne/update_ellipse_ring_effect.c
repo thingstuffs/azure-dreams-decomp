@@ -38,7 +38,6 @@ void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *positi
     u8 alternate_page;
     u8 adjust_y;
     s16 steps_left;
-    s16 next_steps;
     s32 draw_y;
     s32 center_x;
     s32 packed_size;
@@ -127,9 +126,8 @@ void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *positi
         do {
             spawn_randomized_motion_sprite(NODE_HEADER(ring), FACING_DIRECTION(*ring->source_facing),
                                            0xFF);
-            next_steps = steps_left - 1;
-            steps_left = next_steps;
-        } while (next_steps > 0);
+            steps_left--;
+        } while (steps_left > 0);
     }
 }
 
@@ -176,8 +174,8 @@ void create_ellipse_ring_effect(ObjectNodeHeader *parent, s16 *source_facing, u8
     }
 }
 
-/* Moves the sprite against its stored direction while it is above the ground, slows it down, and removes it when it
- * stops. */
+/* Probe two units below the particle. If the result exceeds z, move opposite the stored direction and
+ * adjust z. Reduce horizontal speed every tick and remove the particle at zero or below. */
 void update_directional_effect_motion(ReverseDirectionParticleBody *particle, ObjectPosition *position) {
     s16 height;
     height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i + 2);

@@ -1,8 +1,8 @@
+/* LoDown leaves a trail of falling points, erases a copy of the target sprite and tries to lower its level. */
 #include "shared/sprite_part_command.h"
 #include "shared/object_node_flags.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "shared/audio_commands.h"
-/* Level reduction attempts, terrain-seeking particles, randomized drawing, and target effects. */
 #include "dungeon/effect/motion/lodown_sprite_source.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -60,11 +60,7 @@ void lower_actor_level_unless_reflected(ActorRecord *target, s32 threshold_arg, 
 
     roll = (s16)(random_dungeon_range_16(0, target->creature.luck) - 16);
     threshold = threshold_arg & 0xFF;
-    if (roll < threshold) {
-        if (lower_entity_level(target, 1) != 0) {
-            return;
-        }
-    } else if (threshold == 0xFF) {
+    if (roll < threshold || threshold == SPELL_VARIANT_MAGIC_BALL) {
         if (lower_entity_level(target, 1) != 0) {
             return;
         }
@@ -578,9 +574,9 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *position, SpriteFr
 
     case LODOWN_FLY: {
         u16 angle;
-        u32 particle_index;
+        s32 particle_index;
         s32 over_gap;
-        for (particle_index = 0; (s32)particle_index < 4; particle_index++) {
+        for (particle_index = 0; particle_index < 4; particle_index++) {
             s32 particle_shade;
             s32 random_bits = rand();
             particle_shade = (random_bits & 0xFF) | 0x80;

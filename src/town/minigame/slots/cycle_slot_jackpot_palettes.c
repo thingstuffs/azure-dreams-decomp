@@ -13,7 +13,7 @@ void cycle_slot_jackpot_palettes(MinigameImageAnimationObject *anim) {
     RECT rect;
     s16 phase;
 
-    rect.w = 16;
+    rect.w = JACKPOT_STRIP_WIDTH;
     rect.h = 1;
 
     switch (anim->state) {

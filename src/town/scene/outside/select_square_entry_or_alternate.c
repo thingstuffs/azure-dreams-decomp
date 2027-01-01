@@ -5,6 +5,7 @@
 #include "town/scene/motion.h"
 #include "shared/object_node.h"
 
+/* Update the entry's flags even when the following flag test selects the alternate reply. */
 u8 *select_square_entry_or_alternate(SceneObjectSet *set, s32 unused, s32 selection) {
     ScenePositionEntry *records = town_map_square_entry_response_entries;
     u8 *result;

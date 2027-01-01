@@ -13,20 +13,20 @@ void update_item_menu_page_indicators(ItemMenuObject *obj) {
 
         obj->parts[ITEM_PART_PREVIOUS_PAGE]->handler = menu_left_marker_commands;
         flags = obj->page_flags;
-        flags &= ~2;
+        flags &= ~SHOP_PAGE_IS_FIRST;
         obj->page_flags = flags;
     } else {
         obj->parts[ITEM_PART_PREVIOUS_PAGE]->handler = NULL;
-        obj->page_flags |= 2;
+        obj->page_flags |= SHOP_PAGE_IS_FIRST;
     }
     menu_state = obj->menu;
     if (menu_state->page < menu_state->last_page) {
-        clear_mask = -2;
+        clear_mask = ~SHOP_PAGE_IS_LAST;
         obj->page_flags &= clear_mask;
         obj->parts[ITEM_PART_NEXT_PAGE]->handler = menu_right_marker_commands;
         return;
     }
 
     obj->parts[ITEM_PART_NEXT_PAGE]->handler = NULL;
-    obj->page_flags |= 1;
+    obj->page_flags |= SHOP_PAGE_IS_LAST;
 }

@@ -29,6 +29,19 @@
 
 /* Keeps Kraken asleep, animating its separate part and handling hits, pushes, lifts and turns, until it wakes; then
  * it rises and resumes its actions. */
+static __inline__ void show_kraken_wake(SpriteFrameState *sprite, ActorRecord *actor, BlockSpriteBody *body_part) {
+    SELECT_VIEW_FRAMES(sprite, kraken_wake_direction_frames, actor->creature.facing);
+    actor->creature.state_flags |= ACTOR_HOVERING;
+    body_part->flags |= BLOCK_SPRITES_HIDDEN;
+}
+
+static __inline__ void start_kraken_wake_timer(ActorRecord *body) {
+    body->action_timer = 3;
+    body->action_state_flags &= 0xBFFF;
+    g_dungeon_status.activity_counts.parts.pending_action_count++;
+    body->action_phase++;
+}
+
 void update_sleeping_kraken(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     BlockSpriteBody *body_part;
     SpriteFrameState *part_anim;
@@ -121,26 +134,16 @@ void update_sleeping_kraken(ActorRecord *body, ObjectPosition *position, SpriteF
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 return;
             }
-            SELECT_VIEW_FRAMES(sprite, kraken_wake_direction_frames, actor->creature.facing);
-            actor->creature.state_flags |= ACTOR_HOVERING;
-            body_part->flags |= BLOCK_SPRITES_HIDDEN;
+            show_kraken_wake(sprite, actor, body_part);
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-                body->action_timer = 3;
-                body->action_state_flags &= 0xBFFF;
-                g_dungeon_status.activity_counts.parts.pending_action_count++;
-                body->action_phase++;
+                start_kraken_wake_timer(body);
                 return;
             }
             break;
         } else {
-            SELECT_VIEW_FRAMES(sprite, kraken_wake_direction_frames, actor->creature.facing);
-            actor->creature.state_flags |= ACTOR_HOVERING;
-            body_part->flags |= BLOCK_SPRITES_HIDDEN;
+            show_kraken_wake(sprite, actor, body_part);
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-                body->action_timer = 3;
-                body->action_state_flags &= 0xBFFF;
-                g_dungeon_status.activity_counts.parts.pending_action_count++;
-                body->action_phase++;
+                start_kraken_wake_timer(body);
                 return;
             }
             break;

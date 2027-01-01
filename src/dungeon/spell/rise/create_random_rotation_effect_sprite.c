@@ -15,7 +15,6 @@
  * update keeps the spell busy. */
 ObjectNodeHeader *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, ObjectPosition *position) {
     s32 random_value;
-    s32 random_rotation;
     SpriteFrameState *visual;
     ObjectNodeHeader *object;
     LinkedCounterSpriteBody *body;
@@ -32,11 +31,7 @@ ObjectNodeHeader *create_random_rotation_effect_sprite(struct OrbitBurstSpell *o
         visual->color.c.r = visual->color.c.g = visual->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(visual, orbit_burst_effect_sprite_entries, 0);
         visual->scale_x = visual->scale_y = ONE;
-        random_rotation = rand();
-        random_value = random_rotation;
-        if (random_value < 0) {
-            random_rotation = random_value + 0xFFF;
-        }
+        random_value = rand();
         visual->angle_z = (random_value % 4096);
         register_node(object, project_sprite_chain);
         object_pos = object->position;

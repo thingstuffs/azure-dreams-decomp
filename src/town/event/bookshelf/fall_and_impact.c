@@ -20,8 +20,8 @@ void update_effect_ramp_and_spawn_pair(TownObjectRecord *object, ObjectPosition 
     }
 }
 
-/* Gives the object its bounds, starts one effect on each side of it and lets the object swell for ten ticks. The caller passes
- * its own record twice. */
+/* Set the bounds and start an effect on each side. Vary the scale for nine ticks and reset X and Y on the tenth.
+ * The caller passes its own record twice. */
 void create_paired_offset_effects(TownObjectRecord *owner, TownObjectRecord *effect, IntVector3 *origin,
                                   SpriteFrameState *sprite) {
     ObjectPosition position;

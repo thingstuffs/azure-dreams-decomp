@@ -35,7 +35,7 @@
  * charged frames with an extra additive sprite. */
 void update_golem_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 heading_flags;
-    s32 room_index;
+    s8 room_index;
 
     if ((body->tail.scratch.golem.charge_state == GOLEM_PUNCH_UNCHARGED) &&
         (g_dungeon_status.flags & TURN_ACTORS_MOVE)) {
@@ -106,11 +106,10 @@ void update_golem_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
             apply_pending_actor_level_up(body, position, sprite, actor);
         }
         room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
-        sprite->room_index = room_index;
     } else {
         room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
-        sprite->room_index = room_index;
     }
+    sprite->room_index = room_index;
 
     if (actor->creature.pending_turn_updates > 0) {
         if (actor->creature.state_flags & ACTOR_PARALYZED) {
@@ -220,7 +219,7 @@ void update_golem_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         if (body->tail.scratch.golem.charge_state == GOLEM_PUNCH_UNCHARGED) {
             u32 status_flags = actor->creature.state_flags;
             if (!(status_flags & ACTOR_PLAYER_SIDE)) {
-                if (!((s8)room_index >= 0 && (dungeon_rooms[(s8)room_index].flags & ROOM_HOLY_BEAM)) &&
+                if (!(room_index >= 0 && (dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) &&
                     !(status_flags & (ACTOR_CONFUSED | ACTOR_PARALYZED | ACTOR_BLIND))) {
                     if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
                                                                   reference_tile_object.tile_x,

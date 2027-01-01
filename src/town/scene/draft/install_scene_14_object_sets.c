@@ -9,16 +9,16 @@
  * the function of scene 14 in the original, in the same section. */
 #ifdef __mips__
 const SmallScene7Data func_8094ECC4 __attribute__((section(".text.func_8094ECC4"))) = {
-    { { 0, 0x80 }, 0, { SCRIPT_OP_END_MESSAGE }, { 0, 0x80 }, { SCRIPT_OP_END_MESSAGE, 1, 0, 0, 0xF0, 3 }, { 0 }, { 0x16000, mia_scene_dev_asset_path } },
+    { { 0, TOWN_SPAWN_LIST_END }, 0, { SCRIPT_OP_END_MESSAGE }, { 0, TOWN_SPAWN_LIST_END }, { SCRIPT_OP_END_MESSAGE, 1, 0, 0, 0xF0, 3 }, { 0 }, { 0x16000, mia_scene_dev_asset_path } },
     { 0, 0x626F2064 },
     {
-        { 0, 0x40, 1, 1, 0, 0, 0, { .map_change = &mia_scene_exit_map_change_input }, { 0x50 }, 0x180, 0x260 },
-        { 0, 0x40, 1, 1, 0, 0, 0, { 0 }, { 0x66 }, 0x180, 0x120 },
-        { 0, 0x40, 1, 1, 0, 0, 0, { 0 }, { 0x67 }, 0x140, 0x140 },
-        { 0, 0x80 },
+        { 0, TOWN_SPAWN_GROUP_END, 1, 1, 0, 0, 0, { .map_change = &mia_scene_exit_map_change_input }, { 0x50 }, 0x180, 0x260 },
+        { 0, TOWN_SPAWN_GROUP_END, 1, 1, 0, 0, 0, { 0 }, { 0x66 }, 0x180, 0x120 },
+        { 0, TOWN_SPAWN_GROUP_END, 1, 1, 0, 0, 0, { 0 }, { 0x67 }, 0x140, 0x140 },
+        { 0, TOWN_SPAWN_LIST_END },
     },
     { 0 },
-    { { 0x4C070707, D_80016AF0, 1 }, { 0x4C070707, D_80016A90, 0x10F48 } },
+    { { TOWN_SCENE_CALL, D_80016AF0, SCRIPT_OP_END_MESSAGE }, { TOWN_SCENE_CALL, D_80016A90, SCRIPT_BYTES(SCRIPT_OP_JUMP_TO_VARIABLE, 15, SCRIPT_OP_END_MESSAGE, 0) } },
 };
 #endif
 

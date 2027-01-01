@@ -27,7 +27,7 @@ void store_familiar_items_to_town_monsters(void) {
                 slot_code = snapshot->town_monster_slot;
                 record_code = slot_code;
                 if (record_code >= 0) {
-                    itm_mon_koyaw_set(record_code & 0x3F, entry,
+                    itm_mon_koyaw_set(record_code & TOWN_MONSTER_RECORD_MASK, entry,
                                       &GAME_STATE->item_monsters[entry->flags & FAMILIAR_RECORD_MASK], 1);
                 }
             }

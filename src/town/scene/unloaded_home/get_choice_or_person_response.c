@@ -9,7 +9,7 @@
 /* Returns the speaker's response: the player's follows scene_choice_index, anyone else's comes from the lookup
  * table. */
 u8 *get_choice_or_person_response(SceneObjectSet *set, s32 unused, s32 person_id) {
-    void *result;
+    u8 *result;
 
     if (person_id != TOWN_PERSON_PLAYER) {
         result = update_entry_flags_and_get_response(scene_mode_lookup_response_entries,

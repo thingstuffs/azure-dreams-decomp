@@ -43,7 +43,6 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
     ActorRecord *target;
     SpriteFrameState *target_sprite;
     s16 particle_count;
-    void (*particle_update)(TimedEffectBody *, ObjectPosition *, SpriteFrameState *);
     enum { PARTICLE_DIM = 0x20, PARTICLE_BRIGHT = 0xE0 };
 
     combined_cast = SPELL_CAST_NORMAL;
@@ -171,9 +170,7 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
 
-        particle_count = 0;
-        particle_update = tick_effect_scale_ramp;
-        for (; particle_count < 1; particle_count++) {
+        for (particle_count = 0; particle_count < 1; particle_count++) {
             s32 x_roll;
             s32 x_base;
             s32 y_roll;
@@ -192,7 +189,7 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
 
             ramp = NODE_BODY(particle);
             ramp->ticks_left = 8;
-            particle->update_callback = particle_update;
+            particle->update_callback = tick_effect_scale_ramp;
             register_node(particle, project_sprite_chain);
             particle_sprite = particle->sprite;
             particle_sprite->tpage_abr = BLEND_ADD;

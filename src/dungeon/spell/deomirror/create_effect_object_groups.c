@@ -13,7 +13,7 @@
 #define GLOW_NODE_COUNT 0x30
 
 /* Creates three groups of sixteen objects at the supplied coordinates. */
-void *create_effect_object_groups(s16 x, s16 y, s16 z) {
+ObjectNodeHeader *create_effect_object_groups(s16 x, s16 y, s16 z) {
     s32 group_index;
     s32 object_index;
     s32 object_flags;

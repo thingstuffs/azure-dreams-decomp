@@ -7,7 +7,7 @@
 
 /* Return the first other wall or rock node on the tile within 32 height units, or null. */
 ObjectNodeHeader *find_wall_or_rock_on_tile(ActorRecord *body, u16 wanted_x, u16 wanted_y, s16 range_center) {
-    void *head = body;
+    ActorRecord *head = body;
 
     body = NODE_BODY(body->creature.next_actor_header);
     while (body != head) {

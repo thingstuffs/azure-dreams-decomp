@@ -25,6 +25,6 @@ void place_at_owner_sprite_offset(GraySpriteUserBody *sprite_user, ObjectPositio
      * RAM, so the load does not fault. */
     source_part = owner_sprite->source;
     z_product = source_part->offset_y * owner_sprite->scale_y;
-    position->z.v = base_pos->z.v + ((z_product / 4096) * owner_sprite_offset_z_scale);
+    position->z.v = base_pos->z.v + ((z_product / ONE) * owner_sprite_offset_z_scale);
     sprite->angle_z -= 0x20;
 }

@@ -20,7 +20,7 @@ void blit_tile_block_with_origin(s32 dst_x, s32 dst_y, u16 *src, u16 *dst) {
     dst_x -= origin_x;
     dst_y -= y_offset;
     row = 0;
-    while ((row << 16) < (height << 16)) {
+    while (row < (s16)height) {
         col = 0;
         while (col < width) {
             tile = *src;

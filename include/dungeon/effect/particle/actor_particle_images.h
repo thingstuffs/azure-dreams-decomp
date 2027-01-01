@@ -6,7 +6,7 @@
 #include "dungeon/spell/loblind.h"
 
 /* The particle spell keeps a private copy of the image and the tile one step ahead of the caster. */
-typedef struct Actor33 {
+typedef struct LoBlindSpell {
     SpellEffectHeader spell;
     u8 pad0C[0x6C];
     s16 target_z;
@@ -25,7 +25,7 @@ typedef struct Actor33 {
     SpritePartTexture sprite_part;
     s8 next_tile_x;
     s8 next_tile_y;
-} Actor33;
+} LoBlindSpell;
 
 extern SpritePartTexture actor_particle_images;
 

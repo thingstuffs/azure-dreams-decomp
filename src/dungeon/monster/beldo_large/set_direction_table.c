@@ -116,10 +116,6 @@ void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *position,
                                    actor->creature.facing);
             }
             break;
-        default:
-            body->action_timer = 0;
-            body->action_phase++;
-            return;
         }
         body->action_timer = 0;
         body->action_phase++;

@@ -1,3 +1,4 @@
+/* DeaWall trails falling points, circles the target with sprites, then tries to reduce the power of wind attacks against it. */
 #include "shared/dungeon_floor.h"
 #include "shared/entity.h"
 #include "shared/gpu_packets.h"
@@ -13,7 +14,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
-/* Status application, shaded particles, terrain-seeking motion, and rotating target effects. */
 #include "dungeon/spell/deawall.h"
 #include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "common.h"
@@ -38,9 +38,7 @@
 
 void (*const deawall_entry)(MovingColorWork *, ObjectPosition *, SpriteFrameState *) = update_deawall_spell;
 
-const EffectDirectionOffsets transition_direction_offsets = {{
-    {32, 0}, {32, 32}, {0, 32}, {-32, 32}, {-32, 0}, {-32, -32}, {0, -32}, {32, -32}
-}};
+const EffectDirectionOffsets transition_direction_offsets = { SPELL_HALF_TILE_STEPS };
 
 #include "dungeon/effect/screen.h"
 #include "sdk/libgpu.h"
@@ -260,10 +258,8 @@ void update_rotating_contracting_effect(RotatingFadeBody *anim, ObjectPosition *
                 radius_step = 3;
             } else if (radius >= 71) {
                 radius_step = 2;
-            } else if (radius >= 51) {
-                radius_step = 2;
             } else {
-                radius_step = 1;
+                radius_step = radius >= 51 ? 2 : 1;
             }
             anim->radius -= radius_step;
             sprite->scale_x -= 0x46;

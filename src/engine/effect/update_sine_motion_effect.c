@@ -1,3 +1,4 @@
+/* The first cue starts the delay before the sprite flies in. A second cue sends it off screen. */
 #include "shared/sprite_frame_state.h"
 #include "engine/effect/sine_motion_effect.h"
 #include "shared/object_flags.h"

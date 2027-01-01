@@ -1,3 +1,4 @@
+/* Griffon spawns, takes turns, moves, fights and changes form. */
 #include "shared/direction.h"
 #include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
@@ -9,7 +10,6 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
-/* Griffon actor spawning, movement, attacks, and sprite transition effects. */
 #include "dungeon/monster/griffon.h"
 #include "shared/actor_action_flags.h"
 #include "shared/monster_ids.h"
@@ -98,11 +98,6 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
     s16 previous_turn_updates;
     s32 view_direction;
     s16 direction_index;
-    s16 direction_copy;
-    void *call_entity;
-    void *call_motion;
-    SpriteFrameState *call_sprite;
-    void *call_self;
     ActorActionHandler callback;
     s16 ground_height;
     s16 base_height;
@@ -114,20 +109,15 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         callback = entity->action_callback.handler;
         if (callback == update_griffon_turn) {
-            call_self = entity;
-            callback(call_self, position, sprite, call_self);
+            callback(entity, position, sprite, entity);
             return;
         }
         entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
-    call_entity = entity;
-    call_motion = position;
-    call_sprite = sprite;
     previous_turn_updates = entity->creature.pending_turn_updates;
-    call_self = entity;
-    if (refresh_actor_facing_and_lifecycle(call_entity, call_motion, call_sprite, call_self) != 0) {
+    if (refresh_actor_facing_and_lifecycle(entity, position, sprite, entity) != 0) {
         return;
     }
 
@@ -145,12 +135,11 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         view_direction = VIEW_DIRECTION(entity->creature.facing);
         direction_index = view_direction;
-        direction_copy = view_direction;
-        if (entity->sprite_direction != direction_copy) {
+        if (entity->sprite_direction != direction_index) {
             frame_table = sprite->frameTable;
             if (frame_table != NULL) {
                 set_sprite_group_frame(sprite,
-                                       frame_table[direction_copy],
+                                       frame_table[direction_index],
                                        sprite->frame_index);
             }
             entity->sprite_direction = view_direction;
@@ -535,6 +524,8 @@ void advance_griffon_stored_path(ActorRecord *body, ObjectPosition *position, Sp
     }
 }
 
+/* During move selection, queue at most one step. After movement or with a closed path,
+ * try an attack or call update_actor_status_and_mp. */
 void choose_griffon_move(ActorRecord *body, ObjectPosition *position,
                          SpriteFrameState *sprite, ActorRecord *actor) {
     s16 limit_detour = 0;
@@ -1351,8 +1342,6 @@ void update_sleeping_griffon(ActorRecord *body, ObjectPosition *position, Sprite
         SELECT_VIEW_FRAMES(sprite, griffon_reset_direction_frames, actor->creature.facing);
         body->action_callback.handler = update_griffon_turn;
         return;
-
-        return;
     }
 }
 
@@ -1605,15 +1594,13 @@ void emit_tinted_sprites_and_expire(PositionedSpriteEffectBody *effect, ObjectPo
 void create_tinted_sprite_emitter(ActorRecord *unused_actor, ObjectPosition *source_pos,
                                   SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *effect_node;
-    void *node_storage;
     PositionedSpriteEffectBody *effect;
     SpriteFrameState *sprite;
     ObjectPosition *effect_pos;
 
     effect_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect_node != NULL) {
-        node_storage = effect_node;
-        effect = node_storage + NODE_HEADER_BYTES;
+        effect = NODE_BODY(effect_node);
         effect->ticks_remaining = 45;
         effect_node->update_callback = emit_tinted_sprites_and_expire;
         register_node(effect_node, project_sprite_chain);
@@ -1679,7 +1666,7 @@ void finish_griffon_effect_and_tint(MonsterTintTransition *task, ObjectPosition 
     }
 }
 
-/* Loads transition effects, fades the view tint, replaces the actor, and restores the new actor's facing. */
+/* Tint the view and play the overlay while Griffon changes form. The loader returns NULL even on success, so this path never restores the saved facing. */
 void update_griffon_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                 ActorRecord *actor) {
     s16 direction;

@@ -31,7 +31,7 @@ enum CasterCopyPhase {
     CASTER_COPY_BEGIN = 0,
     CASTER_COPY_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the burst */
     CASTER_COPY_DELAY = 2, /* ten ticks */
-    CASTER_COPY_WAIT_PARTS = 3, /* eight ticks, then until no part is left, then remove */
+    CASTER_COPY_WAIT_PARTS = 3, /* wait up to eight ticks while the player is visible, then check for live parts */
 };
 
 enum {

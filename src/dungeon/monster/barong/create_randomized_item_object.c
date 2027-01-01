@@ -10,8 +10,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/item_ids.h"
 
-/* Tosses a random replacement for the item that Barong carries along its facing, from 32 units above it; Barong no
- * longer carries an item. */
+/* Toss an item forward from 32 units above Barong and clear the carried slot.
+ * If no replacement qualifies, toss the original item. If allocation fails, keep it. */
 void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *unused_sprite,
                                    ActorRecord *actor) {
     ObjectNodeHeader *entity;

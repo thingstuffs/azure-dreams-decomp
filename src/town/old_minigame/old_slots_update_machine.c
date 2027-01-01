@@ -11,7 +11,7 @@
 #include "town/scene/value_total_data.h"
 #include "shared/pad_state.h"
 
-#define SLOTS_CREDIT 1000
+#define SLOTS_CREDIT OLD_SLOTS_UNIT
 #include "town/minigame/slot_machine_play.h"
 
 /* Turn the newly allocated node into a collectible coin. */
@@ -182,7 +182,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
             stop_next_slot_reel(machine);
         }
 
-        /* The last stop fixes the symbols even while reel angles settle. */
+        /* The last stop fixes the symbols while the strips finish scrolling into place. */
         if (machine->ticks_or_reel_index != SLOTS_REELS) {
             return;
         }

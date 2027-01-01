@@ -1,3 +1,4 @@
+/* Move the selection in the bag or storage list and refresh the affected entries and pages. */
 #include "town/shop/item_move_menu_selection_and_paging.h"
 #include "town/menu/storage/item_transfer_menu.h"
 #include "town/shop.h"

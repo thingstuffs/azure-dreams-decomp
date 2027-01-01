@@ -11,6 +11,7 @@
 
 #include "town/player/periodic_action_effect_g00533_api.h"
 
+/* Accelerate along the input direction and start the swimsuit action. The timer delays the first burst of effects. */
 void init_input_angle_random_timer_action(TownPlayerRecord *player, ObjectPosition *position,
                                           SpriteFrameState *sprite) {
     player->step_sound_timer = 6;

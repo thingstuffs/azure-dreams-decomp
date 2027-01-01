@@ -28,7 +28,6 @@ enum UboatDivePhase {
 /* Lowers U-Boat to the floor and dives until only the periscope shows, with a dark spot turning on the floor.
  * The actor stays submerged when its turn logic goes on. */
 void update_u_boat_submerge(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    void *allocation_head_address;
     ObjectNodeHeader **allocation_head;
     s16 target_offset;
     SpriteFrameState *effect_sprite;
@@ -56,8 +55,7 @@ void update_u_boat_submerge(ActorRecord *body, ObjectPosition *position, SpriteF
         body->action_timer++;
         if ((body->action_timer == 1) || (sprite->flags & SPRITE_OFFSCREEN)) {
             body->tail.scratch.u_boat.submerged = U_BOAT_SUBMERGED;
-            allocation_head_address = NODE_HEADER(body);
-            allocation_head = allocation_head_address;
+            allocation_head = &NODE_HEADER(body)->next;
             effect = alloc_list_node(NODE_WITH_SPRITE, allocation_head);
             if (effect != NULL) {
                 body->tail.scratch.u_boat.effect = effect;

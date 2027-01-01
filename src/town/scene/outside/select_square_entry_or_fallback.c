@@ -5,6 +5,7 @@
 #include "town/scene/motion.h"
 #include "shared/object_node.h"
 
+/* Update the selected entry's flags, then use the fallback reply if the repeat flag is set. */
 u8 *select_square_entry_or_fallback(SceneObjectSet *set, s32 unused, s32 selection) {
     ScenePositionEntry *records = town_map_square_fallback_response_entries;
     u8 *result;

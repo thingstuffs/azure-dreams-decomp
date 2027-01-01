@@ -10,8 +10,8 @@
 #include "dungeon/monster/stealth.h"
 #include "shared/actor_action_flags.h"
 
-/* Darkens Stealth until its animation ends, then takes its node off the draw list and spends 8 MP. It stays unseen
- * until the floor shows its monsters; no other actor becomes visible here. */
+/* Darken Stealth each tick. On a loop or end signal, or when off screen, unlink it from the draw list,
+ * mark its first tracked effect for removal if present and charge a base cost of 8 MP. */
 void update_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
                               ActorRecord *actor) {
     u8 intensity;

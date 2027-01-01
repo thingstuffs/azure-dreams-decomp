@@ -91,7 +91,6 @@ void update_blume_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
         break;
     }
 
-end_state:
     body->action_timer--;
     if (body->action_timer > 0) {
         return;

@@ -113,10 +113,10 @@ s32 card_boot_format_card_and_wait(s32 card_slot) {
     format(*card_device);
     do {
         status = card_boot_take_hardware_status();
-        if (status == 0) {
+        if (status == CARD_EVENT_NONE) {
             VSync(VSYNC_WAIT_NEXT);
         }
-    } while (status == 0);
+    } while (status == CARD_EVENT_NONE);
     if (status != CARD_EVENT_DONE) {
         if (status == CARD_EVENT_TIMEOUT) {
             status = CARD_STATUS_NO_CARD;

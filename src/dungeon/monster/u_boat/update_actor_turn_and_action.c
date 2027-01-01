@@ -31,7 +31,6 @@
 /* Handle U-Boat's turn and status changes. Surface before attacking, casting or resting at zero MP. The two special
  * commands scout or dive when surfaced and bring U-Boat up when submerged. */
 void update_u_boat_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    enum { U_BOAT_SURFACE_FOR_ABILITY = 1 };
     u16 facing_flags;
     s8 room_id;
     ActorRecord *player_actor;
@@ -218,7 +217,7 @@ void update_u_boat_turn(ActorRecord *body, ObjectPosition *position, SpriteFrame
                 begin_actor_spell_action(body, position, sprite, u_boat_spell_direction_frames, update_u_boat_turn);
                 return;
             }
-            begin_u_boat_surface(body, position, sprite, 1, U_BOAT_SURFACE_FOR_ABILITY);
+            begin_u_boat_surface(body, position, sprite, 1, U_BOAT_SURFACE_FOR_ORDER);
             return;
 
         case TURN_ACTION_MOVE:

@@ -26,7 +26,7 @@ struct TownObjectRecord;
 /* Scratchpad slots of draw_randomized_white_points: RotTransPers(position, screen, depth_cue, gte_flag)
  * returns the ordering-table index. */
 typedef struct WhitePointScratch {
-    /* 0x000 */ SpriteScratchScreenPoint screen;
+    /* 0x000 */ SpriteLinkedCorner screen;
     /* 0x004 */ u32 ot_index;
     /* 0x008 */ s32 depth_cue;
     /* 0x00C */ s32 gte_flag;
@@ -430,7 +430,8 @@ void town_rain_in(s16 base_y, s16 span_y);
 s32 town_sd_se_callagain(void);
 
 /* set_guy_sword_pickup_flag.c */
-void set_guy_sword_pickup_flag(u16 *body);
+void set_guy_sword_pickup_flag(TownObjectRecord *body, TownObjectRecord *unused_object,
+                               ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 
 /* tw_sd_se_ld_call.c */
 s32 tw_sd_se_ld_call(s32 effect_bank, s32 sound_command);
@@ -456,8 +457,10 @@ void toggle_prop_mesh_on_interaction(struct TownObjectRecord *prop, struct Objec
 /* update_view_gray_level.c */
 void update_view_gray_level(void);
 
+#define VENUE_LOT_COUNT 5
+
 typedef struct {
-    s32 lot_indices[5];
+    s32 lot_indices[VENUE_LOT_COUNT];
 } TownFiveWords;
 
 extern TownFiveWords building_pair_indices;

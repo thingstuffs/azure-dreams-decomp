@@ -6,12 +6,10 @@
 
 /* Interpolate the position toward an angle-based offset until the countdown expires. */
 void interpolate_position_by_angle_offset(TownPlayerRecord *player, ObjectPosition *position) {
-    s32 old_y;
-
     player->timer--;
     if (player->timer > 0) {
         position->x.v = ((rsin(player->facing) << 9) + (player->move_target_x << 16) + position->x.v) / 2;
-        position->y.v = ((rcos(player->facing) << 9) + (player->move_target_y << 16) + (old_y = position->y.v)) / 2;
+        position->y.v = ((rcos(player->facing) << 9) + (player->move_target_y << 16) + position->y.v) / 2;
         return;
     }
     clear_object_velocity(position);

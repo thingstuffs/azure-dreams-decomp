@@ -117,7 +117,9 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
         SetTransMatrix(&scratch_view->matrix_50);
         SetRotMatrix(&scratch_view->matrix_50);
 
-        for (;;) {
+        for (;; part++) {
+            s8 flags;
+
             if (!(part->flags & SPRITE_PART_CALLBACK)) {
                 u16 projected_y3;
                 u16 origin_dy;
@@ -232,12 +234,10 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
                 packet = &change->quad;
             }
 
-            if ((s8)part->flags >= 0) {
-
-                part++;
-                continue;
+            flags = part->flags;
+            if (flags < 0) {
+                break;
             }
-            break;
         }
         PopMatrix();
     }

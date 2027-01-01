@@ -1,4 +1,5 @@
 #include "dungeon/actor.h"
+#include "shared/action_log_codes.h"
 #include "shared/game_state.h"
 #include "shared/entity.h"
 #include "common.h"
@@ -28,9 +29,6 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     ActorRecord *actor = body;
     u16 previous_turn_updates;
     u16 view_direction;
-    void *call_entity;
-    void *call_motion;
-    SpriteFrameState *call_sprite;
     s32 previous_turns;
     s32 pending_turn_updates;
     ActorActionHandler callback;
@@ -38,7 +36,6 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     s16 floor_height;
     s32 target_height;
     s32 height;
-    s32 height_gap;
     s32 next_z;
     u16 log_flags;
     s32 height_delta;
@@ -54,8 +51,8 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
         actor->action_phase = 0;
     }
 
-    log_flags = *(&GAME_STATE->log.head.flags);
-    if (log_flags & 8) {
+    log_flags = GAME_STATE->log.head.flags;
+    if (log_flags & LOG_SCRIPTED_SCENE) {
         s32 slot_index;
         for (slot_index = 1; slot_index >= 0; slot_index--) {
             familiar = dungeon_player_actor->actor.tail.player.familiars[slot_index];
@@ -76,11 +73,8 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
         return;
     }
 
-    call_entity = body;
-    call_motion = position;
-    call_sprite = sprite;
     previous_turn_updates = actor->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(call_entity, call_motion, call_sprite, actor) != 0) {
+    if (refresh_actor_facing_and_lifecycle(body, position, sprite, actor) != 0) {
         return;
     }
 
@@ -90,9 +84,8 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     }
     beldo_callbacks[body->action_id](body, position, sprite, actor);
 
-    previous_turns = previous_turn_updates << 16;
+    previous_turns = (s16)previous_turn_updates;
     pending_turn_updates = actor->creature.pending_turn_updates;
-    previous_turns >>= 16;
     if (previous_turns != pending_turn_updates) {
         try_move_actor_to_valid_position(body, position, sprite, actor);
     }
@@ -126,9 +119,7 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
         height = position->z.w.i;
         current_z = (u16)position->z.w.i;
         if (target_height > height) {
-            height_gap = target_height - height;
-            height_gap = abs(height_gap);
-            if (height_gap >= 101) {
+            if (abs(target_height - height) >= 101) {
                 next_z = current_z + 8;
                 position->z.w.i = next_z;
             } else {

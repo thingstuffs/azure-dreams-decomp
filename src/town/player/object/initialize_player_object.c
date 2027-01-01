@@ -12,6 +12,6 @@ void init_player_object(TownPlayerRecord *player) {
     player->direction_frame_sets = town_player_direction_frame_sets;
     player->slot = TOWN_PERSON_PLAYER;
     slots = object_index_slots;
-    slots[1].node = NODE_HEADER(player);
-    slots[1].motion_id = 0;
+    slots[TOWN_PERSON_PLAYER].node = NODE_HEADER(player);
+    slots[TOWN_PERSON_PLAYER].motion_id = 0;
 }

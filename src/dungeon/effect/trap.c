@@ -1,4 +1,5 @@
 /* Floor traps and the effects they start on actors, the view and the ground. */
+/* Floor traps and the effects they start on actors, the view and the ground. */
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/level/monster_spawn.h"
 #include "dungeon/effect.h"
@@ -120,17 +121,17 @@ s32 spring_go_up_trap(ActorRecord *entity) {
         }
     }
     if (trap_ignores_luck == TRAP_TRIGGER_BY_STEP) {
-        random_value = (u16)generate_random_value();
+        random_value = generate_random_value() & 0xFFFF;
         if (entity->creature.luck != 0) {
             remainder = random_value % entity->creature.luck;
-            goto value_ready2;
+            goto use_remainder;
         }
     }
     roll = 0;
-    goto value_ready;
-value_ready2:
+    goto check_roll;
+use_remainder:
     roll = remainder;
-value_ready:
+check_roll:
 
     if (roll < 0x30) {
         sprite = NODE_HEADER(entity)->sprite;
@@ -1020,7 +1021,7 @@ s32 spring_prison_trap(ActorRecord *actor, s16 slot_index, s32 slot_bits) {
     ObjectNodeHeader *effect;
     SpriteFrameState *actor_sprite;
     ObjectPosition *position;
-    SpriteFrameState *sprite;
+    SpriteFrameState *side_sprite;
     PrisonTrapSideBody *body;
     s32 i;
     s16 roll;
@@ -1057,15 +1058,15 @@ s32 spring_prison_trap(ActorRecord *actor, s16 slot_index, s32 slot_bits) {
             position->y.w.i = tile_origin(actor_sprite->tile_y) + sub_tile_offset(dir_step_y[i * 2]);
             position->z.w.i = actor->creature.ground_height - 512;
 
-            sprite = effect->sprite;
-            sprite->scale_x = ONE;
-            sprite->scale_y = ONE * 2;
-            sprite->source = four_owner_sprite_source;
-            sprite->tpage_abr = BLEND_ADD;
-            sprite->angle_x = ANGLE_QUARTER_TURN;
-            sprite->color.word = COLOR_NEUTRAL;
-            sprite->angle_y = (i << ANGLE_QUADRANT_SHIFT) + ANGLE_QUARTER_TURN;
-            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            side_sprite = effect->sprite;
+            side_sprite->scale_x = ONE;
+            side_sprite->scale_y = ONE * 2;
+            side_sprite->source = four_owner_sprite_source;
+            side_sprite->tpage_abr = BLEND_ADD;
+            side_sprite->angle_x = ANGLE_QUARTER_TURN;
+            side_sprite->color.word = COLOR_NEUTRAL;
+            side_sprite->angle_y = (i << ANGLE_QUADRANT_SHIFT) + ANGLE_QUARTER_TURN;
+            side_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
             body = NODE_BODY(effect);
             body->threshold = actor->creature.ground_height;

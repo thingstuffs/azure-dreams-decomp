@@ -1,11 +1,10 @@
+/* Troll uses different frames for each weapon while asleep, out of MP or being carried. */
 #include "shared/item_ids.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/entity/effect_slots.h"
 #include "shared/entity.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
-/* Troll's sleep, MP recovery and motion while carried, with facing frames for the weapon it holds (sword, hammer or
- * bow gun). */
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/troll/troll_sleep_mp_recovery_and_carried_motion.h"
@@ -81,9 +80,10 @@ void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFr
                 SELECT_VIEW_FRAMES(sprite, troll_sword_wake_direction_frames, actor->creature.facing);
                 break;
             case ITEM_HAMMER:
-                sprite->frameTable = troll_sword_wake_direction_frames + 8;
-                select_sprite_entry(sprite,
-                                    troll_sword_wake_direction_frames[VIEW_DIRECTION(actor->creature.facing) + 8], 0);
+                sprite->frameTable = troll_sword_wake_direction_frames + DIRECTION_COUNT;
+                select_sprite_entry(
+                    sprite, troll_sword_wake_direction_frames[VIEW_DIRECTION(actor->creature.facing) + DIRECTION_COUNT],
+                    0);
                 break;
             case ITEM_BOW_GUN:
                 SELECT_VIEW_FRAMES(sprite, troll_bow_gun_wake_direction_frames, actor->creature.facing);
@@ -288,9 +288,7 @@ void wait_troll_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
             }
         }
 
-increment_counter:
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-increment_state:
         body->action_phase++;
         return;
 

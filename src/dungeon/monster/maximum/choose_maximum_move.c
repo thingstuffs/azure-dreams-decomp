@@ -1,3 +1,4 @@
+/* Maximum chooses a step toward the player, its place in formation or an egg in the room. */
 #include "dungeon/monster/path_choice.h"
 #include "dungeon/monster/maximum.h"
 #include "dungeon/actor/effect.h"

@@ -10,7 +10,7 @@
 /* Starts the copy if the destination slot is empty and at least three blocks remain; else shows the no space or
  * overwrite protected notice. */
 void card_boot_check_copy_destination(CardSlotMenuState *menu) {
-    void *header_context;
+    ObjectNodeHeader *header_context;
     s32 table_index;
     s32 free_blocks;
 

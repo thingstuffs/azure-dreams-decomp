@@ -178,8 +178,6 @@ static ObjectNodeHeader *create_black_animated_sprite(struct OrbitRingSpell *own
 static void cycle_sprite_height_and_position(RadialRingSpriteBody *ring, ObjectPosition *position,
                                              SpriteFrameState *sprite) {
     s16 angle;
-    s32 random_value;
-    s32 roll_copy;
     s16 height_offset;
     OrbitRingSpell *spell;
 
@@ -188,9 +186,7 @@ static void cycle_sprite_height_and_position(RadialRingSpriteBody *ring, ObjectP
     height_offset = ring->height + ring->height_step;
     ring->height = height_offset;
     if (height_offset < -128) {
-        random_value = rand();
-        roll_copy = random_value;
-        angle = (random_value % ANGLE_FULL_TURN);
+        angle = rand() % ANGLE_FULL_TURN;
         position->x.w.i = ring->center_x + ((rsin(angle) * 2) >> 8);
         position->y.w.i = ring->center_y + ((rcos(angle) * 2) >> 8);
         ring->height += 128;
@@ -210,9 +206,6 @@ static ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owne
     RadialRingSpriteBody *effect_data;
     s16 angle;
     u16 height;
-    s32 shifted_frame;
-    s32 random_value;
-    s32 roll_copy;
 
     SpriteFrameState *sprite;
     ObjectPosition *position;
@@ -233,14 +226,11 @@ static ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owne
         sprite->clut = CLUT_ID(ORBIT_RING_CLUT_X, EFFECT_PALETTE_ROW_Y);
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_OWN_CLUT;
-        shifted_frame = frame_index << 16;
-        select_record_entry_and_value(sprite, &fading_sprite_entries, (shifted_frame >> 16) % 5);
+        select_record_entry_and_value(sprite, &fading_sprite_entries, frame_index % 5);
         sprite->scale_x = sprite->scale_y = ONE;
         register_node(effect, project_sprite_chain);
         position = effect->position;
-        random_value = rand();
-        roll_copy = random_value;
-        angle = (random_value % ANGLE_FULL_TURN);
+        angle = rand() % ANGLE_FULL_TURN;
         position->x.w.i = effect_data->center_x + ((rsin(angle) * 2) >> 8);
         position->y.w.i = effect_data->center_y + ((rcos(angle) * 2) >> 8);
         height = effect_data->base_z;
@@ -256,12 +246,10 @@ static ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owne
 static void randomize_counted_sprite_angle(OrbitRingSpell **object_ref, ObjectPosition *unused_position,
                                            SpriteFrameState *sprite) {
     s32 random_value;
-    s32 random_quotient;
 
     (*object_ref)->child_updates++;
     random_value = rand();
-    random_quotient = random_value / ANGLE_FULL_TURN;
-    sprite->angle_z = random_value - (random_quotient << 12);
+    sprite->angle_z = random_value % ANGLE_FULL_TURN;
 }
 
 /* Creates an initially black, zero-scale sprite at the supplied coordinates with a random rotation. */
@@ -308,6 +296,7 @@ static __inline__ void advance_ring_trail(OrbitRingSpell *spell, ObjectPosition 
     }
 }
 
+/* Send a trail to the target and heal it as the ring closes unless a mirror reflects the spell. With no target the trail flies ahead and disappears. */
 void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectPosition destination;

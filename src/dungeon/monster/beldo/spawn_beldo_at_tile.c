@@ -19,16 +19,12 @@
  * effect. */
 ActorRecord *spawn_beldo(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ActorRecord *actor = NULL;
-    s16 saved_tile_x;
-    s16 saved_height;
     u16 saved_scale_x;
     u16 saved_scale_y;
     SpriteFrameState *sprite;
     ObjectPosition *position;
     ObjectNodeHeader *entity;
 
-    saved_tile_x = tile_x;
-    saved_height = spawn_height;
     entity = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (entity != NULL) {
         actor = NODE_BODY(entity);
@@ -37,9 +33,9 @@ ActorRecord *spawn_beldo(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         actor->creature.species = MONSTER_BELDO;
         register_node(entity, project_sprite_chain);
         position = entity->position;
-        position->z.w.i = saved_height;
+        position->z.w.i = spawn_height;
         sprite = entity->sprite;
-        sprite->tile_x = saved_tile_x;
+        sprite->tile_x = tile_x;
         sprite->tile_y = tile_y;
         sprite->frameTable = beldo_direction_frames;
         actor->action_count = 0;

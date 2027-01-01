@@ -47,10 +47,8 @@ s32 poll_selected_card_slot(void) {
             completion_flag = dev_card_channel_completion_flags;
             if (selected_channel != DEV_CARD_PORT_ONE) {
                 completion_flag++;
-                status = CARD_STATUS_CHANGED;
-            } else {
-                status = CARD_STATUS_CHANGED;
             }
+            status = CARD_STATUS_CHANGED;
             *completion_flag = DEV_CARD_LOAD_DONE;
             card_ui_operation_state = CARD_OPERATION_NONE;
             break;

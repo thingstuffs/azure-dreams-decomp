@@ -15,18 +15,18 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
     s32 remaining = self->attempts_minus_one;
 
     if (remaining >= 0) {
-        void *callback = update_effect_motion_and_fade;
+        void (*callback)(ShortLivedParticleBody *, ObjectPosition *, SpriteFrameState *) =
+            update_effect_motion_and_fade;
         SpriteSourceEntry *resource;
 
         do {
-            ObjectNodeHeader *object;
-            void *node_or_body = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            ObjectNodeHeader *object =
+                alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
 
-            if (node_or_body != NULL) {
+            if (object != NULL) {
                 SpriteFrameState *sprite;
-                ShortLivedParticleBody *particle;
+                ShortLivedParticleBody *particle = NODE_BODY(object);
 
-                object = node_or_body;
                 object->update_callback = callback;
                 register_node(object, project_sprite_chain);
                 sprite = object->sprite;
@@ -38,7 +38,6 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
                     ((rand() % 255) - 0x80) * 0x40000;
 
                 sprite->scale_x = sprite->scale_y = ONE;
-                node_or_body = NODE_BODY(object);
                 if (origin->velocity_x.v < 0) {
                     sprite->flags |= SPRITE_FLIP_X;
                 }
@@ -48,7 +47,6 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = COLOR_NEUTRAL;
-                particle = node_or_body;
                 particle->remaining_ticks = 10;
             }
             remaining--;

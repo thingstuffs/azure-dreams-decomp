@@ -157,7 +157,7 @@ extern u8 dungeon_wake_nearby_monsters_no_effect_message;
 extern u8 player_wake_monsters_start_direction_frames[8];
 extern u8 player_idle_end_direction_frames[8];
 extern u8 player_push_move_direction_frames[];
-extern u8 player_sleep_direction_frames;
+extern u8 player_sleep_direction_frames[];
 extern u8 player_eating_direction_frames[];
 extern u16 player_last_tile_x;
 extern u16 player_last_tile_y;

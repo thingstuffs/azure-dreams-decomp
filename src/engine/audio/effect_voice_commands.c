@@ -1,3 +1,4 @@
+/* Start and stop sound effects by bank, program and note. */
 #include "common.h"
 #include "engine/audio.h"
 #include "slus.h"

@@ -1,4 +1,5 @@
 /* Open the dungeon status panel, switch the actor it shows and release the text for the old display. */
+/* Open the dungeon status panel, switch the actor it shows and release the text for the old display. */
 #include "town/shop/state.h"
 #include "town/shop/monster_status_idle.h"
 #include "town/shop/monster_status_initialization_g00634.h"
@@ -119,6 +120,7 @@ void release_status_entries(ItemMenuPart **entries) {
     }
 }
 
+/* Start the opening animation. Queue a portrait read if the slot lacks a matching species and palette. */
 /* Start the opening animation. Queue a portrait read if the slot lacks a matching species and palette. */
 void init_status_state(ShopFirstCallbackObject *status, ActorRecord *actor, s32 slot_index) {
     status->slot_index = slot_index;

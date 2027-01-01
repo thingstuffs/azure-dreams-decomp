@@ -155,8 +155,7 @@ void update_blume_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
 
     /* fallthrough */
     case ACTOR_HELD_SPELL_RELEASE:
-        effect_count = 0;
-        for (; effect_count < 1; effect_count++) {
+        for (effect_count = 0; effect_count < 1; effect_count++) {
             ObjectNodeHeader *effect_node;
 
             effect_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);

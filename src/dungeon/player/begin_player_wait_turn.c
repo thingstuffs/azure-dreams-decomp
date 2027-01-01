@@ -19,7 +19,7 @@
 void begin_player_wait_turn(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
                             ActorRecord *actor) {
     u8 *direction_table;
-    void *entity_arg;
+    ActorRecord *entity_arg;
     GameWork *game_work;
 
     body->action_id = PLAYER_STATE_WAIT_TURN;

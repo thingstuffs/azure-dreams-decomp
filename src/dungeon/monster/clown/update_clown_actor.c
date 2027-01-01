@@ -1,3 +1,4 @@
+/* Spawn Clown, run its turns and animate its replacement. */
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
@@ -7,7 +8,6 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
-/* Clown actor spawning, action updates, movement, and transition effects. */
 #include "dungeon/actor/motion.h"
 #include "dungeon/monster/clown.h"
 #include "shared/actor_action_flags.h"
@@ -415,8 +415,8 @@ void advance_clown_path_step(ActorRecord *body, ObjectPosition *unused_position,
     if (sprite->tile_x == actor->creature.path_x[actor->creature.action_param] &&
         sprite->tile_y == actor->creature.path_y[actor->creature.action_param]) {
         ground_height = actor->creature.ground_height;
-        body->height_offset.w.i += 32;
-        actor->creature.ground_height = ground_height - 32;
+        body->height_offset.w.i += HEIGHT_STEP;
+        actor->creature.ground_height = ground_height - HEIGHT_STEP;
         actor->creature.action_param++;
     } else {
         actor_flags = actor->creature.state_flags;
@@ -633,7 +633,7 @@ void begin_clown_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_callback.handler = NULL;
-            body->action_phase = 0;
+            body->action_phase = ACTOR_ATTACK_STEP_ON;
             SELECT_VIEW_FRAMES(sprite, clown_attack_wind_up_direction_frames, actor->creature.facing);
             actor->creature.pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;

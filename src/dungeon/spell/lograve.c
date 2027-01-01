@@ -1,10 +1,10 @@
+/* LoGrave sends spinning sprites ahead, lifts and drops the target, then creates two bursts of yellow sprites. */
 #include "dungeon/level/tile_flags.h"
 #include "engine/graphics/sprite_list.h"
 #include "engine/node/registration.h"
 #include "slus.h"
 #include "shared/entity.h"
 #include "shared/audio_commands.h"
-/* Actor-targeted effect movement, rotating particles, and target lift and spin animation. */
 #include "shared/object_node.h"
 #include "dungeon/spell/lograve.h"
 #include "shared/object_flags.h"

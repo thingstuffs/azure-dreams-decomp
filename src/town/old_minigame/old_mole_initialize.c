@@ -24,7 +24,7 @@ s32 old_mole_initialize(void) {
     old_minigame_load_default_object_palette(7);
     old_minigame_set_packed_2bit_flag(0x3E, CATALOG_MARK_AVAILABLE);
 
-    object = old_minigame_allocate_list_node(0x136, &old_minigame_node_list);
+    object = old_minigame_allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &old_minigame_node_list);
     i = MOLE_COLUMN_REMAINING;
     if (object != NULL) {
         anchor = NODE_BODY(object);

@@ -23,7 +23,7 @@ struct CardChooserPresence *card_boot_debounce_card_presence(void) {
             if (*repeat_count >= 4) {
                 card_presence_flags.present[channel] = CARD_PORT_PRESENT;
                 *repeat_count = 0;
-                card_last_presence_event[channel] = 0;
+                card_last_presence_event[channel] = CARD_EVENT_NONE;
             }
         } else {
             s32 *repeat_count;
@@ -33,7 +33,7 @@ struct CardChooserPresence *card_boot_debounce_card_presence(void) {
             if (*repeat_count >= 4) {
                 card_presence_flags.present[channel] = CARD_PORT_ABSENT;
                 *repeat_count = 0;
-                card_last_presence_event[channel] = 0;
+                card_last_presence_event[channel] = CARD_EVENT_NONE;
             }
         }
         card_boot_toggle_channel();

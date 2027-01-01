@@ -9,7 +9,7 @@
 #include "town/menu.h"
 #include "town/system.h"
 
-/* Set up the object's sprite at Z 0, draw it and start init_randomized_scale_timer for it. */
+/* Register the sprite for drawing, zero the integer part of Z and start the scale timer. */
 void init_timed_scale_object(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
     TownAnimationSource source;
 

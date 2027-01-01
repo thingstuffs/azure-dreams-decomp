@@ -123,7 +123,6 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
                 sink_y_offset = 0x80000;
                 for (; i >= 0; i--) {
                     u32 colour;
-                    s32 pos_x;
                     u32 particle_z;
 
                     x = old_minigame_rand() & 0xFF;
@@ -132,10 +131,9 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
                     x += sink_base_x;
                     random = old_minigame_rand();
                     colour = COLOR_NEUTRAL;
-                    pos_x = x;
                     particle_z = (random & 0xF) << 16;
                     target_y = position->y.v;
-                    old_tako_create_tinted_particle(colour, pos_x, target_y + sink_y_offset, particle_z);
+                    old_tako_create_tinted_particle(colour, x, target_y + sink_y_offset, particle_z);
                 }
             }
         } else {
@@ -154,6 +152,5 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
         scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 
-cleanup:
     target->flags &= 0xFFFF & ~TAKO_TARGET_DARKEN;
 }

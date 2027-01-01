@@ -18,12 +18,10 @@ struct CatalogDisplay;
  * 0x80013630/0x80013634 as one word; the callbacks read and write the halves. */
 typedef struct MapViewportTransition {
     u8 pad_00[0x4];
-    /* 0x04 */ s16 view_x; /* current viewport left, eased toward target_x */
-    /* 0x06 */ s16 view_y; /* current viewport top, eased toward target_y */
+    /* 0x04 */ PackedScreenPoint view_corner; /* Current left and top, eased toward the configured corner */
     /* 0x08 */ s16 view_width; /* current viewport width, eased toward target_width */
     /* 0x0A */ s16 view_height; /* current viewport height, eased toward target_height */
-    /* 0x0C */ s16 target_x; /* configured viewport left */
-    /* 0x0E */ s16 target_y; /* configured viewport top */
+    /* 0x0C */ PackedScreenPoint target_corner; /* Saved left and top of the map viewport */
     /* 0x10 */ s16 target_width; /* configured viewport width */
     /* 0x12 */ s16 target_height; /* configured viewport height */
     /* 0x14 */ s16 target_center_x; /* configured sprite center X that the follow state eases toward */

@@ -199,7 +199,7 @@ u8 *format_optional_signed_value(DungeonItemEntry *item, u8 *text) {
 /* Populate up to three display rows with entry text and positioned icons. */
 void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
     struct {
-        DungeonItemEntry *entries[STATUS_EQUIPMENT_ROWS];
+        DungeonItemEntry *entries[STATUS_EQUIPMENT_CAPACITY];
         s32 pad_0C;
         u8 detail_text[16];
         s32 text_style;
@@ -210,7 +210,6 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
     ItemMenuPartPosition *icon;
     ItemMenuPart **row_display;
 
-    row_display = display;
     bzero(equipment_rows.entries, 0xC);
     collect_selected_record_values(equipment_rows.entries, actor);
     row_index = 0;

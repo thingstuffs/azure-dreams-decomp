@@ -13,9 +13,9 @@
  */
 void update_overlap_origin_for_player_action(TownPlayerRecord *player, ObjectPosition *position,
                                              SpriteFrameState *sprite) {
-    void **key_cursor;
-    void **match_cursor;
-    void *entry_key;
+    void (**key_cursor)();
+    void (**match_cursor)();
+    void (*entry_key)();
 
     key_cursor = fallback_position_action_callbacks;
     if (*key_cursor != NULL) {

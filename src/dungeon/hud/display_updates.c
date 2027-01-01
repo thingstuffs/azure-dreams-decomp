@@ -1,4 +1,5 @@
 /* Move and rotate the dungeon HUD, switch display styles and update the individual slots. */
+/* Move and rotate the dungeon HUD, switch display styles and update the individual slots. */
 #include "shared/audio_commands.h"
 #include "dungeon/hud/display_updates.h"
 #include "dungeon/menu.h"

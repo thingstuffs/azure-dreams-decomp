@@ -29,7 +29,7 @@ enum HikewneSpellPhase {
     HIKEWNE_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
     HIKEWNE_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
     HIKEWNE_SPELL_PAUSE = 2, /* wait nine ticks; off screen go on at once */
-    HIKEWNE_SPELL_WAIT_BOB_END = 3, /* wait up to 16 ticks for the height to reach 0; off screen go on at once */
+    HIKEWNE_SPELL_WAIT_BOB_END = 3, /* advance when the integer bob offset is zero, on tick 16 or immediately off screen */
     HIKEWNE_SPELL_SWING = 4, /* swing with a trail for four ticks or until the frames end */
     HIKEWNE_SPELL_HOLD = 5, /* hold the pose until eleven ticks after the start of the swing; off screen go on at once */
     HIKEWNE_SPELL_RELEASE = 6, /* let the spell go */
@@ -37,7 +37,7 @@ enum HikewneSpellPhase {
     HIKEWNE_SPELL_FINISH = 8, /* wait until the spell has ended, then give control back */
     HIKEWNE_SPELL_ALONE_WAIT_CD = 0x10, /* wait until the CD queue is empty */
     HIKEWNE_SPELL_ALONE_PAUSE = 0x11, /* wait nine ticks; off screen go on at once */
-    HIKEWNE_SPELL_ALONE_WAIT_BOB_END = 0x12, /* wait up to 16 ticks for the height to reach 0; off screen go on at once */
+    HIKEWNE_SPELL_ALONE_WAIT_BOB_END = 0x12, /* advance when the integer bob offset is zero, on tick 16 or immediately off screen */
     HIKEWNE_SPELL_ALONE_SWING = 0x13, /* swing with a trail for three ticks or until the frames end */
     HIKEWNE_SPELL_ALONE_RELEASE = 0x14, /* hold the pose until eleven ticks after the start of the swing (off screen go on at once), then let the spell go */
     HIKEWNE_SPELL_ALONE_PLAY_OUT = 0x15, /* play the frames to their end */
@@ -142,7 +142,7 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
             if (ability->id < SPELL_DARK_WAVE || ability->id > SPELL_DARK_WAVE_3) {
                 return;
             }
-            if (combined_cast == 1) {
+            if (combined_cast == SPELL_CAST_COMBINED) {
                 return;
             }
             body->action_phase = HIKEWNE_SPELL_ALONE_WAIT_CD;

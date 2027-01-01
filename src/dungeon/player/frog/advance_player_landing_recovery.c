@@ -31,12 +31,12 @@ void advance_player_landing_recovery(ActorRecord *body, ObjectPosition *position
         return;
     case PLAYER_LANDING_RECOVER:
         body->action_timer--;
-        if ((body->action_timer <= 0) &&
-            ((sprite_flags = sprite->flags,
-              sprite->flags = sprite_flags & ~SPRITE_ANIM_PAUSED,
-              (sprite_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) != 0) ||
-             (has_action_input_without_modifier() != 0))) {
-            body->action_callback.player_handler = update_actor_commands_and_facing;
+        if (body->action_timer <= 0) {
+            sprite_flags = sprite->flags;
+            sprite->flags = sprite_flags & ~SPRITE_ANIM_PAUSED;
+            if ((sprite_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) || has_action_input_without_modifier()) {
+                body->action_callback.player_handler = update_actor_commands_and_facing;
+            }
         }
         return;
     default:

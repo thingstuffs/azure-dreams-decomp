@@ -62,7 +62,7 @@ void (*const dewall_entry)(TargetParticleStatusSpellBody *, ObjectPosition *, Sp
  * message. */
 void apply_water_protect_status(ActorRecord *entity, s32 variant, ActorRecord *caster) {
     void *message_start;
-    void *message_end;
+    u8 *message_end;
 
     if (try_reflect_spell_with_mirror(entity, ACTOR_ELEMENT_WATER, caster) == 0) {
         /*
@@ -728,7 +728,7 @@ enum WaterProtectSpellPhase {
     WATER_PROTECT_FINISH = 7, /* wait until no particle was updated, then remove */
 };
 
-/* Update the effect quad, copy its position and color, and flag completion based on owner state. */
+/* Copy the spell's position and color to the rotating quad. Remove the quad if the marker is lost or the spell reaches the burst wait. */
 void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPosition *position,
                                        SpriteFrameState *sprite) {
     s32 y_factor;
@@ -804,7 +804,6 @@ void update_dewall_spell(TargetParticleStatusSpellBody *effect, ObjectPosition *
     s32 unit_scale;
     u16 caster_z;
     ObjectNodeHeader *second_spawn;
-    TexturedSparkSphereBody *sphere;
     ActorRecord *target_actor;
     s32 parts_updated;
 
@@ -846,12 +845,12 @@ void update_dewall_spell(TargetParticleStatusSpellBody *effect, ObjectPosition *
         if (!(*effect->spell.context & ACTION_SPELL_RELEASED)) {
             return;
         }
-        if (!(effect->render_flags & 4U)) {
+        if (!(effect->render_flags & PULSING_SPRITE_REGISTERED)) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             sprite->tpage_abr = BLEND_ADD;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            effect->render_flags |= 4;
+            effect->render_flags |= PULSING_SPRITE_REGISTERED;
         }
         if (caster->creature.target != NULL) {
             SpriteFrameState *caster_sprite;
@@ -977,6 +976,8 @@ void update_dewall_spell(TargetParticleStatusSpellBody *effect, ObjectPosition *
         advance_dewall_flicker(effect);
         second_spawn = alloc_flagged_object_node(NODE_WITH_SPRITE);
         if (second_spawn != NULL) {
+            TexturedSparkSphereBody *sphere;
+
             quad_or_sphere = NODE_BODY(second_spawn);
             sphere = quad_or_sphere;
             sphere->timer = 0;
@@ -1021,7 +1022,7 @@ void update_dewall_spell(TargetParticleStatusSpellBody *effect, ObjectPosition *
             advance_dewall_flicker(effect);
             for (i = 0; i < 4; i++) {
                 random_bits = rand();
-                create_terrain_seeking_point_effect(NODE_HEADER(effect), effect->direction, 0x00E02020,
+                create_terrain_seeking_point_effect(NODE_HEADER(effect), effect->direction, POINT_TRAIL_BLUE,
                                                     (random_bits & 0xFF) | 0x80, 0, 0, 0);
             }
             return;

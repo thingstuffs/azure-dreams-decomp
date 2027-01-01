@@ -20,7 +20,7 @@ void update_glacier_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
                            ActorRecord *actor_ptr) {
     ActorRecord *actor;
     s32 state;
-    void *call_actor;
+    ActorRecord *call_actor;
 
     state = body->action_phase;
     actor = actor_ptr;

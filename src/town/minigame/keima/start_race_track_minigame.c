@@ -22,20 +22,6 @@
 
 #define KEIMA_GRID_MESH_COUNT 8
 
-typedef struct {
-    s16 h0;
-    s16 pad2;
-    void *p4;
-    s32 w8;
-    s16 hC;
-    s16 hE;
-    s16 h10;
-    s16 h12;
-    s16 h14;
-    s16 h16;
-    s32 pad18[4];
-} Init40;
-
 /* Race starting grid objects use the same row spacing and row count. */
 #define KEIMA_GRID_ROWS 4 /* Place each column of starting meshes and sprites across the four lane rows */
 
@@ -47,16 +33,17 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
     KeimaState *owner = NULL;
     TownPlayerRecord *player;
     KeimaExitState widget_init;
-    Init40 panel_init;
+    MenuLineBody panel_init;
     RaceTrackTimeLabels time_labels = race_track_time_row_labels[0];
     s32 mesh_indices[KEIMA_GRID_MESH_COUNT] = { 63, 64, 65, 66, 67, 67, 67, 67 };
     RaceTrackSpriteSources sprite_images = race_track_projected_sprite_source_pointers[0];
     ObjectNodeHeader *obj;
     SpriteFrameState *sprite;
     KeimaPathActor *racer;
-    TimedValueDecreaseObject *display_body;
+    KeimaGallopMotion *display_body;
     s32 *best_time;
     s32 index;
+    s16 marker_offset;
 
     set_resident_bit(F_sbs10_pad21);
     set_resident_bit(F_sbs10_pad22);
@@ -72,24 +59,25 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
     player->course = owner;
     func_80023DA0(owner);
 
-    panel_init.hC = 0x10;
-    panel_init.hE = 0x10;
-    panel_init.h10 = 0x68;
-    panel_init.h12 = 0x40;
-    panel_init.h14 = BLEND_RATE_SUBTRACT;
-    panel_init.h16 = MENU_LINE_SEMI_TRANS;
-    panel_init.w8 = MINIGAME_PANEL_GRAY;
-    panel_init.h0 = 0;
-    panel_init.p4 = owner;
+    panel_init.panel.x = 16;
+    panel_init.panel.y = 16;
+    panel_init.panel.width = 104;
+    panel_init.panel.height = 64;
+    panel_init.panel.blend_mode = BLEND_RATE_SUBTRACT;
+    panel_init.panel.flags = MENU_LINE_SEMI_TRANS;
+    panel_init.panel.color = MINIGAME_PANEL_GRAY;
+    panel_init.state = KEIMA_PANEL_WAIT_CLOSE;
+    panel_init.owner = owner;
     create_menu_line_object_b(fade_completed_race_track_color, &panel_init);
 
-    panel_init.hC = -2;
-    panel_init.hE = -2;
-    panel_init.h14 = BLEND_RATE_HALF;
-    panel_init.h16 = 0;
+    marker_offset = -2;
+    panel_init.panel.x = marker_offset;
+    panel_init.panel.y = marker_offset;
+    panel_init.panel.blend_mode = BLEND_RATE_HALF;
+    panel_init.panel.flags = 0;
     for (index = 3; index >= 0; index--) {
-        panel_init.w8 = (COLOR_NEUTRAL_LEVEL << (index * 8)) & 0xFFFFFF;
-        panel_init.p4 = &owner->runner_positions[index];
+        panel_init.panel.color = (COLOR_NEUTRAL_LEVEL << (index * 8)) & 0xFFFFFF;
+        panel_init.owner = &owner->runner_positions[index];
         create_menu_line_object_b(update_race_track_marker, &panel_init);
     }
 
@@ -100,7 +88,7 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
     widget_init.color = COLOR_NEUTRAL;
     widget_init.phase = 0;
     widget_init.owner = owner;
-    for (index = 4; index >= 0; index--) {
+    for (index = KEIMA_BEST_LAP_TIME; index >= 0; index--) {
         widget_init.y = index * 12 + 20;
         widget_init.text = time_labels.labels[index];
         create_text_sprite_object_b(remove_completed_race_track_object, &widget_init);
@@ -112,7 +100,7 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
         *best_time = 0x258;
     }
     owner->times[KEIMA_BEST_LAP_TIME] = *best_time;
-    for (index = 4; index >= 0; index--) {
+    for (index = KEIMA_BEST_LAP_TIME; index >= 0; index--) {
         RaceTrackTimeText *text_buffer = &race_track_time_text_buffers[index];
         *text_buffer = race_track_decimal_text_template[0];
         text_buffer->chars[7] = 0;
@@ -178,7 +166,7 @@ s32 start_race_track_minigame(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
             sprite->color.word = COLOR_NEUTRAL;
             sprite->clut = (index + 1) * 4;
             racer->owner = owner;
-            racer->lane = index + 1;
+            racer->lane = index + KEIMA_FIRST_PATH_LANE;
         }
     }
 

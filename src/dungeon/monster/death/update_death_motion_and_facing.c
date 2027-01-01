@@ -23,6 +23,13 @@ struct SpriteFrameState;
 
 /* Runs Death state callbacks from death_callbacks, updates sprite facing and height offsets, and resolves
  * ground contact. */
+
+static __inline__ void advance_death_position(ObjectPosition *position) {
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
+}
+
+/* Only a change in pending turns calls for a tile check before movement. */
 void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorActionHandler update_callback;
     ActorRecord *entity_base = body;
@@ -65,11 +72,9 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position,
 
     if (previous_updates != body->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(body, position, sprite, body);
-        position->x.v += position->velocity_x.v;
-        position->y.v += position->velocity_y.v;
+        advance_death_position(position);
     } else {
-        position->x.v += position->velocity_x.v;
-        position->y.v += position->velocity_y.v;
+        advance_death_position(position);
     }
 
     if (!(body->creature.state_flags & ACTOR_HOVERING) &&

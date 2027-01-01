@@ -75,8 +75,8 @@ void update_viewport_transition(MapViewportTransition *transition, ObjectPositio
             sprite->offset_y += (32 - sprite->offset_y) / transition->frames_left;
             center->x.w.i += (160 - center->x.w.i) / transition->frames_left;
             center->y.w.i += (120 - center->y.w.i) / transition->frames_left;
-            transition->view_x += (0 - transition->view_x) / transition->frames_left;
-            transition->view_y += (0 - transition->view_y) / transition->frames_left;
+            transition->view_corner.parts.x += (0 - transition->view_corner.parts.x) / transition->frames_left;
+            transition->view_corner.parts.y += (0 - transition->view_corner.parts.y) / transition->frames_left;
             transition->view_width += (320 - transition->view_width) / transition->frames_left;
             transition->view_height += (MAP_VIEW_FULL_HEIGHT - transition->view_height) / transition->frames_left;
         }
@@ -89,8 +89,8 @@ void update_viewport_transition(MapViewportTransition *transition, ObjectPositio
             sprite->color.word = COLOR_NEUTRAL;
             transition->view_width = 320;
             transition->view_height = MAP_VIEW_FULL_HEIGHT;
-            transition->view_x = 0;
-            transition->view_y = 0;
+            transition->view_corner.parts.x = 0;
+            transition->view_corner.parts.y = 0;
             transition->frames_left = 0;
             if (dungeon_floor_flags & FLOOR_MAP_VIEW_HOLD) {
                 transition->frames_left = 30;
@@ -118,8 +118,10 @@ void update_viewport_transition(MapViewportTransition *transition, ObjectPositio
             center->y.w.i += (transition->target_center_y - center->y.w.i) / transition->frames_left;
             sprite->offset_x += (reference_tile_object.tile_x - sprite->offset_x) / transition->frames_left;
             sprite->offset_y += (reference_tile_object.tile_y - sprite->offset_y) / transition->frames_left;
-            transition->view_x += (transition->target_x - transition->view_x) / transition->frames_left;
-            transition->view_y += (transition->target_y - transition->view_y) / transition->frames_left;
+            transition->view_corner.parts.x +=
+                (transition->target_corner.parts.x - transition->view_corner.parts.x) / transition->frames_left;
+            transition->view_corner.parts.y +=
+                (transition->target_corner.parts.y - transition->view_corner.parts.y) / transition->frames_left;
             transition->view_width += (transition->target_width - transition->view_width) / transition->frames_left;
             transition->view_height += (transition->target_height - transition->view_height) / transition->frames_left;
             transition->frames_left--;
@@ -129,8 +131,10 @@ void update_viewport_transition(MapViewportTransition *transition, ObjectPositio
                 sprite->scale_x = sprite->scale_y = transition->target_scale;
                 sprite->offset_x = reference_tile_object.tile_x;
                 sprite->offset_y = reference_tile_object.tile_y;
-                GAME_STATE->map_view.corner.parts.x = transition->view_x = transition->target_x;
-                GAME_STATE->map_view.corner.parts.y = transition->view_y = transition->target_y;
+                GAME_STATE->map_view.corner.parts.x = transition->view_corner.parts.x =
+                    transition->target_corner.parts.x;
+                GAME_STATE->map_view.corner.parts.y = transition->view_corner.parts.y =
+                    transition->target_corner.parts.y;
                 GAME_STATE->map_view.size.parts.x = transition->view_width = transition->target_width;
                 GAME_STATE->map_view.size.parts.y = transition->view_height = transition->target_height;
             }

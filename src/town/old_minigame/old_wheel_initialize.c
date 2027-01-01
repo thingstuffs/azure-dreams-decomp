@@ -32,7 +32,7 @@ void old_wheel_initialize(void) {
      * null game pointer here; the low 64 KB is mapped on the console, so the store does not fault. */
     game->center = object;
     if (object != NULL) {
-        void *scene;
+        SceneCollider *scene;
         ObjectPosition *collider_position;
         BettingWheel *center;
         void *bounds;
@@ -79,7 +79,7 @@ void old_wheel_initialize(void) {
         if (object != NULL) {
             BettingPanel *panel;
             void *scene;
-            void *bounds;
+            CollisionBounds *bounds;
 
             panel = NODE_BODY(object);
             scene = &panel->scene;

@@ -27,15 +27,13 @@ ActorRecord *spawn_ashra(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
     s32 state_flags;
     s8 saved_tile_x;
     s8 saved_tile_y;
-    void *body;
 
     spawned_actor = NULL;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
     obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != NULL) {
-        body = obj + 1;
-        spawned_actor = body;
+        spawned_actor = NODE_BODY(obj);
         obj->update_callback = update_entity_facing_motion_and_ground;
         spawned_actor->creature.species = MONSTER_ASHRA;
         register_node(obj, project_sprite_chain);

@@ -53,10 +53,8 @@ void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFram
         new_cell_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (player_side) {
             new_cell_mask = TILE_PLAYER_SIDE_COUNT_MASK;
-            set_tile_flags_or_count_occupant(next_x, next_y, new_cell_mask);
-        } else {
-            set_tile_flags_or_count_occupant(next_x, next_y, new_cell_mask);
         }
+        set_tile_flags_or_count_occupant(next_x, next_y, new_cell_mask);
         actor->creature.facing = heading;
         body->action_id = ACTOR_STATE_WALK;
         body->action_callback.handler = NULL;

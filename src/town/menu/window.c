@@ -113,8 +113,7 @@ TownRectangle **append_scaled_rect_to_script_list(s32 x, s32 y, s32 width, s32 h
     return town_script_slot_cursor;
 }
 
-/* Create the controller that spawns town objects for the rectangles the window overlaps, then dispatch the script
- * slots and set the map extents. */
+/* Create the town spawn and camera controller, then set the player's movement bounds and the map extents. */
 void create_town_spawn_and_camera_controller(void) {
     ObjectNodeHeader *controller =
         init_scene_object_in_buffer(NODE_WITH_PLAIN_SPRITE, &entry_builder_controller_buffer, SCENE_NODE_WORDS);
@@ -279,14 +278,10 @@ s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 sta
     s32 saved_angle_index;
     ObjectNodeHeader *object;
     ObjectPosition *position;
-    TownObjectRecord *object_state;
     SpriteFrameState *render_data;
     u16 angle;
     TownObjectRecord *body;
     u32 color;
-    SpriteFrameState *callback_render;
-    s32 saved_argument;
-    TownSpawnEntry *saved_entry;
     s32 saved_state_index;
 
     saved_angle_index = angle_index;
@@ -304,22 +299,11 @@ s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 sta
         object->update_callback = callback.routine;
     }
 
-    if (callback.word & 1) {
-        position = object->position;
-        render_data = object->sprite;
-    } else if (callback.word & 2) {
-        position = object->position;
-        render_data = object->sprite;
-    } else if (callback.word & 4) {
-        position = object->position;
-        render_data = object->sprite;
-    } else {
-        position = object->position;
-        render_data = object->sprite;
-    }
+    position = object->position;
+    render_data = object->sprite;
 
     position->x.w.i = coord_x;
-    object_state = NODE_BODY(object);
+    body = NODE_BODY(object);
     position->y.w.i = coord_y;
 
     if (height_mode == 0) {
@@ -328,25 +312,8 @@ s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 sta
         position->z.w.i = -192;
     }
     position->z.w.i = query_ground_height(position);
-    if (position != NULL) {
-        color = COLOR_NEUTRAL;
-    } else {
-        color = COLOR_NEUTRAL;
-    }
-    object_state->origin_x = position->x.w.i;
-    if (position != NULL) {
-        if (render_data != NULL) {
-            body = object_state;
-        } else {
-            body = object_state;
-        }
-    } else {
-        if (render_data != NULL) {
-            body = object_state;
-        } else {
-            body = object_state;
-        }
-    }
+    color = COLOR_NEUTRAL;
+    body->origin_x = position->x.w.i;
     body->origin_y = position->y.w.i;
     render_data->scale_x = render_data->scale_y = ONE;
     render_data->color.word = color;
@@ -354,41 +321,14 @@ s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 sta
     body->state_index = saved_state_index;
     body->item_slot = item_slot;
     body->variant = variant;
-    if (position != NULL) {
-        if (render_data != NULL) {
-            saved_argument = creation_argument;
-        } else {
-            saved_argument = creation_argument;
-        }
-    } else {
-        saved_argument = creation_argument;
-    }
-    body->creation_argument.value = saved_argument;
-    if (position != NULL) {
-        if (render_data != NULL) {
-            saved_entry = entry;
-        } else {
-            saved_entry = entry;
-        }
-    } else {
-        saved_entry = entry;
-    }
+    body->creation_argument.value = creation_argument;
+    body->spawn_entry = entry;
     body->shared_animation = 0;
     body->bounds_index = TOWN_BOUNDS_STANDARD;
     body->flip_inverted = 0;
     body->heading = angle;
     body->origin_heading = angle;
-    body->spawn_entry = saved_entry;
-    if (position != NULL) {
-        if (render_data != NULL) {
-            callback_render = render_data;
-        } else {
-            callback_render = render_data;
-        }
-    } else {
-        callback_render = render_data;
-    }
-    object->update_callback(body, position, callback_render);
+    object->update_callback(body, position, render_data);
     return 1;
 }
 
@@ -594,7 +534,7 @@ void spawn_eligible_town_objects(TownSpawnEntry *entries, const u16 *bounds, s32
                 if ((check_four_vector_half_turn_gaps(
                          bounds[0] - test_x,
                          bounds[1] - test_y,
-                         bounds[4] - test_x,
+                         bounds[OUTLINE_POINT_HALFWORDS] - test_x,
                          bounds[5] - test_y,
                          bounds[8] - test_x,
                          bounds[9] - test_y,
@@ -877,16 +817,15 @@ s32 t_soukowin_close_check(void) {
  * item graphics. */
 void init_town_object_by_mode(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     void *resource;
-    u8 mode;
-    u8 type;
+    s8 mode = object->state_index;
+    u8 type = mode;
 
-    mode = object->state_index;
-    if (mode == TOWN_ITEM_STANDARD) {
+    if (type == TOWN_ITEM_STANDARD) {
         init_scene_node_mode_4(&object->collider.head, position, &item_object_bounds);
         init_optional_object_state(object, position, sprite, item_object_state_handlers);
         object->item.subtype = object->item_slot;
         object->item.kind = object->variant;
-    } else if ((s8)mode == TOWN_ITEM_NO_HANDLERS) {
+    } else if (mode == TOWN_ITEM_NO_HANDLERS) {
         init_scene_node_mode_3(&object->collider.head, position, &item_object_bounds);
         init_optional_object_state(object, position, sprite, NULL);
         object->item.subtype = object->item_slot;
@@ -973,9 +912,9 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *position
     GameState *game = GAME_STATE;
     s32 sync_timer;
     s32 blend_mode;
-    void (*callback)(void *, void *, void *);
-    void *callback_entity;
-    void *callback_placement;
+    TownObjectCallback callback;
+    TownObjectRecord *callback_entity;
+    ObjectPosition *callback_placement;
     SpriteFrameState *callback_sprite;
     u16 sprite_flags;
     u8 entry_type;

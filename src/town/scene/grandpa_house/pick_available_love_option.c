@@ -40,7 +40,7 @@ s32 pick_available_love_option(void) {
         do {
             choice = town_scene_root->services->rand_sn(4);
         } while (available[choice] == 0);
-        set_script_flag_bit(choice + 0x9B7);
+        set_script_flag_bit(choice + F_sbs35_pad12);
     } else {
         choice = -1;
     }

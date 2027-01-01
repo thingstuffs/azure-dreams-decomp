@@ -32,13 +32,11 @@ void pack_texture_into_vram_wide(SpritePartCommand *part, SpriteBundle *bundle, 
     if ((wide_texture_pack_x + width_words) >= 0x40) {
         if (wide_texture_pack_column_width) {
             wide_texture_pack_column_width = 0;
-            wide_texture_pack_y = 0;
-            wide_texture_pack_x = 0;
         } else {
             wide_texture_pack_column_width = 0;
-            wide_texture_pack_y = 0;
-            wide_texture_pack_x = 0;
         }
+        wide_texture_pack_y = 0;
+        wide_texture_pack_x = 0;
     }
     if (wide_texture_pack_column_width < unsigned_width) {
         wide_texture_pack_column_width = width_words;

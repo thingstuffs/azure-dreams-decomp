@@ -27,7 +27,7 @@ void old_slots_update_reel_scroll(SlotReelBody *reel) {
         reel->scroll_y -= reel->scroll_pixels_per_tick;
         while (reel->scroll_y < 0) {
             reel->scroll_y += 32;
-            reel->strip_position = (reel->strip_position + 1) % 12;
+            reel->strip_position = (reel->strip_position + 1) % SLOTS_STRIP_LENGTH;
         }
         old_slots_draw_reel(reel->index, reel->strip_position, reel->scroll_y);
         break;

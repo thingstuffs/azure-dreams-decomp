@@ -16,7 +16,7 @@
 #include "dungeon/monster/maximum_frames.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Runs Maximum's attack: resolves the strike at animation frame 6 (at once off screen), then spends 2 MP and returns
+/* Maximum strikes at frame 6 (at once off screen), then pays a base cost of 2 MP and returns
  * to its actions. */
 void update_maximum_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 state;

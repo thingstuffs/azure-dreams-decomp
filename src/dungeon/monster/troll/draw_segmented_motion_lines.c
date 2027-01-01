@@ -59,16 +59,16 @@ void draw_segmented_motion_lines(FlashLineBody *body,
                                      &line->first_xy.word, &line->second_xy.word,
                                      &scratch->projection, &scratch->projection_flags) -
                          saved_depth_bias - 6;
-        if (scratch->flags & 8) {
-            if (scratch->flags & 4) sprite->color.c.cd |= GPU_CODE_SEMI_TRANS;
+        if (scratch->flags & SPRITE_SET_SEMI_TRANS) {
+            if (scratch->flags & SPRITE_SEMI_TRANS) sprite->color.c.cd |= GPU_CODE_SEMI_TRANS;
             else sprite->color.c.cd &= ~GPU_CODE_SEMI_TRANS;
         }
         color = sprite->color.word;
         setlen(line, GPU_LINE_F2_LENGTH);
         line->color.word = color;
         line->color.c.cd = GPU_LINE_F2;
-        if (scratch->flags & 8) {
-            if (scratch->flags & 4) line->color.c.cd |= GPU_CODE_SEMI_TRANS;
+        if (scratch->flags & SPRITE_SET_SEMI_TRANS) {
+            if (scratch->flags & SPRITE_SEMI_TRANS) line->color.c.cd |= GPU_CODE_SEMI_TRANS;
             else line->color.c.cd &= ~GPU_CODE_SEMI_TRANS;
         }
         addPrim(&scratch->ordering_table[scratch->depth], line);

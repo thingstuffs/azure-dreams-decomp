@@ -18,7 +18,7 @@ enum BlumeGroundContact {
     BLUME_GROUND_HIT = 1,
 };
 
-typedef struct DirectionalParticlesAndResetActorBody {
+typedef struct BlumeBrainwashParticleBody {
     /* PAD: Bytes 0x00-0x95, 0x9A, 0x9C-0x9D, 0xA0-0xA3 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
     s16 lifetime;
@@ -32,7 +32,7 @@ typedef struct DirectionalParticlesAndResetActorBody {
     s32 velocity_y;
     s32 velocity_z;
     s32 acceleration_z;
-} DirectionalParticlesAndResetActorBody;
+} BlumeBrainwashParticleBody;
 
 typedef struct GrowingCollidingEffectBody {
     s16 phase;
@@ -56,7 +56,7 @@ enum BlumeParticlePhase {
     BLUME_PARTICLE_FADE = 1, /* Stop horizontal motion and fade the red and green channels before removal */
 };
 
-void update_blume_brainwash_particle(DirectionalParticlesAndResetActorBody *body, ObjectPosition *position,
+void update_blume_brainwash_particle(BlumeBrainwashParticleBody *body, ObjectPosition *position,
                                      SpriteFrameState *sprite);
 void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectPosition *position,
                                      SpriteFrameState *sprite);

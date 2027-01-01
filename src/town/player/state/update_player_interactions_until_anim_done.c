@@ -7,7 +7,7 @@
  * start_player_standing. */
 void update_player_interactions_until_anim_done(TownPlayerRecord *player, ObjectPosition *position,
                                                 SpriteFrameState *sprite) {
-    void *previous_action;
+    void (*previous_action)();
 
     previous_action = player->action_callback;
     dispatch_actor_interaction_actions(player, position, sprite);

@@ -29,7 +29,7 @@
 #include "dungeon/effect/screen.h"
 
 TintParticleSequenceCallback const flay_finger_entry = update_flay_finger_spell;
-const RectTable high_particle_texture_rects = { { { 832, 320, 64, 64 }, { 832, 384, 64, 64 }, { 832, 448, 64, 64 }, { 896, 256, 64, 64 }, { 896, 320, 64, 64 }, { 896, 384, 64, 64 }, { 896, 448, 64, 64 }, { 832, 256, 64, 64 } } };
+const RectTable high_particle_texture_rects = PLAYER_AFTERIMAGE_RECTS;
 
 /* Fades a red-tinted sprite, adjusts its offset, and clears the owner's indexed slot when the
    countdown ends. */
@@ -365,7 +365,7 @@ enum {
     TINT_TARGET_SPARK_TICKS = 8,
     TINT_SPIN_TICKS = 6,
     TINT_POINT_COLOR = 0x002020F0,
-    TINT_RED_RANGE = 0xFF - COLOR_NEUTRAL_LEVEL,
+    TINT_RED_RANGE = COLOR_CHANNEL_MAX - COLOR_NEUTRAL_LEVEL,
     TINT_FADE_STEP = COLOR_NEUTRAL_LEVEL / TINT_TARGET_START,
     TINT_PLAYER_BIAS = 6,
     TINT_SPIN_BIAS = 8,

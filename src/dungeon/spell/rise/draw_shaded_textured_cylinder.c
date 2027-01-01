@@ -46,20 +46,20 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, ObjectPosition *center
         prim->code = GPU_POLY_GT4;
 
         if (blend_mode == CYLINDER_OPAQUE) {
-            prim->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 640, 256);
+            prim->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, GLOW_PAGE_X, GLOW_PAGE_Y);
         } else {
             prim->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
             prim->tpage =
-                GetTPage(TEXTURE_4BIT, blend_mode, 640, 256);
+                GetTPage(TEXTURE_4BIT, blend_mode, GLOW_PAGE_X, GLOW_PAGE_Y);
         }
 
         prim->clut = CLUT_ID(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
         prim->u0 = 0;
-        prim->v0 = 128;
-        prim->u1 = 63;
-        prim->v1 = 128;
+        prim->v0 = GLOW_WINDOW_Y;
+        prim->u1 = GLOW_LAST_TEXEL;
+        prim->v1 = GLOW_WINDOW_Y;
         prim->u2 = 0;
-        prim->u3 = 63;
+        prim->u3 = GLOW_LAST_TEXEL;
         prim->r0 = 0;
         prim->g0 = 0;
         prim->b0 = 0;

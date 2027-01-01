@@ -18,7 +18,7 @@ void fade_scene_tile_when_linked_state_clears(MenuLineBody *tile) {
 
     switch (state) {
     case 0:
-        if (controller->state == 0) {
+        if (controller->state == GYM_BEGIN) {
             tile->state = state_value + 1;
         }
         break;

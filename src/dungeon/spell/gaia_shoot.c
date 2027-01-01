@@ -251,7 +251,7 @@ struct WarpPhaseEffectBody *create_warp_phase_effect(ObjectPosition *source_pos,
     return result;
 }
 
-/* spawn_warp_trail_sprites uses spawn_actor to select sampling or creation of one sprite. */
+/* The single_sprite argument selects path sampling or creation of one fading sprite. */
 enum WarpTrailMode {
     WARP_PATH_SAMPLE = 0, /* Collect the attachment position and build the path at the last sample */
     WARP_PATH_SPRITE = 1, /* Spawn a single fading sprite at the supplied coordinates */
@@ -269,8 +269,7 @@ enum WarpTrailSpacing {
     WARP_TRAIL_STEPS = 8, /* Divide the path into this many steps and give the sprites this many travel ticks */
 };
 
-/* Moves one warp trail sprite to a point before the player, flashes there and fades it; the first one then creates
- * the linked pieces. */
+/* Move the sprite toward the player and flash at the target when the timer runs out. Fade the green channel, then let the first sprite launch the linked pieces. */
 void update_warp_trail_sprite(WarpTrailMotion *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR delta;
     SVECTOR target_or_offset;
@@ -284,7 +283,7 @@ void update_warp_trail_sprite(WarpTrailMotion *motion, ObjectPosition *position,
         target_or_offset.vx = view_reference_entity.x.w.i;
         target_or_offset.vy = view_reference_entity.y.w.i;
         entity = &dungeon_player_actor->actor;
-        target_or_offset.vz = entity->creature.ground_height - 80;
+        target_or_offset.vz = entity->creature.ground_height - TRAIL_TARGET_HEIGHT;
 
         get_sprite_attachment_offset(
             actor_direction_sprites[VIEW_DIRECTION(entity->creature.facing)],
@@ -568,8 +567,7 @@ enum WarpShotPhase {
     WARP_SHOT_FADE_STOPPED = 3, /* Stop at a blocked or floorless tile and fade for four ticks before removal */
 };
 
-/* Projectile update: the lead piece fades in, flies, hits monsters on the new tiles it enters until its hits are used
- * up, and fades out; a linked piece copies the piece it follows. */
+/* The lead piece checks actors on each new open tile and fades when blocked or after eight tile changes. Linked pieces copy their parents. */
 void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, ObjectPosition *position,
                                            SpriteFrameState *sprite) {
     ObjectPosition warp_params;
@@ -591,7 +589,7 @@ void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, Obj
     ObjectNodeHeader *attached;
     ObjectPosition *attached_position;
     SpriteFrameState *other_sprite;
-    void *head;
+    ActorRecord *head;
     ObjectNodeHeader *linked_node;
 
     linked_node = entity->linked_node;

@@ -13,15 +13,15 @@
 void start_selfi_scene_and_unlink_familiars(void) {
     GameState *game;
     s32 familiar_index;
-    ActorRecord *boss_actor;
+    ActorRecord *selfi;
     ObjectNodeHeader *familiar_node;
 
     ghosh_command_stream = ghosh_boss_default_command_stream;
-    boss_actor = NODE_BODY(ghosh_boss_node);
+    selfi = NODE_BODY(ghosh_boss_node);
     ghosh_command_ticks = 0;
 
-    boss_actor->tail.scratch.ghosh_boss.script_active = GHOSH_SCRIPT_ACTIVE;
-    boss_actor->tail.scratch.ghosh_boss.boss_active = 1;
+    selfi->tail.scratch.ghosh_boss.script_active = GHOSH_SCRIPT_ACTIVE;
+    selfi->tail.scratch.ghosh_boss.boss_active = 1;
 
     __builtin_memcpy(GAME_STATE->log.entries, ghosh_boss_script_log_data, sizeof ghosh_boss_script_log_data);
 

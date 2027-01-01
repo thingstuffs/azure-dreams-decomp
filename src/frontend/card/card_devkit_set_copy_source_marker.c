@@ -7,7 +7,7 @@ void card_devkit_set_copy_source_marker(CardDevSlotWindow *panel, s32 flag) {
     CardMenuDisplayNode *marker;
 
     if (panel != NULL) {
-        panel->body.frame_block.words[0] = 0x808080;
+        panel->body.frame_block.words[0] = COLOR_NEUTRAL;
         marker = &panel->body.entries[DEV_SLOT_MARKER]->display;
         if (flag != 0) {
             marker->draw_commands = card_dev_saved_slot_marker_commands;

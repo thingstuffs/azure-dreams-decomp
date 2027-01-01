@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/direction.h"
 #include "engine/graphics.h"
 #include "engine/menu/selection_menu.h"
 
@@ -8,7 +9,7 @@ void set_selection_menu_opening_ratio(MenuDisplayNode *gauge, s32 numerator, s32
     s32 depth;
     s32 rotation_y;
     s32 negative_ratio_128 = (-(numerator * 128)) / denominator;
-    s32 ratio_1024 = (numerator * 1024) / denominator;
+    s32 ratio_1024 = (numerator * ANGLE_QUARTER_TURN) / denominator;
 
     MenuDisplayBlock *block;
 
@@ -19,6 +20,6 @@ void set_selection_menu_opening_ratio(MenuDisplayNode *gauge, s32 numerator, s32
     depth = 384 - negative_ratio_128;
     gauge->block->fields.depth = depth;
 
-    rotation_y = 0x400 - ratio_1024;
+    rotation_y = ANGLE_QUARTER_TURN - ratio_1024;
     gauge->vector->position.rotation_y = rotation_y;
 }

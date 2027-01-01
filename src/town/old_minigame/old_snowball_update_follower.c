@@ -18,7 +18,7 @@ void old_snowball_update_follower(SceneEffectCopyObject *follower, ObjectPositio
     *position = *source_position;
 
     remaining = --follower->timer;
-    if ((remaining << 16) <= 0) {
+    if ((s16)remaining <= 0) {
         NODE_SET_REMOVE(follower);
         scene_object_flags |= OBJECT_REMOVE_PENDING;
     }

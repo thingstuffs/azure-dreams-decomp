@@ -4,7 +4,7 @@
 #include "shared/audio_commands.h"
 #include "engine/audio/data.h"
 
-/* For events 0x11, 0x12, 0x14 and 0x18 (banks 0 to 3): stores the bank payload, then releases its channel and marks
+/* For events 0x11, 0x12, 0x14 and 0x18 (banks 0 to 3): stores the bank payload, then releases the bank slot and marks
  * it pending. */
 void assign_sound_payload_and_release_channel(u16 event) {
     s32 event_code = event & 0xFF;

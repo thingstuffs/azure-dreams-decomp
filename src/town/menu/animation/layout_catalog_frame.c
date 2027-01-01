@@ -16,7 +16,7 @@ void layout_catalog_frame(void) {
     offset_x = 16;
     offset_y = 224;
 
-    node_slots = catalog_display_node_slots + 0;
+    node_slots = catalog_display_node_slots;
     src_entry = catalog_frame_layout;
     do {
         node_slots[entry_index]->handler = src_entry[entry_index].draw_commands;
@@ -25,7 +25,7 @@ void layout_catalog_frame(void) {
         node_slots[entry_index]->vector->position.offset_x = offset_x;
         node_slots[entry_index]->vector->position.offset_y = offset_y;
         entry_index++;
-    } while (entry_index < 0xE);
+    } while (entry_index < CATALOG_SECONDARY_BASE);
 
     object_table = catalog_display_node_slots;
     source_table = catalog_frame_layout;

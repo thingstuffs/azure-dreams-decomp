@@ -3,7 +3,7 @@
 #include "town/data.h"
 #include "town/devkit/shop_selection_data.h"
 
-/* Print kind, mode, and scene/sequence number (sno) with their labels. */
+/* Print the supplied kind, the current mode and the selected row index (sno). */
 void dev_report_kind_mode_sno(s32 kind) {
     devkit_runtime_methods->print(devkit_shop_report_value_format, devkit_shop_report_kind_label, kind);
     devkit_runtime_methods->print(devkit_shop_report_value_format, devkit_shop_report_mode_label,

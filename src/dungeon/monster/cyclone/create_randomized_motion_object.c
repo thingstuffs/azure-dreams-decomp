@@ -11,7 +11,7 @@
 
 /* Creates a gray effect at the owner's ground level, with random direction and rotation, that flies outward from the
  * given position while rising. */
-void *create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origin) {
+ObjectNodeHeader *create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origin) {
     s32 color;
     s32 phase_rand;
     s32 biased_phase;

@@ -10,7 +10,6 @@ void update_eight_tick_animation(DirectionalClutEffectBody *anim, ObjectPosition
     s32 frame_bits;
     s32 tick;
     s32 clut_index;
-    s32 clut_index_copy;
 
     frame_bits = anim->step + 1;
     anim->step = frame_bits;
@@ -24,13 +23,11 @@ void update_eight_tick_animation(DirectionalClutEffectBody *anim, ObjectPosition
         s32 frame_offset;
         frame_offset = tick + 6;
         clut_index = anim->direction_index + frame_offset;
-        clut_index_copy = clut_index;
         sprite->clut = anim->base_clut + (clut_index % 8) + 8;
     } else {
         s32 frame_offset;
         frame_offset = tick + 6;
         clut_index = anim->direction_index + frame_offset;
-        clut_index_copy = clut_index;
         sprite->clut = anim->base_clut + (clut_index % 8);
         position->x.v += position->velocity_x.v;
         position->y.v += position->velocity_y.v;

@@ -84,8 +84,7 @@ void update_kraken_motion_and_facing(ActorRecord *body, ObjectPosition *position
         if (update_callback != NULL) {
             update_callback(body, position, sprite, body);
         }
-        ((s32(**)(void *, void *, void *, void *)) & kraken_action_handlers)
-            [body->action_id](body, position, sprite, body);
+        kraken_action_handlers[body->action_id](body, position, sprite, body);
         if (previous_turn_updates != body->creature.pending_turn_updates) {
             try_move_actor_to_valid_position(body, position, sprite, body);
         }

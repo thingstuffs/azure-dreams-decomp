@@ -8,7 +8,7 @@
 #include "slus/data.h"
 #include "engine/audio/bank_table.h"
 
-/* Starts a channel voice with sample, pitch, envelope, and panned volume settings. */
+/* Start an effect tone on the requested SPU voice. Return its index or VOICE_SLOT_NONE. */
 s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 note, s16 fine_note,
                            s16 left_gain, s16 right_gain) {
     SpuVoiceAttr voice_request;
@@ -105,7 +105,7 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
             if (pan < AUDIO_PAN_MIN) {
                 pan = AUDIO_PAN_MIN;
             }
-            if (!(pan < AUDIO_PAN_LIMIT)) {
+            if (pan >= AUDIO_PAN_LIMIT) {
                 pan = AUDIO_PAN_MAX;
             }
             audio_voice_records[voice_index].pan = pan;

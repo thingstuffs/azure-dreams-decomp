@@ -10,8 +10,8 @@
 #include "town/person/object.h"
 #include "shared/direction.h"
 
-/* Moves the actor; unless a script takes over, stops it at the edge of its roam range and restarts it, else speeds
- * it up along its heading. */
+/* Move first and return if a script or map change is pending. Past the boundary, stop and wait. Otherwise
+ * apply the acceleration and speed limits for this heading. */
 void update_bounded_roaming_motion(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 quadrant;
     s32 velocity_or_too_fast;
@@ -27,21 +27,21 @@ void update_bounded_roaming_motion(TownObjectRecord *entity, ObjectPosition *pos
     }
 
     switch (quadrant) {
-    case 0:
+    case ROAM_POSITIVE_X:
         if (entity->origin_x + entity->roam_range_x < position->x.w.i) {
             position->x.w.i = entity->origin_x + entity->roam_range_x;
             start_mother_event_idle_wait(entity, position, sprite);
             return;
         }
         break;
-    case 1:
+    case ROAM_POSITIVE_Y:
         if (entity->origin_y + entity->roam_range_y < position->y.w.i) {
             position->y.w.i = entity->origin_y + entity->roam_range_y;
             start_mother_event_idle_wait(entity, position, sprite);
             return;
         }
         break;
-    case 2:
+    case ROAM_NEGATIVE_X:
         if (position->x.w.i < entity->origin_x - entity->roam_range_x) {
             position->x.w.i = entity->origin_x - entity->roam_range_x;
             start_mother_event_idle_wait(entity, position, sprite);

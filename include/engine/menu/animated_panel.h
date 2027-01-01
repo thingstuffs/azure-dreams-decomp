@@ -1,8 +1,9 @@
 #ifndef ENGINE_MENU_ANIMATED_PANEL_H
 #define ENGINE_MENU_ANIMATED_PANEL_H
 #include "common.h"
-#include "shared/object_node.h"
 #include "shared/menu_display.h"
+#include "shared/object_node.h"
+#include "slus/display_commands.h"
 
 struct SpritePartTexture;
 
@@ -25,13 +26,8 @@ typedef struct AnimatedPanelElement {
 
 /* The panel builds the label background in a separate node body. */
 typedef struct {
-    struct {
-        u8 header[2];
-        u8 x_bits;
-        u8 middle[7];
-        u8 width;
-        u8 last_byte;
-    } background_commands[8];
+    DisplayCommand outline[2];
+    DisplayCommand fill[6];
 } Template96;
 
 typedef struct AnimatedMenuPanelBody {

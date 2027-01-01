@@ -19,8 +19,8 @@
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Spawn: the low two bits of spawn_flags can put it on the player side (1 also makes it a party member); with all of
- * them zero it may start asleep. */
+/* The low two bits of spawn_flags select the side. A value of 1 in those bits also makes Pulunpa a party member.
+ * Pulunpa can start asleep only when spawn_flags is zero. */
 /* Creates Pulunpa and tries to place it. With no spawn flags, a spawn variant code of 10 or more gives it the
  * alternate behavior and frames. */
 ActorRecord *spawn_pulunpa(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {

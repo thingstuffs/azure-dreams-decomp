@@ -6,6 +6,8 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
 
+#define SPELL_HALF_TILE_STEPS { { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, -32 }, { 0, -32 }, { 32, -32 } }
+
 /* Common prefix initialized by create_actor_spell_effect.
  * Callback sets use separate bodies after this prefix, as in TrackingEffect. */
 typedef struct SpellEffectHeader {

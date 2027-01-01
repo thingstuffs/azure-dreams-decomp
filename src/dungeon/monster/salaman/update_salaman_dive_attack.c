@@ -19,7 +19,7 @@
 /* ActorRecord.action_phase of the attack with the flames. */
 enum FlameDivePhase {
     FLAME_DIVE_BEGIN = 0, /* off screen do the damage at once and go to FINISH, else save the facing */
-    FLAME_DIVE_RISE = 1, /* rise to height 0x80 */
+    FLAME_DIVE_RISE = 1, /* increase the upward offset from the hover position to 128 units */
     FLAME_DIVE_DIVE = 2, /* sink for eight ticks and turn red, then do the damage */
     FLAME_DIVE_RECOVER = 3, /* turn back to the saved facing, the colour going to 0x40 */
     FLAME_DIVE_FINISH = 4, /* stop at the tile centre, then end, or go back to choosing an action while cycles are left */
@@ -112,8 +112,7 @@ void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, Spr
         if (phase_or_ticks == 0) {
             return;
         }
-        phase_or_ticks = restore_ticks_left << 16;
-        if (phase_or_ticks > 0) {
+        if (restore_ticks_left > 0) {
             return;
         }
         body->action_state_flags &= ~ACTION_NO_GRAVITY;

@@ -20,10 +20,22 @@
 
 /* Chooses one of three Kewne attacks by target height; returns its mode, 0 for no valid target, or -1
  * while busy. */
+
+static __inline__ void set_kewne_attack(ActorRecord *body, SpriteFrameState *sprite, ActorRecord *actor,
+                                        u8 *frames, u8 action) {
+    body->action_callback.handler = NULL;
+    sprite->frameTable = frames;
+    if (action != KEWNE_STATE_LUNGE_ATTACK) {
+        body->action_state_flags |= ACTION_NO_GRAVITY;
+    }
+    body->action_id = action;
+    actor->creature.accuracy = ACCURACY_NORMAL;
+    actor->creature.attack_bonus = 0;
+}
+
+/* The target height selects the attack before Kewne claims the action slot. */
 s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *frame_table;
-    u8 new_action;
-    s32 selected_mode;
     ActorRecord *target;
     s16 target_delta;
     s16 action_mode;
@@ -70,30 +82,13 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         return KEWNE_ATTACK_BUSY;
     }
 
-    selected_mode = action_mode;
     body->action_phase = 0;
-    if (selected_mode == KEWNE_ATTACK_TRAIL) {
-        body->action_callback.handler = NULL;
-        sprite->frameTable = kewne_trail_attack_start_direction_frames;
-        new_action = ACTOR_STATE_ATTACK;
-        body->action_state_flags |= ACTION_NO_GRAVITY;
-        body->action_id = new_action;
-        actor->creature.accuracy = ACCURACY_NORMAL;
-        actor->creature.attack_bonus = 0;
-    } else if (selected_mode == KEWNE_ATTACK_ELLIPSE) {
-        body->action_callback.handler = NULL;
-        sprite->frameTable = kewne_ellipse_attack_start_direction_frames;
-        new_action = KEWNE_STATE_ELLIPSE_ATTACK;
-        body->action_state_flags |= ACTION_NO_GRAVITY;
-        body->action_id = new_action;
-        actor->creature.accuracy = ACCURACY_NORMAL;
-        actor->creature.attack_bonus = 0;
+    if (action_mode == KEWNE_ATTACK_TRAIL) {
+        set_kewne_attack(body, sprite, actor, kewne_trail_attack_start_direction_frames, ACTOR_STATE_ATTACK);
+    } else if (action_mode == KEWNE_ATTACK_ELLIPSE) {
+        set_kewne_attack(body, sprite, actor, kewne_ellipse_attack_start_direction_frames, KEWNE_STATE_ELLIPSE_ATTACK);
     } else {
-        body->action_callback.handler = NULL;
-        sprite->frameTable = kewne_frame_set;
-        body->action_id = KEWNE_STATE_LUNGE_ATTACK;
-        actor->creature.accuracy = ACCURACY_NORMAL;
-        actor->creature.attack_bonus = 0;
+        set_kewne_attack(body, sprite, actor, kewne_frame_set, KEWNE_STATE_LUNGE_ATTACK);
         actor->creature.state_flags &= ~ACTOR_HOVERING;
     }
 

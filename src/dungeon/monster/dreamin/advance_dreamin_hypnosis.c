@@ -34,8 +34,8 @@ enum DreaminHypnosisPhase {
 void update_dreamin_hypnosis(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                              ActorRecord *actor) {
     void *message;
-    void *cursor;
-    void *target;
+    u8 *cursor;
+    ActorRecord *target;
 
     switch (body->action_phase) {
     case DREAMIN_HYPNOSIS_BEGIN:

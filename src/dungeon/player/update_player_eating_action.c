@@ -24,7 +24,7 @@
 void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite,
                                  ActorRecord *actor) {
     void *text_start;
-    void *text_cursor;
+    u8 *text_cursor;
     ObjectNodeHeader *spawned;
     ObjectPosition *position;
     HeldItemAttachment *spawned_state;

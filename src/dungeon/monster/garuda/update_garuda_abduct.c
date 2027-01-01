@@ -138,12 +138,11 @@ void update_garuda_abduct(ActorRecord *body, ObjectPosition *position, SpriteFra
         direction = ((actor->creature.facing + ANGLE_HALF_TURN) & ANGLE_MASK) >> DIRECTION_SHIFT;
 
         attempts = 64;
-        for (;;) {
-            attempts -= 1;
-            if (attempts <= 0) {
+        while (1) {
+            if (--attempts <= 0) {
                 target_sprite->tile_x = saved_x;
                 target_sprite->tile_y = saved_y;
-                goto place_actors;
+                break;
             }
             room_index = select_dungeon_spawn_tile(&target_sprite->tile_x, &target_sprite->tile_y);
             if (room_index < 0) {
@@ -177,7 +176,6 @@ void update_garuda_abduct(ActorRecord *body, ObjectPosition *position, SpriteFra
                 break;
             }
         }
-place_actors:
         position->x.v = target_motion->x.v = tile_center(target_sprite->tile_x) << 16;
         position->y.v = target_motion->y.v = tile_center(target_sprite->tile_y) << 16;
         position->z.v = (target->creature.ground_height - 0x100) << 16;

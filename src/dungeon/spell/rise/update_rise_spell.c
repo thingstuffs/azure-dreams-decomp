@@ -44,6 +44,8 @@
     (motion)->z.w.i -= (motion)->velocity_z.w.i * (rewind); \
 }
 
+/* Fly to the target, surround it with orbiting sprites and strike 16 ticks after marking them for removal.
+ * Without a target, leave a trail ahead of the caster and skip the hit. */
 void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectPosition destination;

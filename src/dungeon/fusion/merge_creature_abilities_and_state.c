@@ -1,4 +1,5 @@
 /* Combine two familiars for the fusion preview or apply the result and remove the donor. */
+/* Combine two familiars for the fusion preview or apply the result and remove the donor. */
 #include "dungeon/player/familiar_record.h"
 #include "dungeon/player.h"
 #include "dungeon/level/unlink_entity_node_api.h"

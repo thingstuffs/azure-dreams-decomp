@@ -11,7 +11,6 @@ ObjectNodeHeader *find_eligible_actor_on_tile(ActorRecord *cursor, s32 wanted_x,
     ActorRecord *sentinel;
     s32 min_height;
     s32 tile_y;
-    s32 shifted_height;
     s32 eligible;
     s32 tile_x;
     SpriteFrameState *sprite;
@@ -22,8 +21,7 @@ ObjectNodeHeader *find_eligible_actor_on_tile(ActorRecord *cursor, s32 wanted_x,
     tile_y = wanted_y;
     cursor = NODE_BODY(cursor->creature.next_actor_header);
     if (cursor != sentinel) {
-        shifted_height = height_center << 16;
-        target_height = shifted_height >> 16;
+        target_height = (s16)height_center;
         min_height = target_height - 32;
         do {
             ActorRecord *actor = cursor;
@@ -36,7 +34,6 @@ ObjectNodeHeader *find_eligible_actor_on_tile(ActorRecord *cursor, s32 wanted_x,
                 (height >= min_height) &&
                 ((u32)(actor->creature.species - MONSTER_WALL_OF_FIRE) >= 4U)) {
                 eligible = check_actor_targetable(actor);
-                eligible <<= 16;
                 if (eligible != 0) {
                     return entry;
                 }

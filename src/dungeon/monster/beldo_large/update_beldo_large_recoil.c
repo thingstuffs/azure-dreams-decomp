@@ -61,17 +61,14 @@ void update_beldo_large_recoil(ActorRecord *body, ObjectPosition *position, Spri
                 dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
             position->velocity_y.v =
                 dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
-            return;
+        } else if (frame_count == 0) {
+            position->velocity_x.v =
+                dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
+            position->velocity_y.v =
+                dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
+            body->action_timer = 8;
+            body->action_phase++;
         }
-        if (frame_count != 0) {
-            return;
-        }
-        position->velocity_x.v =
-            dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
-        position->velocity_y.v =
-            dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 18;
-        body->action_timer = 8;
-        body->action_phase++;
         return;
 
     case BELDO_RECOIL_GLIDE_BACK:

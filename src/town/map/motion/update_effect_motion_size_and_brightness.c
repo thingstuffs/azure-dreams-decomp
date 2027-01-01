@@ -27,7 +27,7 @@ void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, Objec
         position->y.w.i += (body->target_y - position->y.w.i) >> 2;
         position->z.w.i += (body->target_z - position->z.w.i) >> 2;
         grow_end_state = BURST_PARTICLE_REMOVE;
-        if (!(body->ticks_left > 0)) {
+        if (body->ticks_left <= 0) {
             body->phase = grow_end_state;
         }
         return;

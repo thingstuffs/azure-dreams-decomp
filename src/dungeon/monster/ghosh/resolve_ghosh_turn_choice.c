@@ -27,7 +27,7 @@ s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, Spri
             return 0;
         }
     } else {
-        action_state = 0;
+        action_state = TURN_CHOICE_WAIT;
     }
 
     switch (action_state) {

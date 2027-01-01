@@ -51,7 +51,7 @@ CommandSlot *decode_fullwidth_text(SpritePartTexture *entries, const char *text,
                 u8 glyph = map_fullwidth_character_to_glyph_byte(glyph_lo | (glyph_hi << 8));
                 /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
                 do {
-                    cursor += 2;
+                    cursor += TEXT_CELL_BYTES;
                 } while (0);
                 if (glyph != ' ') {
                     init_styled_glyph_rectangle(glyph, style, entry);

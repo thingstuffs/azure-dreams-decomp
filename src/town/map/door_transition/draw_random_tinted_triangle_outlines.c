@@ -9,7 +9,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_types.h"
 
-#define SCALE255(value) ((u32)(value) / 255)
+#define SCALE255(value) ((u32)(value) / COLOR_CHANNEL_MAX)
 
 #include "town/menu.h"
 

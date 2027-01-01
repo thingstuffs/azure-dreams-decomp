@@ -12,7 +12,7 @@ void skip_sequence_vlq_payload(SequenceTrack *stream) {
         bytes_read++;
         if ((read_sequence_byte(stream) & 0xFF) == MIDI_SYSTEM_EXCLUSIVE_END)
             break;
-        if (!(bytes_read < byte_count))
+        if (bytes_read >= byte_count)
             break;
     }
 }

@@ -1,9 +1,9 @@
+/* Check whether the selected item can be carried and start the corresponding player action when the menu closes. */
 #include "slus/map_state.h"
 #include "town/player/record.h"
 #include "shared/game_state.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
-/* selection object action. */
 #include "town/player/item/selected_item_carry.h"
 #include "town/scene/collision.h"
 #include "town/player.h"

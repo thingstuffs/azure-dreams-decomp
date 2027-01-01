@@ -78,15 +78,12 @@ void wait_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
             if (actor->creature.pending_turn_updates == 0) {
                 return;
             }
-            if (has_pending_actor_or_turn_action(actor) != 0) {
-                if (move_actor_after_in_turn_order(
-                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
-                    return;
-                }
-                update_actor_status_and_mp(actor);
-            } else {
-                update_actor_status_and_mp(actor);
+            if (has_pending_actor_or_turn_action(actor) != 0 &&
+                move_actor_after_in_turn_order(actor,
+                                               NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                return;
             }
+            update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
             if (actor->creature.mp == 0) {
                 return;

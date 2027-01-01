@@ -2,7 +2,7 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; the counts are computed, none is typed in.
 
-Generated 2027-01-01T09:25:42Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2027-01-01T13:37:41Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
@@ -91,13 +91,13 @@ Defects still present in the current tree (files = source texts, one for each ro
 
 | defect still in the clean tree | files | bytes | % of bytes |
 |---|---:|---:|---:|
-| goto | 37 | 144,668 | 1.8% |
+| goto | 33 | 117,980 | 1.4% |
 | inline asm outside macros | 2 | 5,228 | 0.1% |
 | any fidelity site | 1 | 84 | 0.0% |
 | any live audit site, unnarrowed | 1,486 | 2,673,616 | 32.3% |
 | do{}while(0) scheduling barrier | 2 | 232 | 0.0% |
-| local address-named struct | 5 | 10,172 | 0.1% |
-| clean shape | 7,362 | 8,120,312 | 98.2% |
+| local address-named struct | 4 | 10,092 | 0.1% |
+| clean shape | 7,366 | 8,147,000 | 98.6% |
 
 <details><summary>pinned first-pass text vs current tree, every defect</summary>
 
@@ -107,7 +107,7 @@ Defects still present in the current tree (files = source texts, one for each ro
 | M2C_FIELD raw offsets | 2946 | 1,447,456 | 17.5% | 0 | 0 | 0.0% |
 | m2c local names | 5156 | 2,152,652 | 26.0% | 0 | 0 | 0.0% |
 | ASM_ pins | 2124 | 1,452,268 | 17.6% | 0 | 0 | 0.0% |
-| goto | 1539 | 1,307,432 | 15.8% | 37 | 144,668 | 1.8% |
+| goto | 1539 | 1,307,432 | 15.8% | 33 | 117,980 | 1.4% |
 | computed-goto jump table | 315 | 435,572 | 5.3% | 0 | 0 | 0.0% |
 | inline asm outside macros (clean: minus the composite-row carve debt, counted on its own line below) | 357 | 241,228 | 2.9% | 2 | 5,228 | 0.1% |
 | fidelity blocking site, LABEL_AS_CALL/PASSTHRU_NO_ARGS (pin: baseline audit of the frozen text; clean: live, L5 predicate) | 1489 | 676,096 | 8.2% | 0 | 0 | 0.0% |
@@ -116,8 +116,8 @@ Defects still present in the current tree (files = source texts, one for each ro
 | noreturn tail-call spelling (scaffolding, docs/FIDELITY.md) | 667 | 488,672 | 5.9% | 0 | 0 | 0.0% |
 | do{}while(0) scheduling barrier (scaffolding, pure C) | 226 | 155,656 | 1.9% | 2 | 232 | 0.0% |
 | fake dependency x=(e)+a;x-=a / arg+v-v (scaffolding, pure C) | 1 | 408 | 0.0% | 0 | 0 | 0.0% |
-| local address-named struct | 617 | 336,268 | 4.1% | 5 | 10,172 | 0.1% |
-| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 610 | 144,940 | 1.8% | 7362 | 8,120,312 | 98.2% |
+| local address-named struct | 617 | 336,268 | 4.1% | 4 | 10,092 | 0.1% |
+| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 610 | 144,940 | 1.8% | 7366 | 8,147,000 | 98.6% |
 
 </details>
 

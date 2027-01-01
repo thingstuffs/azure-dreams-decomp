@@ -18,7 +18,7 @@ void copy_nonzero_tiles_to_grid(s16 dst_x, s16 dst_y, u16 *src) {
     width = *src++;
     height = *src++;
     row = 0;
-    while ((row << 16) < (height << 16)) {
+    while (row < (s16)height) {
         col = 0;
         while (col < width) {
             entry = *src;

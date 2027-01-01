@@ -4,5 +4,5 @@
 
 /* Look up a free entry in the twenty-entry carried item pool. */
 DungeonItemEntry *find_unused_default_pool_slot(void) {
-    return find_unused_pool_slot(GAME_STATE->item_list, 0, CARRIED_ITEM_COUNT);
+    return find_unused_pool_slot(GAME_STATE->item_list, ITEM_MOVE_MENU_ITEMS, CARRIED_ITEM_COUNT);
 }

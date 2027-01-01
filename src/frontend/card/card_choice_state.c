@@ -12,8 +12,8 @@ void card_boot_set_paired_choice_selection(ObjectNodeHeader *object_addr, s32 se
     card_boot_refresh_paired_choice_labels(choice);
 }
 
-/* Pass the node's body to card_boot_set_paired_choice_animations, which starts or stops the animation of each choice
- * marked active. */
+/* Start or clear each changed cursor according to its enable flag. If either choice changed,
+ * refresh both labels and restart each cursor that has draw commands. */
 void card_boot_update_paired_choice_animations(ObjectNodeHeader *base_addr, s32 *enable_flags, s32 *changed) {
     card_boot_set_paired_choice_animations(NODE_BODY(base_addr), enable_flags, changed);
 }

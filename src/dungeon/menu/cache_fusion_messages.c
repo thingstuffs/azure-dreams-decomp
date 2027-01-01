@@ -1,4 +1,5 @@
 /* Show fusion notices and handle confirmation and cancellation. Check the close signal for both fusion and item actions. */
+/* Show fusion notices and handle confirmation and cancellation. Check the close signal for both fusion and item actions. */
 #include "dungeon/menu/state.h"
 #include "dungeon/menu_cache_fusion.h"
 #include "dungeon/menu_cache_close.h"

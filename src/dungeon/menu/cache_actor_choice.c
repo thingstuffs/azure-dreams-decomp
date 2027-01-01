@@ -1,4 +1,5 @@
 /* Choose a familiar, set its behaviour and handle the prompt between floors. */
+/* Choose a familiar, set its behaviour and handle the prompt to leave the floor. */
 #include "frontend/card.h"
 #include "dungeon/menu_cache_paged.h"
 #include "dungeon/menu_cache.h"
@@ -221,6 +222,7 @@ void start_cached_actor_message_transition(CachedActorMessage *message) {
 }
 
 /* The first answer to the prompt between floors schedules a resource transition. Any other answer schedules removal of the message. */
+/* The first answer to the floor exit prompt schedules a resource transition. Any other answer schedules removal of the message. */
 void poll_cached_actor_message_switch(CachedActorMessage *message) {
     s32 state = poll_window_switch_flags();
 
@@ -309,6 +311,7 @@ void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel) {
 /* Last selected_index in the reversed familiar behavior list. */
 #define BEHAVIOR_LAST_ROW BEHAVIOR_ROW_USE_ALL /* Subtract the mode or row from this index to reverse the display order */
 
+/* Convert the reversed row index back to an AI mode, apply it and pass the command to the action log. */
 /* Convert the reversed row index back to an AI mode, apply it and pass the command to the action log. */
 void confirm_familiar_behavior(ObjectNodeHeader *node) {
     if (node != NULL) {

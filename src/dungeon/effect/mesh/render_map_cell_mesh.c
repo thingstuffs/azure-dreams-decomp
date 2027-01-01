@@ -18,10 +18,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/action_log_codes.h"
 
-#define MAP_NORMAL_XY_FRACTION_MASK 0xFFF0FFF
-#define SCAN_EDGE_COUNT 4
 #define MAP_VERTEX_X_MASK 0xFFFF
-#define GPU_DRAW_MODE_PAGE_MASK 0x9FF
 
 /* Render visible dungeon cells as lit, textured polygons in the ordering table. */
 void draw_map_cell_mesh(void) {

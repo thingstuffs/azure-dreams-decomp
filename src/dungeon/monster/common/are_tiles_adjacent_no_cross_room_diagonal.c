@@ -10,7 +10,7 @@ s16 are_tiles_adjacent_no_cross_room_diagonal(s32 src_x, s32 src_y, s32 dst_x, s
     u16 src_y_bits = src_y;
     u16 dst_x_bits = dst_x;
     u16 dst_y_bits = dst_y;
-    s16 flags_or_direction;
+    u16 direction;
     s32 src_room;
     s32 query_x;
     s32 query_y;
@@ -22,7 +22,6 @@ s16 are_tiles_adjacent_no_cross_room_diagonal(s32 src_x, s32 src_y, s32 dst_x, s
     s32 signed_src_x;
     s32 signed_src_y;
     s32 signed_dst_x;
-    s32 direction;
     s32 distance_x;
     s32 allowed;
     s32 distance_y;
@@ -51,11 +50,10 @@ s16 are_tiles_adjacent_no_cross_room_diagonal(s32 src_x, s32 src_y, s32 dst_x, s
                 query_x = signed_src_x;
                 query_y = signed_src_y;
                 direction = (s16)get_rounded_facing_and_rounding_flag(query_x, query_y, signed_dst_x, signed_dst_y,
-                                                                      &flags_or_direction) >>
+                                                                      &direction) >>
                             DIRECTION_SHIFT;
-                flags_or_direction = direction;
                 allowed = 1;
-                if (!(direction & 1)) {
+                if (!(direction & DIRECTION_DIAGONAL_BIT)) {
                     return allowed;
                 }
             }

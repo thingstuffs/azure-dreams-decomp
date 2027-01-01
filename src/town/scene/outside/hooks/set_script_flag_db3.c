@@ -3,5 +3,5 @@
 #include "town/scene/hooks.h"
 
 void set_script_flag_db3(void) {
-    set_script_flag_bit(0xDB3);
+    set_script_flag_bit(3507);
 }

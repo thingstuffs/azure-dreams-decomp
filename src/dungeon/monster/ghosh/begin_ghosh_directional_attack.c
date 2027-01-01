@@ -21,7 +21,7 @@ void begin_ghosh_directional_attack(ActorRecord *body, ObjectPosition *position,
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_callback.handler = NULL;
             body->action_id = ACTOR_STATE_ATTACK;
-            body->action_phase = 0;
+            body->action_phase = ACTOR_STAGED_ATTACK_WIND_UP;
             actor->creature.pending_turn_updates--;
             prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
             actor->creature.accuracy = ACCURACY_NORMAL;

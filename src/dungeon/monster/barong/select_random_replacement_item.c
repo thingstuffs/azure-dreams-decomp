@@ -9,12 +9,11 @@
 s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *actor) {
     ItemCategory *candidate_category;
     s32 retries_left;
-    s32 accepted;
+    s16 accepted;
     u8 category_index;
     u8 item_index;
     s32 original_rarity;
     s32 rarity;
-    s32 is_accepted;
     s32 amount;
 
     accepted = 0;
@@ -46,17 +45,15 @@ s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *act
             if (original_rarity == rarity) {
                 accepted = 1;
             }
-            is_accepted = accepted;
         } else {
             ItemRecord *records = item_category_groups[selection->kind].records.full;
             rarity = records[selection->subtype].flags & ITEM_RARITY_MASK;
             if (original_rarity >= rarity) {
                 accepted = 1;
             }
-            is_accepted = accepted;
         }
 
-        if (is_accepted != 0) {
+        if (accepted != 0) {
             selection->kind = category_index;
             selection->subtype = item_index;
             selection->amount = 0;

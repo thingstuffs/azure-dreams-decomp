@@ -16,7 +16,7 @@ void begin_pending_leave_or_arrival(ActorRecord *body, ObjectPosition *position,
     s32 party_bit_or_state;
 
     if ((actor->creature.state_flags & ACTOR_PLAYER_SIDE) || (actor->creature.property_flags & ACTOR_PARTY_MEMBER)) {
-        if (body->action_id < 0x13 || body->action_id > 0x14) {
+        if (body->action_id < ACTOR_STATE_FADE_IN || body->action_id > ACTOR_STATE_FADE_OUT) {
             if (actor->creature.pending_turn_updates == 0) {
                 if (pending_marked_actor_count == 0) {
                     if (has_pending_dungeon_activity(actor) != 0) {
@@ -78,6 +78,7 @@ void update_manoeva_item_disguise_motion(ActorRecord *actor, ObjectPosition *pos
     ActorRecord *actor_alias = actor;
     s16 previous_turn_updates;
     ActorActionHandler callback;
+    ActorActionHandler manoeva_item_disguise_action;
     s16 ground_height;
     u16 old_height;
 
@@ -100,7 +101,8 @@ void update_manoeva_item_disguise_motion(ActorRecord *actor, ObjectPosition *pos
         callback(actor, position, sprite, actor);
     }
 
-    actor_render_callbacks[actor->action_id](actor, position, sprite, actor);
+    manoeva_item_disguise_action = actor_render_callbacks[actor->action_id];
+    manoeva_item_disguise_action(actor, position, sprite, actor);
 
     if (previous_turn_updates != actor->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(actor, position, sprite, actor);
@@ -117,7 +119,7 @@ void update_manoeva_item_disguise_motion(ActorRecord *actor, ObjectPosition *pos
     if (actor->action_state_flags & ACTION_NO_GRAVITY) {
         actor->fall_ticks = 0;
     } else {
-        position->velocity_z.v += (actor->fall_ticks * 5) << 14;
+        position->velocity_z.v += actor->fall_ticks * FALL_SPEED_PER_TICK;
         actor->fall_ticks++;
     }
 

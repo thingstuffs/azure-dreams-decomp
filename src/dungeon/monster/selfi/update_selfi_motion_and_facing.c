@@ -51,7 +51,7 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
     }
 
     if (system_update_flags & LOG_SCRIPTED_SCENE) {
-        for (slot_index = 1; slot_index >= 0; slot_index--) {
+        for (slot_index = COLLAR_SLOT_BLUE; slot_index >= COLLAR_SLOT_RED; slot_index--) {
             familiar = dungeon_player_actor->actor.tail.player.familiars[slot_index];
             if (familiar != NULL) {
                 (NODE_HEADER(familiar)->sprite)->flags &= ~SPRITE_UPDATED_THIS_FRAME;

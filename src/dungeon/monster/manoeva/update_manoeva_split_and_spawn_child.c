@@ -107,7 +107,7 @@ void update_manoeva_split_and_spawn_child(ManoevaSplitBody *motion, ObjectPositi
                 return;
             }
 
-            spawn_flags = 4;
+            spawn_flags = MONSTER_SPAWN_READY;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             /* Removal mark through a flags pointer: as a member store, the variant code store moves above it. */
             node_flags = &NODE_HEADER(motion)->flags;
@@ -119,7 +119,7 @@ void update_manoeva_split_and_spawn_child(ManoevaSplitBody *motion, ObjectPositi
             *spawn_variant = state;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             if (side_and_element & ACTOR_BASE_PLAYER_SIDE) {
-                spawn_flags = 7;
+                spawn_flags = MONSTER_SPAWN_STAND_IN | MONSTER_SPAWN_READY;
             }
 
             created = spawn_manoeva(spawn_flags,

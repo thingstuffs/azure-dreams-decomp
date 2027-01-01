@@ -11,7 +11,7 @@
 void begin_throw_carried_object(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
                                 ActorRecord *actor) {
     body->action_id = PLAYER_STATE_THROW;
-    body->action_phase = 0;
+    body->action_phase = PLAYER_THROW_JUMP;
     body->action_callback.handler = NULL;
     play_sound_if_enabled(AUDIO_THROW);
     body->action_work.player.input_flags &= ~PLAYER_ON_GROUND;

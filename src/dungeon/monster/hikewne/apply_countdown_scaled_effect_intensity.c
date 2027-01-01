@@ -1,7 +1,7 @@
+/* Fade Hikewne's sprites over their lifetime. The expanding copy follows the caster. */
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect/particle/display_copy_records.h"
 #include "shared/entity.h"
-/* Hikewne effect intensity, transformed effect animation, and directional effect creation. */
 #include "shared/object_node.h"
 #include "dungeon/monster/hikewne/apply_countdown_scaled_effect_intensity.h"
 #include "shared/object_flags.h"

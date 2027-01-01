@@ -19,7 +19,7 @@ s32 squared_distance_3s(SVECTOR *point_a, SVECTOR *point_b) {
     return total + diff * diff;
 }
 
-/* Returns the lowest-valued entry and reports a player.c assertion if none is selected. */
+/* Return the first point with the least squared distance to the query. Assert if no distance beats 0x7FFFFFFF. */
 SVECTOR *find_nearest_point_3s(SVECTOR *entries, SVECTOR *query_point, s32 entry_count) {
     SVECTOR *best_entry;
     s32 best_distance_sq;

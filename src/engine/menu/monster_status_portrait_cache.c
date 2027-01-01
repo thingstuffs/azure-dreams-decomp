@@ -1,5 +1,6 @@
 /* Initialize and refresh monster status resource cache. */
 #include "shared/actor_status_ids.h"
+#include "shared/monster_ids.h"
 #include "sdk/libgpu_types.h"
 #include "engine/menu/monster_status_portrait_cache.h"
 #include "town/shop.h"
@@ -30,7 +31,7 @@ void fill_cd_read_descriptor(s32 mode, s32 species_code, CdReadCommand *descript
 s32 get_monster_status_species_code(ActorRecord *actor) {
     s32 code = actor->creature.species;
 
-    if (code != 0) {
+    if (code != MONSTER_PLAYER) {
         if (get_entity_effect_value(&actor->creature, STATUS_FROG) != 0) {
             code = 47;
         } else {

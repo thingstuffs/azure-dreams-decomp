@@ -18,15 +18,15 @@ struct ObjectNodeHeader;
 void end_selfi_scene_and_relink_familiars(void) {
     s32 i;
     ActorRecord *familiar;
-    ActorRecord *actor;
+    ActorRecord *selfi;
     GameState *game = GAME_STATE;
 
-    actor = NODE_BODY(ghosh_boss_node);
+    selfi = NODE_BODY(ghosh_boss_node);
     /* BUG: nothing checks that ghosh_boss_node is set. With a null node the AND below reaches the halfword at
      * 0x00000066; on PS1 the low 64 KB is mapped kernel RAM, so the store does not fault and only clears bit 15. The
      * reason why the node is null here is not known: the script's release of the scripted actor clears
      * ghosh_scripted_actor, not this node. */
-    actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    selfi->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     dungeon_floor_flags &= ~FLOOR_PLAYER_SURVIVES;
     game->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     restore_action_log_data_pointer();

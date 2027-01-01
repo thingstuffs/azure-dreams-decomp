@@ -88,7 +88,6 @@ ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owne
     OwnerCounterSpriteBody *effect;
     SpriteFrameState *sprite;
     ObjectPosition *position;
-    ObjectNodeHeader *result;
 
     if (obj != NULL) {
         obj->update_callback = animate_sprite_once_counting_for_owner;
@@ -108,12 +107,9 @@ ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owne
         position->y.w.i = origin->y.w.i;
         position->z.w.i = origin->z.w.i;
 
-        result = obj;
-        return result;
-    } else {
-        result = NULL;
-        return result;
+        return obj;
     }
+    return NULL;
 }
 
 /* Steps a sprite's height, resets its radial position at the height limit, and restarts its completed
@@ -205,11 +201,11 @@ s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *
         color = intensity << 16;
         color /= COLOR_CHANNEL_MAX;
         brightness = color;
-        color *= shaded_line_color_scale_table[(i + color_phase) % 16];
+        color *= shaded_line_color_scale_table[(i + color_phase) % RING_SEGMENT_COUNT];
         line->g0 = intensity;
         line->b0 = line->r0 = color >> 18;
         color = brightness;
-        color *= shaded_line_color_scale_table[(i + color_phase + 1) % 16];
+        color *= shaded_line_color_scale_table[(i + color_phase + 1) % RING_SEGMENT_COUNT];
         line->g1 = intensity;
         line->b1 = line->r1 = color >> 18;
         scratch->vertices[0].vx = origin->x.w.i + (points[i] * point_scale >> 8);
@@ -283,8 +279,7 @@ s32 queue_phase_shifted_rings(RadialTargetSpellBody *body, ObjectPosition *posit
     return 0;
 }
 
-/* Draws the remaining shaded rings after the current segment index using phase-dependent radii and
-   height offsets. */
+/* Skip the first ring when the fade starts and one more every four ticks. Draw each remaining ring in full. */
 s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 circle[DEOHEAL_CIRCLE_COORDINATE_COUNT];
     s32 *points = circle;

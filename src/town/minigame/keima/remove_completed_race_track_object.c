@@ -3,6 +3,7 @@
 #include "shared/object_node.h"
 #include "town/minigame.h"
 
+/* When the race closes its displays, mark the time label for removal if it is still in phase zero. */
 void remove_completed_race_track_object(KeimaExitState *effect) {
     KeimaState *owner;
 

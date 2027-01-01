@@ -10,8 +10,8 @@ void update_shop_window_opening(ShopWindow *window) {
 
     window->links.display->scale_y += 0x200;
     updated_display = window->links.display;
-    if (updated_display->scale_y >= 0x1000) {
-        updated_display->scale_y = 0x1000;
+    if (updated_display->scale_y >= ONE) {
+        updated_display->scale_y = ONE;
         NODE_HEADER(window)->update_callback = &fade_shop_change_indicators;
     }
 }

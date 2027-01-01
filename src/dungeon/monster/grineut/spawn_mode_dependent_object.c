@@ -1,3 +1,4 @@
+/* Grineut spawns, takes turns, moves, fights and casts spells. */
 #include "shared/direction.h"
 #include "engine/graphics/sprite_animation.h"
 #include "engine/entity/effect_slots.h"
@@ -8,7 +9,6 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
-/* Grineut actor spawning, movement, attacks, and sprite effects. */
 #include "dungeon/monster/grineut.h"
 #include "shared/actor_action_flags.h"
 #include "shared/monster_ids.h"
@@ -92,11 +92,6 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
     s16 previous_turn_updates;
     s32 view_direction;
     s16 direction_index;
-    s16 direction_copy;
-    void *call_entity;
-    void *call_motion;
-    SpriteFrameState *call_sprite;
-    void *call_self;
     ActorActionHandler callback;
     s16 ground_height;
     s16 base_height;
@@ -107,20 +102,15 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         callback = entity->action_callback.handler;
         if (callback == update_grineut_turn) {
-            call_self = entity;
-            callback(call_self, position, sprite, call_self);
+            callback(entity, position, sprite, entity);
             return;
         }
         entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
-    call_entity = entity;
-    call_motion = position;
-    call_sprite = sprite;
     previous_turn_updates = entity->creature.pending_turn_updates;
-    call_self = entity;
-    if (refresh_actor_facing_and_lifecycle(call_entity, call_motion, call_sprite, call_self) != 0) {
+    if (refresh_actor_facing_and_lifecycle(entity, position, sprite, entity) != 0) {
         return;
     }
 
@@ -138,12 +128,11 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         view_direction = VIEW_DIRECTION(entity->creature.facing);
         direction_index = view_direction;
-        direction_copy = view_direction;
-        if (entity->sprite_direction != direction_copy) {
+        if (entity->sprite_direction != direction_index) {
             if (sprite->frameTable != NULL) {
                 u8 *facing_frames = sprite->frameTable;
                 set_sprite_group_frame(sprite,
-                                       facing_frames[direction_copy],
+                                       facing_frames[direction_index],
                                        sprite->frame_index);
             }
             entity->sprite_direction = view_direction;
@@ -521,6 +510,8 @@ void begin_monster_path_step_or_hop(ActorRecord *body, ObjectPosition *position,
     }
 }
 
+/* During move selection, queue at most one step. After movement or with a closed path,
+ * try an attack or call update_actor_status_and_mp. */
 void choose_grineut_move(ActorRecord *body, ObjectPosition *position,
                          SpriteFrameState *sprite, ActorRecord *actor) {
     s16 limit_detour = 0;
@@ -907,12 +898,10 @@ enum GrineutAttackFrame {
 void update_grineut_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction_y;
     s32 direction;
-    s32 wrap_base;
     s32 x_velocity;
     s32 y_velocity;
     s32 z_velocity;
     s32 speed_component;
-    s32 facing;
 
     switch (body->action_phase) {
     case ACTOR_STAGED_ATTACK_WIND_UP:
@@ -924,13 +913,7 @@ void update_grineut_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
             return;
         }
 
-        facing = FACING_DIRECTION(actor->creature.facing);
-        direction = facing + DIRECTION_HALF_TURN;
-        wrap_base = direction;
-        if (direction < 0) {
-            wrap_base = facing + 11;
-        }
-        direction -= wrap_base & 0x18;
+        direction = (FACING_DIRECTION(actor->creature.facing) + DIRECTION_HALF_TURN) % DIRECTION_COUNT;
         position->velocity_x.v =
             dir_step_x[direction] * WORLD_UNITS(6);
         direction_y = dir_step_y[direction];
@@ -1345,8 +1328,6 @@ void update_sleeping_monster_and_get_up(ActorRecord *body, ObjectPosition *posit
         actor->creature.state_flags &= ~ACTOR_ASLEEP;
         SELECT_VIEW_FRAMES(sprite, grineut_reset_direction_frames, actor->creature.facing);
         body->action_callback.handler = update_grineut_turn;
-        return;
-
         return;
     }
 }

@@ -111,7 +111,6 @@ void update_tyrant_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             }
         }
 
-finish:
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = update_tyrant_turn;
             on_actor_status_updated(actor);

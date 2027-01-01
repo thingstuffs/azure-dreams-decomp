@@ -13,6 +13,8 @@ struct ObjectPosition;
 #include "sdk/libgte_matrix.h"
 #include "shared/entity.h"
 
+#define SCAN_EDGE_COUNT 4
+
 /* Scan-line edge state init_polygon_edges fills for each polygon edge. */
 typedef struct ScanEdge {
     s32 x;

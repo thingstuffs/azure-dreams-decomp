@@ -98,7 +98,7 @@ void create_fading_text_banner(const char *text, s32 position_offset) {
     TimedDisplayDecayBody *display_data;
 
     noop_display_setup_hook();
-    layout.text.x += (position_offset << 16) >> 14;
+    layout.text.x += (s16)position_offset * 4;
     create_positioned_callback_object(
         &layout.text, fade_timed_color_object,
         &decode_fullwidth_text(banner_decoded_glyph_buffer, text, GLYPH_BASE_STYLE)->part);

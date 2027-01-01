@@ -1,3 +1,4 @@
+/* Dark Shoot drops a chain of meshes across nine tiles, shrinking struck actors and scattering fragments of the floor. */
 #include "engine/graphics/lit_mesh.h"
 #include "engine/graphics.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
@@ -9,7 +10,6 @@
 #include "dungeon/level.h"
 #include "dungeon/level/generation_cell.h"
 #include "slus.h"
-/* Map surface queries, particle bursts, owner-following effects, and linked mesh rendering. */
 
 struct ObjectPosition;
 #include "dungeon/spell/dark_shoot.h"
@@ -596,7 +596,6 @@ enum ImpactSpinAxis {
 /* Updates motion and rotation and marks the object finished when flagged or expired. */
 void update_rotating_ballistic_particle_and_expire(ImpactParticleWork *effect, ObjectPosition *position,
                                                    SpriteFrameState *sprite) {
-    s32 x_step;
     u16 offscreen_flag;
     s16 ticks_left;
 
@@ -611,12 +610,8 @@ void update_rotating_ballistic_particle_and_expire(ImpactParticleWork *effect, O
     if (effect->axis_or_base_x == IMPACT_SPIN_Z) {
         sprite->angle_z += 0x190;
     }
-    x_step = effect->velocity_x;
     effect->velocity_z += effect->accel_z;
-    if (x_step < 0) {
-        x_step += 0xFFFF;
-    }
-    position->x.w.i += x_step >> 16;
+    position->x.w.i += effect->velocity_x / 65536;
     position->y.w.i += effect->velocity_y / 65536;
     position->z.w.i += effect->velocity_z / 65536;
     offscreen_flag = sprite->flags & SPRITE_OFFSCREEN;
@@ -780,8 +775,8 @@ void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_sourc
     } while (next_iteration < 4);
 }
 
-/* If the floor at a point lies between the two given heights, bursts particles there, shakes the view and plays a
- * sound. */
+/* For new z < TERRAIN_NO_FLOOR, test whether previous z <= floor z < new z.
+ * On a crossing, scatter fragments at the new z, shake the view and play a sound. */
 void check_height_and_burst(ObjectNodeHeader *node, s32 raw_x, s32 raw_y, s32 raw_upper, s16 lower_bound) {
     s16 x = raw_x;
     s16 y = raw_y;
@@ -789,7 +784,6 @@ void check_height_and_burst(ObjectNodeHeader *node, s32 raw_x, s32 raw_y, s32 ra
     u16 call_y = y;
     struct OwnerFollowingWork *source = NODE_BODY(node);
     s32 upper = (s16)raw_upper;
-    s32 shifted_lower;
     s32 lower;
     s32 query_x;
     s32 query_y;
@@ -798,8 +792,7 @@ void check_height_and_burst(ObjectNodeHeader *node, s32 raw_x, s32 raw_y, s32 ra
     if (upper < TERRAIN_NO_FLOOR) {
         query_x = call_x;
         query_y = call_y;
-        shifted_lower = lower_bound << 16;
-        lower = shifted_lower >> 16;
+        lower = lower_bound;
         ground_height = sample_terrain_surface_height(query_x, query_y, lower);
         if (ground_height < upper && ground_height >= lower) {
             raw_x = x;

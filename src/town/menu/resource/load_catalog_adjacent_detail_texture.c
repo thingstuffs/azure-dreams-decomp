@@ -15,14 +15,9 @@ void load_catalog_adjacent_detail_texture(CatalogDisplay *display) {
     RECT palette_rect;
     void *compressed;
     void *pixels;
-    u8 load_phase;
 
-    load_phase = display->texture_load_phase;
-    if (load_phase != CATALOG_TEXTURE_REQUEST) {
-        if (load_phase != CATALOG_TEXTURE_WAIT) {
-            return;
-        }
-    } else {
+    switch (display->texture_load_phase) {
+    case CATALOG_TEXTURE_REQUEST:
         pack_tagged_resource_descriptor(
             CATALOG_TEXTURE_SECTORS, catalog_texture_buffer, &catalog_texture_request,
             catalog_texture_resources[display->selected_entry][CATALOG_TEXTURE_SECTOR_INDEX]);
@@ -30,8 +25,13 @@ void load_catalog_adjacent_detail_texture(CatalogDisplay *display) {
         display->texture_load_done = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &display->texture_load_done);
         display->texture_load_phase++;
-    }
-    if (display->texture_load_done == 0) {
+        /* fall through */
+    case CATALOG_TEXTURE_WAIT:
+        if (display->texture_load_done == 0) {
+            return;
+        }
+        break;
+    default:
         return;
     }
 

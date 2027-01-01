@@ -102,7 +102,6 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
         set_sprite_animation_frame(sprite, landing_frames[VIEW_DIRECTION(actor->actor.creature.facing)], 0,
                                    PLAYER_SPRITE_SLOT);
         g_dungeon_status.movement_frames_left = 1;
-block_19:
         entity->actor.action_phase++;
         return;
     case PLAYER_HOP_HIGH_LAND:
@@ -110,12 +109,10 @@ block_19:
             return;
         }
         g_dungeon_status.movement_frames_left = 0;
-block_22:
         if (collect_ground_item(entity, motion, sprite, &actor->actor) <= 0) {
             return;
         }
         next_handler = handle_player_input;
-block_24:
         entity->actor.action_callback.player_handler = next_handler;
         return;
     }

@@ -36,7 +36,7 @@ void restore_inventory_and_familiars(PlayerRecord *player, ActorRecord *actor, u
     u16 was_restoring;
     DungeonItemEntry *item;
     ActorRecord *familiar;
-    void *resource;
+    MonsterResourceSlot *resource;
 
     was_restoring = GAME_STATE->log.head.flags & LOG_RESTORE;
     GAME_STATE->log.head.flags |= LOG_RESTORE;

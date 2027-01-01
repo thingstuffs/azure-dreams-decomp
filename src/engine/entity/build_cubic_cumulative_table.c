@@ -12,7 +12,7 @@ void build_cubic_cumulative_table(void) {
     cube_base = 4;
     bonus_base = -20;
     entity_level_thresholds[0] = 0;
-    for (index = 1; index < 100; index++, cube_base++) {
+    for (index = 1; index < ACTOR_LEVEL_LIMIT; index++, cube_base++) {
         bonus_base++;
         entity_level_thresholds[index] =
             ((u32)(cube_base * cube_base * cube_base) >> 3) + entity_level_thresholds[index - 1];

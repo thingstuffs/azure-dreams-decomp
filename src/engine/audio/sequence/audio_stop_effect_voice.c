@@ -19,7 +19,7 @@ s32 audio_stop_effect_voice(s16 slot_id) {
     voice = voices + slot_index;
     active = voice->slot_state;
     *busy = AUDIO_UPDATE_BUSY;
-    if (!(active == VOICE_SLOT_FREE || voice->channel < AUDIO_CHANNEL_COUNT)) {
+    if (active != VOICE_SLOT_FREE && voice->channel >= AUDIO_CHANNEL_COUNT) {
         voice_mask = audio_voice_masks[slot_index];
         voice->slot_state = VOICE_SLOT_FREE;
         voice->note = 0;

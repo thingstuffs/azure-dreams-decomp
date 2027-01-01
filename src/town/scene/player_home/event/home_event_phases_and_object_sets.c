@@ -1,3 +1,4 @@
+/* Run the home event phases until one supplies the object sets for the scene. */
 #include "shared/item_ids.h"
 #include "shared/monster_ids.h"
 #include "town/data.h"

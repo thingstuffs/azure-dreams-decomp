@@ -25,5 +25,5 @@ void update_opposing_scale_effect(TownObjectRecord *object, ObjectPosition *posi
     }
     sprite->scale_x = ONE - scale_offset;
     y_wave = rsin(object->timer * 0xBA);
-    sprite->scale_y = (y_wave / 4) + 0x1000;
+    sprite->scale_y = (y_wave / 4) + ONE;
 }

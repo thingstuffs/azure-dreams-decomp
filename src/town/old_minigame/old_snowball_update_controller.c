@@ -1,9 +1,11 @@
+/* The older snowball game moves the player into place, sweeps the aim and curve markers and scores each throw. */
 #include "common.h"
 #include "town/scene/motion/offset_queries.h"
 #include "town/scene/collection.h"
 #include "town/minigame/snowball.h"
 #include "shared/position_views.h"
 #include "shared/dungeon_trail_views.h"
+#include "shared/audio_commands.h"
 #include "shared/object_node.h"
 #include "town/scene/animation.h"
 #include "town/scene/object.h"
@@ -30,24 +32,11 @@ enum {
     SNOWBALL_END_DELAY = 30,
 
     SNOWBALL_AIM_STEP = 0x20,
-    SNOWBALL_ROUNDS = 8,
-    SNOWBALL_TARGETS = 8,
     SNOWBALL_HIT_DISTANCE = 32,
 
     SNOWBALL_SCORE_X = 100,
     SNOWBALL_SCORE_Y = 182,
-    SNOWBALL_COLUMN_WIDTH = 16,
-
-    SNOWBALL_HIT_SOUND_CHANGE = 7,
-    SNOWBALL_HIT_SOUND = 0x702,
-    SNOWBALL_LAST_TWO_HITS_SOUND = 0x703
-};
-
-/* SnowballTargetBody.flags. A standing target reacts to bit 0 by starting its hit animation.
- * Either low bit prevents scoring. The purpose of bit 1 is unknown. */
-enum {
-    SNOWBALL_TARGET_SCORED = 1,
-    SNOWBALL_NO_SCORE_MASK = SNOWBALL_TARGET_SCORED | 2
+    SNOWBALL_COLUMN_WIDTH = 16
 };
 
 static __inline__ s32 tick_snowball_countdown(TownCollectionSequence *sequence) {
@@ -249,7 +238,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
 
     case SNOWBALL_ROLL:
         /* Count each target once if its Manhattan distance from the actor is less than half a tile. */
-        for (height_or_slot = SNOWBALL_TARGETS - 1; height_or_slot >= 0; height_or_slot--) {
+        for (height_or_slot = SNOWBALL_LAST_TARGET; height_or_slot >= 0; height_or_slot--) {
             ObjectNodeHeader *target_node = sequence->targets[height_or_slot];
             SnowballTargetBody *target = NODE_BODY(target_node);
             u16 target_flags = target->flags;
@@ -257,7 +246,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
             s32 dx;
             s32 dy;
 
-            if (target_flags & SNOWBALL_NO_SCORE_MASK) {
+            if (target_flags & SNOWBALL_TARGET_NO_SCORE_MASK) {
                 continue;
             }
             dx = abs(target_position->x.w.i - actor_position->x.w.i);
@@ -266,12 +255,12 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
                 continue;
             }
 
-            target->flags = target_flags | SNOWBALL_TARGET_SCORED;
+            target->flags = target_flags | SNOWBALL_TARGET_STRUCK;
             collection_round_item_counts[sequence->round_index]++;
-            if (collection_round_item_counts[sequence->round_index] < SNOWBALL_HIT_SOUND_CHANGE) {
-                old_minigame_SD_Call(SNOWBALL_HIT_SOUND);
+            if (collection_round_item_counts[sequence->round_index] < SNOWBALL_HIGH_HIT_THRESHOLD) {
+                old_minigame_SD_Call(AUDIO_SNOWBALL_HIT);
             } else {
-                old_minigame_SD_Call(SNOWBALL_LAST_TWO_HITS_SOUND);
+                old_minigame_SD_Call(AUDIO_SNOWBALL_HIGH_HIT);
             }
         }
 
@@ -295,7 +284,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
         sequence->flags &= ~TOWN_COLLECTION_THROW_DONE;
         old_minigame_return_town_player_to_standing();
         sequence->round_index++;
-        if (sequence->round_index == SNOWBALL_ROUNDS) {
+        if (sequence->round_index == SNOWBALL_ROUND_COUNT) {
             sequence->timer_or_angle = SNOWBALL_END_DELAY;
             sequence->state = SNOWBALL_END;
             break;

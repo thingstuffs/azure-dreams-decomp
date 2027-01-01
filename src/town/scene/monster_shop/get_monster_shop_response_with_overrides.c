@@ -7,9 +7,10 @@
 #include "town/scene.h"
 #include "town/data.h"
 
+/* Update the speaker's flags. Use the Master's repeat reply when flagged and special replies for hunters 52 to 54 at deepest floor zero. */
 u8 *get_monster_shop_response_with_overrides(SceneObjectSet *set, s32 unused, s32 person_id) {
-    void *result = update_entry_flags_and_get_response(monster_shop_count_zero_response_entries,
-                                                       monster_shop_required_entry_flags, set, person_id);
+    u8 *result = update_entry_flags_and_get_response(monster_shop_count_zero_response_entries,
+                                                     monster_shop_required_entry_flags, set, person_id);
 
     if (resolve_entry_flag(monster_shop_count_zero_response_entries, set, person_id) &&
         person_id == TOWN_PERSON_MASTER) {

@@ -12,7 +12,6 @@ void remove_town_kewne_familiars(void) {
     s32 match_byte1;
     s32 match_byte0;
     DungeonItemEntry *entry;
-    u32 record_index;
 
     slot_index = TOWN_MONSTER_COUNT - 1;
     game = GAME_STATE;
@@ -22,8 +21,10 @@ void remove_town_kewne_familiars(void) {
     do {
         if (game->town_monster_entries[slot_index].kind == match_byte1 &&
             game->town_monster_entries[slot_index].subtype == match_byte0) {
-            record_index = game->town_monster_entries[slot_index].flags & TOWN_MONSTER_RECORD_MASK;
-            (record_index + game->town_monsters)->species = TOWN_SLOT_EMPTY_SPECIES;
+            u32 record_index = game->town_monster_entries[slot_index].flags & TOWN_MONSTER_RECORD_MASK;
+            TownSlotSnapshot *record = &game->town_monsters[record_index];
+
+            record->species = TOWN_SLOT_EMPTY_SPECIES;
             CLEAR_ITEM_ENTRY(entry);
         }
         entry--;

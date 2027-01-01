@@ -8,7 +8,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 
-/* Runs Noise's attack: emits particle pairs and hits during the strike (off screen it hits at once), then spends 1
+/* Noise emits particle pairs and hits during the strike (at once off screen), then pays a base cost of 1
  * MP and gives control back. */
 void update_noise_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR spawn_offset;

@@ -6,8 +6,8 @@
 #include "slus.h"
 #include "engine/scene/transition_audio_and_timing.h"
 
-/* Requests a change to another scene entry, fading out the sound unless the music is held. Ignored while the title is
- * queued. */
+/* Ignore requests while the title is queued. Otherwise request the scene and fade the sound unless
+ * the scene category stays the same and the music is on hold. */
 void request_scene_dispatch_state(s32 requested_state) {
     u16 state_index = requested_state & 0xFFFF;
     DispatchResourceRecord *state_entry = &dispatch_resource_records[state_index];

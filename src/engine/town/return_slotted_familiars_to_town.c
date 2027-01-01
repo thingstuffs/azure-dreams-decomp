@@ -22,7 +22,7 @@ void return_slotted_familiars_to_town(void) {
                 s32 record_code = slot_code;
 
                 if (record_code >= 0) {
-                    itm_mon_koyaw_set(record_code & 0x3F, entry,
+                    itm_mon_koyaw_set(record_code & TOWN_MONSTER_RECORD_MASK, entry,
                                       &GAME_STATE->item_monsters[entry->flags & FAMILIAR_RECORD_MASK], 0);
                     del_t_item_w_ptr(*entry_slot);
                     continue;

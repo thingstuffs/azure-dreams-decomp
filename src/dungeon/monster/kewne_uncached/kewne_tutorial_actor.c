@@ -1,7 +1,7 @@
+/* Spawn and animate tutorial Kewne, move it and queue lessons based on player actions, tiles and inventory. */
 #include "shared/monster_ids.h"
 #include "shared/actor_status_ids.h"
 #include "shared/game_state.h"
-/* Kewne actor creation, script triggers, movement, and animation. */
 #include "dungeon/monster/kewne_uncached/kewne_tutorial_actor.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"

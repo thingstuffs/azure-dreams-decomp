@@ -1,3 +1,4 @@
+/* Submit an item description, using a fallback for an empty slot or an unknown name. */
 #include "slus.h"
 #include "common.h"
 #include "shared/item_ids.h"

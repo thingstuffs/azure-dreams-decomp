@@ -20,13 +20,13 @@ void update_three_axis_scale_effect(TownObjectRecord *object, s32 unused_1, s32 
         return;
     }
     x_wave = rsin(ticks_left * 0xCC);
-    sprite->scale_x = (x_wave / 8) + 0x1000;
+    sprite->scale_x = (x_wave / 8) + ONE;
     y_wave = rsin(object->timer * 0xCC);
-    sprite->scale_y = (y_wave / 8) + 0x1000;
+    sprite->scale_y = (y_wave / 8) + ONE;
     z_wave = rsin(object->timer * 0xCC);
     z_offset = z_wave >> 3;
     if (z_wave < 0) {
         z_offset = (z_wave + 7) >> 3;
     }
-    sprite->offset_x = 0x1000 - z_offset;
+    sprite->offset_x = ONE - z_offset;
 }

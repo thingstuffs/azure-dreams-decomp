@@ -11,7 +11,7 @@
 #include "shared/item_ids.h"
 
 /*
- * Waits for pending actions, then defeats Picket: shows and removes any carried item, plays the defeat sound and runs
+ * Wait for pending actions, try to drop any carried item, then clear its slot. Play the defeat sound and run
  * the shared fade and removal.
  */
 void update_picket_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {

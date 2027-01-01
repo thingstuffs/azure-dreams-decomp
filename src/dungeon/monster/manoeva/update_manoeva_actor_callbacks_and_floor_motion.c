@@ -43,7 +43,7 @@ void update_manoeva_motion_and_facing(ActorRecord *body, ObjectPosition *positio
 
     previous_turn_updates = body->creature.pending_turn_updates;
     action_id = body->action_id;
-    if (action_id != 0x17 && action_id != 0x19) {
+    if (action_id != MANOEVA_STATE_TRANSFORM && action_id != MANOEVA_STATE_REAPPEAR) {
         if (refresh_actor_facing_and_lifecycle(body, position, sprite, body) != 0) {
             return;
         }

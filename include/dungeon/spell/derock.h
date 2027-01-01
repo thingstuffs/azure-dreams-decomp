@@ -42,10 +42,10 @@ typedef struct RandomRotationSpriteEffectBody {
     s16 lifetime;
 } RandomRotationSpriteEffectBody;
 /* The gray sprite spawned on Derock's eighth arrival tick counts each update both here and on the spell. */
-typedef struct RandomizedGrayscaleEffectBody {
+typedef struct TiltedLaunchedSpriteBody {
     LaunchedEffectBody *owner;
     u16 ticks;
-} RandomizedGrayscaleEffectBody;
+} TiltedLaunchedSpriteBody;
 /* Derock's arrival sprite reports each update to its owner, spawns a tilted sprite on tick 8 and removes itself on
  * tick 16. */
 typedef struct CountedSpriteEffectBody {
@@ -64,7 +64,7 @@ extern SpriteSourceEntry counted_sprite_effect_sprite_sources[];
 extern u8 sprite_effect_with_data_sprite_sources[];
 void spin_and_expire_particle(RandomRotationSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_random_rotation_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *origin, s16 lifetime);
-void animate_tilted_launched_sprite(RandomizedGrayscaleEffectBody *body, ObjectPosition *unused_position,
+void animate_tilted_launched_sprite(TiltedLaunchedSpriteBody *body, ObjectPosition *unused_position,
                                     SpriteFrameState *sprite);
 void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *source_motion);
 void update_derock_arrival_sprite(CountedSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);

@@ -1,3 +1,4 @@
+/* Create Troll and handle its bow gun flashes, spell particles and sleep attachment. */
 #include "shared/dungeon_item_entries.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/graphics/sprite_animation.h"
@@ -5,7 +6,6 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
 #include "shared/dungeon_height_query.h"
-/* Troll color flashes, moving effects, attachments, and actor creation. */
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/troll/troll_flash_effects.h"
@@ -101,7 +101,7 @@ void grow_effect_until_landing_or_expiry(GrowingLandingEffectBody *effect, Objec
 
     position->x.v += effect->velocity_x;
     effect->velocity_x += effect->acceleration_x;
-    if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i, position->z.w.i) << 16) {
+    if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i, position->z.w.i)) {
         position->x.v -= effect->velocity_x;
         effect->velocity_x = 0;
         effect->acceleration_x = 0;
@@ -109,7 +109,7 @@ void grow_effect_until_landing_or_expiry(GrowingLandingEffectBody *effect, Objec
 
     position->y.v += effect->velocity_y;
     effect->velocity_y += effect->acceleration_y;
-    if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i, position->z.w.i) << 16) {
+    if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i, position->z.w.i)) {
         position->y.v -= effect->velocity_y;
         effect->velocity_y = 0;
         effect->acceleration_y = 0;
@@ -162,7 +162,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
                                    ActorRecord *actor) {
     SVECTOR offset;
     ObjectNodeHeader *effect;
-    void *effect_node;
+    ObjectNodeHeader *effect_node;
     s32 (*draw_callback)(struct FlashLineBody *, ObjectPosition *, SpriteFrameState *);
     ObjectPosition *coords;
     FlashLineBody *effect_state;
@@ -187,6 +187,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     s32 grid_x_bits;
     s32 tile_coord;
     s32 grid_y;
+    s16 tile_y;
     s32 scaled_x;
     s32 scaled_y;
     s32 target_y_delta_or_origin;
@@ -299,7 +300,8 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     fallback_x = scaled_x - target_y_delta_or_origin;
     effect_state->vector_x.w.i = fallback_x / 2;
     target_y_delta_or_origin = coords->y.w.i;
-    scaled_y = (grid_y << 16) >> 10;
+    tile_y = grid_y;
+    scaled_y = tile_origin(tile_y);
     effect_state->vector_z.w.i = 0;
     target_y_delta_or_origin -= TILE_SIZE / 2;
     fallback_y = scaled_y - target_y_delta_or_origin;
@@ -380,7 +382,7 @@ void spawn_random_color_burst_particle(ActorRecord *body, ObjectPosition *positi
     SpriteFrameState *effect_sprite;
     s32 planar_radius;
     FlashLineBody *effect_state;
-    void *init_obj;
+    ObjectNodeHeader *init_obj;
     ObjectPosition *effect_pos;
     u8 green;
     u8 blue;

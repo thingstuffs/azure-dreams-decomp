@@ -6,7 +6,7 @@
 #include "town/map.h"
 #include "town/menu/window.h"
 
-/* CheckBuildBuildingLandNo collects eligible land slots for a building and returns their count. */
+/* List the map choices and return their count. A hut upgrade checks the monster hut lot and lists the player home lot. */
 s32 CheckBuildBuildingLandNo(u8 record_key, u8 *slots_out) {
     TownBuildingRecord *records_2;
     u8 *slots_start;
@@ -84,18 +84,9 @@ s32 CheckBuildBuildingLandNo(u8 record_key, u8 *slots_out) {
         } while (slot < TOWN_LOT_MONSTER_HUT);
         break;
     }
-    case 2:
-    case 3:
-    case 5:
-    case 6:
-    case 7:
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
+    case 2 ... 3:
+    case 5 ... 7:
+    case 9 ... 15:
     default:
         break;
     }

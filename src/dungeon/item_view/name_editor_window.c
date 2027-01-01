@@ -46,23 +46,18 @@ s32 text_editor_returns_zero(ItemWindowBody *menu) { return 0; }
 /* Puts the old name back when a name edit is cancelled: an item with a fallback text returns to it, others and
  * familiars get the saved copy. */
 void restore_item_text_before_edit(ItemWindowBody *item_object) {
-    s32 category;
     ItemWindowBody *object = item_object;
-    ItemViewBody *owner_body;
+    ItemViewBody *owner_body = NODE_BODY(object->owner);
 
-    category = object->item_kind;
-    owner_body = NODE_BODY(object->owner);
-    if (category != ITEM_KIND_FAMILIAR) {
-        if (owner_body->original_text != NULL) {
-            ItemRecord *records;
+    if (object->item_kind != ITEM_KIND_FAMILIAR && owner_body->original_text != NULL) {
+        ItemRecord *records;
 
-            free_item_data_slot(category, owner_body->item_index);
-            records = item_category_groups[object->item_kind].records.full;
-            records[owner_body->item_index].unidentified_name = owner_body->original_text;
-            return;
-        }
+        free_item_data_slot(object->item_kind, owner_body->item_index);
+        records = item_category_groups[object->item_kind].records.full;
+        records[owner_body->item_index].unidentified_name = owner_body->original_text;
+    } else {
+        strcpy(object->item_text, object->text_backup);
     }
-    strcpy(object->item_text, object->text_backup);
 }
 
 /*

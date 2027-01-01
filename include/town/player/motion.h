@@ -55,10 +55,9 @@ void step_actor_minus_x_for_timer(struct TownPlayerRecord *player, ObjectPositio
 void step_actor_plus_x_for_timer(struct TownPlayerRecord *player, ObjectPosition *position,
                                  struct SpriteFrameState *sprite);
 
+/* player.c has two entry points for the same standing motion. */
 void forward_player_motion_state(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
-
-void forward_player_motion_update(struct TownPlayerRecord *player, ObjectPosition *position,
-                                  struct SpriteFrameState *sprite);
+void forward_player_motion_update(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void move_player_toward_target_with_timer(struct TownPlayerRecord *player, ObjectPosition *position,
                                           struct SpriteFrameState *sprite);

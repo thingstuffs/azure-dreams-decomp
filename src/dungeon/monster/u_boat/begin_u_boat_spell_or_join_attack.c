@@ -60,15 +60,12 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
             return;
         }
     } else {
-        if (g_dungeon_status.flags & TURN_PLAYER_STEP) {
-            return;
-        }
-        if ((try_claim_dungeon_action_slot(self) << 16) != 0) {
+        if ((g_dungeon_status.flags & TURN_PLAYER_STEP) || try_claim_dungeon_action_slot(self) != 0) {
             return;
         }
 
         start_camera_tracking_if_near(NODE_HEADER(self), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
-        if ((try_claim_dungeon_action_slot(self) << 16) != 0) {
+        if (try_claim_dungeon_action_slot(self) != 0) {
             return;
         }
     }
@@ -104,7 +101,7 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
         entity->action_id = ACTOR_STATE_SPELL;
     }
 
-    entity->action_phase = 0;
+    entity->action_phase = ACTOR_HELD_SPELL_CAST;
     entity->action_callback.handler = NULL;
 
     if (frame_table != NULL) {

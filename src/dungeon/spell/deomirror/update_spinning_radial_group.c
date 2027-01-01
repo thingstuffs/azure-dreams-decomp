@@ -16,8 +16,8 @@ enum {
     GLOW_GROUP_SPIN_AND_FADE = 3
 };
 
-/* Spin the two groups in opposite directions around the center. As each sprite approaches its target height, pull it
- * towards half radius and fade its green channel before removal. */
+/* Group 0 subtracts the spin offset. Groups 1 and 2 add it. As the sprites approach their target height,
+ * green fades over eight updates in group 0 and two in groups 1 and 2. */
 void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     GpuRectBuffer glow_rect;
     s16 angle;

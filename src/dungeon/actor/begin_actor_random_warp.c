@@ -17,7 +17,6 @@ void begin_actor_random_warp(ActorRecord *body, ObjectPosition *unused_position,
     s32 state_flags;
     s32 tile_x;
     s32 tile_y;
-    u8 *tile_x_ptr;
 
     body->action_id = ACTOR_STATE_RANDOM_WARP;
     body->action_phase = 0;
@@ -33,9 +32,7 @@ void begin_actor_random_warp(ActorRecord *body, ObjectPosition *unused_position,
         tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
-    tile_x_ptr = &sprite->tile_x;
-    while (select_dungeon_spawn_tile(tile_x_ptr, &sprite->tile_y) < 0) {
-        tile_x_ptr = &sprite->tile_x;
+    while (select_dungeon_spawn_tile(&sprite->tile_x, &sprite->tile_y) < 0) {
     }
     sprite->room_index = find_active_room_at_tile(sprite->tile_x,
                                                   sprite->tile_y);

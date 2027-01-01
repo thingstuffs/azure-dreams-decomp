@@ -1,3 +1,4 @@
+/* Each move sets the X and Y steps once. The object moves while the decremented timer is positive and advances to the next phase on expiry. */
 #include "town/person/motion/timed_flag_object_steps.h"
 
 /* Moves the object by fixed steps until its timer expires, then advances the state. */
@@ -6,7 +7,6 @@ void move_flag_object_until_timer_expiry(TownObjectRecord *object, TownCf814Obj 
     s32 initial_dx = step_x;
     s16 sequence_step = object->sequence_step;
     s32 initial_dy = step_y;
-    u16 timer;
 
     switch (sequence_step) {
     case 0:
@@ -21,8 +21,7 @@ void move_flag_object_until_timer_expiry(TownObjectRecord *object, TownCf814Obj 
         return;
     }
 
-    initial_dx = timer;
-    initial_dy = timer;
+    initial_dx = initial_dy = 0;
     object->timer--;
     if (object->timer > 0) {
         target->x += target->step_x;

@@ -27,7 +27,7 @@ ActorRecord *spawn_dreamin(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
     ObjectNodeHeader *object;
     ActorRecord *actor;
     ActorRecord *spawned_actor = NULL;
-    void *body;
+    ActorRecord *body;
     s8 saved_tile_x;
     s8 saved_tile_y;
     s32 property_flags;
@@ -37,7 +37,7 @@ ActorRecord *spawn_dreamin(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
     saved_tile_y = tile_y;
     object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
-        body = object + 1;
+        body = NODE_BODY(object);
         spawned_actor = body;
         object->update_callback = dreamin_object_callback;
         spawned_actor->creature.species = MONSTER_DREAMIN;

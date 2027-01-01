@@ -1614,10 +1614,6 @@ void spawn_jittered_shaded_point(
     }
 }
 
-/* Byte reservation for one ShadedSpriteQuadPacket in the packet buffer. */
-/* Advance the packet cursor past the four textured and shaded corners and their tag */
-#define SHADED_SPRITE_QUAD_BYTES 0x34
-
 /* Projects an effect quad and queues a coloured textured polygon if its depth is in range and a corner is near
  * the screen. */
 void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *position, SpriteFrameState *sprite,
@@ -1625,7 +1621,7 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
     GpuContext *packet_context;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     ShadedSpriteQuadPacket *packet;
-    void *packet_data;
+    ShadedSpriteQuadPacket *packet_data;
     SpritePartTexture *texture;
     s32 ot_index;
     u16 draw_flags;
@@ -1662,7 +1658,7 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
     packet_context = g_game_work.draw_buffer;
     packet_data = packet_context->packetCursor;
     packet = packet_data;
-    packet_context->packetCursor = packet_data + SHADED_SPRITE_QUAD_BYTES;
+    packet_context->packetCursor = packet_data + 1;
 
     scratch->vertices[0].vx = quad->vertices[0][STRIP_COORD_X];
     scratch->vertices[1].vx = quad->vertices[1][STRIP_COORD_X];
@@ -1819,7 +1815,7 @@ void update_fading_four_strip_effect(RingSegmentBody *effect, ObjectPosition *or
     SpriteFrameState *strip_sprite;
     ObjectPosition *position;
     SpritePartTexture *texture_entry;
-    void *draw_callback;
+    s32 (*draw_callback)(FlameStripPiece *, ObjectPosition *, SpriteFrameState *);
 
     phase_index = effect->phase;
     switch (effect->phase) {
@@ -2083,7 +2079,8 @@ void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *u
     }
 }
 
-/* Loads transition effects, fades the view tint, replaces the actor, and restores the new actor's facing. */
+/* Play the transition and ask the loader to replace Flame. It returns NULL even on success, so the saved facing
+ * is never restored here. */
 void update_flame_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                               ActorRecord *actor) {
     s16 direction;

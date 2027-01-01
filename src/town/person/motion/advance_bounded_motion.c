@@ -29,21 +29,21 @@ void update_bounded_motion(TownObjectRecord *entity, ObjectPosition *position, S
     quadrant = (angle / ANGLE_QUARTER_TURN) & 3;
 
     switch (quadrant) {
-    case 0:
+    case ROAM_POSITIVE_X:
         if (entity->origin_x + entity->roam_range_x < position->x.w.i) {
             position->x.w.i = entity->origin_x + entity->roam_range_x;
             start_random_wait_before_moving(entity, position, sprite);
             return;
         }
         break;
-    case 1:
+    case ROAM_POSITIVE_Y:
         if (entity->origin_y + entity->roam_range_y < position->y.w.i) {
             position->y.w.i = entity->origin_y + entity->roam_range_y;
             start_random_wait_before_moving(entity, position, sprite);
             return;
         }
         break;
-    case 2:
+    case ROAM_NEGATIVE_X:
         if (position->x.w.i < entity->origin_x - entity->roam_range_x) {
             u16 center;
             u16 extent;

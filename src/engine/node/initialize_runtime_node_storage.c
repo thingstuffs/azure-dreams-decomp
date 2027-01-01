@@ -29,14 +29,11 @@ ObjectNodeHeader *init_runtime_node_storage(s32 node_flags, ObjectNodeHeader *st
     if (node_flags & NODE_SPRITE_MASK) {
         payload_cursor = payload_end - NODE_SPRITE_BYTES;
         node->sprite = payload_cursor;
-        payload_flags = node_flags & (NODE_POSITION_MASK & ~NODE_ANIMATION);
     } else if (node_flags & NODE_PLAIN_SPRITE_MASK) {
         payload_cursor = payload_end - NODE_PLAIN_SPRITE_BYTES;
         node->sprite = payload_cursor;
-        payload_flags = node_flags & (NODE_POSITION_MASK & ~NODE_ANIMATION);
-    } else {
-        payload_flags = node_flags & (NODE_POSITION_MASK & ~NODE_ANIMATION);
     }
+    payload_flags = node_flags & (NODE_POSITION_MASK & ~NODE_ANIMATION);
     if (payload_flags != 0) {
         u8 *position_end = payload_cursor;
 

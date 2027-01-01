@@ -1,4 +1,4 @@
-/* Position object initialization g01134. */
+/* Queue loose items when leaving a map and throw them back into play one at a time. */
 #include "town/map/loose_item_respawn.h"
 #include "sdk/libgpu.h"
 #include "town/scene/collision.h"
@@ -126,7 +126,7 @@ void spawn_queued_item_object(ObjectPosition *position) {
 
     record = get_first_town_respawn_item();
     record_type = record->kind;
-    if ((record_type != 0) && (record_type != ITEM_KIND_FAMILIAR) &&
+    if ((record_type != ITEM_KIND_NONE) && (record_type != ITEM_KIND_FAMILIAR) &&
         (create_item_object_at(record, position) != NULL)) {
         dequeue_town_respawn_item();
     }

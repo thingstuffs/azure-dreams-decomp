@@ -10,7 +10,7 @@
 #include "sdk/libgpu_packets.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 
-/* Draws each point of the chain as one pixel with additive blending. */
+/* Project the chain and queue one additive pixel for each point within the ordering table's depth range. */
 s32 queue_projected_points_with_additive_blend(PointRecord *point, ObjectPosition *position,
                                                struct SpriteFrameState *unused_sprite) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;

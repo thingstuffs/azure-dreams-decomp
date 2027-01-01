@@ -1,3 +1,4 @@
+/* Poison draws eight lines from the caster to a ring around a tile, starts eight spirals and tries to poison nearby actors. */
 #include "common.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
@@ -35,9 +36,6 @@
 #include "dungeon/system.h"
 #include "dungeon/system/random.h"
 #include "slus.h"
-
-/* The spell Poison: it flies to the target, or up to eight tiles ahead, opens into eight spirals and tries to poison
- * every actor around that tile. The other routines are the spirals and the sparks around them. */
 
 /* spell.phase of the spiral spell. */
 enum SpiralSpellPhase {
@@ -217,8 +215,8 @@ static ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *
         spiral = NODE_BODY(effect);
         spiral->owner = owner;
         effect->update_callback = update_expanding_spiral_motion;
-        phase_index = phase_step % 8;
-        spiral->angle = phase_index << 9;
+        phase_index = phase_step % DIRECTION_COUNT;
+        spiral->angle = phase_index << DIRECTION_SHIFT;
         spiral->radius = 32;
         spiral->angle_step = 0;
         spiral->cycle_tick = -8;
@@ -307,7 +305,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *position,
     ActorRecord *target_actor;
     SVECTOR delta;
     u16 target_cell_x;
-    u16 target_cell_y[1];
+    u16 target_cell_y;
     long index;
     void *target_position;
     s32 ground_height;
@@ -397,7 +395,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *position,
             cell_x = root_sprite->tile_x;
             cell_y = root_sprite->tile_y;
             target_cell_x = cell_x;
-            target_cell_y[0] = cell_y;
+            target_cell_y = cell_y;
 
             do {
                 s32 direction;
@@ -425,7 +423,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *position,
                 cell_x += dir_step_x[direction_2];
                 cell_y += dir_step_y[direction_2];
                 target_cell_x = cell_x;
-                target_cell_y[0] = cell_y;
+                target_cell_y = cell_y;
             } while (index < SPELL_ASTRAY_TILE_LIMIT);
 
             target_position = &ctrl->target;
@@ -434,7 +432,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *position,
             destination_xyz->y.v = 0;
             ctrl->target.x.v = 0;
             destination_xyz->x.w.i = ((target_cell_x << 16) >> 10) + TILE_SIZE / 2;
-            destination_xyz->y.w.i = ((target_cell_y[0] << 16) >> 10) + TILE_SIZE / 2;
+            destination_xyz->y.w.i = ((target_cell_y << 16) >> 10) + TILE_SIZE / 2;
             destination_xyz->z.w.i = TERRAIN_FROM_TOP;
             destination_xyz->z.w.i = sample_terrain_surface_height(
                 destination_xyz->x.w.i, destination_xyz->y.w.i, TERRAIN_FROM_TOP);
@@ -446,7 +444,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *position,
             position->velocity_y.v = (ctrl->target.y.v - position->y.v) / FLIGHT_LINE_TICKS;
             position->velocity_z.v = (ctrl->target.z.v - position->z.v) / FLIGHT_LINE_TICKS;
             ctrl->cell_x = target_cell_x;
-            ctrl->cell_y = target_cell_y[0];
+            ctrl->cell_y = target_cell_y;
         }
         ctrl->timer = 0;
         ctrl->spell.phase++;

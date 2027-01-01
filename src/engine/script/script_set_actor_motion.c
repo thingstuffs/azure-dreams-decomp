@@ -34,9 +34,7 @@ void script_set_actor_motion(MessageWindow *window) {
             return;
         }
 
-        do {
-            object = ms_mot_accpt_ow(entry_index);
-        } while (0);
+        object = ms_mot_accpt_ow(entry_index);
         if (object != NULL) {
             TownObjectRecord *person;
 
@@ -67,10 +65,8 @@ void script_set_actor_motion(MessageWindow *window) {
             window->cursor -= 2;
         }
     } else {
-        do {
-            window->cursor = cursor - 2;
-            window->entry_index = index_byte;
-            window->message_handler = wait_message_entry_ready;
-        } while (0);
+        window->entry_index = index_byte;
+        window->cursor = cursor - 2;
+        window->message_handler = wait_message_entry_ready;
     }
 }

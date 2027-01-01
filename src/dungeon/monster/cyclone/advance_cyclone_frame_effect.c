@@ -13,7 +13,6 @@ void update_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectPo
     s32 step_bits;
     s32 tick;
     s32 clut_index;
-    s32 clut_index_copy;
 
     step_bits = anim_state->step + 1;
     anim_state->step = step_bits;
@@ -27,13 +26,11 @@ void update_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectPo
         s32 frame_offset;
         frame_offset = tick + 6;
         clut_index = anim_state->direction_index + frame_offset;
-        clut_index_copy = clut_index;
         sprite->clut = anim_state->base_clut + (clut_index % 8) + 8;
     } else {
         s32 frame_offset;
         frame_offset = tick + 6;
         clut_index = anim_state->direction_index + frame_offset;
-        clut_index_copy = clut_index;
         sprite->clut = anim_state->base_clut + (clut_index % 8);
         position->x.v += position->velocity_x.v;
         position->y.v += position->velocity_y.v;

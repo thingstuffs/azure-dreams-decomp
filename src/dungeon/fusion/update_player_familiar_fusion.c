@@ -49,8 +49,6 @@ enum PlayerFusionPhase {
     PLAYER_FUSION_FINISH = 13, /* wait for the end of the frames, then end the turn */
 };
 
-#define FUSION_TILE_CENTER(tile) (tile_origin(tile) + TILE_SIZE / 2)
-
 /* Runs the player's fusion: gathers both familiars, merges them into one and empties the other slot, or says they
  * cannot fuse. */
 void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
@@ -128,10 +126,12 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
             familiar = body->tail.player.familiars[familiar_index];
             child_position = NODE_HEADER(familiar)->position;
             child_position->x.w.i +=
-                (FUSION_TILE_CENTER(sprite->tile_x + dir_step_x[gather_dir]) - child_position->x.w.i) /
+                distance_to_tile_center(sprite->tile_x + dir_step_x[gather_dir],
+                                        child_position->x.w.i) /
                 body->action_timer;
             child_position->y.w.i +=
-                (FUSION_TILE_CENTER(sprite->tile_y + dir_step_y[gather_dir]) - child_position->y.w.i) /
+                distance_to_tile_center(sprite->tile_y + dir_step_y[gather_dir],
+                                        child_position->y.w.i) /
                 body->action_timer;
             child_position->z.w.i += (position->z.w.i - child_position->z.w.i) / body->action_timer;
 
@@ -154,9 +154,9 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
                 familiar_index * ANGLE_HALF_TURN - g_game_work.view.camera_rotation.parts.viewAngle);
             x = sprite->tile_x + dir_step_x[placement_dir];
             child_position = NODE_HEADER(familiar)->position;
-            child_position->x.w.i = FUSION_TILE_CENTER(x);
+            child_position->x.w.i = tile_center(x);
             y = sprite->tile_y + dir_step_y[placement_dir];
-            child_position->y.w.i = FUSION_TILE_CENTER(y);
+            child_position->y.w.i = tile_center(y);
             child_position->z.w.i = position->z.w.i;
         }
         body->action_timer = 16;
@@ -326,9 +326,9 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
                 child_sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                 index = NEAREST_DIRECTION(-g_game_work.view.camera_rotation.parts.viewAngle + ANGLE_QUARTER_TURN);
                 x = sprite->tile_x + dir_step_x[index];
-                child_position->x.w.i = FUSION_TILE_CENTER(x);
+                child_position->x.w.i = tile_center(x);
                 y = sprite->tile_y + dir_step_y[index];
-                child_position->y.w.i = FUSION_TILE_CENTER(y);
+                child_position->y.w.i = tile_center(y);
                 child_position->z.w.i = position->z.w.i;
                 create_four_groups_of_angular_effects(child_position->x.w.i, child_position->y.w.i,
                                                       child_position->z.w.i - 32, 16);
@@ -362,9 +362,9 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
                 child_sprite = NODE_HEADER(familiar)->sprite;
                 child_position = NODE_HEADER(familiar)->position;
                 child_position->x.w.i +=
-                    (FUSION_TILE_CENTER(child_sprite->tile_x) - child_position->x.w.i) / body->action_timer;
+                    distance_to_tile_center(child_sprite->tile_x, child_position->x.w.i) / body->action_timer;
                 child_position->y.w.i +=
-                    (FUSION_TILE_CENTER(child_sprite->tile_y) - child_position->y.w.i) / body->action_timer;
+                    distance_to_tile_center(child_sprite->tile_y, child_position->y.w.i) / body->action_timer;
                 child_position->z.w.i +=
                     (familiar->creature.ground_height - child_position->z.w.i) / body->action_timer;
                 familiar->creature.facing &= ANGLE_MASK;

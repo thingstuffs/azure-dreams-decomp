@@ -14,7 +14,7 @@ void apply_pending_byte_increase(void *unused_0, ObjectPosition *unused_position
     hp += hp_delta;
     max_hp = actor->creature.max_hp;
     actor->creature.hp = hp;
-    if (max_hp < (u32)(hp & 0xFF)) {
+    if (hp > max_hp) {
         actor->creature.hp = max_hp;
     }
     actor->creature.hp_delta = 0;

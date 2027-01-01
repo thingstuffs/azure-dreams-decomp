@@ -25,7 +25,7 @@ void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, Spr
 
         body->action_id = GARUDA_STATE_ABDUCT;
         body->action_callback.handler = NULL;
-        body->action_phase = 0;
+        body->action_phase = GARUDA_ABDUCT_BEGIN;
         SELECT_VIEW_FRAMES(sprite, table, actor->creature.facing);
         actor->creature.pending_turn_updates--;
         g_dungeon_status.activity_counts.parts.pending_action_count++;

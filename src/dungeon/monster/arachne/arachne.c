@@ -103,10 +103,6 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
     s32 view_direction;
     s16 direction_index;
     s16 direction_copy;
-    void *call_entity;
-    void *call_motion;
-    void *call_sprite;
-    void *call_self;
     ActorActionHandler callback;
     s16 ground_height;
     s16 base_height;
@@ -117,20 +113,15 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         callback = entity->action_callback.handler;
         if (callback == dispatch_monster_actions_without_special_wait_on_level_up) {
-            call_self = entity;
-            callback(call_self, position, sprite, call_self);
+            callback(entity, position, sprite, entity);
             return;
         }
         entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
-    call_entity = entity;
-    call_motion = position;
-    call_sprite = sprite;
     previous_turn_updates = entity->creature.pending_turn_updates;
-    call_self = entity;
-    if (refresh_actor_facing_and_lifecycle(call_entity, call_motion, call_sprite, call_self) != 0) {
+    if (refresh_actor_facing_and_lifecycle(entity, position, sprite, entity) != 0) {
         return;
     }
 
@@ -881,7 +872,6 @@ void update_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
     s32 direction;
     s32 state;
     s16 timer;
-    s32 shifted_timer;
     ActorRecord *action_actor;
     ObjectNodeHeader *effect;
     ArachneActionEffectBody *effect_data;
@@ -912,8 +902,7 @@ void update_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         body->action_phase++;
         return;
     case ARACHNE_ATTACK_STEP_BACK:
-        shifted_timer = timer << 16;
-        if (shifted_timer > 0)
+        if (timer > 0)
             return;
         position->velocity_x.v = position->velocity_y.v = 0;
         SELECT_VIEW_FRAMES(sprite, arachne_shoot_direction_frames, actor->creature.facing);
@@ -1259,6 +1248,18 @@ void update_arachne_arrival(ActorRecord *body, ObjectPosition *position, SpriteF
 
 /* Keeps the monster asleep, passing its turns with a 1 in 8 chance to wake near the player, then plays its wake-up
  * frames and resumes its actions. */
+static inline void wake_arachne(ActorRecord *body, SpriteFrameState *sprite, ActorRecord *actor) {
+    SELECT_VIEW_FRAMES(sprite, arachne_wake_and_fade_direction_frames, actor->creature.facing);
+
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        actor->creature.state_flags &= ~ACTOR_ASLEEP;
+        body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
+        return;
+    }
+    g_dungeon_status.activity_counts.parts.pending_action_count++;
+    body->action_phase++;
+}
+
 void update_sleeping_arachne(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                              ActorRecord *actor) {
     switch (body->action_phase) {
@@ -1275,98 +1276,83 @@ void update_sleeping_arachne(ActorRecord *body, ObjectPosition *position, Sprite
         }
         return;
 
-    case ACTOR_REST_WAIT:
+    case ACTOR_REST_WAIT: {
+        s32 actor_flags;
+        DungeonGlobalStatus *dungeon_status;
+
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {
+            wake_arachne(body, sprite, actor);
+            return;
+        }
+
+        dungeon_status = &g_dungeon_status;
+        if (dungeon_status->flags & TURN_ACTORS_MOVE) {
+            return;
+        }
+
+        if ((actor->creature.hp_delta != 0) &&
+            (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0)) {
+            return;
+        }
+
+        if (actor->creature.mp == 0) {
+            if (dungeon_status->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
+                return;
+            }
+            begin_actor_out_of_mp(body, position, sprite, actor);
+            return;
+        }
+
+        if (has_pending_actor_or_turn_action(actor) != 0) {
+            return;
+        }
+
+        actor_flags = actor->creature.state_flags;
+        if (actor_flags & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, position, sprite, actor);
+            return;
+        }
+
+        if (actor_flags & ACTOR_LIFTED) {
+            begin_carried_actor_state(body, position, sprite, actor);
+            update_carried_arachne(body, position, sprite, actor);
+            return;
+        }
+
+        if (actor->creature.pending_turn_updates == 0) {
+            return;
+        }
+
+        if (has_pending_actor_or_turn_action(actor) != 0) {
+            if (move_actor_after_in_turn_order(
+                    actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                return;
+            }
+        }
+
+        update_actor_status_and_mp(actor);
+        on_actor_status_updated(actor);
+
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
-            s32 actor_flags;
-            DungeonGlobalStatus *dungeon_status;
+            SpriteFrameState *origin;
+            s8 room_index;
 
-            dungeon_status = &g_dungeon_status;
-            if (dungeon_status->flags & TURN_ACTORS_MOVE) {
-                return;
+            origin = &reference_tile_object;
+            room_index = sprite->room_index;
+            if ((((room_index == origin->room_index) &&
+                  (room_index >= 0)) ||
+                 (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) &&
+                ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0)) {
+                end_actor_status_effects(actor, STATUS_SLEEP);
             }
-
-            if ((actor->creature.hp_delta != 0) &&
-                (apply_healing_or_begin_recoil(body, position, sprite, NULL) != 0)) {
-                return;
-            }
-
-            if (actor->creature.mp == 0) {
-                if (dungeon_status->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
-                    return;
-                }
-                begin_actor_out_of_mp(body, position, sprite, actor);
-                return;
-            }
-
-            if (has_pending_actor_or_turn_action(actor) != 0) {
-                return;
-            }
-
-            actor_flags = actor->creature.state_flags;
-            if (actor_flags & ACTOR_PUSH_PENDING) {
-                begin_pushed_actor_move(body, position, sprite, actor);
-                return;
-            }
-
-            if (actor_flags & ACTOR_LIFTED) {
-                begin_carried_actor_state(body, position, sprite, actor);
-                update_carried_arachne(body, position, sprite, actor);
-                return;
-            }
-
-            if (actor->creature.pending_turn_updates == 0) {
-                return;
-            }
-
-            if (has_pending_actor_or_turn_action(actor) != 0) {
-                if (move_actor_after_in_turn_order(
-                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
-                    return;
-                }
-            }
-
-            update_actor_status_and_mp(actor);
-            on_actor_status_updated(actor);
-
-            if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
-                SpriteFrameState *origin;
-                s8 room_index;
-
-                origin = &reference_tile_object;
-                room_index = sprite->room_index;
-                if ((((room_index == origin->room_index) &&
-                      (room_index >= 0)) ||
-                     (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) &&
-                    ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0)) {
-                    end_actor_status_effects(actor, STATUS_SLEEP);
-                }
-            }
-
-            if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
-                return;
-            }
-            SELECT_VIEW_FRAMES(sprite, arachne_wake_and_fade_direction_frames, actor->creature.facing);
-
-            if (sprite->flags & SPRITE_OFFSCREEN) {
-                actor->creature.state_flags &= ~ACTOR_ASLEEP;
-                body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count++;
-            body->action_phase++;
-            return;
         }
 
-        SELECT_VIEW_FRAMES(sprite, arachne_wake_and_fade_direction_frames, actor->creature.facing);
-
-        if (sprite->flags & SPRITE_OFFSCREEN) {
-            actor->creature.state_flags &= ~ACTOR_ASLEEP;
-            body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
+        if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             return;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count++;
-        body->action_phase++;
+        wake_arachne(body, sprite, actor);
         return;
+    }
 
     case ACTOR_REST_END:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -1621,7 +1607,7 @@ s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *body, ObjectPosi
         row = 0;
 grid_row:
         col = ARACHNE_WEB_LAST_COLUMN;
-grid_loop:
+grid_column:
         row_y = row * ((8 - effect->expand_ticks_left) << 4);
         point_base = &frame.points[0][0];
         point_offset = col << 3;
@@ -1635,12 +1621,10 @@ grid_loop:
         point->vx = (sin_angle * rsin(((point->vy << 16) >> 12) + ANGLE_HALF_TURN)) >> 18;
         cos_angle = rcos(angle);
         point->vz = (cos_angle * rsin(((point->vy << 16) >> 12) + ANGLE_HALF_TURN)) >> 18;
-        col--;
-        if (col >= 0) {
-            goto grid_loop;
+        if (--col >= 0) {
+            goto grid_column;
         }
-        row++;
-        if (row < ARACHNE_WEB_ROWS) {
+        if (++row < ARACHNE_WEB_ROWS) {
             goto grid_row;
         }
 

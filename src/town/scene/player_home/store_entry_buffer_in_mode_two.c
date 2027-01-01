@@ -5,7 +5,7 @@
 #include "town/scene/entry_output.h"
 #include "town/scene.h"
 
-// Updates the selected entry's value and signals the update when the state is 2.
+// In selection mode 2, attach the selected home spawn list to this choice, set pad13 and return zero. Otherwise return one.
 s32 store_entry_buffer_in_mode_two(SceneObjectSet *set, s32 entry_index) {
     TownSpawnEntry *entryValue;
     SceneChoice *entriesBase;

@@ -25,7 +25,7 @@
  */
 u8 *select_nico_house_response_and_advance_sero(SceneObjectSet *set, s32 unused,
                                                 s32 person_id) {
-    void *default_response;
+    u8 *default_response;
     ScenePositionEntry *event_table;
 
     event_table = nico_house_event_position_entries;

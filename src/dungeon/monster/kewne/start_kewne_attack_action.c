@@ -22,7 +22,7 @@ void begin_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = KEWNE_STATE_ELLIPSE_ATTACK;
             body->action_callback.handler = NULL;
-            body->action_phase = 0;
+            body->action_phase = KEWNE_ELLIPSE_ATTACK_BEGIN;
             SELECT_VIEW_FRAMES(sprite, kewne_ellipse_attack_start_direction_frames, actor->creature.facing);
             actor->creature.pending_turn_updates--;
             body->action_state_flags |= ACTION_NO_GRAVITY;

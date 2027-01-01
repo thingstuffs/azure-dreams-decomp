@@ -73,6 +73,8 @@ void old_snowball_update_round_text(struct TextGlyphBody *text);
 /* Callback entry points. */
 void old_snowball_update_total_text(struct TextGlyphBody *text);
 
+#define SNOWBALL_HIGH_HIT_THRESHOLD 7 /* Use the second sound from the seventh hit of each round. */
+
 /* The scoreboard column index covers each round score and the final total. */
 enum SnowballScoreColumn {
     SNOWBALL_LAST_ROUND = 7, /* Start clearing or summing the round scores at the last playable round */

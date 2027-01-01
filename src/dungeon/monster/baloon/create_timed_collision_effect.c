@@ -14,7 +14,6 @@
 /* Creates an effect relative to the origin and initializes its motion and appearance. */
 void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *origin_ptr_in,
                                    SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
-    void *origin_ptr;
     ObjectPosition *origin;
     u16 x;
     SpriteFrameState *render;
@@ -22,9 +21,8 @@ void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *or
     OriginMotionEffectBody *motion;
     ObjectPosition *position;
     ObjectNodeHeader *effect;
-    origin_ptr = origin_ptr_in;
 
-    origin = origin_ptr;
+    origin = origin_ptr_in;
     x = offset_x;
     effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {

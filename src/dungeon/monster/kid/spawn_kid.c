@@ -13,8 +13,8 @@
 #include "slus/data.h"
 #include "dungeon/effect/sprite.h"
 
-/* Spawns a hovering Kid on the side its flags give; without flags it may be asleep. Adds its linked sprite, tries to
- * place it and returns it, or NULL if no node is free. */
+/* Spawn a hovering Kid on the side chosen by the flags. With no flags Kid may start asleep.
+ * If the linked sprite cannot be allocated, still try to place Kid and return the actor. Only failure to allocate Kid returns NULL. */
 ActorRecord *spawn_kid(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ObjectNodeHeader *node;
     ObjectPosition *position;

@@ -26,8 +26,8 @@
 void update_ifrit_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                               ActorRecord *actor) {
     UnsignedPair16 hop_scales[IFRIT_HOP_SCALE_COUNT] = {
-        { 0x1000, 0x1000 }, { 0x1194, 3500 }, { 0x1000, 0x1000 }, { 3400, 0x12C0 },
-        { 3800, 0x1130 }, { 0x1000, 0x1000 }, { 0x1388, 3400 }, { 0x1194, 3800 }
+        { ONE, ONE }, { 0x1194, 3500 }, { ONE, ONE }, { 3400, 0x12C0 },
+        { 3800, 0x1130 }, { ONE, ONE }, { 0x1388, 3400 }, { 0x1194, 3800 }
     };
     u16 facing_flags;
     s32 frames_left;

@@ -47,7 +47,6 @@ void update_grayscale_fade_effect(OrbChildEffect *effect, ObjectPosition *positi
         effect->parts[0].rect.v0 -= 32;
         break;
     }
-check_lifetime:
     if (effect->age < effect->ticks) {
         return;
     }

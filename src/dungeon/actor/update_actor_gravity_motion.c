@@ -14,6 +14,7 @@ void update_wall_of_storm(ActorRecord *body, ObjectPosition *position, SpriteFra
     u16 render_flags;
     ActorRecord *update_obj = body;
     ActorActionHandler callback;
+    ActorActionHandler wall_of_storm_action;
     s32 x;
     s32 y;
     s32 dx;
@@ -34,7 +35,8 @@ void update_wall_of_storm(ActorRecord *body, ObjectPosition *position, SpriteFra
     if (callback != NULL) {
         callback(update_obj, position, sprite, update_obj);
     }
-    gravity_motion_callbacks[update_obj->action_id](update_obj, position, sprite, update_obj);
+    wall_of_storm_action = gravity_motion_callbacks[update_obj->action_id];
+    wall_of_storm_action(update_obj, position, sprite, update_obj);
 
     render_flags = sprite->flags;
     if (!(render_flags & SPRITE_OFFSCREEN)) {

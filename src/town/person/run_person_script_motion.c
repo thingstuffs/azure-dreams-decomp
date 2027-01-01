@@ -6,6 +6,7 @@
 #include "town/person.h"
 #include "town/scene/collision.h"
 #include "shared/object_index_slots.h"
+#include "script_symbols.h"
 
 /* With no script or map change pending, run the normal state and clear this person's selection. Otherwise dispatch
  * IDs 2 and up, or cancel a negative ID and run the normal state. */
@@ -21,10 +22,10 @@ void run_person_script_motion(TownObjectRecord *object, struct ObjectPosition *p
         return;
     }
     motion_id = object_index_slots[object->slot].motion_id;
-    if (motion_id >= 2 && motion_id < 22) {
+    if (motion_id >= 2 && motion_id < DFLT_END_PSN_DM) {
         common_script_handlers[motion_id](object, position, sprite);
-    } else if (motion_id >= 22) {
-        object->indexed_handlers[motion_id - 22](object, position, sprite);
+    } else if (motion_id >= DFLT_END_PSN_DM) {
+        object->indexed_handlers[motion_id - DFLT_END_PSN_DM](object, position, sprite);
     } else if (motion_id < 0) {
         object_index_slots[object->slot].motion_id = 0;
         dispatch_object_state(object, position, sprite);

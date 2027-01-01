@@ -39,7 +39,7 @@ void step_heading_turn_sequence(TownObjectRecord *sequence) {
         return;
     case PERSON_TURN_RETURN:
         ticks_left = --sequence->timer;
-        if ((ticks_left << 16) != 0) {
+        if (ticks_left != 0) {
             return;
         }
         next_phase = (u16)sequence->phase;

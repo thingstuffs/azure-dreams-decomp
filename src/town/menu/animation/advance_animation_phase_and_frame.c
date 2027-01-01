@@ -61,6 +61,5 @@ void update_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPosi
         break;
     }
 
-finish:
     anim->base_shade = (s16)anim->strip_z_offset / 0x200 + 0x10;
 }

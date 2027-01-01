@@ -18,7 +18,6 @@ ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosi
     SpriteFrameState *sprite;
     ObjectPosition *effect_position;
     s16 angle;
-    s32 angle_copy;
 
     effect = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
     if (effect != NULL) {
@@ -26,13 +25,12 @@ ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosi
         register_node(effect, project_sprite_chain);
         angle = body->creature.facing;
         direction_state = NODE_BODY(effect);
-        angle_copy = angle;
         direction_state->direction_index = (angle % ANGLE_FULL_TURN) >> DIRECTION_SHIFT;
         direction_state->base_clut = body->tail.scratch.cyclone.base_clut;
         sprite = effect->sprite;
         sprite->animation_resource = source_sprite->animation_resource;
         sprite->flags |= SPRITE_OWN_CLUT;
-        sprite->clut = direction_state->base_clut + ((direction_state->direction_index + 6) % 8);
+        sprite->clut = direction_state->base_clut + ((direction_state->direction_index + 6) % DIRECTION_COUNT);
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->depth_bias = 1;

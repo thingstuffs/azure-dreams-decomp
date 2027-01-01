@@ -37,6 +37,8 @@ extern CardDevInfoNode card_dev_info_object;
 void init_menu_primitive_entries(CardDevSlotDetails *panel, s32 count);
 void init_menu_item_positions(CardDevSlotDetails *panel);
 void init_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock *primitive, StorageVector *settings);
+/* MAIN and TOWN link the same 21 entries in card_info_panel_draw_order. */
+MenuDisplayNode *card_info_bind_template(CardDevMenuEntry **entries);
 MenuDisplayNode *link_card_info_panel_entries(CardDevMenuEntry **entries);
 
 typedef struct {
@@ -56,6 +58,8 @@ extern u8 card_dev_slot_details_piece_1_parts[];
 
 extern u8 card_dev_slot_details_piece_2_parts[];
 void card_dev_initialize_slot_details(struct CardDevSlotDetails *panel, struct ObjectNodeHeader *owner);
-void write_value_through_pointer(struct CardDevSlotDetails *panel, struct ObjectNodeHeader *owner);
+/* The MAIN and TOWN copies store the owning node of the slot details panel. */
+void card_info_set_word(CardDevSlotDetails *panel, ObjectNodeHeader *owner);
+void write_value_through_pointer(CardDevSlotDetails *panel, ObjectNodeHeader *owner);
 
 #endif

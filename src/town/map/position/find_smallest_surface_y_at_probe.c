@@ -24,8 +24,8 @@ s16 find_smallest_surface_y_at_probe(IntVector3 *position,
     result = find_smallest_surface_y_at(&query_position.position);
 
     /* Preserve the sentinel when no surface intersects the sample. */
-    if (result == 0x7FFF) {
-        return 0x7FFF;
+    if (result == TOWN_NO_WALL_Y) {
+        return TOWN_NO_WALL_Y;
     }
 
     /* Convert the fixed-point displacement to whole units toward zero. */

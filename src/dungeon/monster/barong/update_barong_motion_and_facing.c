@@ -22,13 +22,10 @@ struct SpriteFrameState;
 void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor = body;
     u16 previous_turn_updates;
-    u16 view_direction;
-    u32 direction_copy;
     ActorActionHandler callback;
     u16 sprite_flags;
     s16 floor_height;
     s16 ground_height;
-    s16 direction_index;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         ActorActionHandler first_callback;
@@ -67,24 +64,18 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *position
 
     sprite_flags = sprite->flags;
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
-        s32 angle_sector;
+        s16 view_direction = VIEW_DIRECTION(actor->creature.facing);
 
-        angle_sector = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
-                       DIRECTION_SHIFT;
-        view_direction = angle_sector & DIRECTION_MASK;
-        direction_index = view_direction;
-        direction_copy = view_direction;
-
-        if (body->sprite_direction != direction_index) {
+        if (body->sprite_direction != view_direction) {
             u8 *direction_frames = sprite->frameTable;
             if (direction_frames != NULL) {
-                set_sprite_group_frame(sprite, direction_frames[direction_index],
+                set_sprite_group_frame(sprite, direction_frames[view_direction],
                                        sprite->frame_index);
             }
             body->sprite_direction = view_direction;
         }
 
-        if (dir_sprite_flag[direction_copy] != 0) {
+        if (dir_sprite_flag[view_direction] != 0) {
             sprite->flags |= SPRITE_FLIP_X;
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;

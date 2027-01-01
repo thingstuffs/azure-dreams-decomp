@@ -16,8 +16,8 @@
 #include "shared/action_log_codes.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Switch frames when airborne. At tile center, end the animation and resume normal input only if the ground-item
- * check returns positive. */
+/* Switch frames when airborne. At tile center, mark the animation ended before checking for an item.
+ * Resume normal input only if the check returns positive. */
 void update_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite,
                                       ActorRecord *stats_actor) {
     DungeonGlobalStatus *late_status;
@@ -56,7 +56,6 @@ void update_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *moti
         }
     }
 
-continue_update:
     input_flags = entity->actor.action_work.player.input_flags;
     if (!(input_flags & PLAYER_ON_GROUND)) {
         if (sprite->frameTable != player_tile_motion_frames) {

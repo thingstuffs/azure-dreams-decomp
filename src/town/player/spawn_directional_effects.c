@@ -2,6 +2,7 @@
 #include "town/person/effects.h"
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
+#include "shared/direction.h"
 #include "town/player.h"
 
 /* Spawns effects near the source with randomized positions and evenly spaced directions. */
@@ -12,7 +13,7 @@ void spawn_directional_effects(ObjectPosition *origin, s32 effect_count) {
     s32 angle_step;
 
     if (effect_count != 0) {
-        angle_step = 0x1000 / effect_count;
+        angle_step = ANGLE_FULL_TURN / effect_count;
         spawned = 0;
         angle = rand();
         effect.z.w.i = origin->z.w.i;

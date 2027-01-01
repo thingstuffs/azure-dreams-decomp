@@ -57,6 +57,7 @@ void init_dungeon_view(void) {
     GameWork *render_data = &g_game_work;
     GameView *render_state = &render_data->view;
     MATRIX *light_matrix;
+    DRAWENV *draw;
 
     render_state->projection_distance = 512;
     SetGeomScreen(512);
@@ -88,9 +89,10 @@ void init_dungeon_view(void) {
     upper_draw_context[0].draw.r0 = 0;
     upper_draw_context[0].draw.g0 = 0;
     upper_draw_context[0].draw.b0 = 0;
-    (&upper_draw_context[1].draw)->r0 = 0;
-    (&upper_draw_context[1].draw)->g0 = 0;
-    (&upper_draw_context[1].draw)->b0 = 0;
+    draw = &upper_draw_context[1].draw;
+    draw->r0 = 0;
+    draw->g0 = 0;
+    draw->b0 = 0;
     SetGeomOffset(160, 120);
 
     render_data->view.clip_x = -188;

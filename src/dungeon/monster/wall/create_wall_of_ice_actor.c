@@ -58,7 +58,7 @@ ActorRecord *spawn_wall_of_ice(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 heigh
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         actor->creature.ground_height =
             sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);
-        sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
+        sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, COLOR_NEUTRAL);
         sprite->flags |= SPRITE_OFFSCREEN;
         insert_node_before_primary_actor(object);
         flag_tile_x = sprite->tile_x;

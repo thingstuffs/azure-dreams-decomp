@@ -1,3 +1,4 @@
+/* Run one dungeon frame, from player input and movement through the other actors' turns and experience awards. */
 #include "dungeon/actor/actor_page.h"
 #include "common.h"
 #include "shared/game_state.h"
@@ -56,6 +57,7 @@ struct ObjectPosition;
 #include "dungeon/actor/motion.h"
 #include "dungeon/actor/state_ids.h"
 
+#include "shared/audio_commands.h"
 #include "shared/sound_volume.h"
 
 /* Other actors accumulate turn_speed * turn_scale / 256 per player turn. */
@@ -73,8 +75,7 @@ enum {
     STALLED_TURN_FRAMES = 901,
     HP_REGEN_UNIT = 256,
     LUCK_BASE = 64,
-    CURSED_LUCK_BASE = 48,
-    LANDING_SOUND = 0x508
+    CURSED_LUCK_BASE = 48
 };
 
 enum { ATTACK_FIRST_PASS, ATTACK_EXTRA_PASS };
@@ -303,7 +304,7 @@ static __inline__ void resolve_player_landing(PlayerRecord *player, ObjectPositi
         /* Only a new landing can trigger sound and effects. */
         if (!(player->actor.action_work.player.input_flags & PLAYER_ON_GROUND)) {
             if (!(dungeon_floor_flags & FLOOR_NO_LANDING_SOUND)) {
-                play_sound_if_enabled(LANDING_SOUND);
+                play_sound_if_enabled(AUDIO_LANDING);
             }
             spawn_ground_burst_for_tile(position);
         }

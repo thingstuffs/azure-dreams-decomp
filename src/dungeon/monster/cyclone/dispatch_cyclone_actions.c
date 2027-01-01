@@ -1,3 +1,4 @@
+/* Choose Cyclone's turn and start the selected move, attack or spell. */
 #include "dungeon/monster/kewne.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
@@ -31,6 +32,8 @@
 #include "dungeon/monster/path_choice.h"
 #include "dungeon/monster/turn_handler.h"
 
+/* Roll a confused turn at most once. If the search is busy or already started the spell, return.
+ * Otherwise start the gesture for the target, a blocked path or a miss. */
 static __inline__ void use_cyclone_special(ActorRecord *body, ObjectPosition *position,
                                            SpriteFrameState *sprite, ActorRecord *actor) {
     if (actor->creature.state_flags & ACTOR_CONFUSED) {

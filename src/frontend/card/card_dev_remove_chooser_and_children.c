@@ -4,6 +4,7 @@
 #include "town/devkit.h"
 #include "frontend/card/server_imports.h"
 #include "frontend/card/server_aliases.h"
+#include "shared/object_flags.h"
 #include "shared/object_node_flags.h"
 
 /* Mark the card chooser, its backdrop and its choices for removal and set the global removal bit. */
@@ -24,7 +25,7 @@ void card_dev_remove_chooser_and_children(ObjectNodeHeader *node) {
     object_flags = node->flags;
     global_flags = card_ui_dirty_flags;
     object_flags |= NODE_REMOVE;
-    global_flags |= 0x8000;
+    global_flags |= OBJECT_REMOVE_PENDING;
     node->flags = object_flags;
     card_ui_dirty_flags = global_flags;
 }

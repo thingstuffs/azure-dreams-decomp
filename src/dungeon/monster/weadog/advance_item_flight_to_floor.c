@@ -135,7 +135,7 @@ fall:
             motion->velocity_x = 0;
             motion->phase++;
             if (find_valid_floor_item_position(motion->tile_x, motion->tile_y,
-                                               position->z.w.i - 32,
+                                               position->z.w.i - HEIGHT_STEP,
                                                &position->velocity_x.w.i, &position->velocity_y.w.i,
                                                &position->velocity_z.w.i) != 0)
                 return;

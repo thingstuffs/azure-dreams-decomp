@@ -56,7 +56,7 @@ s16 try_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         return MONSTER_ATTACK_DEFERRED;
     }
     body->action_id = ACTOR_STATE_ATTACK;
-    body->action_phase = 0;
+    body->action_phase = ACTOR_LONG_ATTACK_WIND_UP;
     body->action_callback.handler = NULL;
     actor->creature.accuracy = ACCURACY_NORMAL;
     actor->creature.attack_bonus = 0;

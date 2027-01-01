@@ -9,7 +9,7 @@
 #include "dungeon/effect/shade/staged_fade_data.h"
 #include "dungeon/effect/shade/row_quad_colors.h"
 
-/* Runs one particle of a trail: it spawns the next one, waits for the release flag and is removed shortly after. */
+/* Only slots below PARTICLE_GRID_PARENT_LIMIT extend the trail. Retraction starts on the 16th tick after the line sees the release flag. */
 void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, ObjectPosition *position,
                                               SpriteFrameState *sprite) {
     u16 height_offset;

@@ -10,7 +10,7 @@ s32 randomize_signed_offset(s32 base) {
 
     result = base;
     random_roll = rand();
-    offset = (random_roll % 9) + ((result << 16) >> 15);
+    offset = (random_roll % 9) + 2 * result;
     result = offset;
     if (rand() & 1) {
         result = -offset;

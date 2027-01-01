@@ -1,6 +1,6 @@
+/* Noabreath follows the ground and leaves a trail of flickering triangles that flare at the target. */
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "shared/audio_commands.h"
-/* Targeted attack motion, flickering effect vertices, and jittered triangle trails. */
 #include "dungeon/spell/noabreath.h"
 #include "common.h"
 #include "shared/object_node.h"
@@ -23,7 +23,7 @@
  * follows it, and then the code. */
 void (*const noabreath_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_noabreath_spell;
 
-/* spell.phase of the spell with the trail on the ground. */
+/* TimedSpellBody.effect.phase controls Noabreath's ground trail and hit. */
 enum GroundTrailSpellPhase {
     GROUND_TRAIL_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim; with the spell and its target off screen go to HIT */
     GROUND_TRAIL_TRAIL = 1, /* run to the target tile and create the trail */

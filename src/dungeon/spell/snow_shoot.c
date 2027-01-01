@@ -116,7 +116,6 @@ void update_snow_shoot_spell(ImageTintTransitionBody *transition) {
     default:
         break;
     }
-update_dimming:
     if (transition->dimming < 0) {
         game_work->view.tint.c.g +=
             (0x20 - game_work->view.tint.c.g) / transition->dim_frames;
@@ -258,7 +257,7 @@ void move_fade_and_shrink_effect(HomingEffectBody *effect, ObjectPosition *posit
 }
 
 /* Creates the requested number of gray particles with random velocities, animation frames, and lifetimes. */
-void *spawn_random_motion_particles(s16 x, s16 y, s16 z, s16 heading, s16 count) {
+ObjectNodeHeader *spawn_random_motion_particles(s16 x, s16 y, s16 z, s16 heading, s16 count) {
     ObjectNodeHeader *particle = NULL;
     s16 base_angle = heading;
     s32 remaining = count;
@@ -332,7 +331,7 @@ void update_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPositio
 
 /* Creates up to 32 gray particles with velocities distributed around a ring oriented by the supplied
    angle. */
-void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unused_context) {
+ObjectNodeHeader *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unused_context) {
     ObjectNodeHeader *particle;
     ObjectPosition *motion;
     SpriteFrameState *sprite;
@@ -386,7 +385,7 @@ void fade_effect_color_by_quarter(TrailFadeBody *effect_data, ObjectPosition *un
     }
 }
 
-/* The spawn_actor argument of spawn_fading_sprite_or_curved_trail selects sampling or emission. */
+/* The single_sprite argument of spawn_fading_sprite_or_curved_trail selects sampling or emission. */
 enum SnowTrailMode {
     SNOW_TRAIL_SAMPLE = 0, /* Record a trail sample and request the curved row on the fourth call */
     SNOW_TRAIL_SPAWN = 1, /* Create a fading sprite at the supplied point on the curve */
@@ -1019,7 +1018,7 @@ enum HomingFrameLimit {
 
 /* Creates the nine linked parts of the homing attack, each with an animation slot and a position history; every
    part after the first gets a link to its parent. */
-void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle) {
+ObjectNodeHeader *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle) {
     ObjectNodeHeader *objects[HOMING_PART_COUNT];
     s32 spawn_angle = angle;
     u16 spawn_x = x;
@@ -1037,7 +1036,7 @@ void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle) {
     s32 signed_target;
 
     if (has_enough_available_nodes(HOMING_PART_COUNT) == 0) {
-        return prev_entity;
+        return NULL;
     }
 
     for (object_index = 0; object_index < HOMING_PART_COUNT; object_index++) {

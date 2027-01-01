@@ -12,7 +12,7 @@ s32 has_enough_available_nodes(s32 limit) {
     node = free_node_list_head;
     while (node != NULL) {
         count++;
-        if (!(count < limit)) {
+        if (count >= limit) {
             return 1;
         }
         node = node->next;
@@ -23,7 +23,7 @@ s32 has_enough_available_nodes(s32 limit) {
         do {
             if (node->flags & NODE_EVICTABLE) {
                 count++;
-                if (!(count < limit)) {
+                if (count >= limit) {
                     return 1;
                 }
             }

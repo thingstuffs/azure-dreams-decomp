@@ -28,7 +28,9 @@ enum WeadogSpellPhase {
     WEADOG_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
     WEADOG_SPELL_RELEASE = 2, /* hold the pose, let the spell go when two ticks are left; off screen let it go at once */
     WEADOG_SPELL_START_HOLD = 3, /* set 20 ticks and go on at once */
-    WEADOG_SPELL_FINISH = 4, /* end the pose after 20 ticks or with the spell; give control back when the spell has ended */
+    /* Unpause after 20 ticks or when the action slot clears. Return control only with a free slot
+     * and a looped, ended or offscreen animation. */
+    WEADOG_SPELL_FINISH = 4,
 };
 
 /* During Weadog's spell, emit three randomly colored, offset effects per visible charge tick while the decremented

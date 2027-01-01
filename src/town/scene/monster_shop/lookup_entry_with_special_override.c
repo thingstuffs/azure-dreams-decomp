@@ -6,7 +6,7 @@
 #include "town/data.h"
 #include "town/scene/position_entries.h"
 
-/* Returns the monster shop response for the speaker; the Master gets an override once the entry's flag is set. */
+/* Update the speaker's flags and return the response. Use the Master's override if his dependency's repeat flag is set. */
 u8 *select_response_with_master_override(SceneObjectSet *set, s32 unused, s32 person_id) {
     u8 *entry;
 

@@ -34,19 +34,14 @@ enum TownTileScan {
     TOWN_CLIP_TOP = -136,
     TOWN_WIDE_CLIP_TOP = -184,
     TOWN_CLIP_BOTTOM = 290,
-    TOWN_OUTLINE_EDGES = 4,
     TOWN_EDGES_OFFSET = 0x1C,
     TOWN_EDGE_COUNT_OFFSET = 0x174,
-    TOWN_EDGE_WAITING = 0,
-    TOWN_EDGE_ACTIVE = 1,
-    TOWN_EDGE_DONE = -1,
     TOWN_X_EXTREME_SENTINEL = 0x7FFF,
     TOWN_REPEAT_MASK = 3
 };
 
 enum TownTileFace {
     TOWN_INITIAL_NORMAL = 0xFFFF,
-    TOWN_NORMAL_XY_FRACTIONS = 0x0FFF0FFF,
     TOWN_TILE_DEPTHS = 512,
     TOWN_FAR_FACE_DEPTH = 449,
     TOWN_BACKING_DEPTH_BIAS = 4
@@ -61,7 +56,6 @@ enum TownEmptyCellExclusions {
 
 #define TOWN_FADE_FLAGS (TOWN_CELL_SEE_THROUGH | TOWN_CELL_CAN_FADE)
 #define TOWN_DRAW_MODE_COMMAND 0xE1000000
-#define TOWN_DRAW_MODE_MASK 0x9FF
 
 /* The face flags are signed, but their scratch copy is unsigned. Test bit 7 in that copy. */
 static __inline__ s32 tile_face_sign(u32 flags) {
@@ -86,7 +80,7 @@ static __inline__ SVECTOR *build_tile_outline(GameWork *work) {
 
 /* The scan counts both waiting and active edges. Only positive states contribute to a row. */
 static __inline__ void start_tile_edge(MapScanScratch *scan, s32 i, s32 active) {
-    if (scan->edges[i].state == TOWN_EDGE_WAITING && scan->edges[i].start_y <= scan->scan_y) {
+    if (scan->edges[i].state == SCAN_EDGE_WAITING && scan->edges[i].start_y <= scan->scan_y) {
         scan->edges[i].state = active;
     }
 }
@@ -146,10 +140,10 @@ static __inline__ void select_tile_model(MapScanScratch *scan, const u16 *cells)
 }
 
 static __inline__ void retire_tile_edge(ShadedTileScratch *scratch, s32 i) {
-    if (scratch->scan.edges[i].state > TOWN_EDGE_WAITING) {
+    if (scratch->scan.edges[i].state > SCAN_EDGE_WAITING) {
         scratch->scan.edges[i].remaining_y -= TILE_SIZE;
         if (scratch->scan.edges[i].remaining_y <= 0) {
-            scratch->scan.edges[i].state = TOWN_EDGE_DONE;
+            scratch->scan.edges[i].state = SCAN_EDGE_INACTIVE;
             scratch->edge_count--;
         }
     }
@@ -427,7 +421,7 @@ void draw_shaded_map_tiles(void) {
 
     packet = buffer->packetCursor;
     scratch.ptr->scan.last_normal = TOWN_INITIAL_NORMAL;
-    scratch.ptr->edge_count = TOWN_OUTLINE_EDGES;
+    scratch.ptr->edge_count = SCAN_EDGE_COUNT;
     /* The map may use 80 percent of the packet storage from this cursor. */
     scratch.ptr->packet_limit = (u8 *)packet + sizeof(buffer->packets) * 80 / 100;
     scratch.ptr->scan.scan_y = init_polygon_edges(outline, edges, edge_count);
@@ -442,15 +436,15 @@ void draw_shaded_map_tiles(void) {
 
         do {
             /* Collect the edges that have reached their first row. */
-            for (edge_index = TOWN_OUTLINE_EDGES - 1; edge_index >= 0; edge_index--) {
+            for (edge_index = SCAN_EDGE_COUNT - 1; edge_index >= 0; edge_index--) {
                 start_tile_edge(&scratch.ptr->scan, edge_index, one);
             }
 
             /* The span covers both ends of every active edge step. */
             scratch.ptr->scan.min_x.word = TOWN_X_EXTREME_SENTINEL;
             scratch.ptr->scan.max_x = -TOWN_X_EXTREME_SENTINEL;
-            for (edge_index = TOWN_OUTLINE_EDGES - 1; edge_index >= 0; edge_index--) {
-                if (scratch.ptr->scan.edges[edge_index].state > TOWN_EDGE_WAITING) {
+            for (edge_index = SCAN_EDGE_COUNT - 1; edge_index >= 0; edge_index--) {
+                if (scratch.ptr->scan.edges[edge_index].state > SCAN_EDGE_WAITING) {
                     include_tile_edge_step(&scratch.ptr->scan, edge_index);
                 }
             }
@@ -487,7 +481,7 @@ void draw_shaded_map_tiles(void) {
                                      (scratch.ptr->scan.v[0].z << 16) < 0 &&
                                      (normals[scratch.ptr->scan.last_normal].vz >= 0 ||
                                       (*(s32 *)&normals[scratch.ptr->scan.last_normal].vx &
-                                       TOWN_NORMAL_XY_FRACTIONS))) ||
+                                       MAP_NORMAL_XY_FRACTION_MASK))) ||
                                     (u32)scratch.ptr->scan.depth >= TOWN_TILE_DEPTHS) {
                                     break;
                                 }
@@ -518,7 +512,7 @@ void draw_shaded_map_tiles(void) {
                                     /* Prepending the mode here makes the GPU see it before the flat quad. */
                                     setlen(packet, one); /* GPU_DRAW_TPAGE_LENGTH */
                                     packet->color.word = TOWN_DRAW_MODE_COMMAND |
-                                                         (scratch.ptr->draw_mode & TOWN_DRAW_MODE_MASK);
+                                                         (scratch.ptr->draw_mode & GPU_DRAW_MODE_PAGE_MASK);
                                 }
                                 packet = queue_tile_packet(&scratch.ptr->scan, packet);
 
@@ -574,7 +568,7 @@ void draw_shaded_map_tiles(void) {
             }
 
             scratch.ptr->scan.scan_y += TILE_SIZE;
-            for (edge_index = TOWN_OUTLINE_EDGES - 1; edge_index >= 0; edge_index--) {
+            for (edge_index = SCAN_EDGE_COUNT - 1; edge_index >= 0; edge_index--) {
                 retire_tile_edge(scratch.ptr, edge_index);
             }
         } while (scratch.ptr->edge_count != 0);
@@ -621,9 +615,9 @@ static __inline__ void *queue_tile_window(MapQuadScratch *scratch, DR_MODE *pack
 }
 
 static __inline__ void start_empty_tile_edge(MapQuadScratch *scratch, s32 i) {
-    if (scratch->edges[i].state == TOWN_EDGE_WAITING &&
+    if (scratch->edges[i].state == SCAN_EDGE_WAITING &&
         scratch->edges[i].start_y <= scratch->scan_y) {
-        scratch->edges[i].state = TOWN_EDGE_ACTIVE;
+        scratch->edges[i].state = SCAN_EDGE_ACTIVE;
     }
 }
 
@@ -652,10 +646,10 @@ static __inline__ void include_empty_edge_step(MapQuadScratch *scratch, s32 i) {
 }
 
 static __inline__ void retire_empty_tile_edge(MapQuadScratch *scratch, s32 i) {
-    if (scratch->edges[i].state > TOWN_EDGE_WAITING) {
+    if (scratch->edges[i].state > SCAN_EDGE_WAITING) {
         scratch->edges[i].remaining_y -= TILE_SIZE;
         if (scratch->edges[i].remaining_y <= 0) {
-            scratch->edges[i].state = TOWN_EDGE_DONE;
+            scratch->edges[i].state = SCAN_EDGE_INACTIVE;
             scratch->edge_count--;
         }
     }
@@ -801,7 +795,7 @@ void draw_empty_map_cell_quads(u8 *packet_limit) {
     packet = queue_tile_window(scratch, packet, &texture_window.rect);
 
     /* Reuse the model pass outline. Only nonhorizontal edges contribute to the scan. */
-    scratch->edge_count = TOWN_OUTLINE_EDGES;
+    scratch->edge_count = SCAN_EDGE_COUNT;
     scratch->scan_y = init_polygon_edges(game_work->view.outline, scratch->edges, &scratch->edge_count);
 
     if (scratch->edge_count != 0) {
@@ -809,14 +803,14 @@ void draw_empty_map_cell_quads(u8 *packet_limit) {
 
         do {
             /* Activate waiting edges before collecting this row's span. */
-            for (edge_index = TOWN_OUTLINE_EDGES - 1; edge_index >= 0; edge_index--) {
+            for (edge_index = SCAN_EDGE_COUNT - 1; edge_index >= 0; edge_index--) {
                 start_empty_tile_edge(scratch, edge_index);
             }
 
             scratch->min_x = TOWN_X_EXTREME_SENTINEL;
             scratch->max_x = -TOWN_X_EXTREME_SENTINEL;
-            for (edge_index = TOWN_OUTLINE_EDGES - 1; edge_index >= 0; edge_index--) {
-                if (scratch->edges[edge_index].state > TOWN_EDGE_WAITING) {
+            for (edge_index = SCAN_EDGE_COUNT - 1; edge_index >= 0; edge_index--) {
+                if (scratch->edges[edge_index].state > SCAN_EDGE_WAITING) {
                     include_empty_edge_step(scratch, edge_index);
                 }
             }
@@ -848,7 +842,7 @@ void draw_empty_map_cell_quads(u8 *packet_limit) {
 
             /* A scanned edge leaves the count after its last row. */
             scratch->scan_y += TILE_SIZE;
-            for (edge_index = TOWN_OUTLINE_EDGES - 1; edge_index >= 0; edge_index--) {
+            for (edge_index = SCAN_EDGE_COUNT - 1; edge_index >= 0; edge_index--) {
                 retire_empty_tile_edge(scratch, edge_index);
             }
         } while (scratch->edge_count != 0);

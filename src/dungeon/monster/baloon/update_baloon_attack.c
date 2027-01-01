@@ -72,15 +72,13 @@ void update_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         }
         if (body->action_timer == 9) {
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_3);
-            return;
         }
         return;
     }
 
     case BALOON_ATTACK_RISE:
         if (body->action_timer > 0) {
-            u16 timer = --body->action_timer;
-            if ((timer << 16) != 0) {
+            if (--body->action_timer != 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;

@@ -1,4 +1,5 @@
 /* Resolve dungeon attacks, draw full-screen fades and update the packed height map. */
+/* Resolve dungeon attacks, draw full-screen fades and update the packed height map. */
 #include "dungeon/level.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
@@ -985,7 +986,7 @@ void pack_and_submit_cell_height_levels(void) {
         do {
             s32 first_width_shift;
             u16 stride_shift;
-            u16 clamped_level;
+            s16 clamped_level;
             s32 row_index;
 
             column = 0;
@@ -1011,8 +1012,7 @@ void pack_and_submit_cell_height_levels(void) {
                         } else if (raw_level <= 0) {
                             clamped_level = 1;
                         }
-                        level_value = (u32)clamped_level << 16;
-                        level = level_value >> 16;
+                        level = clamped_level;
                         packed_levels = *write_ptr;
                         if (column & 1) {
                             packed_pair = packed_levels | (level << 4);

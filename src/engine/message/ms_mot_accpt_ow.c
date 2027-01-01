@@ -3,6 +3,7 @@
 #include "shared/object_index_slots.h"
 #include "shared/object_node.h"
 #include "shared/town_object.h"
+#include "shared/town_person_ids.h"
 #include "town/person/object.h"
 
 #include "engine/message.h"
@@ -19,7 +20,7 @@ void *ms_mot_accpt_ow(u8 object_index) {
     }
 
     body = NODE_BODY(node);
-    if (object_index == 1) {
+    if (object_index == TOWN_PERSON_PLAYER) {
         return body;
     }
 

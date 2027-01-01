@@ -74,7 +74,7 @@ void *create_random_rotation_sprite_effect(LaunchedEffectBody *owner, ObjectPosi
  * Animates the sprite, counts the update in ticks and in the owner's child_updates, and marks itself for removal when
  * the animation is done.
  */
-void animate_tilted_launched_sprite(RandomizedGrayscaleEffectBody *body, ObjectPosition *unused_position,
+void animate_tilted_launched_sprite(TiltedLaunchedSpriteBody *body, ObjectPosition *unused_position,
                                     SpriteFrameState *sprite) {
     LaunchedEffectBody *owner;
 
@@ -92,7 +92,8 @@ void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *s
     ObjectPosition *position;
     SpriteFrameState *appearance;
     ObjectNodeHeader *object;
-    RandomizedGrayscaleEffectBody *body;
+    TiltedLaunchedSpriteBody *body;
+    SpriteSourceEntry *tilted_sprite_sources;
 
     object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
@@ -102,7 +103,8 @@ void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *s
         body->owner = owner;
         body->ticks = 0;
         appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = COLOR_NEUTRAL_LEVEL;
-        select_record_entry_and_value(appearance, &randomized_grayscale_effect_sprite_sources, 0);
+        tilted_sprite_sources = randomized_grayscale_effect_sprite_sources;
+        select_record_entry_and_value(appearance, tilted_sprite_sources, 0);
         appearance->scale_x = ONE * 2;
         appearance->scale_y = ONE;
         appearance->angle_z = 3 * ANGLE_QUARTER_TURN;
@@ -148,7 +150,6 @@ void *create_derock_arrival_sprite(LaunchedEffectBody *owner, ObjectPosition *so
     ObjectNodeHeader *object;
     CountedSpriteEffectBody *body;
     ObjectPosition *position;
-    void *result;
 
     object = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
@@ -174,12 +175,9 @@ void *create_derock_arrival_sprite(LaunchedEffectBody *owner, ObjectPosition *so
         position->velocity_x.v = source_motion->velocity_x.v;
         position->velocity_y.v = source_motion->velocity_y.v;
         position->velocity_z.v = source_motion->velocity_z.v;
-        result = object;
-        return result;
-    } else {
-        result = NULL;
-        return result;
+        return object;
     }
+    return NULL;
 }
 
 /*

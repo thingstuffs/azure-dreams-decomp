@@ -22,7 +22,6 @@ struct SpriteFrameState;
 void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor = body;
     s32 direction;
-    s16 direction_copy;
     s16 previous_turn_updates;
     ActorActionHandler callback;
     u16 sprite_flags;
@@ -50,7 +49,6 @@ void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         direction = VIEW_DIRECTION(body->creature.facing);
         direction_index = direction;
-        direction_copy = direction;
 
         if (body->sprite_direction != direction_index) {
             u8 *direction_frames = sprite->frameTable;
@@ -62,7 +60,7 @@ void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *position,
             body->sprite_direction = direction;
         }
 
-        if (dir_sprite_flag[direction_copy] != 0) {
+        if (dir_sprite_flag[direction_index] != 0) {
             sprite->flags |= SPRITE_FLIP_X;
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;

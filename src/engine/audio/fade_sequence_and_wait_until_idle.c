@@ -8,7 +8,7 @@
 
 /* Waits until the sequence is silent, asking it to fade out first and servicing sound while it waits. */
 void fade_sequence_and_wait_until_idle(void) {
-    s32 first_poll_done = 0;
+    s16 first_poll_done = 0;
     s32 poll_state;
     s32 frame_value;
 
@@ -18,8 +18,7 @@ void fade_sequence_and_wait_until_idle(void) {
             return;
         }
 
-        frame_value = first_poll_done;
-        if (frame_value == 0) {
+        if (!first_poll_done) {
             first_poll_done = 1;
             if (poll_state != SOUND_STATUS_FADING_OUT) {
                 SD_Call(AUDIO_FADE_SEQUENCE);

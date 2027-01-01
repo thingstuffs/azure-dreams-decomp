@@ -35,7 +35,6 @@ s32 use_oleem_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 action_
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         void *message_start;
         u8 *text_cursor;
-        u8 *text_end;
 
         if (entity->creature.species >= MONSTER_DRAGON && entity->creature.species <= MONSTER_MAXIMUM) {
             if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_STORY && current_dungeon_floor == DUNGEON_TOP_FLOOR &&
@@ -57,9 +56,8 @@ s32 use_oleem_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 action_
             return 0;
         }
 
-        text_end = append_entity_display_text(entity, text_cursor = get_unused_text_buffer());
-        message_start = text_cursor;
-        text_cursor = text_end;
+        message_start = text_cursor = get_unused_text_buffer();
+        text_cursor = append_entity_display_text(entity, text_cursor);
         clear_byte_and_advance(expand_text_control_codes(
             return_magic_refused_period,
             append_item_name_with_value(item, expand_text_control_codes(return_magic_refused_lead_text, text_cursor))));

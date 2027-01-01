@@ -9,8 +9,8 @@ void card_dev_release_slot_window_texts(CardDevMenu10 *window) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        card_server_noop_release_notification(window->entries[i + 1]->display.draw_commands);
-        window->entries[i + 1]->display.draw_commands = NULL;
+        card_server_noop_release_notification(window->entries[i + DEV_SLOT_TITLE]->display.draw_commands);
+        window->entries[i + DEV_SLOT_TITLE]->display.draw_commands = NULL;
     }
     window->entries[DEV_SLOT_TOWER_COUNT]->display.draw_commands = NULL;
 }

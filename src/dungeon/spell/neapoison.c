@@ -1,9 +1,9 @@
+/* Neapoison draws a line to a tile, sends sprites out in up to eight directions and tries to poison nearby actors. */
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "dungeon/effect/flight_line.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/audio_commands.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
-/* Linked line travel, directional sprite rings, timed fades, and nearby status effects. */
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
 #include "shared/entity.h"

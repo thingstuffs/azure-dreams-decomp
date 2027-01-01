@@ -1,3 +1,4 @@
+/* Mono and stereo settings for CD mixing and voice panning. */
 #include "shared/sound_state.h"
 #include "common.h"
 #include "engine/audio.h"

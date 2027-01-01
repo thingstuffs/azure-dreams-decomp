@@ -1,3 +1,4 @@
+/* Mt Burn deforms a seven-by-seven patch of ground, attacks other actors there and scatters the tile images. */
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect.h"
 #include "dungeon/spell/mt_burn.h"
@@ -39,8 +40,6 @@
 #include "town/player/overlay_height_data.h"
 
 #define MT_BURN_TRAIL_SLOTS 9
-
-/* Animated terrain grids, tile-region restoration, projected quads, and fading particle transitions. */
 
 /* The module entry occupies the
  * first read-only word. The aligned switch
@@ -846,7 +845,7 @@ void spawn_ballistic_tile_fragment_particle(s16 x, s16 y, s16 z, s16 tile_col, s
         *(u32 *)&body->part = TILE_PART_HEAD;
         body->part.tpage = 0x13D;
         body->part.rect.u0 = tile_col * MT_BURN_CELL_TEXELS;
-        body->part.rect.v0 = ((tile_row << 16) >> 12) - 128;
+        body->part.rect.v0 = tile_row * MT_BURN_CELL_TEXELS - 128;
         body->part.rect.width = tile_col == 7 ? MT_BURN_EDGE_TEXELS : MT_BURN_CELL_TEXELS;
         body->part.rect.height = tile_row == 7 ? MT_BURN_EDGE_TEXELS : MT_BURN_CELL_TEXELS;
         body->ticks_left = (rand() & 0x1F) + 0x20;
@@ -933,10 +932,7 @@ void restore_saved_map_tile_region(void) {
             cells = map->cells;
             cells[column + (row_index << map->shiftX)].height = saved_height;
             column++;
-            if (columns_copied >= MT_BURN_GRID_SIDE) {
-                break;
-            }
-        } while (1);
+        } while (columns_copied < MT_BURN_GRID_SIDE);
         source_row += MT_BURN_ROW_STRIDE;
         rows_copied++;
         row++;
@@ -1079,11 +1075,11 @@ void draw_buffered_textured_quad_pair(RECT *cell_rect, LitMeshFace *face) {
 
 /* Subtracts the 160-pixel screen center from X and adds the supplied offset. */
 static __inline__ u16 translate_x(s32 x, u16 offset) {
-    x -= 160;
+    x -= SPRITE_GEOM_OFFSET_X;
     return offset + x;
 }
 static __inline__ s32 translate_y(s32 y, u16 offset, s32 buffer_offset) {
-    y -= 120;
+    y -= SPRITE_GEOM_OFFSET_Y;
     return y + (offset + buffer_offset);
 }
 

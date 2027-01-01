@@ -14,20 +14,18 @@
 void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
                           ActorRecord *actor) {
     s32 tile_mask;
-    void *msg;
-    void *msg_actor;
+    u8 *msg;
+    ActorRecord *msg_actor;
     void *message_start;
     u8 queue_state;
     u8 tile_x;
     u8 tile_y;
     s32 player_side;
     ActorRecord *body_alias;
-    ActorRecord *raw_body;
     SpriteFrameState *sprite_alias;
 
     queue_state = actor->creature.movement_queue_state;
-    raw_body = body;
-    body_alias = raw_body;
+    body_alias = body;
     actor->creature.movement_queue_state = queue_state & PATH_LENGTH_MASK;
     sprite_alias = sprite;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {

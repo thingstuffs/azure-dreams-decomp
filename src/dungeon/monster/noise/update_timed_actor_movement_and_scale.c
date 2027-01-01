@@ -19,10 +19,10 @@ void update_noise_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
     u16 facing_flags;
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF: {
-        u16 next_count;
+        s16 next_count;
 
         next_count = --body->action_count;
-        if ((s16)next_count > 0)
+        if (next_count > 0)
             break;
         SELECT_VIEW_FRAMES(sprite, noise_hop_direction_frames, actor->creature.facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;

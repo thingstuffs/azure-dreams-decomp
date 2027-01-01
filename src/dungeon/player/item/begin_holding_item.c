@@ -28,7 +28,7 @@
 ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite,
                                      DungeonItemEntry *item) {
     s32 item_word;
-    void *message;
+    const u8 *message;
 
     s32 held_word;
     ActorRecord *actor_state;
@@ -36,7 +36,7 @@ ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *posit
     void *message_start;
     ObjectPosition *item_position;
     HeldItemAttachment *attachment;
-    void *text_cursor;
+    u8 *text_cursor;
 
     actor_state = &player->actor;
     if (item != &held_item_record && held_item_record.kind != ITEM_KIND_NONE) {
@@ -46,7 +46,6 @@ ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *posit
         text_cursor = expand_text_control_codes(dungeon_item_hold_conflict_lead_message, text_cursor);
         text_cursor = append_item_name_with_value(&held_item_record, text_cursor);
         message = dungeon_item_held_tail_message;
-print_message:
         text_cursor = expand_text_control_codes(message, text_cursor);
         clear_byte_and_advance(text_cursor);
         display_text_with_fullwidth_adjustment(message_start);
@@ -117,6 +116,4 @@ print_message:
     actor_state->creature.state_flags |= ACTOR_CARRYING;
     clear_item_slot(item);
     return held_item_node;
-
-    return NULL;
 }

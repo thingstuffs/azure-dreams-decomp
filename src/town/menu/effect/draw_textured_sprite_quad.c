@@ -38,10 +38,10 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     s32 *screen_xy1;
     s32 *screen_xy2;
     s32 *screen_xy3;
-    void *depth_cue;
-    void *transform_flags;
-    void *vertex2;
-    void *vertex3;
+    s32 *depth_cue;
+    s32 *transform_flags;
+    SVECTOR *vertex2;
+    SVECTOR *vertex3;
     SpriteLinkedScratch *scratch;
 
     texture_window.x = texture_window.y = 0;
@@ -72,12 +72,12 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     textured_quad->u1 = textured_quad->u3 = right_u;
 
     source_y = effect->texture_y;
-    top_v = source_y % 256;
+    top_v = source_y % SPRITE_UV_LIMIT;
     textured_quad->v0 = textured_quad->v1 = top_v;
 
     texture_y = effect->texture_y;
 
-    bottom_v = (texture_y % 256) + (effect->texture_height & 0xFF);
+    bottom_v = (texture_y % SPRITE_UV_LIMIT) + (effect->texture_height & 0xFF);
     textured_quad->v2 = textured_quad->v3 = bottom_v;
 
     copy_position_to_vertex(&scratch->vertices[0], &position->x);

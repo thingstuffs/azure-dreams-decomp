@@ -13,7 +13,7 @@
 /* ActorRecord.action_phase of the pose that goes with PLAYER_STATE_IDLE_POSE. */
 enum KewneIdlePosePhase {
     KEWNE_IDLE_POSE_TURN = 0, /* turn until it faces the camera */
-    KEWNE_IDLE_POSE_LAND = 1, /* wait until it is on the ground */
+    KEWNE_IDLE_POSE_LAND = 1, /* wait for the integer height offset to reach zero unless off screen */
     KEWNE_IDLE_POSE_ENTER = 2, /* wait for the end of the frames that lead to the pose */
     KEWNE_IDLE_POSE_HOLD = 3, /* hold the pose until a button is pressed or the pose of the player ends */
     KEWNE_IDLE_POSE_LEAVE = 4, /* wait for the end of the frames, then take back the facing */
@@ -26,8 +26,6 @@ void update_kewne_idle_pose(ActorRecord *body, ObjectPosition *unused_position, 
     ActorRecord *actor_alias = actor;
     s32 heading;
     GameWork *scene_state = &g_game_work;
-    u8 *frame_2;
-    u8 *animation_table_2;
 
     switch (body->action_phase) {
     case KEWNE_IDLE_POSE_TURN:
@@ -42,23 +40,10 @@ void update_kewne_idle_pose(ActorRecord *body, ObjectPosition *unused_position, 
         body->action_phase++;
         return;
     case KEWNE_IDLE_POSE_LAND:
-        if (body->height_offset.w.i == 0) {
-            u8 *frame;
-            u8 *animation_table = kewne_idle_pose_direction_frames;
-            sprite->frameTable = animation_table;
-            frame = VIEW_DIRECTION(actor_alias->creature.facing) + animation_table;
-            select_sprite_entry(sprite, *frame, 0);
+        if (body->height_offset.w.i == 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
+            SELECT_VIEW_FRAMES(sprite, kewne_idle_pose_direction_frames, actor_alias->creature.facing);
             body->action_phase++;
-            return;
         }
-        if ((sprite->flags & SPRITE_OFFSCREEN) == 0) {
-            return;
-        }
-        animation_table_2 = kewne_idle_pose_direction_frames;
-        sprite->frameTable = animation_table_2;
-        frame_2 = VIEW_DIRECTION(actor_alias->creature.facing) + animation_table_2;
-        select_sprite_entry(sprite, *frame_2, 0);
-        body->action_phase++;
         return;
     case KEWNE_IDLE_POSE_ENTER:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
@@ -73,26 +58,11 @@ void update_kewne_idle_pose(ActorRecord *body, ObjectPosition *unused_position, 
         }
         return;
     case KEWNE_IDLE_POSE_HOLD:
-        if ((u16)scene_state->controller.held != 0) {
-            u8 *frame;
-            u8 *animation_table = kewne_idle_pose_direction_frames;
-            sprite->frameTable = animation_table;
-            frame = VIEW_DIRECTION(actor_alias->creature.facing) + animation_table;
-            select_sprite_entry(sprite, *frame, 0);
+        if ((u16)scene_state->controller.held != 0 ||
+            dungeon_player_actor->actor.action_id != PLAYER_STATE_IDLE_POSE) {
+            SELECT_VIEW_FRAMES(sprite, kewne_idle_pose_direction_frames, actor_alias->creature.facing);
             body->action_phase++;
-            return;
         }
-        if (dungeon_player_actor->actor.action_id != PLAYER_STATE_IDLE_POSE) {
-            u8 *frame;
-            u8 *animation_table = kewne_idle_pose_direction_frames;
-            sprite->frameTable = animation_table;
-            frame = VIEW_DIRECTION(actor_alias->creature.facing) + animation_table;
-            select_sprite_entry(sprite, *frame, 0);
-            body->action_phase++;
-            return;
-        }
-        return;
-        body->action_phase++;
         return;
     case KEWNE_IDLE_POSE_LEAVE:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {

@@ -22,9 +22,9 @@ void update_object_orbit_and_timer(TownObjectRecord *object, ObjectPosition *pos
     object->heading = angle + 0x440;
 
     position->x.w.i = object->origin_x +
-                      rsin(object->origin_y) / (0x1000 / object->origin_x);
+                      rsin(object->origin_y) / (ONE / object->origin_x);
     position->y.w.i = object->origin_y +
-                      rcos(object->origin_y) / (0x1000 / object->origin_x) -
+                      rcos(object->origin_y) / (ONE / object->origin_x) -
                       object->origin_x;
 
     overlap = get_box_overlap_axis(&object->collider.head, &town_actor_control.collider);

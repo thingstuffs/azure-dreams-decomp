@@ -12,7 +12,7 @@ void set_value_output_position(SettingsOwnerLinkedBody *body, ObjectPosition *po
                                struct SpriteFrameState *sprite) {
     SettingsScreenBody *owner = body->owner;
 
-    if (owner->row == 0 && (owner->flags & 2) != 0) {
+    if (owner->row == 0 && (owner->flags & SETTINGS_ALLOW_PARTY_ATTACK) != 0) {
         position->x.w.i = settings_cursor_toggled_x[0];
     } else {
         position->x.w.i = settings_cursor_default_x[0];

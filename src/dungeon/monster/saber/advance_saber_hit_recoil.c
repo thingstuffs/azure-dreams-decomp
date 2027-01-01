@@ -42,8 +42,7 @@ void update_saber_recoil(ActorRecord *body, ObjectPosition *position, SpriteFram
         return;
 
     case ACTOR_RECOIL_RETURN_KNOCK_BACK:
-        timer_bits = --body->action_timer;
-        timer = timer_bits;
+        timer = --body->action_timer;
         if (timer >= 11) {
             position->velocity_x.v =
                 dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 20;

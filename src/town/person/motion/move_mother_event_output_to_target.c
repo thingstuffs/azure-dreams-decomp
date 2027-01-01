@@ -14,12 +14,10 @@ void move_mother_event_output_to_target(TownObjectRecord *object, ObjectPosition
     s16 signed_frames;
     s16 target_x;
     s16 target_y;
-    u16 frames;
 
     target_x = scene_object_list_anchor.position->x.w.i;
     target_y = scene_object_list_anchor.position->y.w.i - 66;
-    frames = --object->timer;
-    signed_frames = frames;
+    signed_frames = --object->timer;
 
     if (signed_frames <= 0) {
         reset_person_animation_and_script_handler(object, position, sprite);

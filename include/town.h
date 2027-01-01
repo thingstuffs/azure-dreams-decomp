@@ -57,7 +57,8 @@ void retire_object_or_animate_sprite(TownObjectRecord *object, ObjectPosition *p
                                      struct SpriteFrameState *sprite);
 struct ItemMenuPart;
 void remove_item_menu_entry_objects(struct ItemMenuPart **entries, s32 entryCount);
-void set_ultima_egg_pickup_flag(u16 *body);
+void set_ultima_egg_pickup_flag(TownObjectRecord *body, TownObjectRecord *unused_owner,
+                                ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 s16 *town_map_mod_read_p(s16 world_x, s16 world_y);
 struct TownObjectRecord;
 

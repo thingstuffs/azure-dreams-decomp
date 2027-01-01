@@ -1,7 +1,7 @@
 #include "engine/message.h"
 #include "engine/script.h"
 
-/* Opcode 0x12: Wait the number of frames given by the 16-bit operand. */
+/* Opcode 0x12 starts a frame countdown from its 16-bit operand. Holding Circle ends it early when skipping is enabled. */
 void script_wait_frames(MessageWindow *window) {
     u8 *cursor = window->cursor;
 

@@ -11,8 +11,8 @@ struct SpriteFrameState;
 #include "shared/vector.h"
 #include "sdk/libgte.h"
 
-extern void *fallback_position_action_callbacks[];
-extern void *fallback_position_sub_callbacks[];
+extern void (*fallback_position_action_callbacks[])();
+extern void (*fallback_position_sub_callbacks[])();
 extern IntVector3 town_fallback_origin;
 
 /* The published box at 0x800D0AFC has three coordinates followed by

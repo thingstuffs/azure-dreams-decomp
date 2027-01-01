@@ -87,9 +87,9 @@ loop:
     }
 
     node = NODE_HEADER(current_effect)->chain_next;
-    effect = NODE_BODY(node);
-    current_effect = effect;
     if (node != NULL) {
+        effect = NODE_BODY(node);
+        current_effect = effect;
         position = node->position;
         goto loop;
     }

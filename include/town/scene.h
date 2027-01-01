@@ -275,7 +275,7 @@ void process_flagged_goods_entries(void);
 struct SignedPair16;
 s32 blend_point_2s_by_signed_weight(struct SignedPair16 *base_point, struct SignedPair16 *other_point,
                                     s32 blend_weight, s32 other_weight, struct SignedPair16 *result_point);
-void fetch_scene_position_xy(s16 *xy, s32 person_id);
+void fetch_scene_position_xy(struct SignedPair16 *xy, s32 person_id);
 
 struct UnsignedPair16;
 TownSpawnEntry *build_home_spawn_list_for_selection(s32 entry_index);
@@ -491,6 +491,7 @@ void old_slots_update_start_lever(struct SlotGaugeBody *, ObjectPosition *, LitM
 
 /* The reel drawing and scoring loops share the visible symbol grid. */
 #define SLOTS_ROWS 3 /* Rows of symbols that a stopped reel shows */
+#define SLOTS_STRIP_LENGTH 12 /* Symbols on each circular reel */
 
 /* At rest the three symbols occupy VRAM rows starting at Y 192, 160 and 128. */
 enum SlotSymbolRow {

@@ -5,12 +5,7 @@
 #include "shared/sprite_part_command.h"
 
 /* Projection of the fading spell sprite. */
-enum {
-    BLUME_NEAR_DEPTH = 10,
-    BLUME_CENTER_X = 160,
-    BLUME_CENTER_Y = 120,
-    BLUME_UV_CARRY = 0x100
-};
+#define BLUME_NEAR_DEPTH 10
 #define BLUME_DEPTH_COUNT 470U
 
 /* Created when Blume releases its spell and used by its fading-motion callback. */

@@ -23,11 +23,11 @@ s32 card_dev_run_slot_operation(s32 slot_index) {
     card_server_erase(path);
     do {
         erase_status = card_server_card_boot_take_hardware_status();
-        if (erase_status == 0) {
+        if (erase_status == CARD_EVENT_NONE) {
             wait_frames++;
             card_server_VSync(VSYNC_WAIT_NEXT);
         }
-    } while (erase_status == 0);
+    } while (erase_status == CARD_EVENT_NONE);
     card_server_printf(card_decimal_format, card_counter_label, wait_frames);
 
     if (slot_index < CARD_SLOT_COUNT) {

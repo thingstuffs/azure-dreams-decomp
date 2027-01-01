@@ -11,7 +11,7 @@ s32 copy_processed_vram_tile_backward(s32 clut_id) {
     RECT rect;
     u16 palette[PALETTE_COLORS];
 
-    rect.x = (clut_id & 0x3F) << 4;
+    rect.x = (clut_id & CLUT_COLUMN_MASK) << 4;
     rect.y = clut_id >> CLUT_Y_SHIFT;
     rect.w = PALETTE_COLORS;
     rect.h = 1;

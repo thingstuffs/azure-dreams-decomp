@@ -12,7 +12,7 @@ void card_boot_set_copy_source_marker(ObjectNodeHeader *object_addr, s32 show_ma
     if (object_addr != NULL) {
         window = NODE_BODY(object_addr);
         marker = window->pointers[BOOT_SLOT_MARKER];
-        window->frame_block.words[0] = 0x808080;
+        window->frame_block.words[0] = COLOR_NEUTRAL;
         if (show_marker != 0) {
             marker->draw_commands = menu_left_marker_commands;
         } else {

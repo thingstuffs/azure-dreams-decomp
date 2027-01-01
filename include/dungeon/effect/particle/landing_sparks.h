@@ -32,7 +32,7 @@ typedef struct ScatterLandingSparksOnGridBody {
     u8 pad_16[0x1];
     u8 phase;
     u8 pad_18[0x1A];
-    u16 ticks;
+    s16 ticks;
     s16 unk_34;
     SpritePartTexture sprite_template;
     u16 origin_x;

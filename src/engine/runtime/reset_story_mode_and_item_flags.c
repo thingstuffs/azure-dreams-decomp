@@ -20,8 +20,7 @@ void reset_story_mode_and_item_flags(void) {
         state->items[i].flags &= ~(ITEM_UNIDENTIFIED | ITEM_IN_USE);
         state->item_monsters[i].property_flags &= ~ACTOR_PARTY_MEMBER;
     }
-    state = GAME_STATE;
     for (i = 0; i < TOWN_MONSTER_COUNT; i++) {
-        state->town_monsters[i].property_flags &= ~ACTOR_PARTY_MEMBER;
+        GAME_STATE->town_monsters[i].property_flags &= ~ACTOR_PARTY_MEMBER;
     }
 }

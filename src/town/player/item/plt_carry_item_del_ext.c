@@ -15,16 +15,14 @@ void plt_carry_item_del_ext(void) {
     struct ObjectPosition *position;
     struct SpriteFrameState *sprite;
     TownObjectRecord *saved_object;
-    TownPlayerRecord *player_alias;
 
     player = &town_player_record;
-    player_alias = player;
     player_node = NODE_HEADER(player);
     position = player_node->position;
     sprite = player_node->sprite;
     saved_object = player->carried_object;
 
-    if (get_linked_carry_item_data(player_alias, position, sprite) != NULL) {
+    if (get_linked_carry_item_data(player, position, sprite) != NULL) {
         TownObjectRecord *linked_object;
 
         save_player_pose_and_schedule_mode_dispatch(player, position, sprite);

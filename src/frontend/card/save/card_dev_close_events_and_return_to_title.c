@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/runtime_dispatch.h"
 #include "frontend/card.h"
 #include "frontend/card/server_imports.h"
 
@@ -6,5 +7,5 @@
 void card_dev_close_events_and_return_to_title(void) {
     card_dev_effect_mode = 2;
     card_dev_close_events();
-    card_server_request_scene_dispatch_state(3);
+    card_server_request_scene_dispatch_state(SCENE_TITLE);
 }

@@ -20,10 +20,8 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
     PointPacket *tile;
     DR_MODE *draw_mode;
     GpuContext *final_render_ctx;
-    s32 color_value;
     u16 draw_page;
     ObjectNodeHeader *next_node;
-    PointRecord *next_point;
 
     particle_effect_active = PARTICLE_ACTIVITY_SEEN;
     point = first_point;
@@ -45,21 +43,9 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
         scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy, &scratch->depth_cue, &scratch->gte_flag);
         if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
             tile->color.word = point->color;
-            color_value = tile->color.c.r * point->brightness;
-            if (color_value < 0) {
-                color_value += 255;
-            }
-            tile->color.c.r = color_value >> 8;
-            color_value = tile->color.c.g * point->brightness;
-            if (color_value < 0) {
-                color_value += 255;
-            }
-            tile->color.c.g = color_value >> 8;
-            color_value = tile->color.c.b * point->brightness;
-            if (color_value < 0) {
-                color_value += 255;
-            }
-            tile->color.c.b = color_value >> 8;
+            tile->color.c.r = tile->color.c.r * point->brightness / 256;
+            tile->color.c.g = tile->color.c.g * point->brightness / 256;
+            tile->color.c.b = tile->color.c.b * point->brightness / 256;
             setlen(tile, GPU_TILE_1_LENGTH);
             tile->color.c.cd = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
@@ -71,8 +57,7 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
         }
         next_node = NODE_HEADER(point)->chain_next;
         if (next_node != NULL) {
-            next_point = NODE_BODY(next_node);
-            point = next_point;
+            point = NODE_BODY(next_node);
             position = next_node->position;
             continue;
         }

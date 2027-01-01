@@ -1,3 +1,4 @@
+/* Beldo chooses and carries out turns, follows the encounter script and plays idle gestures between turns. */
 #include "shared/actor_status_flags.h"
 #include "dungeon/monster/turn_handler.h"
 #include "shared/game_state.h"
@@ -91,13 +92,6 @@ static __inline__ void handle_beldo_exhaustion(ActorRecord *body, ObjectPosition
         SELECT_VIEW_FRAMES(sprite, beldo_initial_form_hurt_direction_frames + 0xC0, actor->creature.facing);
         return;
     }
-}
-
-static __inline__ void hold_beldo_sleep(ActorRecord *actor, ActorRecord *entity) {
-    actor->action_id = ACTOR_STATE_ASLEEP;
-    actor->action_phase = ACTOR_REST_WAIT;
-    actor->action_callback.handler = NULL;
-    entity->creature.state_flags &= ~ACTOR_HOVERING;
 }
 
 static __inline__ void start_beldo_long_idle(ActorRecord *actor, SpriteFrameState *sprite,
@@ -340,7 +334,7 @@ void update_beldo_large_turn(ActorRecord *body, ObjectPosition *position,
         switch (body->tail.scratch.beldo_large.pose) {
         case BELDO_REST_POSE_D:
             if (sprite->frameTable == beldo_large_sleep_direction_frames) {
-                hold_beldo_sleep(body, actor);
+                hold_sleep(body, actor, ACTOR_REST_WAIT);
                 return;
             }
             if (try_begin_actor_sleep(body, position, sprite, beldo_large_reset_direction_frames) != 0) {
@@ -349,7 +343,7 @@ void update_beldo_large_turn(ActorRecord *body, ObjectPosition *position,
             break;
         case BELDO_REST_POSE_E:
             if (sprite->frameTable == beldo_large_sleep_direction_frames) {
-                hold_beldo_sleep(body, actor);
+                hold_sleep(body, actor, ACTOR_REST_WAIT);
                 return;
             }
             if (try_begin_actor_sleep(body, position, sprite, beldo_large_reset_direction_frames) != 0) {
@@ -358,7 +352,7 @@ void update_beldo_large_turn(ActorRecord *body, ObjectPosition *position,
             break;
         case BELDO_REST_POSE_F:
             if (sprite->frameTable == beldo_large_sleep_direction_frames) {
-                hold_beldo_sleep(body, actor);
+                hold_sleep(body, actor, ACTOR_REST_WAIT);
                 return;
             }
             if (try_begin_actor_sleep(body, position, sprite, beldo_large_reset_direction_frames) != 0) {

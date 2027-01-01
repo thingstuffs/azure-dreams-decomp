@@ -185,7 +185,7 @@ static void create_random_angle_sprite_effect(ObjectNodeHeader *source_node, u16
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         random_value = rand();
-        sprite->angle_z = random_value % 0x1000;
+        sprite->angle_z = random_value % ANGLE_FULL_TURN;
         sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
@@ -204,8 +204,8 @@ static s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s
     FixedVector3 *vertex_offset;
     s32 *screen_xy1;
     s32 *screen_xy2;
-    void *depth_cue;
-    void *transform_flags;
+    s32 *depth_cue;
+    s32 *transform_flags;
 
     draw_buffer = g_game_work.draw_buffer;
     scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -218,7 +218,6 @@ static s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s
     screen_xy1 = &scratch->screen[1].word;
     screen_xy2 = &scratch->screen[2].word;
     depth_cue = &scratch->depth_cue;
-    transform_flags = scratch;
     packet->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
     packet->u0 = BAND_U_LEFT;
     packet->v0 = BAND_V_BOTTOM;
@@ -281,7 +280,7 @@ static s32 queue_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vert
     s32 texture_page;
     s32 *screen_xy1;
     s32 *screen_xy2;
-    void *depth_cue_out;
+    s32 *depth_cue_out;
 
     draw_buffer = g_game_work.draw_buffer;
     scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -359,12 +358,12 @@ static s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 c
     s32 *screen1;
     s32 *screen2;
     s32 *screen3;
-    void *depth_cue;
-    void *transform_flags;
-    void *vertex0;
-    void *vertex1;
-    void *vertex2;
-    void *vertex3;
+    s32 *depth_cue;
+    s32 *transform_flags;
+    SVECTOR *vertex0;
+    SVECTOR *vertex1;
+    SVECTOR *vertex2;
+    SVECTOR *vertex3;
 
     context = g_game_work.draw_buffer;
     band = RADIAL_BAND_SCRATCH;
@@ -647,7 +646,7 @@ static void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *body,
     }
 }
 
-/* Creates an enlarged additive sprite above the given point by half the height of the owner's object. */
+/* Place the additive sprite half the target species' height offset above the given point. */
 static void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosition *position) {
     ObjectPosition *effect_pos;
     SpriteFrameState *sprite;
@@ -718,7 +717,6 @@ static void create_expand_fade_sprite_effect(void) {
     s32 height_random;
     s32 axis_factor;
     s16 height_or_shade;
-    s32 angle_quotient;
     s32 height_quotient;
     ExpandingFadeEffectBody *motion;
     ObjectNodeHeader *obj;
@@ -734,9 +732,7 @@ static void create_expand_fade_sprite_effect(void) {
         motion->age = 0;
         motion->radius = 32;
         angle_random = rand();
-        angle_quotient = angle_random;
-        angle_quotient = angle_random / 4096;
-        motion->angle = angle_random % 4096;
+        motion->angle = angle_random % ANGLE_FULL_TURN;
         height_random = rand();
         height_quotient = height_random;
         height_quotient /= 32;

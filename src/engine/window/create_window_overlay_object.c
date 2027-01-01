@@ -21,7 +21,7 @@ void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *disp
     SpriteFrameState *render_data;
     MessageWindow *message;
 
-    node = init_runtime_node_storage(0x11, node_addr, SCENE_NODE_WORDS,
+    node = init_runtime_node_storage(NODE_WITH_PLAIN_SPRITE, node_addr, SCENE_NODE_WORDS,
                                      &window_node_list_storage.task.header.next);
     node->update_callback = update_window_overlay;
     register_node(node, draw_linked_sprite_nodes);

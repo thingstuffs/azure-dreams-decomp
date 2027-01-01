@@ -1,3 +1,4 @@
+/* Select switches between steering the bicycle with the camera and riding by direction. Triangle starts a dismount if the space overhead is clear. */
 #include "town/player/initialize_scene_for_mode_api.h"
 #include "shared/sprite_frame_state.h"
 #include "town/player/bicycle/riding_controls_and_dismount.h"
@@ -124,7 +125,6 @@ s32 compute_height_based_offset(ObjectPosition *position) {
 /* Update the rider's motion while turning the camera opposite the rider's facing and tilting it to -0x2B0. Start
  * camera steering when the timer is zero and the turn is complete. */
 void update_object_view_transition(TownPlayerRecord *player, ObjectPosition *motion) {
-    s32 shifted_ticks;
     s32 ticks_left;
     s16 threshold;
     s32 velocity_z_or_pitch;
@@ -132,7 +132,6 @@ void update_object_view_transition(TownPlayerRecord *player, ObjectPosition *mot
     s32 target_yaw;
     s32 yaw_delta;
     s32 pitch;
-    u16 ticks;
     GameWork *town;
     ObjectPosition *coords;
 
@@ -163,17 +162,18 @@ void update_object_view_transition(TownPlayerRecord *player, ObjectPosition *mot
     if (yaw_delta < 0x80) {
         town->view.camera_rotation.parts.viewAngle = target_yaw;
     }
-    ticks = --player->timer;
-    shifted_ticks = ticks << 16;
-    ticks_left = shifted_ticks >> 16;
+    ticks_left = --player->timer;
     velocity_z_or_pitch = -0x2B0;
     if (ticks_left <= 0) {
         player->timer = 0;
     }
-    pitch = ticks_left > 0 ? (velocity_z_or_pitch -= town->view.camera_rotation.parts.camera_rotation_x,
-                              velocity_z_or_pitch /= ticks_left,
-                              (u16)town->view.camera_rotation.parts.camera_rotation_x + velocity_z_or_pitch)
-                           : -0x2B0;
+    if (ticks_left > 0) {
+        velocity_z_or_pitch -= town->view.camera_rotation.parts.camera_rotation_x;
+        velocity_z_or_pitch /= ticks_left;
+        pitch = (u16)town->view.camera_rotation.parts.camera_rotation_x + velocity_z_or_pitch;
+    } else {
+        pitch = -0x2B0;
+    }
     town->view.camera_rotation.parts.camera_rotation_x = pitch;
     if ((player->timer == 0) && (town->view.camera_rotation.parts.viewAngle == target_yaw)) {
         player->timer = 0;
@@ -187,10 +187,9 @@ enum BicycleCameraExit {
     BICYCLE_DISMOUNT = 1, /* Triangle makes the player jump off once the camera levels */
 };
 
-/* Rides the bicycle steered with the camera: Left and Right turn it, Circle drives, Triangle brakes and gets off,
- * Select changes to riding by direction. */
+/* Left and Right steer with the camera, Circle accelerates and Select changes steering modes.
+ * Press Triangle with room overhead to start a dismount. */
 void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *motion) {
-    s32 rounded_speed;
     GameWork *input;
     s32 speed;
     s16 height_limit;
@@ -254,13 +253,7 @@ void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *mot
             speed = (town_movement_speed * 3) / 2;
         }
     }
-    rounded_speed = speed;
-    if (speed < 0) {
-        s32 rounding_bias;
-        rounding_bias = 0xFFFF;
-        rounded_speed = speed + rounding_bias;
-    }
-    speed = rounded_speed >> 16;
+    speed /= WORLD_UNITS(1);
 
     if (input->controller.held & PAD_RIGHT) {
         s32 angle;
@@ -299,13 +292,11 @@ void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *mot
  * normal update or town movement action by the player's state. */
 void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectPosition *position,
                                                struct SpriteFrameState *sprite) {
-    s32 shifted_ticks;
     s32 ticks;
     s16 threshold;
     s32 velocity_z_or_pitch;
     s16 angle;
     s32 pitch;
-    u16 ticks_left;
     GameWork *scene_state;
     struct SVECTOR **slope_vector;
 
@@ -334,17 +325,18 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
     if ((angle & ANGLE_MASK) < 0x80) {
         scene_state->view.camera_rotation.parts.viewAngle = 0;
     }
-    ticks_left = --player->timer;
-    shifted_ticks = ticks_left << 16;
-    ticks = shifted_ticks >> 16;
+    ticks = --player->timer;
     velocity_z_or_pitch = -0x280;
     if (ticks <= 0) {
         player->timer = 0;
     }
-    pitch = ticks > 0 ? (velocity_z_or_pitch -= scene_state->view.camera_rotation.parts.camera_rotation_x,
-                         velocity_z_or_pitch /= ticks,
-                         (u16)scene_state->view.camera_rotation.parts.camera_rotation_x + velocity_z_or_pitch)
-                      : -0x280;
+    if (ticks > 0) {
+        velocity_z_or_pitch -= scene_state->view.camera_rotation.parts.camera_rotation_x;
+        velocity_z_or_pitch /= ticks;
+        pitch = (u16)scene_state->view.camera_rotation.parts.camera_rotation_x + velocity_z_or_pitch;
+    } else {
+        pitch = -0x280;
+    }
     scene_state->view.camera_rotation.parts.camera_rotation_x = pitch;
     if ((player->timer == 0) &&
         (scene_state->view.camera_rotation.parts.viewAngle == 0)) {

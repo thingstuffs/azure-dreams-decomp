@@ -11,7 +11,7 @@
  * Ftt_pad82 instead of the table. */
 u8 *select_response_by_scene_started(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     ScenePositionEntry *active_table;
-    void *response;
+    u8 *response;
 
     if (scene_dispatch_started != 0) {
         active_table = scene_started_dispatch_responses;
@@ -25,7 +25,7 @@ u8 *select_response_by_scene_started(struct SceneObjectSet *set, s32 entry_index
         response =
             update_entry_flags_and_get_response(active_table, active_scene_dispatch_required_flags, set, person_id);
     } else {
-        response = select_data_for_pad82_flag(set, entry_index, 0x3E);
+        response = select_data_for_pad82_flag(set, entry_index, TOWN_PERSON_POP);
     }
     return response;
 }

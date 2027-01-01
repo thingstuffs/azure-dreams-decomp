@@ -68,7 +68,7 @@ enum SlotStripPhase {
 
 struct KeimaState;
 
-/* TimedValueDecreaseObject.state in run_timed_value_decrease */
+/* KeimaGallopMotion.state in run_timed_value_decrease */
 enum KeimaSlideState {
     KEIMA_SLIDE_WAIT_GALLOP = 0,
     KEIMA_SLIDE_MOVE = 1,
@@ -77,12 +77,12 @@ enum KeimaSlideState {
 
 /* Race startup stores the owner here for eight meshes and four sprites.
  * The installed keima_sprite_callback has no definition in this source. */
-typedef struct TimedValueDecreaseObject {
+typedef struct KeimaGallopMotion {
     /* 0x00 */ struct KeimaState *owner;
     /* 0x04 */ u8 pad_04[0x14];
     /* 0x18 */ s16 state;
     /* 0x1A */ s16 timer;
-} TimedValueDecreaseObject;
+} KeimaGallopMotion;
 
 /* initialize_minigame_display.c */
 void create_minigame_display(SpritePartTexture *glyphs);
@@ -113,7 +113,7 @@ struct TextGlyphBody;
 void update_linked_four_column_number(struct TextGlyphBody *sprite_object);
 void cycle_slot_jackpot_palettes(MinigameImageAnimationObject *anim);
 void update_slot_reel(SlotReelBody *reel);
-void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition *position);
+void run_timed_value_decrease(KeimaGallopMotion *sequence, ObjectPosition *position);
 
 /* initialize_casino_minigame.c: the casino image (town +0x79D800) loads at 0x80020000. */
 s32 create_casino_minigame(void);
@@ -223,6 +223,8 @@ enum MoleColumn {
     MOLE_COLUMN_EMERGED = 1, /* Show how many moles have surfaced */
     MOLE_COLUMN_REMAINING = 2, /* Show how many spawns remain in the regular round */
 };
+
+#define JACKPOT_STRIP_WIDTH 16 /* VRAM words in one strip */
 
 /* RECT.w counts palette colors in each jackpot image transfer. */
 enum JackpotPaletteWidth {

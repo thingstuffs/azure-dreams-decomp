@@ -3,7 +3,8 @@
 #include "town/scene/motion.h"
 #include "town/scene/motion/overlap_data.h"
 
-/* Returns the smallest signed overlap axis and amount for two intersecting object boxes. */
+/* Choose the axis of least absolute overlap. Subtract the signed amount from the first box's coordinate
+ * to bring the faces together. Return NULL if any axis has a gap or at least two have zero overlap. */
 CollisionOverlap *get_box_overlap_axis(SceneCollider *first_box, MovingCollider *second_box) {
     s32 *a_bounds = &first_box->bounds->offset_x;
     s32 *b_bounds = &second_box->head.bounds->offset_x;

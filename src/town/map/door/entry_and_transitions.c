@@ -283,8 +283,7 @@ void resume_door_entry_when_script_idle(TownObjectRecord *object, TownObjectReco
     }
 }
 
-/* Creates the pieces of the door transition over several calls, then starts the spin, loads resource package 0 and
- * plays the door sound cue. */
+/* Try to create all six pieces in one call, then start the spin, load resource package 0 and play the door cue. */
 void start_door_transition_effect(TownObjectRecord *door, TownObjectRecord *unused_context, ObjectPosition *position,
                                   SpriteFrameState *sprite) {
     s16 remaining_parts;

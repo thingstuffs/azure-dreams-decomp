@@ -76,18 +76,9 @@ s32 CheckBuildBuildingLand(s32 record_key) {
         } while (slot < TOWN_LOT_MONSTER_HUT);
         return has_match;
     }
-    case 2:
-    case 3:
-    case 5:
-    case 6:
-    case 7:
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
+    case 2 ... 3:
+    case 5 ... 7:
+    case 9 ... 15:
     default:
         break;
     }

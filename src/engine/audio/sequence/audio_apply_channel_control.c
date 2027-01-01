@@ -1,3 +1,4 @@
+/* MIDI channel controls and their effects on new and sounding notes. */
 #include "engine/audio/sequence/channel_and_voice_control.h"
 #include "common.h"
 #include "slus.h"
@@ -14,7 +15,6 @@ enum ChannelNotification {
 #define MIDI_SWITCH_ON 64
 
 enum {
-    MIDI_7BIT_MASK = 0x7F,
     FORCE_PITCH_UPDATE = 1,
     NOTE_DELAY_TICKS_PER_UNIT = 2,
     NOTE_VIBRATO_DEPTH_SHIFT = 4,
@@ -246,7 +246,7 @@ void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 con
         break;
 
     case MIDI_CONTROL_REVERB:
-        settings->reverb = control_value & MIDI_7BIT_MASK;
+        settings->reverb = control_value & MIDI_DATA_MASK;
         break;
 
     /* NRPN low selects the operation and high selects a tone or loop marker.
@@ -308,7 +308,7 @@ int read_audio_channel_control(int unused_0, short entry_index) {
 
 /* Send controller 7 to the selected channel with the low seven bits of the value. */
 void set_audio_channel_volume_control(int unused, short index, int value) {
-    audio_apply_channel_control(index, MIDI_CONTROL_VOLUME, value & MIDI_7BIT_MASK);
+    audio_apply_channel_control(index, MIDI_CONTROL_VOLUME, value & MIDI_DATA_MASK);
 }
 
 /* Returns the indexed audio_channel_controls word at offset 4. */
@@ -318,7 +318,7 @@ int audio_get_channel_pan(int unused, short index) {
 
 /* Send controller 10 to the selected channel with the low seven bits of the value. */
 void set_audio_channel_pan_control(int unused, short index, int value) {
-    audio_apply_channel_control(index, MIDI_CONTROL_PAN, value & MIDI_7BIT_MASK);
+    audio_apply_channel_control(index, MIDI_CONTROL_PAN, value & MIDI_DATA_MASK);
 }
 
 int audio_get_channel_pitch_bend(int unused, short index) {
@@ -327,5 +327,5 @@ int audio_get_channel_pitch_bend(int unused, short index) {
 
 /* Sets the channel's pitch bend to the low seven bits of value. */
 void audio_set_channel_pitch_bend_value(s32 unused, s16 index, s32 value) {
-    audio_channel_controls[index].pitch_bend = value & MIDI_7BIT_MASK;
+    audio_channel_controls[index].pitch_bend = value & MIDI_DATA_MASK;
 }

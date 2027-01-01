@@ -23,7 +23,7 @@ enum SaberAttackPhase {
     SABER_ATTACK_FINISH = 4, /* wait for the end of the frames, then spend MP, give control back */
 };
 
-/* Runs Saber's attack: winds up, strikes (at once off screen) and holds the pose, then spends 1 MP and returns to its
+/* Saber strikes at once off screen. Otherwise it winds up, strikes and holds the pose. It pays a base 1 MP before resuming its
  * behavior. */
 void update_saber_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {

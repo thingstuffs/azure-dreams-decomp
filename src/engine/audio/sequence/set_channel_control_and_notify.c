@@ -1,3 +1,4 @@
+/* MIDI channel events select a program, ignore channel pressure or set pitch bend. */
 #include "common.h"
 #include "engine/audio/sequence.h"
 #include "slus/utility_hooks.h"

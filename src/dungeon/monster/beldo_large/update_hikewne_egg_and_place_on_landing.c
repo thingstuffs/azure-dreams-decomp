@@ -23,7 +23,6 @@ void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, O
     s32 phase;
     s8 tile_y;
     s32 height_offset;
-    s32 centered_y;
     u16 frame;
     s16 elapsed;
 
@@ -66,18 +65,10 @@ void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, O
         egg.flags = 0;
 
         world_x = position->x.w.i;
-        if (world_x - TILE_SIZE / 2 >= 0) {
-            motion->tile_x = (world_x - TILE_SIZE / 2) >> TILE_SHIFT;
-        } else {
-            motion->tile_x = (world_x + 31) >> TILE_SHIFT;
-        }
+        motion->tile_x = (world_x - TILE_SIZE / 2) / TILE_SIZE;
 
         world_y = position->y.w.i;
-        centered_y = world_y - TILE_SIZE / 2;
-        if (centered_y < 0) {
-            centered_y = world_y + 31;
-        }
-        tile_y = centered_y >> TILE_SHIFT;
+        tile_y = (world_y - TILE_SIZE / 2) / TILE_SIZE;
         motion->tile_y = tile_y;
         place_item_at_valid_floor_position(motion->tile_x, tile_y,
                                            position->z.w.i, sprite->source, &egg);

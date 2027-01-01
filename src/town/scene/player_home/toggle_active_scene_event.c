@@ -24,6 +24,6 @@ void toggle_active_scene_event(void) {
         root->position->default_script = scene_default_script;
     }
     *toggle = (*toggle + 1) & 1;
-    clear_script_flag_bit(0x7E);
+    clear_script_flag_bit(F_act_ran);
     clear_script_flag_bit(F_act_sun);
 }

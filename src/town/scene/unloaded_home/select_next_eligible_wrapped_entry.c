@@ -10,24 +10,20 @@
 s32 select_next_eligible_wrapped_entry(void) {
     s32 start_index;
     s32 order_index;
-    TownIndexedValueRecord *entries;
-    u8 *order;
 
     start_index = scene_progress_event_entry->progress.state;
-    order_index = start_index + 1;
-    if (order_index != start_index) {
-        entries = town_indexed_values;
-        order = town_wrapped_entry_order;
-        do {
-            if (order[order_index] == 0) {
-                order_index = 0;
-            }
-            if (get_script_flag_mask(entries[order[order_index]].flag) != 0) {
-                break;
-            }
-            order_index++;
-        } while (order_index != start_index);
+    for (order_index = start_index + 1; order_index != start_index; order_index++) {
+        u8 entry_id;
+
+        if (town_wrapped_entry_order[order_index] == 0) {
+            order_index = 0;
+        }
+        entry_id = town_wrapped_entry_order[order_index];
+        if (get_script_flag_mask(town_indexed_values[entry_id].flag) != 0) {
+            break;
+        }
     }
+
     scene_progress_event_entry->progress.state = order_index;
     return town_wrapped_entry_order[order_index];
 }

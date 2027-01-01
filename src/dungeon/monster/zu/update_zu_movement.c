@@ -1,3 +1,4 @@
+/* Zu actor spawning, action dispatch, movement, and the light beam of its bark. */
 #include "dungeon/data.h"
 #include "shared/fade_effect.h"
 #include "dungeon/actor/animation.h"
@@ -14,7 +15,6 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
-/* Zu actor spawning, action dispatch, movement, and the light beam of its bark. */
 #include "dungeon/actor.h"
 #include "engine/cd.h"
 #include "common.h"
@@ -1084,12 +1084,7 @@ void update_zu_spell_cast(ActorRecord *body, ObjectPosition *position,
 #include "shared/dir_step.h"
 #include "shared/entity.h"
 
-/* ActorRecord.action_timer controls the slide and settling in update_zu_recoil. */
-enum ZuRecoilTimer {
-    ZU_RECOIL_WAIT_FOR_ANIMATION = -1, /* Slide until the hurt animation ends */
-    ZU_RECOIL_TIMER_DONE = 0, /* The slide is over */
-    ZU_RECOIL_SETTLE_TICKS = 5, /* Move back toward the tile center for this many ticks */
-};
+#define ZU_RECOIL_SETTLE_TICKS 5 /* Ticks to move back toward the tile center. */
 
 /* Plays Zu's recoil from a hit: applies the HP change and starts the defeat at 0 HP, else slides Zu back to its tile
  * and restores hovering and idle frames. */
@@ -1132,7 +1127,7 @@ void update_zu_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         body->action_phase++;
         timer_signed = RECOIL_WAIT_FOR_ANIMATION;
         if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
-            timer_signed = 8;
+            timer_signed = ACTOR_RECOIL_FALLBACK_TICKS;
         }
         body->action_timer = timer_signed;
 
@@ -1168,7 +1163,7 @@ void update_zu_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         return;
     case ACTOR_RECOIL_SETTLE:
         position->velocity_z.v = WORLD_UNITS(-3);
-        if (body->action_timer != ZU_RECOIL_TIMER_DONE) {
+        if (body->action_timer != RECOIL_WAIT_DONE) {
             s32 tile_coord;
             s32 position_offset;
 
@@ -1183,7 +1178,7 @@ void update_zu_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         }
 
         body->action_timer--;
-        if (body->action_timer > ZU_RECOIL_TIMER_DONE) {
+        if (body->action_timer > RECOIL_WAIT_DONE) {
             return;
         }
 
@@ -1444,15 +1439,12 @@ void update_sleeping_zu(ActorRecord *body, ObjectPosition *position, SpriteFrame
 void wait_zu_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ObjectPosition *saved_position;
     DungeonGlobalStatus *dungeon_state;
-    ActorRecord *saved_entity;
     u8 state;
     s32 direction;
 
     saved_position = position;
 
     state = body->action_phase;
-    saved_entity = actor;
-#define actor saved_entity
     switch (state) {
     case ACTOR_REST_BEGIN: {
         DungeonGlobalStatus *dungeon_status;
@@ -1699,9 +1691,8 @@ void update_zu_effect_fade(BankEffectFadeBody *effect, ObjectPosition *position,
 /* Starts Zu's bark at the actor ahead once no activity is pending, and shows its message. */
 void begin_zu_bark(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 property_flags;
-    ActorRecord *actor_alias;
     void *message_start;
-    void *text_cursor;
+    u8 *text_cursor;
     ActorRecord *target;
     u8 *table_base;
 
@@ -1726,9 +1717,8 @@ void begin_zu_bark(ActorRecord *body, ObjectPosition *unused_position, SpriteFra
         actor->creature.pending_turn_updates--;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         text_cursor = get_unused_text_buffer();
-        actor_alias = actor;
         message_start = text_cursor;
-        text_cursor = append_entity_display_text(actor_alias, message_start);
+        text_cursor = append_entity_display_text(actor, message_start);
         clear_byte_and_advance(expand_text_control_codes(zu_action_message_suffix, text_cursor));
         display_text_with_fullwidth_adjustment(message_start);
     }
@@ -1766,10 +1756,8 @@ void update_zu_bark(ActorRecord *body, ObjectPosition *position, SpriteFrameStat
             target = actor->creature.target;
             if (target != NULL) {
                 apply_bark_to_actor(target, ZU_BARK_PARALYSIS_CHANCE_LIMIT, ZU_BARK_PARALYSIS_DURATION);
-                body->action_phase = ZU_BARK_FINISH;
-            } else {
-                body->action_phase = ZU_BARK_FINISH;
             }
+            body->action_phase = ZU_BARK_FINISH;
             return;
         }
 

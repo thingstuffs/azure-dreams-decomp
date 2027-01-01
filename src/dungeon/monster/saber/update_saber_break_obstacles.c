@@ -12,7 +12,7 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Saber strikes the tile ahead: actors there are hit, walls and rocks break. Then it spends 4 MP. */
+/* Saber attacks actors and breaks walls and rocks within reach on the tile ahead. The base cost is 4 MP. */
 void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                   ActorRecord *actor) {
     EffectDirectionOffsets offsets = saber_direction_tile_offsets;

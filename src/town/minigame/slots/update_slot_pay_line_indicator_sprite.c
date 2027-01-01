@@ -4,8 +4,7 @@
 #include "shared/entity.h"
 #include "town/minigame/object.h"
 
-/* Keep an indicator sprite in step with its source: hidden or shown, its color, and one of the source's two
- * positions. */
+/* Follow one endpoint and copy the line's visibility. Use white for a black line and neutral tint otherwise. */
 void update_slot_pay_line_indicator_sprite(IndicatorChild *indicator, ObjectPosition *position,
                                            SpriteFrameState *sprite) {
     PairedIndicators *source;

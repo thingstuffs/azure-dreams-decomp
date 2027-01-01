@@ -134,7 +134,7 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *position
     mode = effect->spell.phase;
     switch (mode) {
     case AIMED_PARALYSIS_WAIT_RELEASE: {
-        void *target;
+        ActorRecord *target;
         s32 delta_x;
         s32 tile_y_gap_or_target_coord;
         if ((*effect->spell.context & ACTION_SPELL_RELEASED) != 0) {

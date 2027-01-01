@@ -5,6 +5,7 @@
 #include "slus.h"
 #include "shared/monster_ids.h"
 #include "shared/actor_status_ids.h"
+#include "shared/actor_property_flags.h"
 
 /* Indexes display_icon_commands through patterned_icon_indices. */
 SpritePartCommand *get_patterned_display_icon(s32 index) {
@@ -20,11 +21,11 @@ SpritePartCommand *get_unpatterned_display_icon(s32 index) {
 int get_low_flag_priority(int flags) {
     int priority = 3;
 
-    if (flags & 1) {
+    if (flags & ACTOR_ELEMENT_FIRE) {
         priority = 0;
-    } else if (flags & 2) {
+    } else if (flags & ACTOR_ELEMENT_WATER) {
         priority = 1;
-    } else if (flags & 4) {
+    } else if (flags & ACTOR_ELEMENT_WIND) {
         priority = 2;
     }
 

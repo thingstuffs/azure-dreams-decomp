@@ -5,6 +5,7 @@
 #include "town/scene/state_data.h"
 #include "town/scene.h"
 
+/* Clear pad21 when the request flag is clear. Save the choice and move the set's entry flag to that choice if set. */
 s32 store_pair_and_process_entry(SceneObjectSet *row, s32 entry_index) {
     if (get_script_flag_mask(F_sbs07_pad21) != 0) {
         if (get_script_flag_mask(scene_request_flag_id) == 0) {

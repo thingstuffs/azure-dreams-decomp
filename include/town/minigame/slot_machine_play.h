@@ -11,7 +11,6 @@
 
 enum {
     SLOTS_REELS = 3,
-    SLOTS_STRIP_LENGTH = 12,
     SLOTS_JACKPOT_SYMBOL = 0,
 
     SLOTS_REPEAT_DELAY = 5,

@@ -5,6 +5,7 @@
 #include "town/scene/state_data.h"
 #include "town/scene.h"
 
+/* Always save the choice. If pad25 is set, try to apply it, else set pad26 if the request flag is clear. */
 s32 apply_entry_values_if_sbs07_pad25(SceneObjectSet *row, s32 entry_index) {
     set_global_entry_pair(row, entry_index);
     if (get_script_flag_mask(F_sbs07_pad25) != 0) {

@@ -6,6 +6,10 @@
 #include "engine/effect.h"
 #include "engine/graphics/lit_mesh.h"
 
+#define GPU_DRAW_MODE_PAGE_MASK 0x9FF
+
+#define MAP_NORMAL_XY_FRACTION_MASK 0xFFF0FFF
+
 /* First part of the scratchpad in both renderers: the scan over the visible cells, line by line between the
  * outline's edges, and the cell face in work. The GTE writes the depths, the flag and the clip area. */
 typedef struct MapScanScratch {
@@ -16,7 +20,7 @@ typedef struct MapScanScratch {
     SignedPair16 step; /* the tower's: from the cell to the neighbor a side face looks at; X -1, 0 or 1, Y a row of cells up or down */
     ScratchPair min_x;
     s32 max_x;
-    ScanEdge edges[4];
+    ScanEdge edges[SCAN_EDGE_COUNT];
     u32 *ordering_table; /* the depth buckets of the frame */
     s32 tile_index; /* the town's */
     u8 pad_C4[0x4];

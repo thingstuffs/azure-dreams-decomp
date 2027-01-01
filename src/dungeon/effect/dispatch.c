@@ -1,4 +1,5 @@
 /* Dungeon effects include teleport meshes, particle bursts, floor collapse, sprite grids and camera tracking. */
+/* Dungeon effects include teleport meshes, particle bursts, floor collapse, sprite grids and camera tracking. */
 #include "shared/item_ids.h"
 #include "dungeon/effect.h"
 #include "engine/entity.h"

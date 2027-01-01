@@ -327,9 +327,6 @@ void card_dev_select_background_draw_commands(struct CardBackgroundBody *backgro
 /* card_dev_set_object_value.c */
 void card_dev_set_object_value(CardSaveOperationBody *menu, struct ObjectNodeHeader *request);
 
-/* card_dev_set_chooser_request_and_mode.c */
-void card_dev_set_chooser_request_and_mode(CardChooserBody *menu, struct ObjectNodeHeader *request, s32 mode);
-
 /* cardslot.c */
 void card_dev_set_slot_value_checked(ObjectNodeHeader *node, s32 selection);
 
@@ -448,14 +445,8 @@ s32 card_boot_has_directory_name_prefix(s32 count, const char *text);
 s32 card_boot_format_card_and_wait(s32 card_slot);
 void card_boot_build_slot_path(char *dest, s32 suffix_index);
 
-/* card_info_bind_template.c */
-MenuDisplayNode *card_info_bind_template(struct CardDevMenuEntry **entries);
-
 /* card_info_set_value_and_refresh.c */
 void card_info_set_value_and_refresh(struct ObjectNodeHeader *object, s32 selected_slot);
-
-/* card_info_set_word.c */
-void card_info_set_word(struct CardDevSlotDetails *panel, struct ObjectNodeHeader *owner);
 
 /* card_save_request.c */
 void card_boot_set_save_menu_request(CardSaveMenuBody *menu, struct ObjectNodeHeader *request);

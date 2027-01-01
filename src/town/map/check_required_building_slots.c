@@ -9,7 +9,6 @@
 #include "town/data.h"
 
 #define REQUIRED_VENUE_COUNT 4
-#define VENUE_LOT_COUNT 5
 
 /* Require the fully expanded home and hut, library and circuit on their lots, plus the casino, gym, theater and
  * bowling alley among five candidate lots. Pending orders qualify. */

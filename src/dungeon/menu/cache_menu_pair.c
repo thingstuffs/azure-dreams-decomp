@@ -1,4 +1,5 @@
 /* Switch between the inventory and a separate panel for the item on the floor and the one in hand. */
+/* Switch between the inventory and a separate panel for the item on the floor and the one in hand. */
 #include "dungeon/actor/ability_eligibility.h"
 #include "engine/item.h"
 #include "dungeon/item/actor_target.h"

@@ -11,15 +11,11 @@
 /* Create a sprite that shares the owner's palette and animation resource and tracks its position and action for
  * terrain scaling. */
 void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u8 *action, u16 *flags) {
-    void *allocation_head_address;
-    ObjectNodeHeader **allocation_head;
     SpriteFrameState *render_data;
     ManoevaTerrainEffectBody *effect_state;
     ObjectNodeHeader *effect;
 
-    allocation_head_address = source;
-    allocation_head = allocation_head_address;
-    effect = alloc_list_node(NODE_ANIMATION, allocation_head);
+    effect = alloc_list_node(NODE_ANIMATION, &source->next);
     if (effect != NULL) {
         render_data = effect->sprite;
         effect_state = NODE_BODY(effect);

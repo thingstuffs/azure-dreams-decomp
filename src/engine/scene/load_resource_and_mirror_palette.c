@@ -1,3 +1,5 @@
+/* Loads an element's resource and, after drawing ends, writes a copy of its 16-color palette, with bit 15 set on
+ * colors 1 to 15, two rows above it. */
 #include "common.h"
 #include "engine/cd.h"
 #include "engine/scene.h"
@@ -8,9 +10,6 @@
 
 #include "slus/gpu_scratch_data.h"
 #include "slus.h"
-
-/* Loads an element's resource and, after drawing ends, writes a copy of its 16-color palette, with bit 15 set on
- * colors 1 to 15, two rows above it. */
 s32 load_resource_and_mirror_palette(s32 elem_index, s32 array_index) {
     CdImageStreamCommand *commands;
     s32 clut_id;

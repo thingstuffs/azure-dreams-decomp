@@ -26,7 +26,7 @@ s16 resolve_selfi_turn_choice(ActorRecord *body, ObjectPosition *position, Sprit
             return 0;
         }
     } else {
-        action_result = 0;
+        action_result = TURN_CHOICE_WAIT;
     }
 
     switch (action_result) {

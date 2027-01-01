@@ -47,7 +47,7 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
 
     switch (player->actor.action_phase) {
     case FLOOR_EXIT_BEGIN:
-        slot_index = 1;
+        slot_index = COLLAR_SLOT_BLUE;
         player->actor.action_timer = 0;
         create_floor_exit_platform(tile_origin(sprite->tile_x) | TILE_SIZE / 2,
                                    tile_origin(sprite->tile_y) | TILE_SIZE / 2);
@@ -60,7 +60,7 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
                                                 TELEPORT_HOLD_ORBIT);
             }
             slot_index -= 1;
-        } while (slot_index >= 0);
+        } while (slot_index >= COLLAR_SLOT_RED);
         player->actor.action_phase++;
     /* fallthrough */
     case FLOOR_EXIT_NEXT_FLOOR:
@@ -146,7 +146,7 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
         town_spawn_x = 0;
         town_spawn_y = town_spawn_x;
         town_spawn_z = town_spawn_x;
-        (&runtime_dispatch_state)->entry_flags = TOWN_ENTRY_FROM_DUNGEON;
+        runtime_dispatch_state.entry_flags = TOWN_ENTRY_FROM_DUNGEON;
         request_scene_state_with_parameters(destination_scene, town_spawn_x, town_spawn_y, town_spawn_z,
                                             TOWN_ENTRY_FROM_DUNGEON);
         player->actor.action_phase++;

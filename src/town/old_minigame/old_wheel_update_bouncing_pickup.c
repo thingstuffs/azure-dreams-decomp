@@ -1,3 +1,4 @@
+/* Coins on the old wheel show the bet in stacks or bounce out as prizes the player can collect. */
 #include "common.h"
 #include "town/scene/collection.h"
 #include "shared/entity.h"

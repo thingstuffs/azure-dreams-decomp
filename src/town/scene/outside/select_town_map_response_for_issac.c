@@ -12,7 +12,7 @@
 /* Returns the person's response. Issac's follows the scene 00 flags; the first visit sets
  * Ftt_fkoya_isaku_scene00_first. */
 u8 *select_town_map_response_for_issac(SceneObjectSet *set, s32 unused, s32 person_id) {
-    void *result;
+    u8 *result;
 
     if (person_id == TOWN_PERSON_ISSAC) {
         if (get_script_flag_mask(Ftt_fkoya_isaku_scene00_first) != 0) {

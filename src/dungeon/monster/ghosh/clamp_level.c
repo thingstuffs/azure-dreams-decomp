@@ -65,10 +65,11 @@ void update_ghosh_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
     actor = entity;
     if (entity->creature.experience == 0) {
         ghosh_count = GAME_STATE->ghosh_counter_low | (GAME_STATE->ghosh_counter_high << 8);
-        scaled_level = (u32)ghosh_count >> 2;
+        scaled_level = ghosh_count;
         if (ghosh_count < 0) {
-            scaled_level = (u32)(ghosh_count + 3) >> 2;
+            scaled_level += 3;
         }
+        scaled_level /= 4;
         entity->creature.experience = level_experience_table[clamp_level(scaled_level)] + 1;
         while (level_experience_table[actor->creature.level + 1] <= actor->creature.experience) {
             raise_entity_level(actor, LEVEL_UP_NO_MESSAGE);

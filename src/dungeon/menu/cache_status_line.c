@@ -1,4 +1,5 @@
 /* Fill the status display with icons, text and stats for the player or a familiar. */
+/* Fill the status display with icons, text and stats for the player or a familiar. */
 #include "town/shop.h"
 #include "town/shop/position.h"
 #include "dungeon/system.h"

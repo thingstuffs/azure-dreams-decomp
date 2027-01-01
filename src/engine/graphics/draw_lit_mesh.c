@@ -100,10 +100,10 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, 
         case 0:
             scratch->clip = NormalClip(prim->xy0, prim->xy1, prim->xy2);
             break;
-        case 1:
+        case SPRITE_FLIP_X:
             scratch->clip = NormalClip(prim->xy1, prim->xy0, prim->xy3);
             break;
-        case 2:
+        case SPRITE_FLIP_Y:
             scratch->clip = NormalClip(prim->xy3, prim->xy2, prim->xy1);
             break;
         default:

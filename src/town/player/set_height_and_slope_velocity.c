@@ -13,7 +13,6 @@ void set_height_and_slope_velocity(ObjectPosition *motion, s32 ground_height, SV
     s32 ground_z;
     s32 abs_x;
     s32 abs_y;
-    s32 adjustment;
     s32 clamp_value;
 
     player_slope_z_sync_flag = 1;
@@ -30,16 +29,9 @@ void set_height_and_slope_velocity(ObjectPosition *motion, s32 ground_height, SV
         abs_y = y;
         abs_y = abs(abs_y);
         if (abs_y < abs_x) {
-            adjustment = (((-motion->velocity_x.v) << 8) / plane->vz) * x;
+            motion->velocity_z.v = (((-motion->velocity_x.v) << 8) / plane->vz) * x / 256;
         } else {
-            adjustment = (((-motion->velocity_y.v) << 8) / plane->vz) * y;
-        }
-        if (adjustment < 0) {
-            adjustment = (adjustment + 0xFF) >> 8;
-            motion->velocity_z.v = adjustment;
-        } else {
-            adjustment >>= 8;
-            motion->velocity_z.v = adjustment;
+            motion->velocity_z.v = (((-motion->velocity_y.v) << 8) / plane->vz) * y / 256;
         }
         clamp_value = motion->velocity_z.v;
         if (clamp_value > 0xCC000) {

@@ -1,9 +1,9 @@
+/* Noapoison draws a line to a tile and sends out three spirals before trying to poison nearby actors. */
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "dungeon/effect/flight_line.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/audio_commands.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
-/* Linked line travel, expanding spiral particles, sprite fades, and nearby status effects. */
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"

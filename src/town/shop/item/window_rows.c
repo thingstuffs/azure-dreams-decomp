@@ -63,7 +63,6 @@ SpritePartTexture *create_shop_item_text(DungeonItemEntry *item) {
     allocated_object = alloc_node_body(0x100);
     result_object = allocated_object;
     if (allocated_object != NULL) {
-        result_object = allocated_object;
         if (format_item_value_and_flag_marker(allocated_object, item) == NULL) {
             flag_object_for_removal(allocated_object);
             result_object = NULL;

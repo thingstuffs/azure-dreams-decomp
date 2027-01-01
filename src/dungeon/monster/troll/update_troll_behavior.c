@@ -103,7 +103,6 @@ void update_troll_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
             }
             break;
         }
-    } else {
     }
     if (!(dungeon_status_flags_alias & TURN_ACTORS_CHOOSE)) {
         if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {

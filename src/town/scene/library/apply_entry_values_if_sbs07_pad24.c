@@ -4,6 +4,7 @@
 #include "town/scene/record_actions.h"
 #include "town/scene.h"
 
+/* Save the choice even when F_sbs07_pad24 is clear. Try to apply it only when the flag is set. */
 s32 apply_entry_values_if_sbs07_pad24(SceneObjectSet *row, s32 entry_index) {
     s32 result;
 

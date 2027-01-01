@@ -1,4 +1,5 @@
 /* Manage the familiar assignment prompt and its status panel, including the two draw orders used as the list opens. */
+/* Manage the familiar assignment prompt and its status panel, including the two draw orders used as the list opens. */
 #include "engine/sprite.h"
 #include "engine/util.h"
 #include "engine/texture.h"

@@ -1,3 +1,4 @@
+/* Move a sprite in a camera-relative direction or repeat its animation in place after a pause. */
 #include "engine/graphics/sprite_animation.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"

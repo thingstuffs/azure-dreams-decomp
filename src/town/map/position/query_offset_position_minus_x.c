@@ -4,16 +4,15 @@
 /* Evaluate the vector sum and adjust a nonzero result by the entry's integer x component. */
 s16 query_offset_position_minus_x(SurfaceQueryOffset *vector, SurfaceQueryOffset *entries, s32 entry_index) {
     SurfaceQueryScratch sum;
-    SurfaceQueryOffset *entry = entries - (-entry_index);
     s16 result;
 
-    sum.position.x.v = vector->x + entry->x;
-    sum.position.y.v = vector->y + entry->y;
-    sum.position.z.v = vector->z + entry->z;
+    sum.position.x.v = vector->x + entries[entry_index].x;
+    sum.position.y.v = vector->y + entries[entry_index].y;
+    sum.position.z.v = vector->z + entries[entry_index].z;
     result = find_greatest_cell_intersection_at(&sum.position);
 
     if (result == 0) {
         return 0;
     }
-    return result - (entry->x / 0x10000);
+    return result - (entries[entry_index].x / 0x10000);
 }

@@ -1,3 +1,4 @@
+/* Snowman spawns, takes turns, casts spells, breaks obstacles and tries to change into another monster. */
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/dungeon_effect_views.h"
 #include "engine/graphics/sprite_animation.h"
@@ -11,7 +12,6 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
-/* Snowman actor spawning, movement, spell and attack sequences, and particle effects. */
 #include "dungeon/monster/snowman.h"
 #include "shared/actor_action_flags.h"
 #include "shared/monster_ids.h"
@@ -219,7 +219,7 @@ ActorRecord *spawn_snowman(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     spawned_actor = NULL;
     object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
-        void *direction_frames;
+        u8 *direction_frames;
 
         spawned_actor = NODE_BODY(object);
         object->update_callback = update_snowman_motion_and_facing;
@@ -625,15 +625,13 @@ void advance_snowman_stored_path(ActorRecord *body, ObjectPosition *position, Sp
     if (move_result == MOVE_UP) {
         if (!(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             begin_snowman_hop_to_tile(body, position, sprite, actor);
-            body->action_callback.handler = NULL;
         } else {
             body->action_id = ACTOR_STATE_WALK;
-            body->action_callback.handler = NULL;
         }
     } else {
         body->action_id = ACTOR_STATE_WALK;
-        body->action_callback.handler = NULL;
     }
+    body->action_callback.handler = NULL;
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
     if (g_dungeon_status.flags & TURN_FAST) {
         body->action_timer = 0;
@@ -1172,9 +1170,9 @@ const SnowmanDirectionTable snowman_attack_direction_offsets = {{
     { 0, 1 },
     { -1, 1 },
     { -1, 0 },
-    { -1, 65535 },
-    { 0, 65535 },
-    { 1, 65535 }
+    { -1, -1 },
+    { 0, -1 },
+    { 1, -1 }
 }};
 const SnowmanDirectionTable oscillating_effect_directions = {{
     { 16, 0 },
@@ -1182,9 +1180,9 @@ const SnowmanDirectionTable oscillating_effect_directions = {{
     { 0, 16 },
     { -13, 13 },
     { -16, 0 },
-    { -13, 65523 },
-    { 0, 65520 },
-    { 13, 65523 }
+    { -13, -13 },
+    { 0, -16 },
+    { 13, -13 }
 }};
 
 /* Snowman takes a hit: applies the HP change, makes it slide and returns it to its tile, or starts its defeat at
@@ -1308,7 +1306,6 @@ void update_snowman_arrival(ActorRecord *body, ObjectPosition *position, SpriteF
  * its behavior once awake. */
 void update_sleeping_snowman(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                              ActorRecord *actor) {
-    ActorRecord *actor_to_check;
     DungeonGlobalStatus *status;
     s32 actor_flags;
     DungeonGlobalStatus *counter_base;
@@ -1370,27 +1367,15 @@ void update_sleeping_snowman(ActorRecord *body, ObjectPosition *position, Sprite
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 s8 room_index = sprite->room_index;
                 SpriteFrameState *origin = &reference_tile_object;
-                s32 tile_distance;
 
-                if ((room_index != origin->room_index) || (room_index < 0)) {
-                    tile_distance = get_tile_chebyshev_distance(origin, sprite);
-                    actor_to_check = actor;
-                    if (tile_distance < WAKE_RANGE_TILES) {
-                        if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
-                            end_actor_status_effects(actor, STATUS_SLEEP);
-                        }
-                        actor_to_check = actor;
-                    }
-                } else {
+                if ((room_index == origin->room_index && room_index >= 0) ||
+                    get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES) {
                     if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                         end_actor_status_effects(actor, STATUS_SLEEP);
                     }
-                    actor_to_check = actor;
                 }
-            } else {
-                actor_to_check = actor;
             }
-            if (get_entity_effect_value(&actor_to_check->creature, STATUS_SLEEP) != 0) {
+            if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 return;
             }
 
@@ -1484,15 +1469,12 @@ void wait_snowman_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
             if (actor->creature.pending_turn_updates == 0) {
                 return;
             }
-            if (has_pending_actor_or_turn_action(actor) != 0) {
-                if (move_actor_after_in_turn_order(
-                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
-                    return;
-                }
-                update_actor_status_and_mp(actor);
-            } else {
-                update_actor_status_and_mp(actor);
+            if (has_pending_actor_or_turn_action(actor) != 0 &&
+                move_actor_after_in_turn_order(
+                    actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                return;
             }
+            update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
             if (actor->creature.mp == 0) {
                 return;
@@ -1618,7 +1600,7 @@ void resolve_snowman_attack_at_tile(ActorRecord *actor, s32 target_x, s32 target
                         angle = owner->creature.facing;
                         offset = &offsets.entries[FACING_DIRECTION(angle)];
                         spawn_radial_particle_burst(position->x.w.i + (offset->x * 32),
-                                                    position->y.w.i + ((offset->y << 16) >> 11), position->z.w.i - 32,
+                                                    position->y.w.i + (offset->y * 32), position->z.w.i - 32,
                                                     owner->creature.property_flags, angle);
                     } else {
                         resolve_attack_damage_and_effects(owner, owner_sprite, owner->creature.facing,
@@ -2040,7 +2022,7 @@ void restore_snowman_scene_tint(MonsterTintTransition *task, ObjectPosition *pos
     }
 }
 
-/* Loads transition effects, fades the view tint, replaces the actor, and restores the new actor's facing. */
+/* Turn toward the camera and play the transition. The loader returns NULL even on success, so the saved facing is never restored here. */
 void update_snowman_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                 ActorRecord *actor) {
     s16 direction;

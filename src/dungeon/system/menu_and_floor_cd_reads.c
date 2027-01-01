@@ -17,6 +17,6 @@ void submit_control_command_six(void) {
 
 /* Queue a CD read from the indexed eight-byte item module descriptor and wait for the CD queue to empty. */
 void load_indexed_item_module(s32 entry_index) {
-    Control_CD(CdlReadN, ((entry_index << 16) >> 13) + item_module_read_descriptors, NULL);
+    Control_CD(CdlReadN, &item_module_read_descriptors[(s16)entry_index], NULL);
     drain_cd_command_queue();
 }

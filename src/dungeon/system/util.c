@@ -1,3 +1,4 @@
+/* Dungeon turns, actors, items, messages, screen effects and random numbers. */
 #include "dungeon/player.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
@@ -48,7 +49,7 @@ enum StatusLabelIndex {
     /* Use label zero when the status scan finds no match after the monster MP and awareness checks */
     STATUS_LABEL_DEFAULT = 0,
     /* After the monster checks, test status 14 first and fall back to HP below one if its slot is absent */
-    STATUS_LABEL_LAST_INDEX = 14,
+    STATUS_LABEL_LAST_INDEX = STATUS_DEFEATED,
 };
 #define ITEM_KEY_SUBTYPE_MASK 0xFF
 #define ITEM_KEY_MASK 0xFFFF
@@ -357,18 +358,11 @@ void create_pending_action_delay(void) {
 /* Applies damage capped to leave one HP and displays the hit effect when applicable. */
 void apply_poison_damage(ActorRecord *entity, ObjectPosition *effect_pos) {
     s32 current_hp;
-    s32 poison_damage_base;
     s32 damage;
-    u8 max_hp;
 
     if ((entity->creature.state_flags & ACTOR_POISONED) && ((entity->creature.hp + entity->creature.hp_delta) >= 2)) {
-        max_hp = entity->creature.max_hp;
-        poison_damage_base = max_hp + 0xF;
         entity->creature.movement_facing = entity->creature.facing + ANGLE_HALF_TURN;
-        if (poison_damage_base < 0) {
-            poison_damage_base = max_hp + 0x1E;
-        }
-        damage = poison_damage_base >> 4;
+        damage = (entity->creature.max_hp + 15) / 16;
         current_hp = entity->creature.hp + entity->creature.hp_delta;
         if ((current_hp - damage) <= 0) {
             damage = current_hp - 1;
@@ -563,6 +557,7 @@ void show_item_feeding_or_hit_message(struct ActorRecord *entity, struct Dungeon
 
 #include "dungeon/item/message.h"
 
+/* Put the item text before the actor's display name and end the message with a 16-frame wait command. */
 void display_actor_item_status_message(struct ActorRecord *actor, struct DungeonItemEntry *item) {
     void *message_start;
     u8 *text_cursor;
@@ -714,7 +709,7 @@ s32 get_random_scaled_value(s16 input_value) {
     s16 adjusted_value;
 
     adjusted_value = input_value;
-    if (input_value == 0xFF) {
+    if (input_value == SPELL_VARIANT_MAGIC_BALL) {
         adjusted_value = 0x1E;
     }
     return (adjusted_value >> 2) + (generate_random_value() & 3);
@@ -784,12 +779,12 @@ s16 player_has_item(s32 item_kind, s32 item_id) {
 void spawn_initial_floor_monsters(void) {
     s32 repeat_count;
     s32 call_index;
-    s32 shifted_mode;
 
     repeat_count = random_dungeon_range_16(4, 8);
     for (call_index = 0; call_index < FLOOR_SPAWN_TABLE_COUNT; call_index++) {
-        shifted_mode = (call_index + FLOOR_SPAWN_FIXED_BASE) << 16;
-        spawn_floor_monster_from_table(shifted_mode >> 16);
+        s16 spawn_mode = call_index + FLOOR_SPAWN_FIXED_BASE;
+
+        spawn_floor_monster_from_table(spawn_mode);
     }
     call_index = 0;
     if (call_index < repeat_count) {
@@ -942,15 +937,13 @@ u16 random_dungeon_range_16(u32 bound_a, u32 bound_b) {
 s16 count_floor_items_at_tile(s16 tile_x, s16 tile_y) {
     DungeonItemEntry *ground_item;
     DungeonItemPosition *item_position;
-    s16 match_count;
+    s32 match_count;
     s32 entry_index;
     s32 match_x;
     s32 match_y;
-    s8 zero;
 
-    zero = 0;
-    match_count = zero;
-    entry_index = zero;
+    match_count = 0;
+    entry_index = 0;
     match_x = tile_x;
     match_y = tile_y;
     item_position = dungeon_ground_item_positions;

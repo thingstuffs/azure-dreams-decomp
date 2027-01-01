@@ -9,8 +9,8 @@
 #define PIXEL_LINEAR_END 0 /* Stop decoding linear runs and return the byte after the destination cursor */
 
 /* Copies raw bytes or decodes nibble RLE in linear or column order. */
-u8 *decode_or_copy_resource_pixels(u8 *src_cursor, u8 *column_start) {
-    u8 *dst;
+u8 *decode_or_copy_resource_pixels(u8 *src_cursor, u8 *dst) {
+    u8 *column_start;
     u8 *first_row_end;
     u8 *dst_end;
     u8 *dst_byte;
@@ -27,17 +27,16 @@ u8 *decode_or_copy_resource_pixels(u8 *src_cursor, u8 *column_start) {
     u8 repeat_high;
     u32 packed;
 
-    dst = column_start;
     dst_high = 0;
     column_start = dst;
     header_or_stride = *src_cursor++;
     if (header_or_stride & 1) {
-        for (;;) {
+        while (1) {
             packed = *src_cursor++;
             if ((packed & PIXEL_HIGH_MASK) == 0) {
                 run_counter = (packed & 0xFF) * 2;
                 if ((packed & 0xFF) == PIXEL_LINEAR_END) {
-                    goto return_linear_end;
+                    break;
                 }
                 src_low = 0;
                 while (run_counter > 0) {
@@ -73,7 +72,6 @@ u8 *decode_or_copy_resource_pixels(u8 *src_cursor, u8 *column_start) {
                 }
             }
         }
-return_linear_end:
         return dst + 1;
     }
     if (header_or_stride != 0) {

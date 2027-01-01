@@ -1,6 +1,7 @@
 #include "engine/message.h"
 #include "engine/graphics.h"
 #include "engine/script.h"
+#include "engine/text.h"
 
 /* Render text glyphs and advance the cursor according to the display rate. */
 void draw_message_glyphs(MessageWindow *window) {
@@ -31,10 +32,10 @@ void draw_message_glyphs(MessageWindow *window) {
                             1);
                         glyph = window->cursor;
                         window->column++;
-                        next_glyph = glyph + 2;
+                        next_glyph = glyph + TEXT_CELL_BYTES;
                         window->cursor = next_glyph;
                         fast_cursor = next_glyph;
-                        if ((s8)glyph[2] <= 0) {
+                        if ((s8)glyph[TEXT_CELL_BYTES] <= 0) {
                             continue;
                         }
                     }
@@ -73,12 +74,12 @@ void draw_message_glyphs(MessageWindow *window) {
                 column_or_rate += 1;
                 window->column = column_or_rate;
                 column_or_rate = window->text_speed;
-                batch_cursor = batch_glyph + 2;
+                batch_cursor = batch_glyph + TEXT_CELL_BYTES;
                 window->cursor = batch_cursor;
                 if (neg_glyph_count < column_or_rate) {
                     break;
                 }
-            } while ((s8)batch_glyph[2] <= 0);
+            } while ((s8)batch_glyph[TEXT_CELL_BYTES] <= 0);
         }
         window->text_speed = window->controller->text_speed;
     } else {
@@ -94,7 +95,7 @@ void draw_message_glyphs(MessageWindow *window) {
                 1);
             window->column++;
             glyph_delay = window->text_speed;
-            window->cursor += 2;
+            window->cursor += TEXT_CELL_BYTES;
             if (glyph_delay != 0) {
                 window->countdown = glyph_delay;
                 window->message_handler = wait_message_countdown;

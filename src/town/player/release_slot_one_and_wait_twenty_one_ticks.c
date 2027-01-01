@@ -16,7 +16,7 @@ void release_slot_one_and_wait_twenty_one_ticks(TownPlayerRecord *player, struct
                                                 struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(stopped_target_action_direction_frames, player, sprite);
     object_index_slots[TOWN_PERSON_PLAYER].motion_id = 0;
-    object_index_slots[1].active = 0;
+    object_index_slots[TOWN_PERSON_PLAYER].active = 0;
     player->sub_callback = resume_player_dispatch_on_timeout;
     player->timer = 21;
     clear_object_velocity(position);

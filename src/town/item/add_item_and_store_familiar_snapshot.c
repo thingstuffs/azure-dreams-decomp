@@ -18,7 +18,7 @@ void add_item_and_store_familiar_snapshot(s32 entry_index, const DungeonItemEntr
     tag = record->kind;
     record->flags = item->flags;
     if (tag == ITEM_KIND_FAMILIAR) {
-        data_slot = find_first_vacant_record(GAME_STATE->item_monsters, 0x14);
+        data_slot = find_first_vacant_record(GAME_STATE->item_monsters, FAMILIAR_RECORD_COUNT);
         GAME_STATE->item_monsters[data_slot] = town_slot_snapshot;
         record->flags = (record->flags & ~(FAMILIAR_RECORD_MASK | ITEM_IN_USE)) | data_slot;
     }

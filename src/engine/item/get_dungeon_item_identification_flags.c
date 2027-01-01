@@ -20,13 +20,13 @@ s32 get_dungeon_item_identification_flags(DungeonItemEntry *item) {
     }
     kind = item->kind;
     if (kind == ITEM_KIND_BALL) {
-        item_flags = ((item_category_tables[0][item->subtype].flags & ITEM_NAME_UNKNOWN) != 0) << 10;
+        item_flags = (item_category_tables[0][item->subtype].flags & ITEM_NAME_UNKNOWN) ? ITEM_NAME_UNKNOWN : 0;
         if (item->flags & ITEM_UNIDENTIFIED) {
             item_flags |= ITEM_UNIDENTIFIED;
         }
         return item_flags;
     }
-    if (3 > ((u32)(kind - ITEM_KIND_SWORD))) {
+    if (kind >= ITEM_KIND_SWORD && kind <= ITEM_KIND_SHIELD) {
         return item->flags & ITEM_UNIDENTIFIED;
     }
     categories = itemCategoryTable;

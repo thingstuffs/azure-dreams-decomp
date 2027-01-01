@@ -47,7 +47,6 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice, AudioChannelCon
     scale = product * voice->tone_volume;
     volume = scale >> 14;
     if (pan_or_right_product >= AUDIO_PAN_CENTER) {
-        left_volume = volume;
         right_volume = volume;
         scale = AUDIO_PAN_CENTER - (pan_or_right_product & 0x3F);
         product = right_volume * 2;

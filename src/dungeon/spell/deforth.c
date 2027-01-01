@@ -400,7 +400,7 @@ static ObjectNodeHeader *create_channel_tinted_effect(ColorCyclingShrinkEffect *
         visual->tpage_abr |= BLEND_ADD_QUARTER;
         visual->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, &flash_sprite_entries, 0);
-        visual->angle_z = rand() % 4096;
+        visual->angle_z = rand() % ANGLE_FULL_TURN;
         visual->scale_x = visual->scale_y = ONE * 2;
         register_node(object, project_sprite_chain);
         transform_ptr = object->position;
@@ -472,12 +472,12 @@ static void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, Object
         body->angle = angle;
 
         sprite = node->sprite;
-        sprite->color.c.r = (phase / 4) * 0x80;
+        sprite->color.c.r = (phase / 4) * COLOR_NEUTRAL_LEVEL;
         phase_half = phase / 2;
         channel_bit = phase_half % 2;
-        sprite->color.c.g = channel_bit * 128;
+        sprite->color.c.g = channel_bit * COLOR_NEUTRAL_LEVEL;
         channel_bit = phase % 2;
-        sprite->color.c.b = channel_bit * 128;
+        sprite->color.c.b = channel_bit * COLOR_NEUTRAL_LEVEL;
         sprite->clut = CLUT_ID(DUNGEON_EFFECT_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
@@ -485,7 +485,7 @@ static void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, Object
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);
 
         random_angle = rand();
-        sprite->angle_z = random_angle % 0x1000;
+        sprite->angle_z = random_angle % ANGLE_FULL_TURN;
         sprite->scale_x = sprite->scale_y = ONE * 3 / 4;
         register_node(node, project_sprite_chain);
 
@@ -507,9 +507,7 @@ static void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_
     s16 color_step;
     s32 color_index;
     s16 color_bits;
-    s32 color_quarter_bias;
-    s32 color_half;
-    u32 color_shifted;
+    s16 color_half;
     s32 scale;
     s32 pos_x;
     s32 vel_x;
@@ -533,18 +531,12 @@ static void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_
         color_step = effect->color_step;
         color_step %= 7;
         color_step += 1;
-        color_shifted = color_step << 16;
-        color_bits = color_shifted >> 16;
-        color_quarter_bias = color_bits;
-        if (color_bits < 0) {
-            color_quarter_bias += 3;
-        }
-        color_half = (s32)(color_bits + (color_shifted >> 31)) >> 1;
-        sprite->color.c.r = ((color_quarter_bias >> 2) << 7) + 0x40;
+        color_bits = color_step;
+        sprite->color.c.r = (color_bits / 4) * COLOR_NEUTRAL_LEVEL + 0x40;
+        color_half = color_bits / 2;
         sprite->color.c.g =
-            ((((s16)color_half - (((s32)((s16)color_half + ((u32)(color_half << 16) >> 31)) >> 1) * 2)) << 16) >> 9) +
-            0x40;
-        sprite->color.c.b = (((color_bits - (color_half * 2)) << 16) >> 9) + 0x40;
+            (color_half % 2) * COLOR_NEUTRAL_LEVEL + 0x40;
+        sprite->color.c.b = (color_bits % 2) * COLOR_NEUTRAL_LEVEL + 0x40;
     }
     sprite->angle_z += 0x300;
     switch (effect->phase) {
@@ -621,7 +613,7 @@ static ObjectNodeHeader *create_random_spin_effect(FacingTravelSpell *spell, Obj
         body->duration = spell->duration;
 
         roll = rand();
-        body->orbit_angle = roll % 0x1000;
+        body->orbit_angle = roll % ANGLE_FULL_TURN;
         body->target = spell->target;
 
         sprite = object->sprite;
@@ -634,7 +626,7 @@ static ObjectNodeHeader *create_random_spin_effect(FacingTravelSpell *spell, Obj
 
         roll = rand();
 
-        sprite->angle_z = roll % 0x1000;
+        sprite->angle_z = roll % ANGLE_FULL_TURN;
         sprite->scale_x = sprite->scale_y = ONE / 4;
         register_node(object, project_sprite_chain);
 
@@ -688,7 +680,7 @@ static void *create_timed_spinning_sprite(FacingTravelSpell *owner, ObjectPositi
         render->tpage_abr |= BLEND_ADD;
         render->flags |= SPRITE_OWN_CLUT;
 
-        render->angle_z = rand() % 0x1000;
+        render->angle_z = rand() % ANGLE_FULL_TURN;
         node = object;
         render->scale_x = render->scale_y = ONE / 4;
         register_node(node, project_sprite_chain);

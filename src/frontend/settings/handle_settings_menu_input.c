@@ -122,7 +122,8 @@ void handle_settings_menu_input(SettingsScreenBody *menu) {
         step_or_mode = menu->blend_mode << TPAGE_BLEND_SHIFT;
         slider_row_or_color = GAME_STATE->options.option_color & 0xFF000000;
         slider_row_or_color +=
-            (menu->color_channels[CHANNEL_RED] < SETTINGS_SLIDER_MAX ? menu->color_channels[CHANNEL_RED] : 0xFF) +
+            (menu->color_channels[CHANNEL_RED] < SETTINGS_SLIDER_MAX ? menu->color_channels[CHANNEL_RED]
+                                                                     : COLOR_CHANNEL_MAX) +
             (menu->color_channels[CHANNEL_GREEN] < SETTINGS_SLIDER_MAX ? menu->color_channels[CHANNEL_GREEN] << 8
                                                                        : 0xFF00) +
             (menu->color_channels[CHANNEL_BLUE] < SETTINGS_SLIDER_MAX ? menu->color_channels[CHANNEL_BLUE] << 16

@@ -8,22 +8,16 @@
  * voices and resets the reverb; 0 and values above 4 do nothing. */
 void dispatch_audio_mix_action(s32 action) {
     u16 action_value = action;
-    action &= 0xFF;
-    if (action != AUDIO_RESET_CD_STREAM) {
-        if (action >= AUDIO_RESET_VOICES_AND_REVERB) {
-            if (action != AUDIO_RESET_VOICES_AND_REVERB) {
-                return;
-            }
-        } else {
-            if (action == 0) {
-                return;
-            }
-            set_cd_audio_mix_mode(action_value & 0xFFFF);
-            return;
-        }
-    } else {
+    switch (action_value & 0xFF) {
+    case AUDIO_SET_MONO:
+    case AUDIO_SET_STEREO:
+        set_cd_audio_mix_mode(action_value);
+        break;
+    case AUDIO_RESET_CD_STREAM:
         reset_cd_stream_positions_and_mix();
-        return;
+        break;
+    case AUDIO_RESET_VOICES_AND_REVERB:
+        key_off_voices_and_reset_reverb();
+        break;
     }
-    key_off_voices_and_reset_reverb();
 }

@@ -1,9 +1,9 @@
+/* Blizzard Sword traces the swing with shaded quads and falling sparks, then fades sprites on the target. */
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/sprite/fading_entries.h"
 #include "shared/object_node_flags.h"
 #include "shared/audio_commands.h"
-/* Visible shaded quad and point rendering, jittered sprites, and timed emission sequences. */
 #include "dungeon/spell/blizzard_sword.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/sprite_frame_state.h"
@@ -78,7 +78,7 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
 
     mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = mode + 1;
-    SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0) & 0xFFFF, NULL);
+    SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0), NULL);
     addPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
 
     render_context = g_game_work.draw_buffer;
@@ -133,7 +133,7 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
 
             mode = game_work->draw_buffer->packetCursor;
             game_work->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, NULL);
+            SetDrawMode(mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
@@ -202,7 +202,7 @@ s32 project_scaled_colored_point(FallingPointEffectBody *body, ObjectPosition *p
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, NULL);
+            SetDrawMode(mode_packet, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], mode_packet);
         }
@@ -326,11 +326,10 @@ void update_fading_quad_effect(QuarterColorFadeBody *effect, ObjectPosition *pos
 /* Advance the fade, scale four vertex colors, and flag completion when the timer expires. */
 void fade_timed_quad_vertices(FadingSequenceChildBody *fade) {
     s32 vertex_index;
-    s16 ticks_left;
 
     vertex_index = 0;
     fading_quad_effect_updated = 1;
-    ticks_left = --fade->ticks_left;
+    --fade->ticks_left;
     for (; vertex_index < 4; vertex_index++) {
         fade->colors[vertex_index].c.r =
             fade->initial_colors[vertex_index].c.r * fade->ticks_left /
@@ -354,7 +353,7 @@ void fade_and_spin_sprite_until_expired(FadingSequenceChildBody *fade, ObjectPos
     s16 ticks_left;
 
     ticks_left = fade->ticks_left - 1;
-    intensity = ((ticks_left << 16) >> 9) / fade->duration;
+    intensity = (ticks_left * COLOR_NEUTRAL_LEVEL) / fade->duration;
     fading_quad_effect_updated = 1;
     fade->ticks_left = ticks_left;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
@@ -713,9 +712,9 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
                 SpriteFrameState *sprite;
                 light_color = 0x00E0E0E0;
                 dark_color = 0x00804020;
-                quad->initial_colors[0].word = 0xE0E0E0;
-                quad->initial_colors[3].word = quad->initial_colors[2].word = 0x804020;
-                quad->initial_colors[1].word = 0xE0E0E0;
+                quad->initial_colors[0].word = light_color;
+                quad->initial_colors[3].word = quad->initial_colors[2].word = dark_color;
+                quad->initial_colors[1].word = light_color;
                 quad->ticks_left = 20;
                 quad->duration = 20;
                 quad->colors[0].word = quad->initial_colors[0].word;
@@ -746,9 +745,9 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
                 child_body = NODE_BODY(effect_obj);
                 light_color = 0x00E0E0E0;
                 dark_color = 0x00804020;
-                child_body->initial_colors[0].word = 0xE0E0E0;
-                child_body->initial_colors[3].word = child_body->initial_colors[2].word = 0x804020;
-                child_body->initial_colors[1].word = 0xE0E0E0;
+                child_body->initial_colors[0].word = light_color;
+                child_body->initial_colors[3].word = child_body->initial_colors[2].word = dark_color;
+                child_body->initial_colors[1].word = light_color;
                 child_body->ticks_left = 20;
                 child_body->duration = 20;
                 child_body->colors[0].word = child_body->initial_colors[0].word;

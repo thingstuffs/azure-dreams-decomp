@@ -13,6 +13,7 @@
 #include "shared/object_node_flags.h"
 #include "script_symbols.h"
 #include "shared/object_flags.h"
+#include "engine/graphics.h"
 #include "engine/text.h"
 
 /* Runs the older mole game: lets the moles appear, shows the result and keeps the best score. */
@@ -48,7 +49,7 @@ void old_mole_update_controller(MoleGameController *self) {
                 if (self->state == MOLE_GAME_ROUND) {
                     self->spawns_left--;
                 }
-                obj = old_minigame_allocate_list_node(0x136, &old_minigame_node_list);
+                obj = old_minigame_allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &old_minigame_node_list);
                 if (obj != NULL) {
                     obj->update_callback = old_mole_update_mole;
                     old_minigame_register_node(obj, old_minigame_project_sprite_chain);
@@ -157,7 +158,7 @@ void old_mole_update_controller(MoleGameController *self) {
         } else {
             old_minigame_clear_resident_bit(F_sbs09_pad06);
         }
-        old_minigame_clear_alternate_texture_regions(1);
+        old_minigame_clear_alternate_texture_regions(TEXTURE_CLEAR_WEAPON);
         NODE_SET_REMOVE(self);
         self->flags |= MOLE_GAME_OVER;
         scene_object_flags |= OBJECT_REMOVE_PENDING;

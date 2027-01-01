@@ -9,7 +9,7 @@
 #include "dungeon/item_view/name_entry_menu.h"
 
 /* The previous-detail transition temporarily clears the catalog handlers.
- * The display argument is passed through both calls while the slots are saved globally. */
+ * Frame 1 saves the handlers of parts 16 through 27 in catalog_handler_backup. Frame 12 restores them. */
 
 void animate_catalog_previous_detail(CatalogDisplay *display) {
     s32 object_index;

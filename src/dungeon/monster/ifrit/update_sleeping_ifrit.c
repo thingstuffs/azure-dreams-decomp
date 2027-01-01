@@ -27,6 +27,18 @@
 #include "dungeon/actor/awareness.h"
 
 /* Keep Ifrit asleep, handling damage, pushes, lifts and its turns, until it wakes, then return to its actions. */
+
+static __inline__ void begin_ifrit_wake(ActorRecord *body, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        actor->creature.state_flags &= ~ACTOR_ASLEEP;
+        body->action_callback.handler = dispatch_monster_actions_without_special;
+        return;
+    }
+    g_dungeon_status.activity_counts.parts.pending_action_count++;
+    body->action_phase++;
+}
+
+/* A visible wake keeps the action pending until the last rest phase. */
 void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
@@ -112,23 +124,11 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 return;
             }
-            if (sprite->flags & SPRITE_OFFSCREEN) {
-                actor->creature.state_flags &= ~ACTOR_ASLEEP;
-                body->action_callback.handler = dispatch_monster_actions_without_special;
-                return;
-            }
-            g_dungeon_status.activity_counts.parts.pending_action_count++;
-            body->action_phase++;
+            begin_ifrit_wake(body, sprite, actor);
             return;
         }
 
-        if (sprite->flags & SPRITE_OFFSCREEN) {
-            actor->creature.state_flags &= ~ACTOR_ASLEEP;
-            body->action_callback.handler = dispatch_monster_actions_without_special;
-            return;
-        }
-        g_dungeon_status.activity_counts.parts.pending_action_count++;
-        body->action_phase++;
+        begin_ifrit_wake(body, sprite, actor);
         return;
 
     case ACTOR_REST_END:

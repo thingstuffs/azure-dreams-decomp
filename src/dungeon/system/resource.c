@@ -82,7 +82,7 @@ void move_resource_to_front(s32 entry_index) {
     scratch_buffer = alloc_gpu_scratch_ring(RESOURCE_CACHE_BYTES);
     memcpy(scratch_buffer, town_resource_context.cache_buffer + sum_resource_bytes(entry_index), data_size);
     shift_resource_entries_and_data(entry_index, data_size);
-    memcpy((&town_resource_context)->cache_buffer, scratch_buffer, data_size);
+    memcpy(town_resource_context.cache_buffer, scratch_buffer, data_size);
     resource_cache_records[0].kind = saved_kind;
     entries->group = saved_group;
     entries->id = saved_id;
@@ -181,7 +181,7 @@ void run_town_object_script(SceneCollider *collider) {
 
     spawn_entry = object->spawn_entry;
     if ((spawn_entry != NULL) &&
-        (tag_mask = spawn_entry->creation_argument.value & 0xC0000000, tag_mask == 0xC0000000)) {
+        (tag_mask = spawn_entry->creation_argument.value & SPAWN_WORD_KEY, tag_mask == SPAWN_WORD_KEY)) {
         town_resource_context.slot = object->slot;
         bank = (spawn_entry->creation_argument.value >> RESOURCE_BANK_SHIFT) & RESOURCE_BANK_VALUE_MASK;
         town_resource_context.bank = bank;
@@ -191,8 +191,9 @@ void run_town_object_script(SceneCollider *collider) {
         town_resource_context.resource_id = resource_id;
         callback_word = spawn_entry->callback.word;
         if ((callback_word & tag_mask) == tag_mask) {
-            town_resource_context.extra_group = (callback_word & 0x3F000000) >> 24;
-            town_resource_context.object_set_index = (spawn_entry->callback.word & 0x007F0000) >> 16;
+            town_resource_context.extra_group = (callback_word & RESOURCE_GROUP_MASK) >> RESOURCE_GROUP_SHIFT;
+            town_resource_context.object_set_index =
+                (spawn_entry->callback.word & RESOURCE_ID_MASK) >> RESOURCE_ID_SHIFT;
         }
         ensure_resource_at_front(bank, group, resource_id);
         data_offset = spawn_entry->creation_argument.value;

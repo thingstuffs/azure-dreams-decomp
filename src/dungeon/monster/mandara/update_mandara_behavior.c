@@ -112,8 +112,8 @@ void update_mandara_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
                 return;
 
             case MANDARA_DODGE_WAIT_FOR_ARRIVAL: {
-                u16 timer = --body->action_data.halves.high;
-                if ((s16)timer <= 0 ||
+                s16 timer = --body->action_data.halves.high;
+                if (timer <= 0 ||
                     actor->creature.hp_delta != 0) {
                     g_dungeon_status.activity_counts.parts.pending_action_count--;
                     position->velocity_x.v = position->velocity_y.v = 0;
@@ -180,8 +180,8 @@ void update_mandara_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
             }
 
             case MANDARA_DODGE_HOLD: {
-                u16 timer = --body->action_data.halves.high;
-                if ((s16)timer <= 0) {
+                s16 timer = --body->action_data.halves.high;
+                if (timer <= 0) {
                     sprite->flags &= ~SPRITE_ANIM_PAUSED;
                     position->velocity_x.v = position->velocity_y.v = 0;
                     body->action_data.halves.high = 3;

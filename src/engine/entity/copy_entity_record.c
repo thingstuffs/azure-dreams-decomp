@@ -5,8 +5,8 @@
 #include "shared/item_ids.h"
 #include "shared/actor_status_flags.h"
 
-/* Copies a monster's stats, abilities, statuses, name and carried item to another record and recalculates its
- * effects. */
+/* Copy stats, abilities, statuses and name. Copy the carried item if the destination slot is empty
+ * or the source item has kind ITEM_KIND_SWORD. Both tests can copy the item. Recalculate effects last. */
 void copy_entity_record(ActorRecord *dst_record, FamiliarRecord *src_record) {
     s32 index;
     dst_record->creature.attack = src_record->attack;

@@ -16,7 +16,6 @@
 void update_player_hop_to_tile(PlayerRecord *action, ObjectPosition *motion, SpriteFrameState *sprite,
                                ActorRecord *actor) {
     u8 state;
-    s32 phase_or_speed;
     state = action->actor.action_phase;
     switch (state) {
     case PLAYER_HOP_BEGIN:
@@ -26,15 +25,13 @@ void update_player_hop_to_tile(PlayerRecord *action, ObjectPosition *motion, Spr
         if (action->actor.action_timer > 0)
             return;
         state = action->actor.action_phase;
-        phase_or_speed = PLAYER_HOP_LOW_BEGIN;
         if (state == PLAYER_HOP_BEGIN) {
-            phase_or_speed = -0x100000;
-        } else if (state == phase_or_speed) {
-            phase_or_speed = -0x80000;
+            motion->velocity_z.v = WORLD_UNITS(-16);
+        } else if (state == PLAYER_HOP_LOW_BEGIN) {
+            motion->velocity_z.v = WORLD_UNITS(-8);
         } else {
-            phase_or_speed = -0x140000;
+            motion->velocity_z.v = WORLD_UNITS(-20);
         }
-        motion->velocity_z.v = phase_or_speed;
         advance_party_turn_fractions(actor->creature.next_actor_header);
         advance_non_party_turn_fractions(actor->creature.next_actor_header);
         g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;

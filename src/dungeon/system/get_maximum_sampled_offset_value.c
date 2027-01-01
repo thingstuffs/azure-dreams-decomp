@@ -13,7 +13,7 @@ s32 get_maximum_sampled_offset_value(ObjectPosition *base_position, struct TownP
     if (offset_count > 0) {
         do {
             sample_value = find_greatest_surface_y_at_probe(base_position, offsets, offset_index);
-            if ((sample_value << 16) > (max_value << 16)) {
+            if (sample_value > max_value) {
                 max_value = sample_value;
             }
             offset_index += 1;

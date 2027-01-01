@@ -211,8 +211,8 @@ void fade_completed_race_track_color(KeimaFadeState *effect);
 void remove_completed_race_track_object(KeimaExitState *effect);
 
 extern u8 path_actor_direction_frames[];
-struct TimedValueDecreaseObject;
-void keima_sprite_callback(struct TimedValueDecreaseObject *body, struct ObjectPosition *position, void *sprite);
+struct KeimaGallopMotion;
+void keima_sprite_callback(struct KeimaGallopMotion *body, struct ObjectPosition *position, void *sprite);
 extern const char race_track_step_format[];
 extern u8 race_track_ticket_label[];
 extern u8 race_track_payout_grid_heading_message[];

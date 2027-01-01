@@ -12,8 +12,7 @@
 /* Load a monster's code module from disc (or reuse the cached one), optionally waiting for the read. */
 MonsterFactory load_monster_code_module(s32 resource_id, MonsterResourceSlot *entry, s32 wait_for_read) {
     s16 asset_id = resource_id;
-    s32 wait = wait_for_read;
-    s32 slot_type = entry->type;
+    s16 read_mode = wait_for_read;
     s32 cached_id;
     MonsterFactory factory = NULL;
     MonsterModule *module;
@@ -23,7 +22,7 @@ MonsterFactory load_monster_code_module(s32 resource_id, MonsterResourceSlot *en
     s32 module_sector;
     s32 sector_count;
 
-    if (slot_type != MONSTER_SLOT_SUMMONED) {
+    if (entry->type != MONSTER_SLOT_SUMMONED) {
         cached_id = abs(monster_resource_cache_ids[entry->cache_index]);
         if (cached_id == asset_id && cached_id != MONSTER_KEWNE_FIRST_VISIT) {
             entry->resource_id = asset_id;
@@ -48,7 +47,7 @@ MonsterFactory load_monster_code_module(s32 resource_id, MonsterResourceSlot *en
         }
         pack_tagged_resource_descriptor(sector_count, module, &monster_module_read_descriptor, sector);
         Control_CD(CdlReadN, &monster_module_read_descriptor, NULL);
-        if ((s16)wait != MONSTER_MODULE_QUEUE) {
+        if (read_mode != MONSTER_MODULE_QUEUE) {
             drain_cd_command_queue();
             if (entry->type != MONSTER_SLOT_SUMMONED) {
                 monster_resource_cache_ids[entry->cache_index] = asset_id;

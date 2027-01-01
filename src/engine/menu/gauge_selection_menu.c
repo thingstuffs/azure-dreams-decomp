@@ -25,7 +25,7 @@ void invoke_leading_object_callback(MenuSelectionBody *menu, struct ObjectPositi
 
 /* Link entries using the fixed index table and limit 0x11. */
 void *link_selection_menu_entries(struct MenuSelectionWidgets *entries) {
-    return build_reverse_indexed_chain(entries, selection_menu_link_indices, 0x11);
+    return build_reverse_indexed_chain(entries, selection_menu_link_indices, SELECTION_ROW_COUNT);
 }
 
 /* Creates a gauge with its selection menu; the owner node is returned even if the menu fails. The flags word is set
@@ -45,7 +45,7 @@ ObjectNodeHeader *create_selection_menu_object(s32 selection) {
     if (object != NULL) {
         menu = NODE_BODY(object);
         menu->owner = owner;
-        if (alloc_selection_menu_entry_buffers(menu, 0x11) != 0) {
+        if (alloc_selection_menu_entry_buffers(menu, SELECTION_ROW_COUNT) != 0) {
             /* This node has no sprite part: its sprite slot carries the gauge record, which the update dispatch
              * passes to the body's handlers as their third (sprite) argument. */
             object->sprite = (struct SpriteFrameState *)&menu->gauge;

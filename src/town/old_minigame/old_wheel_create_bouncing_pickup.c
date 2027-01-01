@@ -9,14 +9,11 @@
 /* Create a hidden wheel pickup with the supplied coin data and motion, using the image for its denomination. */
 void old_wheel_create_bouncing_pickup(BettingCoin *source_data, ObjectPosition *source_motion) {
     ObjectNodeHeader *object;
-    ObjectNodeHeader *allocated;
     BettingCoin *payload;
     SpriteFrameState *part;
-    const u8 *interaction_script;
+    const u8 *interaction_script = devkit_score_empty_interaction_script;
 
-    allocated = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-    interaction_script = devkit_score_empty_interaction_script;
-    object = allocated;
+    object = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
         payload = NODE_BODY(object);
         *payload = *source_data;

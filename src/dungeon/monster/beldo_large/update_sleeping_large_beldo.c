@@ -32,7 +32,7 @@ void update_sleeping_beldo_large(ActorRecord *body, ObjectPosition *position, Sp
     SpriteFrameState *actor_sprite;
 
     DungeonGlobalStatus *dungeon_status;
-    void *resume_handler;
+    ActorActionHandler resume_handler;
     SpriteFrameState *reference_tile;
     DungeonGlobalStatus *activity_status;
     s32 pending_actions;
@@ -113,9 +113,9 @@ void update_sleeping_beldo_large(ActorRecord *body, ObjectPosition *position, Sp
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 reference_tile = &reference_tile_object;
                 room_index = actor_sprite->room_index;
-                if (!(((room_index != reference_tile->room_index) || (room_index < 0)) &&
-                      get_tile_chebyshev_distance(reference_tile, actor_sprite) >= WAKE_RANGE_TILES)) {
-                    if ((generate_random_value() & MONSTER_WAKE_ROLL_MASK) == 0) {
+                if ((room_index == reference_tile->room_index && room_index >= 0) ||
+                    get_tile_chebyshev_distance(reference_tile, actor_sprite) < WAKE_RANGE_TILES) {
+                    if ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0) {
                         end_actor_status_effects(actor, STATUS_SLEEP);
                     }
                 }

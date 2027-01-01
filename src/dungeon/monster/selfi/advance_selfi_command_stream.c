@@ -102,7 +102,6 @@ s32 advance_selfi_command_stream(ActorRecord *actor, ObjectPosition *position, S
 
     switch (opcode) {
     case GHOSH_COMMAND_SELFI_MOVE:
-        call_actor = actor_alias;
         choose_selfi_move(call_actor, position, sprite_alias, call_actor);
         result = 0;
         return result;

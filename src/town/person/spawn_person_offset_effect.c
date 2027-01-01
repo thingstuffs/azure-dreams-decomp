@@ -23,8 +23,8 @@ void spawn_person_offset_effect(ObjectPosition *radial_source, s16 angle) {
     PersonOffsetEffectBody *effect_state;
     ObjectNodeHeader *effect;
 
-    angle >>= 9;
-    direction = angle & 7;
+    angle >>= DIRECTION_SHIFT;
+    direction = angle & DIRECTION_MASK;
     effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         motion = effect->position;

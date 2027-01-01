@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "town/scene.h"
 #include "town/player/script_flags.h"
 #include "town/scene/record_actions.h"
@@ -7,7 +8,7 @@
 #include "town/data.h"
 
 s32 apply_entry_mia_bikou_start(SceneObjectSet *set, s32 entry_index) {
-    if (get_script_flag_mask(5217) != 0) {
+    if (get_script_flag_mask(Ft_s07_mia_bikou_start) != 0) {
         set_current_entry_script_flag();
     }
     return apply_choice_flag_if_unblocked(set, entry_index);

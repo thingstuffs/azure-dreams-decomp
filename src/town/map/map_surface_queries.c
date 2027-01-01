@@ -1,3 +1,4 @@
+/* Find floors, ceilings and walls by testing faces in the probe's tile and its neighbours. */
 #include "engine/graphics/lit_mesh.h"
 #include "town/map/map_surface_queries.h"
 #include "dungeon/level/movement_limits.h"
@@ -55,8 +56,7 @@ enum {
     TOWN_NO_CEILING = -0x7FFF,
     TOWN_CELLS_PER_AXIS = 2,
 
-    TOWN_NO_CEILING_LIST = 0x40,
-    TOWN_LAST_IN_GROUP = 1
+    TOWN_NO_CEILING_LIST = 0x40
 };
 
 /* Two by two tiles: the containing one and its nearer neighbours in X, in Y and
@@ -144,7 +144,7 @@ static __inline__ void scan_floor_faces(ScratchQuad *scratch, const MapGrid *map
         }
 
         /* Even an excluded face can end the list or skip extra faces. */
-        if ((face->uv3_flags.parts.group_counts & LIT_GROUP_COUNT_MASK) == TOWN_LAST_IN_GROUP) {
+        if ((face->uv3_flags.parts.group_counts & LIT_GROUP_COUNT_MASK) == LIT_FACE_GROUP_LAST) {
             if (face->uv3_flags.parts.flags < 0) { /* Bit 7 marks the last face. */
                 break;
             }
@@ -684,15 +684,13 @@ s16 find_greatest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 world_z) 
     s16 scan_y = world_y;
     s16 query_z = world_z;
     s32 y_base;
-    s32 negative_tile_size;
     GameWork *game_work = &g_game_work;
     MapGrid *map = &game_work->map;
     u16 *tiles;
     MapVertex *vertices;
 
-    negative_tile_size = -TILE_SIZE;
-    y_base = (s32)((u32)(world_y & negative_tile_size) << 16) >> 16;
-    scratch->y_range.bound = ((s16)world_y - y_base) + TOWN_WALL_MARGIN;
+    y_base = scan_y & -TILE_SIZE;
+    scratch->y_range.bound = (scan_y - y_base) + TOWN_WALL_MARGIN;
     scratch->y_range.best = 0;
     scratch->y_range.base = y_base;
     scratch->x = world_x & (TILE_SIZE - 1);
@@ -706,7 +704,7 @@ s16 find_greatest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 world_z) 
     if ((world_x & (TILE_SIZE - 1)) >= TILE_SIZE / 2) {
         scratch->scan.x_step = TILE_SIZE;
     } else {
-        scratch->scan.x_step = negative_tile_size;
+        scratch->scan.x_step = -TILE_SIZE;
     }
 
     if (scratch->y < TILE_SIZE / 2) {

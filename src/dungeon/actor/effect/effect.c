@@ -1,4 +1,5 @@
 /* Find, place and draw dungeon items, handle throws and keep track of unidentified items. */
+/* Find, place and draw dungeon items, handle throws and keep track of unidentified items. */
 #include "script_symbols.h"
 #include "dungeon/actor/attachment_frames.h"
 #include "engine/texture/sprite_part_list.h"
@@ -82,8 +83,7 @@ s16 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *o
     s32 y;
     s16 dx;
     s16 dy;
-    s32 y_larger;
-    s16 d;
+    s16 distance;
 
     if (sprite->room_index < 0) {
         return 0;
@@ -101,10 +101,9 @@ s16 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *o
             if ((s16)find_active_room_at_tile(x, y) == sprite->room_index) {
                 dx = abs(x - sprite->tile_x);
                 dy = abs(y - sprite->tile_y);
-                y_larger = dx < dy;
-                d = y_larger ? dy : dx;
-                if (best_distance > d) {
-                    best_distance = y_larger ? dy : dx;
+                distance = dx < dy ? dy : dx;
+                if (best_distance > distance) {
+                    best_distance = dx < dy ? dy : dx;
                     *out_x = x;
                     *out_y = y;
                     best_index = i;

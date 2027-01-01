@@ -26,10 +26,6 @@ void update_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *posit
     s32 step_y;
     u8 state;
     s32 arc;
-    s16 *x_table_2;
-    s16 *y_table_2;
-    s16 *x_entry_2;
-    s16 *y_entry_2;
     s32 y_step_or_arc;
     s32 direction_x;
     s32 direction;
@@ -90,13 +86,9 @@ void update_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *posit
         if (body->action_timer == 10) {
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
-        x_table_2 = dir_step_x;
         direction = FACING_DIRECTION(actor->creature.facing);
-        x_entry_2 = &x_table_2[direction];
-        y_table_2 = dir_step_y;
-        y_entry_2 = &y_table_2[direction];
-        direction_x = *x_entry_2;
-        y_step_or_arc = *y_entry_2;
+        direction_x = dir_step_x[direction];
+        y_step_or_arc = dir_step_y[direction];
         step_x = direction_x << 16;
         step_y = y_step_or_arc << 16;
         position->velocity_x.v += step_x;
@@ -109,11 +101,11 @@ void update_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *posit
         }
         SELECT_VIEW_FRAMES(sprite, kewne_uncached_trail_attack_recover_direction_frames, actor->creature.facing);
 
-        velocity_x = -x_table_2[FACING_DIRECTION(actor->creature.facing)] << 18;
+        velocity_x = -dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 18;
         velocity_x += velocity_x >> 2;
         position->velocity_x.v = velocity_x;
 
-        velocity_y = -y_table_2[FACING_DIRECTION(actor->creature.facing)] << 18;
+        velocity_y = -dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 18;
         velocity_y += velocity_y >> 2;
         position->velocity_y.v = velocity_y;
         body->tail.scratch.kewne_uncached.velocity_step_x = position->velocity_x.v / 24;

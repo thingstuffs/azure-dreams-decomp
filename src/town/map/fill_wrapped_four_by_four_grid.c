@@ -22,18 +22,19 @@ void fill_wrapped_four_by_four_grid(s32 start_x, s16 start_y, s16 unused_value) 
     cells = game_work->map.cells;
     origin_x = start_x;
     end_x = x + 4;
-    if (x < end_x) {
-        do {
-            y = start_y;
-            x_limit = end_x;
-            while (y < (start_y + 4)) {
-                cell_value = (x - origin_x) + 1;
-                wrapped_y = y & grid->maskY;
-                cell_value += (y - start_y) * 4;
-                y += 1;
-                cells[(s16)((grid->maskX & x) + (wrapped_y << grid->shiftX))] = cell_value;
-            }
-            x += 1;
-        } while (x < x_limit);
-    }
+    if (x >= end_x)
+        return;
+
+    do {
+        y = start_y;
+        x_limit = end_x;
+        while (y < start_y + 4) {
+            cell_value = (x - origin_x) + 1;
+            wrapped_y = y & grid->maskY;
+            cell_value += (y - start_y) * 4;
+            cells[(s16)((grid->maskX & x) + (wrapped_y << grid->shiftX))] = cell_value;
+            y++;
+        }
+        x++;
+    } while (x < x_limit);
 }

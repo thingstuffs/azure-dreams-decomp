@@ -1,9 +1,9 @@
+/* LaGrave sends a shrinking sprite along an arc. If it has a target, it then draws a five-pointed star. */
 #include "shared/direction.h"
 #include "dungeon/level/tile_flags.h"
 #include "engine/node/registration.h"
 #include "shared/entity.h"
 #include "shared/audio_commands.h"
-/* Five-point effect geometry, orbiting animation, and movement toward an attack target. */
 #include "shared/game_work.h"
 #include "shared/object_node.h"
 #include "dungeon/spell/lagrave.h"

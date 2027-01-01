@@ -27,6 +27,23 @@
 
 /* Animates Kid falling asleep and waking and takes its sleeping turns, in which it may wake if the player is near,
  * then hands back to its behavior. */
+
+static __inline__ void begin_kid_wake(ActorRecord *body, SpriteFrameState *sprite, ActorRecord *actor) {
+    SELECT_VIEW_FRAMES(sprite, kid_wake_direction_frames, actor->creature.facing);
+    actor->creature.state_flags |= ACTOR_HOVERING;
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        actor->creature.state_flags &= ~ACTOR_ASLEEP;
+        body->action_callback.handler = update_kid_turn;
+        return;
+    }
+    body->action_timer = 3;
+    body->action_state_flags &= 0xBFFF;
+
+    g_dungeon_status.activity_counts.parts.pending_action_count++;
+    body->action_phase++;
+}
+
+/* The wake timer delays the upward motion until the third tick. */
 void update_sleeping_kid(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 actor_flags;
 
@@ -44,18 +61,7 @@ void update_sleeping_kid(ActorRecord *body, ObjectPosition *position, SpriteFram
 
     case ACTOR_REST_WAIT:
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {
-            SELECT_VIEW_FRAMES(sprite, kid_wake_direction_frames, actor->creature.facing);
-            actor->creature.state_flags |= ACTOR_HOVERING;
-            if (sprite->flags & SPRITE_OFFSCREEN) {
-                actor->creature.state_flags &= ~ACTOR_ASLEEP;
-                body->action_callback.handler = update_kid_turn;
-                return;
-            }
-            body->action_timer = 3;
-            body->action_state_flags &= 0xBFFF;
-
-            g_dungeon_status.activity_counts.parts.pending_action_count++;
-            body->action_phase++;
+            begin_kid_wake(body, sprite, actor);
             return;
         } else {
             if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
@@ -91,13 +97,9 @@ void update_sleeping_kid(ActorRecord *body, ObjectPosition *position, SpriteFram
                 return;
             }
             if (has_pending_actor_or_turn_action(actor) != 0) {
-                void *current_body;
-                ActorRecord *current_actor;
                 ActorRecord *primary_actor = primary_actor_record;
 
-                current_body = actor;
-                current_actor = current_body;
-                if (move_actor_after_in_turn_order(current_actor,
+                if (move_actor_after_in_turn_order(actor,
                                                    NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
                     return;
                 }
@@ -118,18 +120,7 @@ void update_sleeping_kid(ActorRecord *body, ObjectPosition *position, SpriteFram
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 return;
             }
-            SELECT_VIEW_FRAMES(sprite, kid_wake_direction_frames, actor->creature.facing);
-            actor->creature.state_flags |= ACTOR_HOVERING;
-            if (sprite->flags & SPRITE_OFFSCREEN) {
-                actor->creature.state_flags &= ~ACTOR_ASLEEP;
-                body->action_callback.handler = update_kid_turn;
-                return;
-            }
-            body->action_timer = 3;
-            body->action_state_flags &= 0xBFFF;
-
-            g_dungeon_status.activity_counts.parts.pending_action_count++;
-            body->action_phase++;
+            begin_kid_wake(body, sprite, actor);
             return;
         }
 

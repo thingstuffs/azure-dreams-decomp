@@ -61,9 +61,8 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *position, SpriteFram
     SpriteFrameState *target_or_particle;
     void *message_start;
     s32 random;
-    void *message_cursor;
+    u8 *message_cursor;
     s16 height;
-    ActorRecord *actor_alias;
     u32 color;
     s32 countdown;
     u16 start_z;
@@ -179,10 +178,9 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
         spend_actor_mp(actor, MP_POINTS(8));
-        actor_alias = actor;
         body->action_callback.handler = update_mandara_turn;
         g_dungeon_status.active_actor = NULL;
-        advance_status_timers(actor_alias);
+        advance_status_timers(actor);
         if (actor->creature.pending_turn_updates == 0) {
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         } else {

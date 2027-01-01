@@ -8,13 +8,13 @@
 /* Creates the additive, quarter-size burst emitter 56 units above the Selfi of Ghosh's scene, with a countdown of
  * 30. */
 void create_burst_above_selfi(void) {
-    ObjectPosition *source_pos;
+    ObjectPosition *selfi_position;
     ObjectNodeHeader *effect;
     SpriteFrameState *sprite;
     ObjectPosition *effect_pos;
     GhoshOverheadBurstBody *effect_state;
 
-    source_pos = ghosh_boss_node->position;
+    selfi_position = ghosh_boss_node->position;
     effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect_state = NODE_BODY(effect);
@@ -27,9 +27,9 @@ void create_burst_above_selfi(void) {
         sprite->depth_bias = 0;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         effect_pos = effect->position;
-        effect_pos->x.v = source_pos->x.v;
-        effect_pos->y.v = source_pos->y.v;
-        effect_pos->z.v = source_pos->z.v + (-0x380000);
+        effect_pos->x.v = selfi_position->x.v;
+        effect_pos->y.v = selfi_position->y.v;
+        effect_pos->z.v = selfi_position->z.v + (-0x380000);
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE / 4;
         sprite->color.c.r = sprite->color.c.g = COLOR_NEUTRAL_LEVEL;

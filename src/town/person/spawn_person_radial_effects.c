@@ -14,25 +14,19 @@ void spawn_person_radial_effects(ObjectPosition *origin) {
     s32 angle_step;
     s32 effects_spawned;
     s16 effect_angle;
-    __typeof__(effect_count != 0) has_effects;
 
     effect_count = (rand() & 7) | 4;
     angle_step = ANGLE_FULL_TURN / effect_count;
-    effects_spawned = 0;
     angle = rand();
     effect.z.w.i = origin->z.w.i;
     effect.velocity_z.w.i = -4;
-    has_effects = effect_count != 0;
-    if (has_effects) {
-        do {
-            effects_spawned += 1;
-            effect.x.w.i = (origin->x.w.i + (rand() & 0x1F)) - 0x10;
-            effect.y.w.i = (origin->y.w.i + (rand() & 0x1F)) - 0x10;
-            effect.velocity_x.v = rcos(angle) << 5;
-            effect.velocity_y.v = rsin(angle) << 5;
-            effect_angle = angle;
-            spawn_person_offset_effect(&effect, effect_angle);
-            angle += angle_step;
-        } while (effects_spawned < effect_count);
+    for (effects_spawned = 0; effects_spawned < effect_count; effects_spawned++) {
+        effect.x.w.i = (origin->x.w.i + (rand() & 0x1F)) - 0x10;
+        effect.y.w.i = (origin->y.w.i + (rand() & 0x1F)) - 0x10;
+        effect.velocity_x.v = rcos(angle) << 5;
+        effect.velocity_y.v = rsin(angle) << 5;
+        effect_angle = angle;
+        spawn_person_offset_effect(&effect, effect_angle);
+        angle += angle_step;
     }
 }

@@ -1138,11 +1138,8 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
                 pair_index_or_unused_out = pair_start_or_origin_y;
                 vertex = &pair[1];
                 pair_start_or_origin_y = effect->origin_y;
-                if (i < 2) {
-                    vertex->vy = pair_start_or_origin_y - 32;
-                } else {
-                    vertex->vy = pair_start_or_origin_y + 32;
-                }
+                /* Here i counts pairs, so both pairs take the negative Y offset. */
+                vertex->vy = pair_start_or_origin_y + (i < 2 ? -32 : 32);
                 pair[0].vy = vertex->vy;
                 height = effect->height;
                 corners[pair_index_or_unused_out + 1].vz = height;
@@ -1154,11 +1151,7 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
 
                 vertex = &corners[i] + 1;
                 x = effect->origin_x;
-                if (i < 2) {
-                    vertex->vx = x - 32;
-                } else {
-                    vertex->vx = x + 32;
-                }
+                vertex->vx = x + (i < 2 ? -32 : 32);
                 corners[i].vx = vertex->vx;
                 corners[i].vy = corners[i + 1].vy = effect->origin_y;
                 height = effect->height;

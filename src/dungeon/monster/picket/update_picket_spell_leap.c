@@ -38,7 +38,7 @@ enum PicketSpellPhase {
 };
 
 /* The sprite frame that cues spell release for Picket. */
-#define PICKET_SPELL_RELEASE_FRAME 4 /* Release the spell and start moving forward during the leap */
+#define PICKET_SPELL_RELEASE_FRAME 4 /* Release the spell and double the forward speed. */
 
 /* Starts a targeted spell with two effect groups, animates a backward leap and landing squash, then
  * returns to its tile. */

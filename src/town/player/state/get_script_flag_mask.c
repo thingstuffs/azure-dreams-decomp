@@ -1,4 +1,5 @@
 #include "common.h"
+#include "script_symbols.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "town/player/script_flags.h"
@@ -8,8 +9,8 @@
 s32 get_script_flag_mask(s32 flagIndex) {
     s32 result;
 
-    if (flagIndex != 0) {
-        if (flagIndex != 1) {
+    if (flagIndex != snf_false) {
+        if (flagIndex != snf_truth) {
             result = town_scene_root->event_flags[flagIndex / 32] & (1 << (flagIndex % 32));
         } else {
             result = 1;

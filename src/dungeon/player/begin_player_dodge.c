@@ -22,7 +22,7 @@ void begin_player_dodge(PlayerRecord *player, ObjectPosition *unused_position, S
         return;
     }
     player->actor.action_id = PLAYER_STATE_DODGE;
-    player->actor.action_phase = 0;
+    player->actor.action_phase = HOP_RETURN_WAIT;
     player->actor.action_callback.handler = NULL;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
     player->actor.action_timer = 16;

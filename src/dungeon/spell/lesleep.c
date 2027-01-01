@@ -553,13 +553,13 @@ static void update_bobbing_target_bolt_burst(BoltBurst *effect, ObjectPosition *
     }
 }
 
+/* Set the target's motion hold on impact. On apply tick 100, call try_apply_sleep_effect unless reflected.
+ * Clear the hold either way. */
 void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     SVECTOR offset;
     GpuRectBuffer rect;
-    s16 steps[DIRECTION_COUNT][2] = {
-        { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, -32 }, { 0, -32 }, { 32, -32 }
-    };
+    s16 steps[DIRECTION_COUNT][2] = SPELL_HALF_TILE_STEPS;
     ObjectNodeHeader *caster_node;
     ObjectPosition *caster_position;
     ObjectNodeHeader *burst_node;

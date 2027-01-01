@@ -1,3 +1,4 @@
+/* Lay out a save slot and add the dungeon label and panel for a dungeon save. */
 #include "frontend/libcard/message/slot_window_layout.h"
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"

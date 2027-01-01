@@ -4,8 +4,8 @@
 #include "town/map.h"
 #include "town/map/variant_data.h"
 
-/* Start the map variant's building animation at tick zero. Use texture frames for tile entry 0x21, texture and
- * palette updates for 0x26 through 0x28 and ordinary animation otherwise. */
+/* Start at tick zero. Animate one texture for every entry and a palette for 0x21.
+ * Entries 0x26 through 0x28 animate a second texture and a palette too. */
 void create_building_animation_for_map_variant(void) {
     ObjectNodeHeader *obj;
     BuildingSelectionHandlerBody *body;
@@ -21,19 +21,18 @@ void create_building_animation_for_map_variant(void) {
         body->animation_tick = 0;
         entry_kind = body->selection_kind = entry_table[variant_index[body->animation_tick]].tile_entry;
 
-        if (entry_kind != 0x21) {
-            if (entry_kind >= 0x21) {
-                if (entry_kind < 0x29) {
-                    if (entry_kind >= 0x26) {
-                        obj->update_callback = update_building_texture_and_palette;
-                        return;
-                    }
-                }
-            }
-        } else {
+        switch (entry_kind) {
+        case 0x26:
+        case 0x27:
+        case 0x28:
+            obj->update_callback = update_building_texture_and_palette;
+            break;
+        case 0x21:
             obj->update_callback = update_building_texture_frame;
-            return;
+            break;
+        default:
+            obj->update_callback = update_building_animation_frame;
+            break;
         }
-        obj->update_callback = update_building_animation_frame;
     }
 }

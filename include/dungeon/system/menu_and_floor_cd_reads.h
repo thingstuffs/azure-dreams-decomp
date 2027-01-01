@@ -3,7 +3,7 @@
 #include "engine/cd/cd_command_queue.h"
 extern CdReadCommand spell_cache_reset_cd_parameters;
 extern CdReadCommand fusion_read_descriptor;
-extern u8 item_module_read_descriptors[];
+extern CdReadCommand item_module_read_descriptors[];
 void read_cd_and_reset_spell_selector(void);
 void submit_control_command_six(void);
 #endif

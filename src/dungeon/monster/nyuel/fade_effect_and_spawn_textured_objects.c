@@ -6,14 +6,6 @@
 #include "engine/node/registration.h"
 #include "dungeon/effect/shade.h"
 
-enum {
-    NYUEL_FADE_IN = 0,
-    NYUEL_HOLD_COLOR = 1,
-    NYUEL_FADE_OUT = 2
-};
-#define NYUEL_CYLINDER_BANDS 4
-#define STRIP_VERTEX_COUNT 4
-
 /* Fades the effect color, spawns four textured objects, and expires the effect when its lifetime ends. */
 void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *object;
@@ -29,7 +21,7 @@ void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPositio
     s16 current_offset;
 
     switch (body->phase) {
-    case NYUEL_FADE_IN:
+    case RING_SEGMENT_FADE_IN:
         sprite->color.c.r = body->red * (50 - body->remaining_ticks) / 10;
         sprite->color.c.g = body->green * (50 - body->remaining_ticks) / 10;
         sprite->color.c.b = body->blue * (50 - body->remaining_ticks) / 10;
@@ -37,12 +29,12 @@ void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPositio
             body->phase++;
         }
         break;
-    case NYUEL_HOLD_COLOR:
+    case RING_SEGMENT_HOLD:
         if (body->remaining_ticks < 12) {
             body->phase++;
         }
         break;
-    case NYUEL_FADE_OUT:
+    case RING_SEGMENT_FADE_OUT:
         sprite->color.c.r = body->red * body->remaining_ticks / 10;
         sprite->color.c.g = body->green * body->remaining_ticks / 10;
         sprite->color.c.b = body->blue * body->remaining_ticks / 10;
@@ -50,7 +42,7 @@ void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPositio
     }
 
     body->texture_tick++;
-    for (object_index = 0; object_index < NYUEL_CYLINDER_BANDS; object_index++) {
+    for (object_index = 0; object_index < RING_STRIP_COUNT; object_index++) {
         object = alloc_flagged_object_node(NODE_WITH_SPRITE);
         if (object != NULL) {
             strip_data = NODE_BODY(object);
@@ -76,7 +68,7 @@ void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPositio
                 strip_data->colors[color_index].c.g = sprite->color.c.g;
                 strip_data->colors[color_index].c.b = sprite->color.c.b;
                 color_index++;
-            } while (color_index < STRIP_VERTEX_COUNT);
+            } while (color_index < STRIP_CORNER_COUNT);
 
             if (object_index == RING_STRIP_TOP) {
                 strip_data->colors[0].c.r = strip_data->colors[0].c.g =
@@ -99,7 +91,7 @@ void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPositio
                         body->vertices[row][column];
                 }
                 row++;
-            } while (row < STRIP_VERTEX_COUNT);
+            } while (row < STRIP_CORNER_COUNT);
 
             next_offset = -((object_index + 1) * 0x10);
             current_offset = -(object_index * 0x10);

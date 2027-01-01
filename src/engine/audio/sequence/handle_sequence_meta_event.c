@@ -1,3 +1,4 @@
+/* Handle sequence meta events, advance the read position and provide the status hook. */
 #include "common.h"
 #include "engine/audio/sequence.h"
 #include "slus.h"

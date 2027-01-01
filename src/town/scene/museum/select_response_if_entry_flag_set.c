@@ -11,7 +11,7 @@
 /* Look up the speaker's response and override it only if both the dependency's target flag and the set's entry flag
  * are set. */
 u8 *select_response_if_entry_flag_set(SceneObjectSet *set, s32 unused, s32 person_id) {
-    void *result;
+    u8 *result;
 
     result = update_entry_flags_and_get_response(hal_house_entry_flag_response_entries, hal_house_entry_required_flags,
                                                  set, person_id);

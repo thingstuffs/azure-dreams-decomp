@@ -14,6 +14,7 @@
 #include "town/shop/state.h"
 #include "town/menu/common/money_panel.h"
 
+/* Start the storage list at zero height. The opening animation increases the vertical scale of the whole list. */
 void init_storage_display_links(ItemMenuDisplayLinks *links, MenuDisplayBlock *display,
                                 ItemMenuDisplayPosition *position) {
     s32 *defaults = display_block_defaults.words;

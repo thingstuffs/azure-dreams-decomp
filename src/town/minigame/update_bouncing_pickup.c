@@ -165,8 +165,7 @@ void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *position, Sprit
 
     case WHEEL_COIN_RETIRE:
         unlink_scene_list_node(&pickup->scene);
-        ((NODE_HEADER(pickup))->flags) |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(pickup);
 
         return;
     }

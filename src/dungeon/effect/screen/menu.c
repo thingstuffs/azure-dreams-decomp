@@ -1,4 +1,5 @@
 /* Draw targeting markers, tile highlights and particle effects for the dungeon. */
+/* Draw targeting markers, tile highlights and particle effects for the dungeon. */
 #include "shared/item_ids.h"
 #include "engine/scene.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
@@ -338,7 +339,7 @@ void update_blinking_sprite_flash(BlinkingFlashBody *body, ObjectPosition *unuse
         return;
     }
     if (ticks_left & 1) {
-        s8 shade = (((ticks_left << 16) >> 16) << 3) | 0x20;
+        s8 shade = (ticks_left * 8) | 0x20;
         sprite->color.c.r = shade;
         sprite->color.c.b = shade;
         sprite->color.c.g = shade;
@@ -1236,14 +1237,11 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
     s16 surface_height;
     s32 height;
     s16 forward_height;
-    s16 adjacent_height;
-    s16 range_height;
     void (*marker_callback)(PulsingTileSpriteBody *, ObjectPosition *, SpriteFrameState *);
     s32 direction;
     s32 mode;
     s16 action_code;
     s32 forward_steps;
-    s32 adjacent_steps;
     u32 tile_y;
     u32 tile_x;
     u8 entry_id;
@@ -1295,17 +1293,19 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
             return;
         }
         if (action_code == TURN_ACTION_MOVE) {
-            for (adjacent_steps = 1; adjacent_steps > 0; adjacent_steps--) {
-                adjacent_height = height - HEIGHT_STEP;
+            forward_steps = 1;
+            while (forward_steps > 0) {
+                forward_height = height - HEIGHT_STEP;
                 tile_x += dir_step_x[direction];
                 tile_y += dir_step_y[direction];
-                surface_height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y),
-                                                               adjacent_height);
+                surface_height =
+                    sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y), forward_height);
                 height = surface_height;
                 if (height > TERRAIN_NO_FLOOR) {
                     break;
                 }
                 create_pulsing_tile_sprite(tile_x & 0xFFFF, tile_y & 0xFFFF, height, TILE_PULSE_GREEN);
+                forward_steps -= 1;
             }
             return;
         }
@@ -1321,11 +1321,11 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
         if (spell_aim == SPELL_AIM_LINE) {
             forward_steps = action_forward_tile_ranges[entry_id] & ACTION_FORWARD_RANGE_MASK;
             while (forward_steps > 0) {
-                range_height = height - HEIGHT_STEP;
+                forward_height = height - HEIGHT_STEP;
                 tile_x += dir_step_x[direction];
                 tile_y += dir_step_y[direction];
                 surface_height =
-                    sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y), range_height);
+                    sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y), forward_height);
                 height = surface_height;
                 if (height > TERRAIN_NO_FLOOR) {
                     break;

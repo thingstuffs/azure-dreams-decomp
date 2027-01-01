@@ -14,21 +14,17 @@
 void create_player_attack_burst_effect(void) {
     ObjectNodeHeader *object;
     EncounterBurstBody *body;
-    void *body_storage;
     SpriteFrameState *render_state;
     ObjectPosition *position;
-    void *position_storage;
 
     object = alloc_flagged_object_node(NODE_WITH_ANIMATION);
     if (object != NULL) {
         render_state = object->sprite;
-        body_storage = object + 1;
-        body = body_storage;
+        body = NODE_BODY(object);
         body->ticks = 0;
         object->update_callback = update_player_breath_burst_against_beldo;
         register_node(object, project_sprite_chain);
-        position_storage = object->position;
-        position = position_storage;
+        position = object->position;
         render_state->flags |= SPRITE_HIDDEN;
         position->x.w.i = view_reference_entity.x.w.i;
         position->y.w.i = view_reference_entity.y.w.i;

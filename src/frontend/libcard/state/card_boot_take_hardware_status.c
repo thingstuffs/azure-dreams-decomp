@@ -6,8 +6,8 @@
 s32 card_boot_take_hardware_status(void) {
     s32 hardware_event;
 
-    hardware_event = 0;
-    if (card_hardware_status[0] != 0) {
+    hardware_event = CARD_EVENT_NONE;
+    if (card_hardware_status[0] != CARD_EVENT_NONE) {
         hardware_event = card_hardware_status[0];
         card_boot_drain_hardware_events();
     }

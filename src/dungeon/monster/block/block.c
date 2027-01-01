@@ -1,3 +1,4 @@
+/* Block actor spawning, movement, attacks, and radial visual effects. */
 #include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
 #include "dungeon/player/object/experience.h"
@@ -13,7 +14,6 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
-/* Block actor spawning, movement, attacks, and radial visual effects. */
 #include "dungeon/monster/block.h"
 #include "dungeon/modules.h"
 #include "shared/actor_action_flags.h"
@@ -177,7 +177,6 @@ ActorRecord *spawn_block(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
 void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *actor = entity;
     s32 direction;
-    s16 flip_direction;
     s16 previous_turn_updates;
     ActorActionHandler callback;
     u16 sprite_flags;
@@ -217,7 +216,6 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         direction = VIEW_DIRECTION(entity->creature.facing);
         direction_index = direction;
-        flip_direction = direction;
 
         if (entity->sprite_direction != direction_index) {
             u8 *direction_frames = sprite->frameTable;
@@ -227,7 +225,7 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
             entity->sprite_direction = direction;
         }
 
-        if (dir_sprite_flag[flip_direction] != 0) {
+        if (dir_sprite_flag[direction_index] != 0) {
             sprite->flags |= SPRITE_FLIP_X;
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;
@@ -433,7 +431,7 @@ void advance_actor_stored_path(ActorRecord *body, ObjectPosition *position, Spri
     if ((s8)actor->creature.movement_queue_state <= 0) {
         return;
     }
-    if (!(actor->creature.movement_queue_state > actor->creature.action_param)) {
+    if (actor->creature.movement_queue_state <= actor->creature.action_param) {
         return;
     }
 
@@ -472,23 +470,17 @@ void advance_actor_stored_path(ActorRecord *body, ObjectPosition *position, Spri
 
     result_code = move_result;
     if (result_code == MOVE_DOWN) {
-        if (!(g_dungeon_status.flags & TURN_FAST)) {
-            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-                begin_block_hop_to_tile(body, position, sprite, actor);
-                body->action_data.halves.low = move_result;
-            } else {
-                body->action_id = ACTOR_STATE_WALK;
-            }
-        } else {
-            body->action_id = ACTOR_STATE_WALK;
-        }
-    } else {
-        if (result_code == MOVE_UP && !(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
+        if (!(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             begin_block_hop_to_tile(body, position, sprite, actor);
             body->action_data.halves.low = move_result;
         } else {
             body->action_id = ACTOR_STATE_WALK;
         }
+    } else if (result_code == MOVE_UP && !(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
+        begin_block_hop_to_tile(body, position, sprite, actor);
+        body->action_data.halves.low = move_result;
+    } else {
+        body->action_id = ACTOR_STATE_WALK;
     }
 
     body->action_callback.handler = NULL;
@@ -668,7 +660,7 @@ s16 try_begin_adjacent_actor_attack(ActorRecord *body, ObjectPosition *position,
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) == 0) {
         body->action_id = ACTOR_STATE_ATTACK;
-        body->action_phase = 0;
+        body->action_phase = ACTOR_ATTACK_STEP_ON;
         body->action_callback.handler = NULL;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 0;
@@ -690,7 +682,7 @@ void begin_unchecked_directional_attack(ActorRecord *body, ObjectPosition *posit
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = ACTOR_STATE_ATTACK;
             body->action_callback.handler = NULL;
-            body->action_phase = 0;
+            body->action_phase = ACTOR_ATTACK_STEP_ON;
             SELECT_VIEW_FRAMES(sprite, block_direction_frames, actor->creature.facing);
             actor->creature.pending_turn_updates--;
             prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
@@ -1627,7 +1619,7 @@ void update_radial_effect_band(RadialBandSegment *effect, ObjectPosition *positi
             effect->velocity_z = (effect->vertices[0].z + effect->vertices[3].z + 0x40) << 15;
             if (effect->segment == RADIAL_BURST_EMITTER_SEGMENT) {
                 for (burst_index = 1; burst_index < 8; burst_index++) {
-                    create_randomized_rotated_effect(effect, position, sprite, (burst_index << 26) >> 16);
+                    create_randomized_rotated_effect(effect, position, sprite, burst_index << 10);
                 }
             }
         }
@@ -1670,19 +1662,17 @@ void create_radial_effect_bands(ActorRecord *owner, ObjectPosition *origin, Spri
         for (segment = 0; segment < RADIAL_SEGMENT_COUNT; segment++) {
             s16 end_radius = 0;
             s16 start_radius = 0;
-            s32 last_band;
             ObjectNodeHeader *effect;
 
             if (band == RADIAL_BAND_BASE) {
                 start_radius = 24;
             }
 
-            last_band = RADIAL_BAND_CAP;
             if (band == RADIAL_BAND_WALL) {
                 start_radius = 24;
                 end_radius = 24;
             }
-            if (band == last_band) {
+            if (band == RADIAL_BAND_CAP) {
                 start_radius = 0;
                 end_radius = 24;
             }
@@ -1692,7 +1682,6 @@ void create_radial_effect_bands(ActorRecord *owner, ObjectPosition *origin, Spri
                 s32 shade_offset = band * 0x10;
                 s32 trig_value;
                 s32 product;
-                s32 last_band_index;
                 s16 end_z;
                 s16 start_z;
                 SpriteFrameState *render_state;
@@ -1742,7 +1731,7 @@ void create_radial_effect_bands(ActorRecord *owner, ObjectPosition *origin, Spri
                     body->base_g += 0x0A;
                     body->base_b += 0x0A;
                 }
-                if ((segment == 2) || (segment == 5)) {
+                if ((segment == RADIAL_SEGMENT_FLASH_BRIGHT) || (segment == RADIAL_SEGMENT_STEADY_BRIGHT)) {
                     body->base_r += 0x14;
                     body->base_g += 0x14;
                     body->base_b += 0x14;
@@ -1785,12 +1774,11 @@ void create_radial_effect_bands(ActorRecord *owner, ObjectPosition *origin, Spri
                     start_z = -20;
                 }
 
-                last_band_index = RADIAL_BAND_CAP;
                 if (band == RADIAL_BAND_WALL) {
                     start_z = -46;
                     end_z = -20;
                 }
-                if (band == last_band_index) {
+                if (band == RADIAL_BAND_CAP) {
                     start_z = -66;
                     end_z = -46;
                 }

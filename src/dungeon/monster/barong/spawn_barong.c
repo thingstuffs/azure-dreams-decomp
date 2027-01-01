@@ -30,14 +30,15 @@ ActorRecord *spawn_barong(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
     ObjectNodeHeader *object;
     ObjectPosition *position;
     SpriteFrameState *sprite;
-    ActorRecord *actor;
 
     spawned_actor = NULL;
     object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         u8 *direction_frames;
+        ActorRecord *body;
 
         spawned_actor = NODE_BODY(object);
+        body = spawned_actor;
         object->update_callback = update_barong_motion_and_facing;
         spawned_actor->creature.species = MONSTER_BARONG;
         register_node(object, project_sprite_chain);
@@ -48,7 +49,6 @@ ActorRecord *spawn_barong(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
         sprite = object->sprite;
         spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         sprite->tile_y = tile_y;
-        actor = spawned_actor;
         sprite->frameTable = direction_frames;
         sprite->tile_x = tile_x;
 
@@ -75,10 +75,10 @@ ActorRecord *spawn_barong(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
             }
         }
         init_actor_sprite_and_animation(object, position, sprite, spawn_flags);
-        actor->action_id = ACTOR_STATE_NONE;
-        actor->route_room = ROUTE_ROOM_NONE;
-        actor->action_callback.handler = update_barong_turn;
-        try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
+        body->action_id = ACTOR_STATE_NONE;
+        body->route_room = ROUTE_ROOM_NONE;
+        body->action_callback.handler = update_barong_turn;
+        try_move_actor_to_valid_position(body, position, sprite, spawned_actor);
     }
     return spawned_actor;
 }

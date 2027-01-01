@@ -8,6 +8,7 @@
 #include "dungeon/effect.h"
 
 /* Start a 55-tick emitter. On odd ages below 23, try to spawn a sprite with subtractive blending. */
+/* Start a 55-tick emitter. On odd ages below 23, try to spawn a sprite with subtractive blending. */
 void create_alternating_tick_color_effect(ObjectNodeHeader *source, u32 color) {
     TimedEmitterNode *effect;
     SpriteFrameState *render;

@@ -1,3 +1,4 @@
+/* Naplass heals in its sleep and strikes back if a hit wakes it. */
 #include "dungeon/effect/sprite.h"
 #include "dungeon/monster/sentinel_sprite.h"
 #include "dungeon/monster/action_continuations.h"

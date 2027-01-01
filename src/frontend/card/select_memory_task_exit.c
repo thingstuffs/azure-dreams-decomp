@@ -1,8 +1,7 @@
-#include "frontend/card/slot_details.h"
-#include "frontend/card/save_slot.h"
 #include "common.h"
 #include "frontend/card.h"
-#include "town/devkit/memory_task.h"
+#include "frontend/card/save_slot.h"
+#include "frontend/card/slot_details.h"
 
 /* Build details for an occupied slot. For an empty slot, show how many saves still fit or warn when fewer than three
  * blocks remain.

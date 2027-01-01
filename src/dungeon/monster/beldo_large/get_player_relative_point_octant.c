@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/direction.h"
 #include "shared/entity_objects.h"
 #include "dungeon/monster/beldo_large.h"
 
@@ -6,34 +7,34 @@
 s32 get_player_relative_point_octant(ObjectPosition *position) {
 
     if (view_reference_entity.x.w.i == position->x.w.i && view_reference_entity.y.w.i == position->y.w.i) {
-        return 9;
+        return MAP_DIR_COINCIDENT;
     }
 
     if (view_reference_entity.x.w.i < position->x.w.i) {
         if (view_reference_entity.y.w.i < position->y.w.i) {
-            return 1;
+            return MAP_DIR_POS_X_POS_Y;
         }
         if (position->y.w.i < view_reference_entity.y.w.i) {
-            return 7;
+            return MAP_DIR_POS_X_NEG_Y;
         }
-        return 0;
+        return MAP_DIR_POS_X;
     }
 
     if (position->x.w.i < view_reference_entity.x.w.i) {
         if (view_reference_entity.y.w.i < position->y.w.i) {
-            return 3;
+            return MAP_DIR_NEG_X_POS_Y;
         }
         if (position->y.w.i < view_reference_entity.y.w.i) {
-            return 5;
+            return MAP_DIR_NEG_X_NEG_Y;
         }
-        return 4;
+        return MAP_DIR_NEG_X;
     }
 
     if (view_reference_entity.y.w.i < position->y.w.i) {
-        return 2;
+        return MAP_DIR_POS_Y;
     }
     if (position->y.w.i < view_reference_entity.y.w.i) {
-        return 6;
+        return MAP_DIR_NEG_Y;
     }
     return 0;
 }

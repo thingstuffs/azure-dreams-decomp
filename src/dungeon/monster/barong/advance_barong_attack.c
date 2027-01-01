@@ -48,7 +48,6 @@ void update_barong_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             body->action_timer = 0;
             body->action_phase++;
-            return;
         }
         return;
 

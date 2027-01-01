@@ -14,7 +14,7 @@
 void begin_player_jump(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
                        ActorRecord *actor) {
     body->action_id = PLAYER_STATE_JUMP;
-    body->action_phase = 0;
+    body->action_phase = PLAYER_JUMP_TAKE_OFF;
     body->action_callback.handler = NULL;
     if (actor->creature.state_flags & ACTOR_CARRYING) {
         sprite->flags |= SPRITE_ANIM_ENDED;

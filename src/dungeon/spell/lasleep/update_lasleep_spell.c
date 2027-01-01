@@ -1,3 +1,4 @@
+/* LaSleep sends a pulsing orb along the caster's facing and scatters sparks around the target. */
 #include "common.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
@@ -53,13 +54,12 @@ static __inline__ void spin_and_scale_orb(PulsingOrbSpell *spell, SpriteFrameSta
     }
 }
 
+/* On apply tick 80, call try_apply_sleep_effect unless reflected. After the flash, wait for a tick without child updates. */
 void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     SVECTOR offset;
     GpuRectBuffer rect;
-    s16 steps[DIRECTION_COUNT][2] = {
-        { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, -32 }, { 0, -32 }, { 32, -32 }
-    };
+    s16 steps[DIRECTION_COUNT][2] = SPELL_HALF_TILE_STEPS;
     ObjectNodeHeader *caster_node;
     ObjectPosition *caster_position;
     ObjectNodeHeader *ramp_node;

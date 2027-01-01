@@ -221,11 +221,10 @@ void spawn_town_player_third(void) {
     spawn_town_player();
 }
 
-/* Update the town player each frame: apply motion and collisions, run the action callback and turn the camera and the
- * sprite. The local slope_vector has a block of its own on purpose, to match the original. */
+/* Apply motion, resolve contacts and run the player action before updating the sprite. */
 void update_town_player(TownPlayerRecord *owner, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition *slot_position;
-    void *handler;
+    void (*handler)();
     MovingCollider *collider;
     ObjectNodeHeader *object;
     SceneCollider *motion_collider;

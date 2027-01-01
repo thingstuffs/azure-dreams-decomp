@@ -35,7 +35,7 @@ s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body, struct ObjectPo
     do {
         line = game_work->draw_buffer->packetCursor;
         game_work->draw_buffer->packetCursor = line + 1;
-        init_line_colors(line, 0x202020, 0);
+        init_line_colors(line, 0x202020, GPU_RGB_BLACK);
         SetLineG2(line);
         SetSemiTrans(line, GPU_SEMITRANS_ON);
         endpoint.vx = (u32)body->motion.x.v >> 16;
@@ -54,11 +54,8 @@ s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body, struct ObjectPo
             addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], draw_mode);
         }
         next_node = NODE_HEADER(body)->chain_next;
-        if (next_node != NULL) {
-            body = NODE_BODY(next_node);
-            continue;
-        }
-        break;
+        if (next_node == NULL) break;
+        body = NODE_BODY(next_node);
     } while (1);
     return 0;
 }

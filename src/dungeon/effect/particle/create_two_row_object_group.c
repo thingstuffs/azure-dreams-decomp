@@ -1,4 +1,5 @@
 /* Create rotating quads, scattered sprites and jittering copies. Fade and draw the trail created by update_viper_attack. */
+/* Create and draw rotating quads, scattered sprites, jittering copies and the Viper trail. */
 #include "shared/gpu_packets.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_sprite_data.h"

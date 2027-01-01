@@ -11,7 +11,7 @@
  * wait for the result slot to clear. */
 void init_card_dialog_layout_and_input(CardDevDialogDisplay *dialog, struct ObjectPosition *unused_position,
                                        MenuDisplayNode *unused_template) {
-    void *callback;
+    void (*callback)(CardDevDialogDisplay *);
 
     card_boot_build_four_layout_command_groups(dialog->command_buffer, dialog);
     card_boot_position_four_display_items(dialog);

@@ -27,6 +27,7 @@
 #include "dungeon/actor/awareness.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/monster/frog/turns_movement_and_floor_contact.h"
+#include "dungeon/monster/path_choice.h"
 
 /* Add one signed direction step, retaining the low tile byte. */
 static __inline__ u8 advance_tile(u8 tile, const s16 *table, u16 direction) {
@@ -142,7 +143,7 @@ void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, Sprit
         if (check_movement_clearance_and_height(trial_heading, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
             s16 direction;
 
-            if (turn_or_height >= GHOSH_NEAR_TURN_TRIES) {
+            if (turn_or_height >= NEAR_PLAYER_OPTIONS) {
                 flags_turn_or_result = limit_turns;
                 if (flags_turn_or_result != 0) {
                     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -181,8 +182,7 @@ void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, Sprit
         }
     } while (turn_or_height < DIRECTION_COUNT);
 
-    flags_turn_or_result = turn_or_height < DIRECTION_COUNT;
-    if (flags_turn_or_result == 0) {
+    if (turn_or_height >= DIRECTION_COUNT) {
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         update_actor_status_and_mp(actor);

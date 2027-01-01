@@ -1,5 +1,6 @@
 #include "engine/camera/interpolation.h"
 #include "shared/game_work.h"
+#include "shared/sprite_frame_state.h"
 #include "common.h"
 
 #include "engine/camera.h"
@@ -18,8 +19,8 @@ void update_camera_interpolation(ViewSlotWork *work) {
     output = interpolation->output;
     progress = interpolation->progress + interpolation->step;
     interpolation->progress = progress;
-    if (progress >= 0x1000) {
-        interpolation->progress = 0x1000;
+    if (progress >= ONE) {
+        interpolation->progress = ONE;
         slot->callback = NULL;
     }
     delta_x = interpolation->delta[0];

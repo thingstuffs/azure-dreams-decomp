@@ -54,7 +54,7 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_selector, s16 seco
     case ITEM_KIND_GLASSES:
     case ITEM_KIND_LOUPE:
     case ITEM_KIND_SAND:
-    case 11:
+    case ITEM_KIND_GIFT:
     case ITEM_KIND_GOODS:
     case ITEM_KIND_TOWN_ITEM:
     case ITEM_KIND_COIN:

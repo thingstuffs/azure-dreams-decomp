@@ -23,7 +23,7 @@ s32 create_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 
     MoleGameController *parent_state;
     ObjectNodeHeader *object;
     TextGlyphBody *label;
-    void *update_callback;
+    void (*update_callback)();
     s32 (*draw_callback)(MenuLineBody *, struct ObjectPosition *, struct SpriteFrameState *);
     s32 column;
     s32 random_value;

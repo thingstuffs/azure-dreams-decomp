@@ -16,7 +16,7 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Runs Manoeva's attack and resolves its damage (at once off screen), then spends 1 MP and returns to its behavior. */
+/* Manoeva resolves the hit at once off screen. The attack has a base cost of 1 MP. */
 void update_manoeva_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 sprite_flags;
     s32 state;

@@ -88,7 +88,6 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
             init_movement_action(actor, position, sprite);
             return;
         }
-        return;
     }
 
     input_flags = input_state->controller.held;
@@ -108,7 +107,6 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
             accelerate_toward_input_angle((position));
             return;
         }
-        return;
     }
 
     if (input_flags & PAD_DIRECTIONS) {

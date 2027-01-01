@@ -10,14 +10,14 @@ void sound_step_clamped_signed_ramp(AudioChannelControl *channel) {
     if (channel->portamento_time != 0) {
         if (channel->portamento_rising != GLIDE_DOWN) {
             upper_limit = channel->portamento_span;
-            if (((s16)channel->portamento_offset + channel->portamento_step) < upper_limit) {
+            if ((channel->portamento_offset + channel->portamento_step) < upper_limit) {
                 channel->portamento_offset += channel->portamento_step;
                 return;
             }
             channel->portamento_offset = upper_limit;
             return;
         }
-        next_offset = (s16)channel->portamento_offset - channel->portamento_step;
+        next_offset = channel->portamento_offset - channel->portamento_step;
         lower_limit = -channel->portamento_span;
         if (lower_limit < next_offset) {
             channel->portamento_offset -= channel->portamento_step;

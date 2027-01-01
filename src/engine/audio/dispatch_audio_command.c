@@ -7,13 +7,13 @@
 #include "shared/audio_commands.h"
 
 void dispatch_audio_command(s32 code) {
-    s32 packed_code = code;
+    u16 packed_code = code;
     u8 control;
     SoundPlaybackState *state;
     s32 low_byte;
+    s32 operation;
 
-    code &= AUDIO_OPERATION_MASK;
-    switch (code) {
+    switch (packed_code & AUDIO_OPERATION_MASK) {
     case AUDIO_OP_PLAY:
     case AUDIO_OP_FADE_IN_SLOW:
     case AUDIO_OP_FADE_IN_FAST:
@@ -21,9 +21,9 @@ void dispatch_audio_command(s32 code) {
         low_byte = packed_code & 0xFF;
 
         state->pending_selection = low_byte;
-        code = packed_code & AUDIO_OPERATION_MASK;
-        if (code != AUDIO_OP_PLAY) {
-            state->pending_selection = low_byte | code;
+        operation = packed_code & AUDIO_OPERATION_MASK;
+        if (operation != AUDIO_OP_PLAY) {
+            state->pending_selection = low_byte | operation;
         }
         if (sound_playback_state.playback_flags & SOUND_SEQUENCE_PLAYING) {
             begin_sound_task_fade_out(AUDIO_FADE_SEQUENCE_FAST, &sound_sequence_task);

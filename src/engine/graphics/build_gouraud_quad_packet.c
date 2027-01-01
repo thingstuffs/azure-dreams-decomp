@@ -14,10 +14,10 @@ CommandSlot *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b,
                                        CommandSlot *command_cursor, SpritePartTexture *command) {
     s8 u_end;
     s8 v_end;
-    void *color_1;
-    void *color_2;
-    void *color_3;
-    void *color_0;
+    u8 *color_1;
+    u8 *color_2;
+    u8 *color_3;
+    u8 *color_0;
 
     memcpy(&packet->x3, &packet->x2, sizeof(s32));
     memcpy(&packet->x2, &packet->u1, sizeof(s32));

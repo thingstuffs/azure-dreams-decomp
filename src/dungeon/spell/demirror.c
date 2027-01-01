@@ -154,10 +154,8 @@ void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *position,
             if (target_tile == phase_or_tile) {
                 target_tile = owner->creature.target_tile_y;
                 phase_or_tile = owner_sprite->tile_y;
-                tile_distance = target_tile - phase_or_tile;
-            } else {
-                tile_distance = target_tile - phase_or_tile;
             }
+            tile_distance = target_tile - phase_or_tile;
             tile_distance = abs(tile_distance);
             effect->tiles_left = tile_distance + 1;
         } else {
@@ -304,7 +302,7 @@ enum RadialColorState {
     RADIAL_COLOR_TINT_TARGET = 1, /* Dim red and green and raise blue while waiting for the ring */
     RADIAL_COLOR_BRIGHTEN = 2, /* Build up both ring colors and emit falling sprites */
     RADIAL_COLOR_FLICKER = 3, /* Vary the secondary color until the ring breaks into fragments */
-    /* Fade the ring, return the target to neutral gray and allow status tinting again */
+    /* Reduce the two stored colors, restore the target to neutral gray and allow status tinting again. */
     RADIAL_COLOR_FADE_AND_RESTORE = 4,
 };
 
@@ -750,7 +748,8 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition
         scratch->sort_depth = avg_depth;
         if ((u32)avg_depth < GPU_ORDER_DEPTH_LIMIT) {
             packet = line_packet;
-            packet->tag.len = (color_word = line->color.word, GPU_LINE_G2_LENGTH);
+            color_word = line->color.word;
+            packet->tag.len = GPU_LINE_G2_LENGTH;
             packet->vertices[0].color.word = color_word;
             red_blue = packet->vertices[0].color.c.r;
             packet->vertices[0].color.c.cd = GPU_LINE_G2 | GPU_CODE_SEMI_TRANS;
@@ -909,7 +908,6 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *positio
     u16 update_count;
     u16 relative_z;
     s16 ticks_left;
-    s32 ticks_test;
 
     scratch->vertices[0].vx = effect->vertices[0].xy.parts.x - position->x.w.i;
     scratch->vertices[1].vx = effect->vertices[1].xy.parts.x - position->x.w.i;
@@ -972,9 +970,8 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *positio
     effect->edge_23.c.g -= effect->edge_23.c.g / effect->frames_left;
     effect->edge_23.c.b -= effect->edge_23.c.b / effect->frames_left;
     ticks_left = --effect->frames_left;
-    ticks_test = ticks_left << 16;
 
-    if (ticks_test <= 0) {
+    if (ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

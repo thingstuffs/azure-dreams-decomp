@@ -29,7 +29,7 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
     const u8 *collar_label;
 
     player->actor.creature.action_param = slot;
-    if (reject_forbidden_familiar_recall(0) != 0) {
+    if (reject_forbidden_familiar_recall(COLLAR_SLOT_RED) != 0) {
         return 1;
     }
     if (player->familiar_slot_state[collar] == COLLAR_HELD_BY_PULUNPA) {

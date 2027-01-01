@@ -17,9 +17,7 @@ s32 call_menu_state_callback(MenuSelectionBody *obj) {
     if (menu_state_callback_flags[obj->selected_entry] != 0) {
         callback_arg = obj->selected_actor_slot;
         if (callback_arg == MENU_ACTOR_PLAYER) {
-            s32 query_result = get_menu_actor_mask();
-            query_result ^= MENU_ACTOR_MASK_L2;
-            callback_arg = (u32)query_result < 1;
+            callback_arg = get_menu_actor_mask() == MENU_ACTOR_MASK_L2;
         }
     }
 

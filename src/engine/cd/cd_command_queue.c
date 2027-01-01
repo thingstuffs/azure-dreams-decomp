@@ -436,7 +436,7 @@ process_queue:
 
             case CdlReadN:
                 sync_result = CdSync(CD_SYNC_POLL, CDBUF);
-                if (sync_result == 0)
+                if (sync_result == CdlNoIntr)
                     break;
                 if (sync_result == CdlDiskError) {
                     cd_inc_retry_counters();
@@ -484,7 +484,7 @@ process_queue:
 
             case CdlPause:
                 sync_result = CdSync(CD_SYNC_POLL, CDBUF);
-                if (sync_result == 0)
+                if (sync_result == CdlNoIntr)
                     break;
                 if (sync_result == CdlDiskError) {
                     cd_inc_retry_counters();
@@ -504,7 +504,7 @@ process_queue:
 
             case CdlSeekL:
                 sync_result = CdSync(CD_SYNC_POLL, sync_status);
-                if (sync_result == 0)
+                if (sync_result == CdlNoIntr)
                     break;
                 if (sync_result == CdlDiskError) {
                     cd_inc_retry_counters();
@@ -578,7 +578,6 @@ process_queue:
         }
     }
 
-finish:
     if ((frame_counter_halfword_alias[0] & CD_RETRY_WINDOW_MASK) == 0)
         cd_driver_prefix[0].retry_window_count = 0;
     cd_command_read_index &= CD_QUEUE_LENGTH - 1;
@@ -630,9 +629,6 @@ enum CdLocationLimit {
     CD_SECTORS_PER_SECOND = 75, /* Reject a sector index outside the current second */
 };
 
-/* This byte offset locates the queue read index relative to cd_command_phase. */
-#define CD_READ_INDEX_FROM_PHASE (-3) /* Access the read index three bytes before the command phase */
-
 /* Reads and validates the CD location, returning its sector position or zero. */
 s32 query_validated_cd_sector_with_retry(void) {
     u32 saved_command_result;
@@ -673,12 +669,12 @@ L8003F3A4:
         }
         cd_inc_retry_counters();
         if ((get_previous_cd_command() & CD_COMMAND_MASK) == CdlReadS) {
-            index_is_zero = (recovery_state[CD_READ_INDEX_FROM_PHASE] == 0);
+            index_is_zero = (CD_QUEUE_HEAD(recovery_state) == 0);
             cd_command_phase[0] = CD_PHASE_IDLE;
             if (!index_is_zero) {
                 cd_command_read_index -= 1;
             } else {
-                recovery_state[CD_READ_INDEX_FROM_PHASE] = CD_QUEUE_LENGTH - 1;
+                CD_QUEUE_HEAD(recovery_state) = CD_QUEUE_LENGTH - 1;
             }
             cd_command_read_index &= CD_QUEUE_LENGTH - 1;
             retries_left = 0x10;
@@ -739,8 +735,8 @@ int cd_poll_and_get_sector(void) {
     return CdPosToInt(cd_sector_position_result);
 }
 
-/* Returns the CD status flags, with bit 2 set from the start of a stream read until the next filter change or reset;
- * without it the stored flags are cut to eight bits. */
+/* Return the driver status with bit 2 forced on while stream readiness is latched.
+ * Otherwise return the low byte of the status. */
 s32 get_cd_status_with_stream_start_bit(void) {
     s32 flags = cd_driver_prefix[0].status;
 

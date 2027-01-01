@@ -28,6 +28,19 @@
 
 /* Runs Cyclone's sleep: gets a 1 in 8 chance to wake on turns taken near the player, then hovers again and returns to
  * its actions. */
+
+static __inline__ void begin_cyclone_wake(ActorRecord *body, SpriteFrameState *sprite, ActorRecord *actor) {
+    SELECT_VIEW_FRAMES(sprite, cyclone_wake_direction_frames, actor->creature.facing);
+    actor->creature.state_flags |= ACTOR_HOVERING;
+    if (sprite->flags & SPRITE_OFFSCREEN) {
+        body->action_callback.handler = update_cyclone_turn;
+        return;
+    }
+    body->action_phase++;
+    g_dungeon_status.activity_counts.parts.pending_action_count++;
+}
+
+/* Cyclone can enter the wait phase already awake or wake during a sleeping turn. */
 void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                              ActorRecord *actor) {
 
@@ -51,14 +64,7 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
         break;
     case ACTOR_REST_WAIT:
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {
-            SELECT_VIEW_FRAMES(sprite, cyclone_wake_direction_frames, actor->creature.facing);
-            actor->creature.state_flags |= ACTOR_HOVERING;
-            if (sprite->flags & SPRITE_OFFSCREEN) {
-                body->action_callback.handler = update_cyclone_turn;
-                break;
-            }
-            body->action_phase++;
-            g_dungeon_status.activity_counts.parts.pending_action_count++;
+            begin_cyclone_wake(body, sprite, actor);
             break;
         } else {
             dungeon_status = &g_dungeon_status;
@@ -123,14 +129,7 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
                 break;
             }
         }
-        SELECT_VIEW_FRAMES(sprite, cyclone_wake_direction_frames, actor->creature.facing);
-        actor->creature.state_flags |= ACTOR_HOVERING;
-        if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->action_callback.handler = update_cyclone_turn;
-            break;
-        }
-        body->action_phase++;
-        g_dungeon_status.activity_counts.parts.pending_action_count++;
+        begin_cyclone_wake(body, sprite, actor);
         break;
     case ACTOR_REST_END:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {

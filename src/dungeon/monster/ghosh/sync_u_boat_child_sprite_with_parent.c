@@ -21,8 +21,8 @@ void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition
     ObjectPosition *position;
     SpriteFrameState *sprite;
     ObjectNodeHeader *owner;
+    FamiliarRecord *parent;
     ActorRecord *parent_actor;
-    ActorRecord *saved_parent;
     SpriteFrameState *parent_sprite;
     ObjectPosition *source;
     s32 facing_index;
@@ -41,15 +41,15 @@ void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition
     owner = actor->tail.scratch.ghosh_child.parent;
     parent_sprite = owner->sprite;
     source = owner->position;
+    parent = NODE_BODY(owner);
     parent_actor = NODE_BODY(owner);
-    saved_parent = parent_actor;
 
     if (actor->action_id != 0) {
         return;
     }
 
-    apply_actor_status_tint(parent_actor->creature.state_flags, &sprite->color);
-    if ((parent_actor->creature.state_flags & ACTOR_PARALYZED) == 0) {
+    apply_actor_status_tint(parent->state_flags, &sprite->color);
+    if ((parent->state_flags & ACTOR_PARALYZED) == 0) {
         advance_sprite_animation_and_textures(sprite);
     }
 
@@ -59,8 +59,8 @@ void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition
     }
 
     old_angle = actor->creature.facing;
-    new_angle = parent_actor->creature.facing;
-    new_angle_bits = parent_actor->creature.facing;
+    new_angle = parent->facing;
+    new_angle_bits = parent->facing;
     if (old_angle != new_angle) {
         u8 *facing_frames;
 
@@ -94,7 +94,7 @@ void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition
         NODE_MARK_REMOVE(actor);
     }
 
-    if (saved_parent->action_id == 0x13) {
+    if (parent_actor->action_id == GHOSH_SCENE_DIVE) {
         actor->action_id++;
         NODE_HEADER(actor)->flags |= NODE_REMOVE;
         global_flags = object_flag_block.flags;

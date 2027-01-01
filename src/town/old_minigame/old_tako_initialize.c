@@ -48,9 +48,7 @@ s32 old_tako_initialize(void) {
     scale = ONE;
     do {
         obj = old_minigame_allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-        /* BUG: Nothing here asks whether the counter was allocated. With the node pool exhausted, retail stores
-         * through the null counter pointer here; the low 64 KB is mapped on the console, so the store does not
-         * fault. */
+        /* BUG: If allocation of the controller failed, the store into its target array uses a null controller pointer. */
         controller->targets[i] = (TakoChildNode *)obj;
         if (obj != NULL) {
             SpriteFrameState *target_sprite;

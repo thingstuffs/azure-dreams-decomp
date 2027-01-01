@@ -19,14 +19,14 @@ void begin_town_actor_interaction(TownPlayerRecord *actor, ObjectPosition *posit
         begin_town_player_carry(actor, position, sprite);
     } else {
         action_result = select_adjacent_source_entry(actor, &town_actor_control.collider);
-        if (action_result != ADJACENT_NONE) {
-            if (action_result == ADJACENT_OVERHEAD) {
-                begin_town_player_carry(actor, position, sprite);
-            } else {
-                start_player_standing(actor, position, sprite);
-            }
-        } else {
+        switch (action_result) {
+        case ADJACENT_OVERHEAD:
+            begin_town_player_carry(actor, position, sprite);
+            break;
+        case ADJACENT_NONE:
+        default:
             start_player_standing(actor, position, sprite);
+            break;
         }
     }
 }

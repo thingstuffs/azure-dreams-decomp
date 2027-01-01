@@ -23,15 +23,36 @@ struct SpriteFrameState;
 #include "dungeon/level/movement_limits.h"
 
 /* Runs entity callbacks, updates monster appearance, and advances motion with floor collision. */
+
+static __inline__ void tint_sleeping_glacier(SpriteFrameState *sprite) {
+    s32 frame_index = sprite->frame_index;
+    s32 shade;
+
+    if (frame_index == 0) {
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+        return;
+    }
+    if (frame_index == 1) {
+        shade = 0x64;
+    } else if (frame_index == 2) {
+        shade = 0x50;
+    } else if (frame_index == 3) {
+        shade = 0x64;
+    } else {
+        return;
+    }
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
+}
+
+/* Sleeping frames supply their own shade in place of the usual status tint. */
 void update_glacier_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorActionHandler callback;
     SpriteFrameState *sprite_alias = sprite;
     ActorRecord *actor = body;
     s32 direction;
-    s16 direction_copy;
     s16 previous_turn_updates;
-    void *call_entity;
-    void *call_motion;
+    ActorRecord *call_entity;
+    ObjectPosition *call_motion;
     SpriteFrameState *call_sprite;
     ActorRecord *call_actor;
     s16 direction_index;
@@ -76,7 +97,6 @@ void update_glacier_motion_and_facing(ActorRecord *body, ObjectPosition *positio
     sprite_flags = sprite_alias->flags;
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         direction = VIEW_DIRECTION(body->creature.facing);
-        direction_copy = direction;
         direction_index = direction;
 
         if (body->sprite_direction != direction_index) {
@@ -89,7 +109,7 @@ void update_glacier_motion_and_facing(ActorRecord *body, ObjectPosition *positio
             body->sprite_direction = direction;
         }
 
-        if (dir_sprite_flag[direction_copy] != 0) {
+        if (dir_sprite_flag[direction_index] != 0) {
             sprite_alias->flags |= SPRITE_FLIP_X;
         } else {
             sprite_alias->flags &= ~SPRITE_FLIP_X;
@@ -105,26 +125,7 @@ void update_glacier_motion_and_facing(ActorRecord *body, ObjectPosition *positio
 
         if (!(actor->creature.state_flags & ACTOR_NO_STATUS_TINT)) {
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
-                s32 frame_index = sprite_alias->frame_index;
-                s32 shade;
-                if (frame_index == 0) {
-                    sprite_alias->color.c.b = COLOR_NEUTRAL_LEVEL;
-                    sprite_alias->color.c.g = COLOR_NEUTRAL_LEVEL;
-                    sprite_alias->color.c.r = COLOR_NEUTRAL_LEVEL;
-                } else {
-                    if (frame_index == 1) {
-                        shade = 0x64;
-                    } else if (frame_index == 2) {
-                        shade = 0x50;
-                    } else if (frame_index == 3) {
-                        shade = 0x64;
-                    } else {
-                        goto flags_done;
-                    }
-                    sprite_alias->color.c.b = shade;
-                    sprite_alias->color.c.g = shade;
-                    sprite_alias->color.c.r = shade;
-                }
+                tint_sleeping_glacier(sprite_alias);
             } else {
                 apply_actor_status_tint((actor->creature.state_flags),
                                         &sprite_alias->color);
@@ -136,7 +137,6 @@ void update_glacier_motion_and_facing(ActorRecord *body, ObjectPosition *positio
         sprite_alias->flags = new_flags;
     }
 
-flags_done:
     position->x.v += position->velocity_x.v;
     position->y.v += position->velocity_y.v;
 

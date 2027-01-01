@@ -9,16 +9,16 @@ void init_menu_record_from_template(AnimatedMenuPanelBody *panel, Template96 *ds
     *dst = menu_record_default_template;
     half_width = (width_or_left & 0xFFFF) >> 1;
 
-    dst->background_commands[0].width = width_or_left;
-    dst->background_commands[1].width = width_or_left;
-    dst->background_commands[2].width = width_or_left;
-    dst->background_commands[4].width = width_or_left;
-    dst->background_commands[5].width = width_or_left;
+    dst->outline[0].width = width_or_left;
+    dst->outline[1].width = width_or_left;
+    dst->fill[0].width = width_or_left;
+    dst->fill[2].width = width_or_left;
+    dst->fill[3].width = width_or_left;
 
     width_or_left = -half_width;
-    dst->background_commands[0].x_bits = width_or_left;
-    dst->background_commands[1].x_bits = width_or_left;
-    dst->background_commands[2].x_bits = width_or_left;
-    dst->background_commands[4].x_bits = width_or_left;
-    dst->background_commands[5].x_bits = width_or_left;
+    dst->outline[0].x = width_or_left;
+    dst->outline[1].x = width_or_left;
+    dst->fill[0].x = width_or_left;
+    dst->fill[2].x = width_or_left;
+    dst->fill[3].x = width_or_left;
 }

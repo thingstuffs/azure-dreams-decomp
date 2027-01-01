@@ -26,7 +26,7 @@ void sync_resident_flags_with_hut_familiars(void) {
     if (paired_scene_flag_ids[0] != 0) {
         do {
             entry_kind = GAME_STATE->town_monster_entries[i].kind;
-            if (entry_kind != 0) {
+            if (entry_kind != ITEM_KIND_NONE) {
                 if (entry_kind == ITEM_KIND_FAMILIAR && GAME_STATE->town_monsters[i].taken_from_hut != 0) {
                     clear_resident_bitmap_bit(paired_scene_flag_ids[i]);
                     set_resident_bitmap_bit(scene_resident_flag_ids[i]);

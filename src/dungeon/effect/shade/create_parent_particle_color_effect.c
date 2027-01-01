@@ -8,6 +8,7 @@
 #include "dungeon/effect.h"
 
 /* Follow the parent for 30 ticks. Try to emit four particles whenever the incremented age is below 20. */
+/* Follow the parent for 30 ticks. Try to emit four particles whenever the incremented age is below 20. */
 void create_parent_particle_color_effect(ObjectNodeHeader *source, u32 color) {
     TimedEmitterNode *effect;
     SpriteFrameState *render;

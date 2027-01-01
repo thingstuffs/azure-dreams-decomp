@@ -11,23 +11,24 @@
 /* Process linked states until a nonzero signed 16-bit result or the end of the chain. */
 s32 emit_linked_segment_chain(MenuAnimationPhaseObject *anim, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *next;
-    u16 result;
+    s32 result;
 
     for (;;) {
         result = emit_bidirectional_angular_segments(anim, position, sprite);
-        if ((result << 16) != 0) {
-            return (s16)result;
+        if ((s16)result != 0) {
+            break;
         }
 
         next = NODE_HEADER(anim)->chain_next;
         if (next == NULL) {
-            return (s16)result;
+            break;
         }
 
         anim = NODE_BODY(next);
         position = next->position;
         sprite = next->sprite;
     }
+    return (s16)result;
 }
 
 /* Emits segments in both angular directions and updates the town output pointer. */

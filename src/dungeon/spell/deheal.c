@@ -60,7 +60,6 @@ void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPos
     s32 quarter_turn;
     s32 rot;
     s32 rand_value;
-    s32 roll_copy;
     s32 z_upper;
     u16 scale;
     s32 brightness;
@@ -100,7 +99,6 @@ void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPos
     case DEHEAL_PART_RISE_AND_FADE:
         rand_value = rand();
         z_upper = (u16)position->z.w.i - 1;
-        roll_copy = rand_value;
         position->z.w.i = z_upper - (rand_value % 4);
 
         sprite->color.c.b = brightness = sprite->color.c.b - 8;

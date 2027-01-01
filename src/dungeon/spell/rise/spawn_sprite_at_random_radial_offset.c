@@ -5,6 +5,7 @@
 #include "shared/dungeon_sprite_data.h"
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
+#include "shared/direction.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/node.h"
 #include "sdk/libc.h"
@@ -17,7 +18,6 @@
 void spawn_sprite_at_random_radial_offset(ObjectPosition *origin) {
     GameWork *scene_state;
     s32 random_value;
-    s32 random_angle;
     SpriteFrameState *render_data;
     ObjectPosition *position;
     RadialOffsetSpriteEffectBody *effect_state;
@@ -27,13 +27,9 @@ void spawn_sprite_at_random_radial_offset(ObjectPosition *origin) {
     effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect->update_callback = update_sprite_angle_and_rise;
-        random_angle = rand();
-        random_value = random_angle;
+        random_value = rand();
         effect_state = NODE_BODY(effect);
-        if (random_value < 0) {
-            random_angle = random_value + 0xFFF;
-        }
-        effect_state->angle = (random_value % 4096);
+        effect_state->angle = (random_value % ANGLE_FULL_TURN);
         render_data = effect->sprite;
         render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(render_data, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);

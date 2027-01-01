@@ -3,6 +3,7 @@
 #include "town/map/town_map_image_packing.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
+#include "dungeon/level/movement_limits.h"
 #include "town/map/position.h"
 #include "town/map.h"
 #include "engine/movie.h"
@@ -23,7 +24,7 @@ s32 read_map_cell_at_tile(s16 tile_x, s16 tile_y) {
 
 /* Read the map entry value at world coordinates converted to tiles. */
 u16 read_map_cell_at_world_position(s16 world_x, s16 world_y) {
-    return read_map_cell_at_tile(world_x / 64, world_y / 64) & 0xFFFF;
+    return read_map_cell_at_tile(world_x / TILE_SIZE, world_y / TILE_SIZE) & 0xFFFF;
 }
 
 /* Two map pixels stand in one byte, the even one in the low half. */

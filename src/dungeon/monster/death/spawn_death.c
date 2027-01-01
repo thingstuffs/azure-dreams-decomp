@@ -66,7 +66,7 @@ ActorRecord *spawn_death(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
                 sprite->frameTable = death_sleep_direction_frames;
             }
         }
-        init_actor_sprite_and_animation(((obj)), position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = &update_death_turn;

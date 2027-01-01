@@ -59,9 +59,8 @@ void animate_and_schedule_dungeon_spawn(FloorAnimationBody *animation, struct Ob
             spawn_data.kind = ITEM_KIND_CRYSTAL;
             spawn_data.amount = 0;
             spawn_data.flags = 0;
-            do {
-
-            } while (select_dungeon_spawn_tile(&spawn_tile.x, &spawn_tile.y) < 0);
+            while (select_dungeon_spawn_tile(&spawn_tile.x, &spawn_tile.y) < 0) {
+            }
             height_result = sample_terrain_surface_height(tile_center(spawn_tile.x), tile_center(spawn_tile.y),
                                                           TERRAIN_FROM_TOP);
             spawn_height = height_result;

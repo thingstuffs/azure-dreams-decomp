@@ -26,9 +26,5 @@ s32 create_burst_particle_spawner(struct ObjectPosition *origin) {
         object->position->y.v = origin->y.v;
         object->position->z.v = origin->z.v;
     }
-    if (object) {
-        return 0;
-    } else {
-        return 0;
-    }
+    return 0;
 }

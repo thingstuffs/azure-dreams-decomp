@@ -4,8 +4,7 @@
 
 /* Returns whether Ghosh's script_active is zero. */
 s32 is_ghosh_script_inactive(void) {
-    void *body = ghosh_actor_node + 1;
-    ActorRecord *actor = body;
+    ActorRecord *actor = NODE_BODY(ghosh_actor_node);
 
     return actor->tail.scratch.ghosh.script_active == GHOSH_SCRIPT_INACTIVE;
 }

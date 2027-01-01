@@ -46,7 +46,7 @@ extern s16 ribbon_vertices[][RIBBON_SAMPLE_COUNT][RIBBON_EDGE_VERTICES][3];
 typedef struct RibbonSegmentBody {
     SpriteColor colors[4];
     u8 pad_10[8];
-    u16 ticks_left;
+    s16 ticks_left;
     s16 unk_1A;
     u8 pad_1C[0xC];
     SpritePartTexture texture;

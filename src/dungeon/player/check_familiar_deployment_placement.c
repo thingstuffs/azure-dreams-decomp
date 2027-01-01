@@ -40,16 +40,23 @@ s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unu
         direction = FACING_DIRECTION(actor->actor.creature.facing);
         next_x = sprite->tile_x + dir_step_x[direction];
         next_y = sprite->tile_y + dir_step_y[direction];
-        if (((probe_result = find_valid_nearby_position(NULL, next_x, next_y, out_x, out_y)) == 0) ||
-            ((actor->actor.creature.state_flags & ACTOR_CARRYING) &&
-             (carried_object = actor->carried_or_pushed_object, (carried_object != NULL)) &&
-             ((s8)carried_object->creature.species > MONSTER_PLAYER) && /* carried kind byte: -1 on a dropped-item body, read signed */
-             (saved_x = *out_x, saved_y = *out_y,
-              set_tile_flags_or_count_occupant(saved_x, saved_y, TILE_BLOCKED),
-              probe_result = find_valid_nearby_position(NULL, next_x, next_y, out_x, out_y),
-              update_map_cell_flags_with_item_limit(saved_x, saved_y, TILE_BLOCKED),
-              (probe_result == 0)))) {
+        probe_result = find_valid_nearby_position(NULL, next_x, next_y, out_x, out_y);
+        if (probe_result == 0) {
             return 1;
+        }
+        if (actor->actor.creature.state_flags & ACTOR_CARRYING) {
+            carried_object = actor->carried_or_pushed_object;
+            /* Read the species as signed. A dropped item has species -1. */
+            if (carried_object != NULL && (s8)carried_object->creature.species > MONSTER_PLAYER) {
+                saved_x = *out_x;
+                saved_y = *out_y;
+                set_tile_flags_or_count_occupant(saved_x, saved_y, TILE_BLOCKED);
+                probe_result = find_valid_nearby_position(NULL, next_x, next_y, out_x, out_y);
+                update_map_cell_flags_with_item_limit(saved_x, saved_y, TILE_BLOCKED);
+                if (probe_result == 0) {
+                    return 1;
+                }
+            }
         }
     }
     familiar = actor->actor.tail.player.familiars[actor_base->creature.action_param];

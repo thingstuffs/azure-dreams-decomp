@@ -27,10 +27,10 @@ s32 count_pointer_list_entries(DungeonItemEntry **entries) {
 
 /* Sort comparator: order two items by the rank their first byte has in current_sort_rank_table. */
 int compare_mapped_leading_bytes(void *left, void *right) {
-    unsigned char **left_slot = left;
-    unsigned char **right_slot = right;
+    DungeonItemEntry **left_slot = left;
+    DungeonItemEntry **right_slot = right;
 
-    return current_sort_rank_table[**left_slot] - current_sort_rank_table[**right_slot];
+    return current_sort_rank_table[(*left_slot)->subtype] - current_sort_rank_table[(*right_slot)->subtype];
 }
 
 /* Sort elements in place by selection sort using the supplied comparator. */

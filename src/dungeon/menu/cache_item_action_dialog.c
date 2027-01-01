@@ -1,4 +1,5 @@
 /* Ask whether to leave the floor from a marked tile, or show a notice when no item action is available. */
+/* Ask whether to leave the floor from a marked tile, or show a notice when no item action is available. */
 #include "dungeon/actor/ability_eligibility.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/menu_cache_close.h"
@@ -78,6 +79,7 @@ ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 unused_
     return node;
 }
 
+/* The first answer requests a floor exit. Either answer removes this notice without closing a parent menu. */
 /* The first answer requests a floor exit. Either answer removes this notice without closing a parent menu. */
 void poll_item_action_notice(CachedItemActionMenu *menu) {
     s32 result = poll_window_switch_flags();

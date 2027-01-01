@@ -23,9 +23,9 @@ void set_display_chain_semi_transparency(DisplayCommand *record, s32 enable_semi
             record->code = command_code;
         }
         command_code = record->code;
-        command_code &= 0xFC;
+        command_code &= GPU_PRIMITIVE_MASK;
         if (command_code == GPU_POLY_G4) {
-            next_record = record + 2;
+            next_record = record + DISPLAY_SHADED_SLOTS;
         } else {
             next_record = record + 1;
         }

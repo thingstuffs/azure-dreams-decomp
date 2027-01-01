@@ -8,6 +8,7 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "shared/monster_ids.h"
+#include "shared/direction.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "shared/object_node_flags.h"
@@ -79,7 +80,7 @@ static void update_arcing_effect_motion(TransformArcSpriteBody *body, ObjectPosi
     position->y.v = y_pos + y_step;
     body->base_z += position->velocity_z.v;
     position->z.v = body->base_z -
-                    ((rsin((0x800 / body->duration) * body->elapsed) >> 4) * 0xC000);
+                    ((rsin((ANGLE_HALF_TURN / body->duration) * body->elapsed) >> 4) * 0xC000);
     sprite->angle_z += 0x300;
     body->elapsed++;
     if (body->duration < body->elapsed) {
@@ -232,10 +233,7 @@ static ObjectNodeHeader *create_growing_wall_sprite(TransformSpellState *owner, 
 }
 
 void update_deorock_spell(TransformSpellState *spell, ObjectPosition *position, SpriteFrameState *sprite) {
-    struct {
-        ObjectPosition target;
-        SVECTOR offset;
-    } travel;
+    ReachableTileWork travel;
     ObjectPosition *target;
     u16 facing_and_tile_flags[2];
     ActorRecord *source_actor;
@@ -293,7 +291,7 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *position, 
                 position->z.w.i = source_height - 64;
             }
             if (*spell->spell.context & ACTION_SPELL_RELEASED) {
-                target = &travel.target;
+                target = &travel.destination;
                 /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
                  * consulted. Retail compiles it as written. */
                 if ((source_node->flags | NODE_EFFECT_STRUCK) != 0) {

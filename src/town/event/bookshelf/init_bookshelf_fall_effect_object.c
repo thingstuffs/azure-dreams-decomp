@@ -16,7 +16,7 @@ void init_bookshelf_fall_effect_object(TownObjectRecord *object, ObjectPosition 
     object->state_callback = &start_effect_when_bookshelf_fell;
     init_and_register_lit_mesh(object, mesh, 0xA);
     init_scene_node_mode_3(&object->collider.head, position, &bookshelf_effect_object_bounds);
-    mesh->scale[2] = 0x1000;
+    mesh->scale[2] = ONE;
     mesh->scale[1] = ONE;
     mesh->scale[0] = ONE;
     mesh->rotation[0] = 0;

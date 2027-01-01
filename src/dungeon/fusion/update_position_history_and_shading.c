@@ -9,6 +9,8 @@
 #include "sdk/libgte.h"
 #include "dungeon/level/movement_limits.h"
 
+#define FUSION_TRAIL_LAST_SAMPLE 1
+
 /* Updates position history, motion and shading, and flags objects whose positions have settled. */
 void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosition *position,
                                          SpriteFrameState *sprite) {
@@ -33,11 +35,11 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
     s32 y_target;
     s32 y_origin;
 
-    obj->previous.x.w.i = obj->history[1].x;
-    obj->previous.y.w.i = obj->history[1].y;
-    obj->previous.z.w.i = obj->history[1].z;
+    obj->previous.x.w.i = obj->history[FUSION_TRAIL_LAST_SAMPLE].x;
+    obj->previous.y.w.i = obj->history[FUSION_TRAIL_LAST_SAMPLE].y;
+    obj->previous.z.w.i = obj->history[FUSION_TRAIL_LAST_SAMPLE].z;
 
-    for (history_index = 1; history_index > 0; history_index--) {
+    for (history_index = FUSION_TRAIL_LAST_SAMPLE; history_index > 0; history_index--) {
         obj->history[history_index].x = obj->history[history_index - 1].x;
         obj->history[history_index].y = obj->history[history_index - 1].y;
         obj->history[history_index].z = obj->history[history_index - 1].z;
@@ -100,9 +102,9 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
         }
     } else {
         linked_data = NODE_BODY(linked_obj);
-        obj->position.x.w.i = linked_data->history[1].x;
-        obj->position.y.w.i = linked_data->history[1].y;
-        z = linked_data->history[1].z;
+        obj->position.x.w.i = linked_data->history[FUSION_TRAIL_LAST_SAMPLE].x;
+        obj->position.y.w.i = linked_data->history[FUSION_TRAIL_LAST_SAMPLE].y;
+        z = linked_data->history[FUSION_TRAIL_LAST_SAMPLE].z;
         obj->position.z.w.i = z;
 
         if (obj->state == FUSION_TRAIL_MOVE) {

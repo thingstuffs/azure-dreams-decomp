@@ -30,7 +30,7 @@ void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
     SpriteTrailHistory *trail;
     SpriteFrameState *scale_state;
     SpriteFrameState *render_state;
-    void *object_callback;
+    void (*object_callback)(SpriteTrailHistory *, ObjectPosition *, SpriteFrameState *);
 
     object_index = 0;
     object_callback = &update_effect_fade_and_history;

@@ -16,7 +16,7 @@
  * the reply. */
 u8 *select_response_cycling_sbs34_state(SceneObjectSet *set, s32 unused, s32 person_id) {
     ScenePositionEntry *event_table;
-    void *result;
+    u8 *result;
     s32 state_index;
 
     if (person_id == TOWN_PERSON_PLAYER) {

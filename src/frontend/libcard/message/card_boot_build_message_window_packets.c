@@ -52,6 +52,6 @@ void *card_boot_build_message_window_packets(CommandSlot *buffer, CardMessageDia
         command->color.flags = corner_flags[i];
         command += DISPLAY_SHADED_SLOTS;
     }
-    command[-2].color.flags |= DISPLAY_LAST;
+    command[-DISPLAY_SHADED_SLOTS].color.flags |= DISPLAY_LAST;
     return command;
 }

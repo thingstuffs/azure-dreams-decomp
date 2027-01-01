@@ -1,4 +1,5 @@
 /* Find actors by menu index and list the player and familiars in display order. */
+/* Find actors by menu index and list the player and familiars in display order. */
 #include "dungeon/menu_cache.h"
 #include "dungeon/menu/state.h"
 
@@ -6,6 +7,7 @@ static inline PlayerRecord *menu_player(void) {
     return (PlayerRecord *)primary_actor_record;
 }
 
+/* Check both current familiars before looking for a familiar temporarily replaced in either slot. Return MENU_ACTOR_NO_FAMILIAR_SLOT if neither matches. */
 /* Check both current familiars before looking for a familiar temporarily replaced in either slot. Return MENU_ACTOR_NO_FAMILIAR_SLOT if neither matches. */
 s32 get_menu_actor_index(ActorRecord *actor) {
     if (actor == primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED]) {
@@ -43,6 +45,7 @@ s32 get_menu_actor_mask(void) {
     return mask;
 }
 
+/* Put the player first if requested, then append occupied slots in blue, red order. Return the number written. */
 /* Put the player first if requested, then append occupied slots in blue, red order. Return the number written. */
 s32 list_menu_actor_records(ActorRecord **records, s32 include_primary) {
     s32 count = 0;

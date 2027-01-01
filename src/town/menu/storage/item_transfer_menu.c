@@ -1,4 +1,4 @@
-/* Resource entry initialization g01156. */
+/* Open and close the item transfer menus and copy the stored items back when the menus close. */
 #include "shared/object_node.h"
 #include "town/menu/storage/item_transfer_menu.h"
 #include "shared/object_flags.h"
@@ -92,30 +92,49 @@ void init_item_list_group(ItemMenuInputObject *menu) {
     set_group_last_page_index(&menu->groups[ITEM_MOVE_MENU_ITEMS]);
 }
 
+static __inline__ DungeonItemEntry **init_item_move_lists(ItemMenuInputObject *menu) {
+    init_item_list_group(menu);
+    return create_item_pointer_list(menu);
+}
+
+static __inline__ ObjectNodeHeader *open_item_move_commands(ItemMenuInputObject *menu, ObjectNodeHeader *task) {
+    ObjectNodeHeader *commands;
+
+    set_item_move_source_and_destination(menu, ITEM_MOVE_MENU_ITEMS);
+    commands = create_storage_item_menu(task);
+    menu->menus[ITEM_MOVE_MENU_COMMANDS] = commands;
+    return commands;
+}
+
+static __inline__ ItemMenuObjectNode *open_carried_item_list(ItemMenuInputObject *menu, ObjectNodeHeader *task) {
+    ItemMenuObjectNode *items;
+
+    items = create_carried_item_menu(task);
+    menu->menus[ITEM_MOVE_MENU_ITEMS] = items != NULL ? &items->header : NULL;
+    return items;
+}
+
+static __inline__ ObjectNodeHeader *open_storage_item_list(ItemMenuInputObject *menu, ObjectNodeHeader *task) {
+    ObjectNodeHeader *storage;
+
+    storage = create_storage_owner_menu(task);
+    menu->menus[ITEM_MOVE_MENU_STORAGE] = storage;
+    return storage;
+}
+
 /* Open the storage transfer screen with command, carried-item and storage menus. Return the task or null if setup
  * fails. */
 ObjectNodeHeader *open_twin_souko(s32 option) {
-    ObjectNodeHeader *command_menu;
-    ItemMenuObjectNode *items_menu;
-    ObjectNodeHeader *storage_menu;
     ItemMenuInputObject *menu;
     ObjectNodeHeader *task;
 
     task = alloc_flagged_object_node(0);
     menu = NODE_BODY(task);
     if (task == NULL ||
-        (init_item_list_group(menu),
-         create_item_pointer_list(menu) != NULL &&
-             (set_item_move_source_and_destination(menu, ITEM_MOVE_MENU_ITEMS),
-              command_menu = create_storage_item_menu(task),
-              menu->menus[ITEM_MOVE_MENU_COMMANDS] = command_menu,
-              command_menu != NULL) &&
-             (items_menu = create_carried_item_menu(task),
-              menu->menus[ITEM_MOVE_MENU_ITEMS] = items_menu != NULL ? &items_menu->header : NULL,
-              items_menu != NULL) &&
-             (storage_menu = create_storage_owner_menu(task),
-              menu->menus[ITEM_MOVE_MENU_STORAGE] = storage_menu,
-              storage_menu != NULL))) {
+        (init_item_move_lists(menu) != NULL &&
+         open_item_move_commands(menu, task) != NULL &&
+         open_carried_item_list(menu, task) != NULL &&
+         open_storage_item_list(menu, task) != NULL)) {
         if (task != NULL) {
             came_bright_set(5);
             obj_disp23_cancel_sw_set(1);

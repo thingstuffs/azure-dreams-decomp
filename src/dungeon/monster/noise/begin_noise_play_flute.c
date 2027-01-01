@@ -43,8 +43,8 @@ enum NoiseFlutePhase {
     NOISE_FLUTE_FINISH = 3, /* try to bind the magic of the target if there is one, spend MP, give control back */
 };
 
-/* Noise plays: a sprite appears at the target, or at Noise without one. After 45 ticks, or at once off screen, it
- * tries to bind the target's magic and spends 4 MP. */
+/* The flute effect appears at the target or at Noise. After 45 ticks, or immediately off screen,
+ * Noise tries to bind the target's magic if a target exists. The base cost is 4 MP either way. */
 void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                              ActorRecord *actor) {
     SVECTOR delta;

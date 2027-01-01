@@ -1,3 +1,4 @@
+/* Walk the player to a target in timed steps, optionally approaching a point beside it first. */
 #include "town/player/door_approach.h"
 #include "town/player.h"
 
@@ -38,8 +39,7 @@ void noop_door_approach(void) {
 /* Add the target gap divided by the divisor to the current value. Return it unchanged for a zero divisor. */
 s16 approach_scalar_target(s32 divisor, s16 current, s16 target) {
     if (divisor != 0) {
-        u32 current_shifted = current << 16;
-        return current + ((target - ((s32)current_shifted >> 16)) / divisor);
+        return current + (target - current) / divisor;
     }
     return current;
 }

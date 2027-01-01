@@ -1,3 +1,4 @@
+/* Baloon lifts the player and either advances to the next floor or lets go and flies back to its tile. */
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/entity.h"
 #include "shared/dungeon_floor.h"
@@ -51,7 +52,7 @@ enum {
     BALOON_APPROACH_BASE_TICKS = 9,
     BALOON_GRAB_HEIGHT = WORLD_UNITS(96),
     BALOON_GRAB_TICKS = 8,
-    BALOON_GRAB_SOUND = 0x603,
+    BALOON_GRAB_SOUND = AUDIO_LIFT_OR_STAR,
     BALOON_LIFT_TICKS = 28,
     BALOON_LIFT_VELOCITY = WORLD_UNITS(-12),
     BALOON_RETURN_TICKS = 40,
@@ -77,23 +78,17 @@ static __inline__ s32 baloon_approach_ticks(const SpriteFrameState *sprite) {
 }
 
 static __inline__ s32 direction_to_player(const SpriteFrameState *sprite) {
-    /* Direction indices in dir_step_x and dir_step_y, relative to Baloon. */
-    enum {
-        NEG_X_NEG_Y = 5, NEG_Y = 6, POS_X_NEG_Y = 7,
-        NEG_X       = 4,            POS_X       = 0,
-        NEG_X_POS_Y = 3, POS_Y = 2, POS_X_POS_Y = 1
-    };
     s32 direction;
 
     if (reference_tile_object.tile_x == sprite->tile_x) {
         /* Baloon faces -Y if the two tiles coincide. */
-        direction = reference_tile_object.tile_y > sprite->tile_y ? POS_Y : NEG_Y;
+        direction = reference_tile_object.tile_y > sprite->tile_y ? MAP_DIR_POS_Y : MAP_DIR_NEG_Y;
     } else if (reference_tile_object.tile_y == sprite->tile_y) {
-        direction = reference_tile_object.tile_x > sprite->tile_x ? POS_X : NEG_X;
+        direction = reference_tile_object.tile_x > sprite->tile_x ? MAP_DIR_POS_X : MAP_DIR_NEG_X;
     } else if (reference_tile_object.tile_x > sprite->tile_x) {
-        direction = reference_tile_object.tile_y > sprite->tile_y ? POS_X_POS_Y : POS_X_NEG_Y;
+        direction = reference_tile_object.tile_y > sprite->tile_y ? MAP_DIR_POS_X_POS_Y : MAP_DIR_POS_X_NEG_Y;
     } else {
-        direction = reference_tile_object.tile_y > sprite->tile_y ? NEG_X_POS_Y : NEG_X_NEG_Y;
+        direction = reference_tile_object.tile_y > sprite->tile_y ? MAP_DIR_NEG_X_POS_Y : MAP_DIR_NEG_X_NEG_Y;
     }
     return direction;
 }

@@ -53,7 +53,7 @@ s16 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, Sprite
 
     if (try_claim_dungeon_action_slot(actor) == 0) {
         body->action_id = ACTOR_STATE_ATTACK;
-        body->action_phase = 0;
+        body->action_phase = ACTOR_STAGED_ATTACK_WIND_UP;
         body->action_callback.handler = NULL;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 6;

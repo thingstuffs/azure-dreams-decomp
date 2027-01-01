@@ -15,10 +15,10 @@ void update_tyrant_motion_and_facing(ActorRecord *body, ObjectPosition *position
     s16 saved_turn_updates;
     s16 view_direction;
     s32 direction_index;
-    void *call_entity;
-    void *call_motion;
+    ActorRecord *call_entity;
+    ObjectPosition *call_motion;
     SpriteFrameState *call_sprite;
-    void *call_self;
+    ActorRecord *call_self;
     s32 previous_turn_updates;
     s8 turn_updates;
     ActorActionHandler callback;
@@ -60,9 +60,8 @@ void update_tyrant_motion_and_facing(ActorRecord *body, ObjectPosition *position
     }
     tyrant_callbacks[body->action_id](body, position, sprite, body);
 
-    previous_turn_updates = saved_turn_updates << 16;
+    previous_turn_updates = saved_turn_updates;
     current_turn_updates = body->creature.pending_turn_updates;
-    previous_turn_updates >>= 16;
     if (previous_turn_updates != current_turn_updates) {
         try_move_actor_to_valid_position(body, position, sprite, body);
     }

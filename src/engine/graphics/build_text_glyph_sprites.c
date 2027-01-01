@@ -24,20 +24,20 @@ s32 build_text_glyph_sprites(TextGlyphBody *first_text, struct ObjectPosition *u
         cursor_x = text->x;
         if (text->text[0] != 0) {
             do {
-                u8 glyph_rect[4];
+                SpritePartTextureRect glyph_rect;
                 TexturedSpritePacket *sprite;
-                decode_glyph_rectangle(glyph_rect, text->text[char_index]);
+                decode_glyph_rectangle(&glyph_rect, text->text[char_index]);
                 sprite = draw_work->draw_buffer->packetCursor;
                 draw_work->draw_buffer->packetCursor = sprite + 1;
                 sprite->x = cursor_x;
                 sprite->y = text->y;
                 sprite->tex.halves.attr = text->clut;
                 sprite->color_code = text->color;
-                sprite->tex.bytes.u = glyph_rect[0];
-                sprite->tex.bytes.v = glyph_rect[1];
-                sprite->width = glyph_rect[2];
-                sprite->height = glyph_rect[3];
-                cursor_x += glyph_rect[2];
+                sprite->tex.bytes.u = glyph_rect.u0;
+                sprite->tex.bytes.v = glyph_rect.v0;
+                sprite->width = glyph_rect.width;
+                sprite->height = glyph_rect.height;
+                cursor_x += glyph_rect.width;
                 SetSprt(sprite);
                 if (text->flags & TEXT_SEMI_TRANS) {
                     SetSemiTrans(sprite, GPU_SEMITRANS_ON);

@@ -12,6 +12,7 @@
 void update_wall_of_ice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *update_obj = actor;
     ActorActionHandler callback;
+    ActorActionHandler wall_of_ice_action;
     s32 x;
     s32 y;
     s32 dx;
@@ -32,7 +33,8 @@ void update_wall_of_ice(ActorRecord *actor, ObjectPosition *position, SpriteFram
     if (callback != NULL) {
         callback(update_obj, position, sprite, update_obj);
     }
-    actor_gravity_callbacks[update_obj->action_id](update_obj, position, sprite, update_obj);
+    wall_of_ice_action = actor_gravity_callbacks[update_obj->action_id];
+    wall_of_ice_action(update_obj, position, sprite, update_obj);
 
     x = position->x.v;
     dx = position->velocity_x.v;

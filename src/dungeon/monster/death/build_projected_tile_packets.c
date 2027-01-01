@@ -8,7 +8,7 @@
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 
-/* Draws each point of the chain as one pixel with additive blending. */
+/* Project the chain and queue one additive pixel for each point within the ordering table's depth range. */
 s32 build_projected_tile_packets(PointRecord *point, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *globals = &g_game_work;

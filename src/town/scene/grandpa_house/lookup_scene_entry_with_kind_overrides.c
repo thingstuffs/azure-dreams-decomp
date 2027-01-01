@@ -7,7 +7,7 @@
 #include "town/scene/entry_flag_queries.h"
 #include "town/scene/flags/variant_45_data.h"
 
-/* Looks up the grandpa house response for the person; Aunt and Uncle get their own if the entry's clear flag is set. */
+/* Aunt and Uncle get special replies when their repeat flag is set. Otherwise use the person's table entry. */
 u8 *select_response_with_aunt_and_uncle_overrides(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *entry;
 

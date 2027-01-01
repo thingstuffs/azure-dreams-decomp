@@ -8,7 +8,6 @@
 /* Find the first slot of the last run of empty item slots, or return -1 if there is none. */
 s32 find_last_zero_entry_run_start(void) {
     s32 run_start;
-    s32 shifted_index;
     s32 entry_index;
 
     run_start = -1;
@@ -19,8 +18,7 @@ s32 find_last_zero_entry_run_start(void) {
             break;
         }
     }
-    shifted_index = run_start << 16;
-    return shifted_index >> 16;
+    return (s16)run_start;
 }
 
 /* Returns the first empty slot of the item list and clears the slot after it, or returns -1 when the list is full. */

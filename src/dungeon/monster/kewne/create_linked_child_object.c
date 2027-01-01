@@ -12,7 +12,6 @@
 /* Creates a sprite attached to Kewne that stays for 48 ticks and then fades, draws its ellipse texture, and keeps
  * Kewne's facing. */
 void create_linked_child_object(ActorRecord *parent_state) {
-    void *allocation_head_address;
     ObjectNodeHeader **allocation_head;
     GpuRectBuffer ellipse_rect;
     s32 packed_xy;
@@ -21,8 +20,7 @@ void create_linked_child_object(ActorRecord *parent_state) {
     SpriteFrameState *visual;
     OwnerAttachedColorBody *child_state;
 
-    allocation_head_address = NODE_HEADER(parent_state);
-    allocation_head = allocation_head_address;
+    allocation_head = &NODE_HEADER(parent_state)->next;
     child = alloc_list_node(NODE_SPRITE | NODE_EVICTABLE, allocation_head);
     if (child != NULL) {
         child->update_callback = update_owner_attached_color_effect;

@@ -7,6 +7,6 @@
 void begin_player_eating(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite,
                          ActorRecord *unused_actor) {
     body->action_id = PLAYER_STATE_EAT;
-    body->action_phase = 0;
+    body->action_phase = PLAYER_EAT_BEGIN;
     body->action_callback.handler = NULL;
 }

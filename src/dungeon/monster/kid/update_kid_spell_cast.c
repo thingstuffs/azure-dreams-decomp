@@ -33,8 +33,8 @@
 enum KidSpellPhase {
     KID_SPELL_CAST = 0, /* start the spell, or end when the ability slot is empty */
     KID_SPELL_WAIT_CD = 1, /* wait until the CD queue is empty */
-    KID_SPELL_RELEASE = 2, /* let the spell go six ticks after CAST or when the frames end; off screen at once, going
-                            * on to FINISH without the slide */
+    KID_SPELL_RELEASE = 2, /* After the CD wait, release on expiry of the six-tick cast timer, at animation end
+                            * or off screen. Skip recoil off screen. */
     KID_SPELL_RECOIL = 3, /* slide back */
     KID_SPELL_FINISH = 0x10, /* glide to the tile centre; when the spell has ended, give control back */
 };

@@ -49,7 +49,7 @@ void update_settings_effect_color(ColorEffect *effect) {
     }
 
     owner_flags = (s16)owner->flags;
-    if ((owner_flags & NODE_REMOVE) != 0) {
+    if ((owner_flags & SETTINGS_CLOSE_CHILDREN) != 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

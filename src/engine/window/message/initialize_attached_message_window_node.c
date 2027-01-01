@@ -17,7 +17,7 @@ void init_attached_message_window_node(ObjectNodeHeader *node_storage, WindowMod
     ObjectPosition *position;
     SpriteFrameState *sprite;
 
-    node = init_runtime_node_storage(0x11, node_storage, SCENE_NODE_WORDS,
+    node = init_runtime_node_storage(NODE_WITH_PLAIN_SPRITE, node_storage, SCENE_NODE_WORDS,
                                      &window_node_list_storage.task.header.next);
     node->update_callback = dispatch_window_fade_and_update_extents;
     register_node(node, draw_linked_sprite_nodes);

@@ -12,7 +12,7 @@ s16 find_greatest_surface_z_over_probes(LocalVec *position, TownProbeSample *off
     if (count > 0) {
         do {
             sample_z = query_offset_position_minus_z(position, offsets, index);
-            if ((sample_z << 16) > (max_value << 16)) {
+            if (sample_z > max_value) {
                 max_value = sample_z;
             }
             index += 1;

@@ -1,4 +1,5 @@
 /* Format the experience gauge and combat stats for the player and familiars. The player panel shows equipment bonuses and the familiar panel shows MP and species. */
+/* Format the experience gauge and combat stats for the player and familiars. The player panel shows equipment bonuses and the familiar panel shows MP and species. */
 #include "engine/util.h"
 #include "dungeon/player.h"
 #include "town/shop/position.h"

@@ -2932,7 +2932,7 @@ void checker_floor_tiles_in_rooms(void) {
     amount_large = 0x100;
     area = dungeon_rooms;
 
-outer_loop:
+next_room:
     if (area->active != ROOM_INACTIVE) {
         y = area->y;
         start_x = area->x;
@@ -2943,7 +2943,7 @@ outer_loop:
         for (; y < y_end; y++) {
             x = area->x;
             if (x < x_end) {
-x_loop_done:
+next_tile:
                 tile_id = &generation_cells[(y << map_config->shiftX) + x].kind;
                 if (is_value_within_inclusive_bounds(*tile_id, CELL_KIND_FLOOR, CELL_KIND_FLOOR_LAST) != 0) {
                     empty_floor_tile_hook(x, y, tile_id, CELL_KIND_FLOOR, amount_small);
@@ -2974,20 +2974,16 @@ x_loop_done:
                 } else if (is_value_within_inclusive_bounds(*tile_id, CELL_KIND_DECOR_D, CELL_KIND_DECOR_D_LAST) != 0) {
                     empty_floor_tile_hook(x, y, tile_id, CELL_KIND_DECOR_D, amount_large);
                 }
-                x++;
-                if (x >= x_end) {
-                    continue;
+                if (++x < x_end) {
+                    goto next_tile;
                 }
-                goto x_loop_done;
             }
         }
     }
-    area_index++;
     area++;
-    if (area_index >= DUNGEON_ROOM_CAPACITY) {
-        return;
+    if (++area_index < DUNGEON_ROOM_CAPACITY) {
+        goto next_room;
     }
-    goto outer_loop;
 }
 
 /* Does nothing: called for each floor tile of a decorated kind with the first number of its kind range and an amount. */

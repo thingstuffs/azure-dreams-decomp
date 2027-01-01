@@ -7,7 +7,7 @@
 
 /* At the race's gallop, moves the object -16 in Y for 24 updates with random bursts; once the stage drops below it,
  * adds 320 back. */
-void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition *position) {
+void run_timed_value_decrease(KeimaGallopMotion *sequence, ObjectPosition *position) {
     s16 state;
     KeimaState *owner;
 

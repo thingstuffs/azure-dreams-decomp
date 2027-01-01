@@ -113,7 +113,7 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
             position->velocity_z.v = effect->target_z.v - line_geometry.base.z.v;
             break;
         }
-        case 0:
+        case GOLEM_PUNCH_UNCHARGED:
         default:
             break;
         }

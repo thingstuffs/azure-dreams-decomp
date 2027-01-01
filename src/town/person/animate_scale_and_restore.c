@@ -21,5 +21,5 @@ void animate_scale_and_restore(TownObjectRecord *object, ObjectPosition *positio
     shrink_amount = (shrink_value / 4);
     sprite->scale_x = ONE - shrink_amount;
     grow_value = rsin(object->timer * 0x199);
-    sprite->scale_y = (grow_value / 4) + 0x1000;
+    sprite->scale_y = (grow_value / 4) + ONE;
 }

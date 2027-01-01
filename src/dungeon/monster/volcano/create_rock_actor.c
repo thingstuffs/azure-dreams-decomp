@@ -66,7 +66,7 @@ ActorRecord *create_rock_actor(s16 player_side, s16 tile_x, s16 tile_y, s16 spaw
         entity->creature.ground_height = ground_height;
         entity->height_offset.v = 0;
         entity->height_offset.w.i = spawn_height - ground_height;
-        sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
+        sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, COLOR_NEUTRAL);
         sprite->flags |= SPRITE_OFFSCREEN;
         insert_node_before_primary_actor(object);
         sprite_tile_x = sprite->tile_x;

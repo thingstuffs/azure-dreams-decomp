@@ -122,15 +122,15 @@ void update_snow_shoot_spell(ImageTintTransitionBody *transition);
 void update_nine_effect_launcher(EllipseEffectBody *launcher, ObjectPosition *position, SpriteFrameState *sprite);
 EllipseEffectBody *create_double_ellipse_sprite_effect(ObjectPosition *source_position, ActorRecord *owner_body);
 void move_fade_and_shrink_effect(HomingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void *spawn_random_motion_particles(s16 x, s16 y, s16 z, s16 heading, s16 count);
+ObjectNodeHeader *spawn_random_motion_particles(s16 x, s16 y, s16 z, s16 heading, s16 count);
 void update_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unused_context);
+ObjectNodeHeader *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unused_context);
 void fade_effect_color_by_quarter(TrailFadeBody *effect_data, ObjectPosition *unused_position,
                                   SpriteFrameState *sprite);
 ObjectNodeHeader *spawn_fading_sprite_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 single_sprite);
 void update_homing_attack_and_copies(LinkedHomingEffectBody *effect, ObjectPosition *position,
                                      SpriteFrameState *sprite);
-void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle);
+ObjectNodeHeader *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle);
 void select_sprite_entry_and_clear_flags(SpriteFrameState *sprite, s16 entry_index);
 void step_and_clamp_entry_index(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void clear_nonplayer_actor_node_flag(PlayerRecord *unused_actor);

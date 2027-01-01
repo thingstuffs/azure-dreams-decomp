@@ -22,11 +22,8 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *position, SpriteFram
     s32 state;
     s16 timer;
     s16 next_timer;
-    u16 timer_bits;
-    s32 timer_ending;
     u8 final_state;
     u16 saved_timer;
-    s32 shifted_timer;
 
     state = body->action_phase;
     switch (state) {
@@ -54,8 +51,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *position, SpriteFram
         return;
 
     case ACTOR_RECOIL_RETURN_KNOCK_BACK:
-        timer_bits = --body->action_timer;
-        timer = timer_bits;
+        timer = --body->action_timer;
         if (timer >= 11) {
             position->velocity_x.v =
                 dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 20;
@@ -69,8 +65,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *position, SpriteFram
             position->velocity_y.v /= 4;
             return;
         }
-        timer_ending = timer < 2;
-        if (!timer_ending) {
+        if (timer >= 2) {
             position->velocity_x.v = position->velocity_y.v = 0;
             return;
         }
@@ -94,9 +89,8 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
         saved_timer = body->action_timer;
         next_timer = saved_timer - 1;
-        shifted_timer = saved_timer << 16;
         body->action_timer = next_timer;
-        if (shifted_timer > 0) {
+        if ((s16)saved_timer > 0) {
             return;
         }
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;

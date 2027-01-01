@@ -3,6 +3,7 @@
 #include "shared/object_index_slots.h"
 #include "town/player/record.h"
 #include "shared/town_object.h"
+#include "shared/town_person_ids.h"
 
 #include "engine/message.h"
 #include "shared/object_node.h"
@@ -26,7 +27,7 @@ s32 accept_message_motion_request(s32 motion_param, s32 target_x, s32 target_y, 
                 entry->active = 1;
                 entry->motion_param = motion_param;
 
-                if (entry_index == 1 &&
+                if (entry_index == TOWN_PERSON_PLAYER &&
                     (type = header->update_callback) != message_motion_type_a &&
                     type != message_motion_type_b) {
                     TownPlayerRecord *player = body;

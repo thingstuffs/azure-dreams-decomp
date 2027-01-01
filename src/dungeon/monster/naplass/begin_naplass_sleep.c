@@ -15,7 +15,8 @@
 #include "shared/gpu_packets.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Naplass goes to sleep on purpose, for 4 turns, once no activity is pending. */
+/* Outside turn selection, once no activity is pending, Naplass requests four turns of sleep.
+ * This turn counts immediately and Naplass can wake early. */
 void begin_naplass_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
                          ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;

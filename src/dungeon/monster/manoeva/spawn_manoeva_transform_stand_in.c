@@ -27,7 +27,7 @@ ObjectNodeHeader *spawn_manoeva_transform_stand_in(ActorRecord *body, ObjectPosi
     ActorRecord *previous_entity;
     ActorRecord *source_entity;
     ActorRecord *entity;
-    void *slot;
+    MonsterResourceSlot *slot;
     MonsterResourceSlot *monster_slot;
     ObjectNodeHeader *result;
 

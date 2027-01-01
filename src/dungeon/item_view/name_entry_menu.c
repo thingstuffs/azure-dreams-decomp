@@ -205,6 +205,7 @@ enum FamiliarPresetLayout {
 };
 
 /* Use the same preset names for both of Kewne's species numbers. */
+/* Use the same preset names for both of Kewne's species numbers. */
 void *get_name_entry_preset_name(s32 row_id, s32 entry_index) {
     s32 row;
 

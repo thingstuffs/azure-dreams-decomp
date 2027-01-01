@@ -7,8 +7,6 @@
 #include "slus/data.h"
 #include "engine/audio/slots.h"
 
-#define VAB_HEADER_BYTES 32
-
 /* Sets the playback state's pending selection to -1 and returns -1. */
 int cancel_pending_sound_selection(void) {
     short *pending_selection = &sound_playback_state.pending_selection;
@@ -21,12 +19,9 @@ int cancel_pending_sound_selection(void) {
 /* The low nibble of selection indexes a sequence within the current bank. */
 #define SEQUENCE_INDEX_MASK 0xF /* Select the sequence within the bank after separating volume and fade bits */
 
-/* The copied VAB header exposes VabHdr.mvol at this byte offset. */
-#define VAB_MASTER_VOLUME_OFFSET 0x18 /* Read the bank master volume before adjusting for the sequence selection */
-
 /* Starts playback of the pending selection when available and initializes its mode. */
 void start_pending_selection(void) {
-    u8 bank_header[VAB_HEADER_BYTES];
+    VabHdr bank_header;
     s16 volume_offset;
     u16 selection;
     s16 entry_index;
@@ -44,8 +39,8 @@ void start_pending_selection(void) {
         return;
     }
     volume_offset = -(((u8)sound_playback_state.pending_selection >> 4) << 1);
-    if (copy_sound_slot_info(AUDIO_BANK_SEQUENCE, bank_header) == 0) {
-        set_sequence_volume_and_target(bank_header[VAB_MASTER_VOLUME_OFFSET] + volume_offset);
+    if (copy_sound_slot_info(AUDIO_BANK_SEQUENCE, (u8 *)&bank_header) == 0) {
+        set_sequence_volume_and_target(bank_header.mvol + volume_offset);
     } else {
         set_sequence_volume_and_target(SEQUENCE_DEFAULT_VOLUME);
     }

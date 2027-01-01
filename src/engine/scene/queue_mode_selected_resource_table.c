@@ -11,7 +11,7 @@
  * CD task 6.
  */
 void queue_mode_selected_resource_table(void) {
-    void *table = &primary_mode_resource_table;
+    CdReadCommand *table = &primary_mode_resource_table;
 
     if (runtime_dispatch_mode_alias[0] == SCENE_CATEGORY_DUNGEON) {
         table = &secondary_mode_resource_table;

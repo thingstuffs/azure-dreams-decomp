@@ -24,11 +24,9 @@ typedef struct Ent Ent;
 /* Tries to start Baloon's attack: returns 1 if it starts, 0 if the neighbor cannot be attacked from here and -1 to
  * try later. */
 s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 attack_result;
-    s32 action_ready;
+    s16 action_ready;
     ActorRecord *neighbor;
     s32 turn_flags;
-    u8 *anim_table;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     action_ready = MONSTER_ATTACK_REJECTED;
@@ -39,19 +37,17 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     neighbor = probe_directional_neighbor(actor, sprite->tile_x,
                                           sprite->tile_y,
                                           actor->creature.facing);
-    attack_result = 0;
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
         return MONSTER_ATTACK_REJECTED;
     }
 
-    attack_result = MONSTER_ATTACK_DEFERRED;
     turn_flags = g_dungeon_status.flags;
     if (turn_flags & TURN_ACTORS_CHOOSE) {
-        return attack_result;
+        return MONSTER_ATTACK_DEFERRED;
     }
     if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
         if (turn_flags & TURN_PLAYER_STEP) {
-            return attack_result;
+            return MONSTER_ATTACK_DEFERRED;
         }
     }
 
@@ -74,19 +70,17 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         return MONSTER_ATTACK_DEFERRED;
     }
 
-    attack_result = action_ready;
     body->action_phase = 0;
-    if (attack_result != MONSTER_ATTACK_REJECTED) {
+    if (action_ready != MONSTER_ATTACK_REJECTED) {
         body->action_id = ACTOR_STATE_ATTACK;
         body->action_callback.handler = NULL;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 0;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_HOVERING;
-        anim_table = baloon_attack_frames;
-        SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, baloon_attack_frames, actor->creature.facing);
         actor->creature.pending_turn_updates--;
         prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
     }
-    return attack_result;
+    return action_ready;
 }

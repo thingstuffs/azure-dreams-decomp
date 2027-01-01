@@ -23,13 +23,15 @@ void move_selfi_to_tile_offset(s32 offset_index) {
     ObjectPosition *position;
     SpriteFrameState *sprite;
     ActorRecord *actor;
+    ObjectNodeHeader *selfi_node;
 
     offset_table = ghosh_boss_tile_offsets;
     offsets = *offset_table;
     old_cell_mask = TILE_OTHER_SIDE_COUNT_MASK;
-    actor = NODE_BODY(ghosh_boss_node);
-    sprite = ghosh_boss_node->sprite;
-    position = ghosh_boss_node->position;
+    selfi_node = ghosh_boss_node;
+    actor = NODE_BODY(selfi_node);
+    sprite = selfi_node->sprite;
+    position = selfi_node->position;
     sprite->flags &= ~SPRITE_HIDDEN;
     old_x = sprite->tile_x;
     old_y = sprite->tile_y;

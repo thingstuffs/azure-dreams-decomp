@@ -43,11 +43,11 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
 
     u8 *remove_text;
     u8 *create_text;
-    void *remove_message;
+    u8 *remove_message;
     MonsterResourceSlot *load_resource;
     MonsterResourceSlot *spawn_resource;
     u8 *create_message;
-    u16 recall_ticks_left;
+    s16 recall_ticks_left;
     s16 selected_slot;
     ActorRecord *new_object;
     ActorRecord *selected_object;
@@ -78,7 +78,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         return;
     case FAMILIAR_CHANGE_RECALL:
         recall_ticks_left = --player->actor.action_timer;
-        if ((recall_ticks_left << 16) > 0) {
+        if (recall_ticks_left > 0) {
             return;
         }
         if (actor->creature.target != NULL) {

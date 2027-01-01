@@ -1,4 +1,5 @@
 /* Open the fusion preview or explain why fusion is unavailable. Release the panels when the menu closes. */
+/* Open the fusion preview or explain why fusion is unavailable. Release the panels when the menu closes. */
 #include "engine/cd.h"
 #include "engine/node/allocation.h"
 #include "dungeon/actor/state.h"

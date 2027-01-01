@@ -178,8 +178,8 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
     AddPrim(scratch->ordering_table + position->z.w.i,
             packet_cursor);
 
-    rect.x = draw_area->view_x;
-    rect.y = draw_area->view_y;
+    rect.x = draw_area->view_corner.parts.x;
+    rect.y = draw_area->view_corner.parts.y;
     rect.w = draw_area->view_width;
     rect.h = draw_area->view_height;
     packet_cursor = &packets->clip;

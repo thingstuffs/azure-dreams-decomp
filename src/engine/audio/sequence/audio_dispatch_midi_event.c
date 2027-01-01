@@ -6,11 +6,10 @@
 
 /* Dispatch a MIDI channel event and handle track state save, restore, and repeat controls. */
 void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data, s32 second_data) {
-    s32 channel;
+    u8 channel = status & MIDI_CHANNEL_MASK;
     u32 track_index;
     s32 track_count;
     u8 event_data;
-    channel = status & MIDI_CHANNEL_MASK;
     event_data = first_data;
     switch (status & MIDI_STATUS_GROUP_MASK) {
     case MIDI_NOTE_OFF:
@@ -76,7 +75,7 @@ void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data,
             }
         }
         if (event_data == MIDI_CONTROL_DATA) {
-            if (audio_channel_controls[channel & 0xFF].nrpn_high == SEQUENCE_LOOP_START) {
+            if (audio_channel_controls[channel].nrpn_high == SEQUENCE_LOOP_START) {
                 if (audio_sequence_multitrack_mode != SEQUENCE_SINGLE_TRACK) {
                     if (audio_sequence_track_count != 0) {
                         s32 repeat_count;

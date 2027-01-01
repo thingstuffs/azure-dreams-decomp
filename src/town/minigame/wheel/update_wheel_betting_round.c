@@ -171,11 +171,8 @@ void update_wheel_betting_round(BettingGame *game) {
             }
         }
         game->bet_units = game->bet / 100;
-        if (game->bet_units != 0) {
-            pressed_buttons = controls->controller.pressed;
-        } else {
-            pressed_buttons = controls->controller.pressed;
-        }
+        (void)game->bet_units;
+        pressed_buttons = controls->controller.pressed;
         if ((pressed_buttons & PAD_CROSS) != 0) {
             if (game->bet > 0) {
                 game->state = WHEEL_TWIRL;

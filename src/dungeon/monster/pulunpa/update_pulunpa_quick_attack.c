@@ -14,7 +14,7 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Runs Pulunpa's attack: strikes at animation frame 6 (at once off screen), then spends 1 MP and returns to its
+/* Strike on frame 6, at animation end or off screen. Charge a base 1 MP and return to the
  * action dispatch. */
 void update_pulunpa_quick_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                  ActorRecord *actor) {

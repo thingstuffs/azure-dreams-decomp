@@ -3,11 +3,10 @@
 #include "town/scene/collision.h"
 #include "shared/direction.h"
 
-/*
- * Uses the angle table to select the source or an available alternate slot, rejecting entry types
- * one and three. Stores the selected pointer and returns two for the source, one for an alternate,
- * or zero with a cleared pointer.
- */
+/* With a valid facing side, try the overhead contact first (ADJACENT_OVERHEAD). Try the facing
+ * contact (ADJACENT_PICKUP) only if there is no overhead contact. Both checks reject COLLIDER_SCRIPT
+ * and COLLIDER_FACE_NO_CARRY. ADJACENT_NONE clears carried_object but can leave the rejected contact
+ * in head.selected. */
 s32 select_adjacent_source_entry(TownPlayerRecord *destination, MovingCollider *candidates) {
     s32 face;
     s32 mode;

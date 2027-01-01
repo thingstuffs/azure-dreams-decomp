@@ -15,14 +15,14 @@ s32 fill_string_tail_and_detect_zero(u8 *buffer, s32 pair_count) {
         do {
             if (buffer[offset] == 0) {
                 s32 fill_end = end_offset;
-                found_zero = 1;
+
                 if (offset < fill_end) {
                     do {
                         __builtin_memcpy(buffer + offset, string_tail_fill_pattern, 3);
                         offset += TEXT_CELL_BYTES;
                     } while (offset < fill_end);
-                    found_zero = 1;
                 }
+                found_zero = 1;
             }
             offset++;
             end_offset = pair_count << 1;

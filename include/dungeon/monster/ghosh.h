@@ -100,10 +100,8 @@ extern ObjectNodeHeader *ghosh_actor_node;
 
 extern ObjectNodeHeader *ghosh_side_sprite_node;
 
+/* Selfi accompanies Ghosh and supplies the origin of both trail effects. */
 extern ObjectNodeHeader *ghosh_boss_node;
-
-/* Where the approach to the player limits the turns, only the first three headings of the search are accepted. */
-#define GHOSH_NEAR_TURN_TRIES 3
 
 /* The script selector sets this halfword and the end command clears it. */
 #define GHOSH_COMMAND_ACTIVE(boss) ((boss)->tail.scratch.ghosh_boss.script_active)

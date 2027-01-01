@@ -103,10 +103,11 @@ void begin_player_frog_step(PlayerRecord *player, ObjectPosition *position, Spri
             updated_state->movement_frames_left = 8;
         } else {
             player->actor.action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
-            sprite->frameTable = player_frog_direction_frames + 8;
+            sprite->frameTable = player_frog_direction_frames + DIRECTION_COUNT;
             direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
                         DIRECTION_SHIFT;
-            select_record_entry_and_value(sprite, (player_frog_direction_frames + 8)[direction & DIRECTION_MASK], 0);
+            select_record_entry_and_value(
+                sprite, (player_frog_direction_frames + DIRECTION_COUNT)[direction & DIRECTION_MASK], 0);
             if (move_kind < STEP_DROP) {
                 player->actor.action_work.player.input_flags |= PLAYER_LANDING_DUE;
             } else if (move_kind == STEP_DOWN || move_kind == STEP_DROP) {

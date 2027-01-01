@@ -110,7 +110,6 @@ callback	src/dungeon/monster/beldo_old/sync_old_beldo_part_to_owner.c	sync_old_b
 callback	src/dungeon/monster/block/block.c	create_radial_effect_bands	1	the routine has another position
 callback	src/dungeon/monster/blume/cast_blume_targeted_spell.c	update_blume_spell_cast	1	the routine has another sprite
 callback	src/dungeon/monster/blume/update_blume_brainwash.c	update_blume_brainwash	1	the routine has another position
-callback	src/dungeon/monster/blume/update_sleeping_blume.c	update_sleeping_blume	1	the routine has another actor
 callback	src/dungeon/monster/common/update_hovering_monster_recoil.c	update_hovering_monster_recoil	1	the routine has another position
 callback	src/dungeon/monster/common/walk_monster_to_tile_and_reset_height.c	walk_monster_to_tile_and_reset_height	1	the routine has another actor
 callback	src/dungeon/monster/cyclone/create_cyclone_travel_effect.c	create_cyclone_travel_effect	1	a helper that is only called; the name says more than the role

@@ -1,4 +1,5 @@
 /* Dungeon status panels, HUD labels and their drawing commands. This file also animates the palette, floor exit platform and sprite effects. */
+/* Dungeon status panels, HUD labels and their drawing commands. This file also animates the palette, floor exit platform and sprite effects. */
 #include "dungeon/menu.h"
 #include "dungeon/menu/panel_callbacks.h"
 #include "dungeon/data.h"

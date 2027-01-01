@@ -14,8 +14,8 @@
 #include "shared/pad_state.h"
 #include "town/map/surface_queries.h"
 
-/* Timed player action: may start a fall where the ground drops away; while the timer runs, a direction starts walking
- * and Triangle another action. On the special maps it only waits. */
+/* Check collisions and apply friction before counting down. On SCENE_PLACE maps 37 through 41, skip the ground
+ * and input checks. Elsewhere the player can fall, walk with a direction held or jump on Triangle. */
 void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition *position, SpriteFrameState *sprite) {
     TownPlayerRecord *self;
     SpriteFrameState *sprite_alias;

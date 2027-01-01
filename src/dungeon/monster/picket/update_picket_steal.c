@@ -53,7 +53,6 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *position, SpriteFram
     s32 start_y;
     s32 y_step;
     s32 x_step;
-    void **frame_slot;
     s32 value;
     u32 has_floor;
     s16 height;
@@ -84,10 +83,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *position, SpriteFram
             }
         }
         position->velocity_x.v = position->velocity_y.v = 0;
-        frame_slot = &sprite->frameTable;
-        *frame_slot = picket_steal_direction_frames;
-        select_sprite_entry(sprite,
-                            picket_steal_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+        SELECT_VIEW_FRAMES(sprite, picket_steal_direction_frames, actor->creature.facing);
         body->action_timer = 0;
         position->velocity_x.v = (-x_step) << 18;
         position->velocity_y.v = (-y_step) << 18;

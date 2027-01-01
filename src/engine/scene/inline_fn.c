@@ -1,6 +1,7 @@
 /* Scene-node initialization in caller storage, active-list linking and optional tail allocation. */
 #include "common.h"
 #include "shared/object_node.h"
+#include "engine/node.h"
 #include "engine/scene.h"
 #include "slus.h"
 
@@ -24,7 +25,7 @@ void *init_scene_object_in_buffer(s32 flags, void *buffer, s16 word_count) {
     if (old_head != NULL) {
         old_head->pprev = &node->next;
     }
-    node->flags = inline_fn(flags) | 0x4000;
+    node->flags = inline_fn(flags) | NODE_ACTIVE;
     tail = buffer;
     tail += word_count;
     if (flags & NODE_SPRITE_MASK) {
@@ -34,7 +35,7 @@ void *init_scene_object_in_buffer(s32 flags, void *buffer, s16 word_count) {
         tail -= NODE_PLAIN_SPRITE_BYTES / 4;
         node->sprite = tail;
     }
-    if (0x57 & flags) {
+    if (flags & (NODE_POSITION_MASK & ~NODE_ANIMATION)) {
         tail -= NODE_POSITION_BYTES / 4;
         node->position = tail;
     }

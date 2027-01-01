@@ -10,7 +10,7 @@
 #include "dungeon/effect/projected_quad_scratch.h"
 
 typedef struct {
-    DVECTOR xy;
+    PackedScreenPoint xy;
     s32 z; /* also holds the half width before and the middle x after */
 } ScreenPoint;
 
@@ -57,18 +57,18 @@ s32 draw_linked_gradient_quads(CylindricalEffectWork *body, ObjectPosition *posi
         low.parts.x = low.parts.y = 30000;
         high.parts.x = high.parts.y = -30000;
         for (i = 1; i >= 0; i--) {
-            depth = RotTransPers(&ends[i], (s32 *)&screen.xy, &screen.z, &screen.z) - 4;
-            if (high.parts.x < screen.xy.vx) {
-                high.parts.x = screen.xy.vx;
+            depth = RotTransPers(&ends[i], &screen.xy.word, &screen.z, &screen.z) - 4;
+            if (high.parts.x < screen.xy.parts.x) {
+                high.parts.x = screen.xy.parts.x;
             }
-            if (screen.xy.vx < low.parts.x) {
-                low.parts.x = screen.xy.vx;
+            if (screen.xy.parts.x < low.parts.x) {
+                low.parts.x = screen.xy.parts.x;
             }
-            if (high.parts.y < screen.xy.vy) {
-                high.parts.y = screen.xy.vy;
+            if (high.parts.y < screen.xy.parts.y) {
+                high.parts.y = screen.xy.parts.y;
             }
-            if (screen.xy.vy < low.parts.y) {
-                low.parts.y = screen.xy.vy;
+            if (screen.xy.parts.y < low.parts.y) {
+                low.parts.y = screen.xy.parts.y;
             }
         }
         if (depth >= 0 && depth < GPU_ORDER_DEPTH_COUNT) {

@@ -36,7 +36,7 @@ s32 build_menu_line_tile_packets(MenuLineBody *first_node, struct ObjectPosition
         draw_base = work->draw_buffer;
         draw_mode = draw_base->packetCursor;
         draw_base->packetCursor = draw_mode + 1;
-        SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, node->panel.blend_mode, 0, 0) & 0xFFFF, NULL);
+        SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, GetTPage(TEXTURE_4BIT, node->panel.blend_mode, 0, 0), NULL);
         if (!(node->panel.flags & MENU_LINE_HIDDEN)) {
             addPrim(&work->draw_buffer->orderTag[1], draw_mode);
         }

@@ -1,3 +1,4 @@
+/* A lone actor can hop or fly near its starting X. The event sends two sprites toward decreasing X. */
 #include "engine/graphics/sprite_animation.h"
 #include "town/map/paired_actor_motion_g00645.h"
 #include "shared/object_flags.h"

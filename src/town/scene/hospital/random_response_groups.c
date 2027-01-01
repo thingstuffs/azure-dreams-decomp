@@ -8,16 +8,13 @@
 /* Returns the hospital's response for the speaker, from the one of three groups that hospital_random_entry_index
  * selects. */
 u8 *select_hospital_response_by_random_index(SceneObjectSet *set, s32 unusedValue, s32 person_id) {
-    s32 entryIndex;
-    s32 twiceEntryIndex;
-    s32 group_or_table_offset;
-    group_or_table_offset = hospital_random_entry_index;
-    entryIndex = group_or_table_offset - (group_or_table_offset / 3) * 3;
-    twiceEntryIndex = entryIndex << 1;
-    group_or_table_offset = entryIndex + twiceEntryIndex;
+    s32 index = hospital_random_entry_index;
+
+    index %= 3;
+    index *= 3;
 
     return update_entry_flags_and_get_response(
-        hospital_random_response_entries + group_or_table_offset,
+        hospital_random_response_entries + index,
         hospital_position_required_flags,
         set,
         person_id);

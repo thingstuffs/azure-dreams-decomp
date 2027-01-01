@@ -8,13 +8,14 @@
 
 /* Advance the three motion components and set completion flags when the countdown expires. */
 void old_tako_advance_particle_until_timeout(ScatteredSeedEffectBody *effect, ObjectPosition *motion) {
-    u16 ticks_left;
+    s16 ticks_left;
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
-    ticks_left = --effect->ticks;
-    if ((ticks_left << 16) <= 0) {
+    ticks_left = effect->ticks;
+    effect->ticks = --ticks_left;
+    if (ticks_left <= 0) {
         NODE_SET_REMOVE(effect);
         scene_object_flags |= OBJECT_REMOVE_PENDING;
     }

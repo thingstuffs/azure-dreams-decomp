@@ -139,9 +139,8 @@ void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         return;
 
     case ACTOR_CHARGED_SPELL_RELEASE:
-        if (sprite->frame_index == 6 && (sprite->flags & SPRITE_ANIM_STEPPED)) {
-            body->action_state_flags |= ACTION_SPELL_RELEASED;
-        } else if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+        if ((sprite->frame_index == 6 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
         if (!(body->action_state_flags & ACTION_SPELL_RELEASED)) {

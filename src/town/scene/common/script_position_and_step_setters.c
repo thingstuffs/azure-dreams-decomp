@@ -1,3 +1,4 @@
+/* Set script positions in tiles, half tiles or tenths of a tile and store (step + 1) times 16 in variable 0. */
 #include "town/scene/common/scene_position_and_destination_setters.h"
 #include "town/scene.h"
 #include "shared/town_root.h"

@@ -26,9 +26,11 @@
 /* ActorRecord.action_phase of the brainwash attack. */
 enum BlumeBrainwashPhase {
     BLUME_BRAINWASH_BEGIN = 0, /* stop and clear the count */
-    BLUME_BRAINWASH_SPREAD = 1, /* throw particles at ticks 0 and 7; at the end of the frames try the status on the target */
-    BLUME_BRAINWASH_WAIT_FRAMES = 2, /* wait for the end of the frames, then stand again */
-    BLUME_BRAINWASH_FINISH = 3, /* wait 21 ticks or for the end of the frames, spend MP, give control back */
+    BLUME_BRAINWASH_SPREAD = 1, /* Spray at tick 0 and again if tick 7 is reached. When the animation ends or Blume
+                                * is off screen, try to toggle brainwash if there is a target. */
+    BLUME_BRAINWASH_WAIT_FRAMES = 2, /* Centre Blume on its tile when the animation ends or Blume is off screen.
+                                     * Advance only when switching back to the idle frames. */
+    BLUME_BRAINWASH_FINISH = 3, /* spend MP and return control after 21 ticks, at animation completion or as soon as Blume is off screen */
 };
 
 /* Runs Blume's brainwash: sprays particles, tries to toggle the target's brainwashing, then spends 16 MP and returns
@@ -63,7 +65,7 @@ void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, Sprit
                 s16 offset_y;
                 ObjectPosition *position;
                 SpriteFrameState *render;
-                DirectionalParticlesAndResetActorBody *motion;
+                BlumeBrainwashParticleBody *motion;
                 u8 animation;
                 SpriteFrameState *actor_sprite;
                 ObjectNodeHeader *particle;

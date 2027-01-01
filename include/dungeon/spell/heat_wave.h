@@ -3,7 +3,7 @@
 #include "engine/scene.h"
 #include "sdk/libc.h"
 #include "dungeon/effect/screen.h"
-#include "dungeon/effect/screen/direction_angles.h"
+#include "shared/vector.h"
 #include "sdk/libgte.h"
 #include "dungeon/system.h"
 #include "engine/node/allocation.h"
@@ -94,4 +94,29 @@ void create_effect_with_endpoints(PlacedEffectSpellBody *owner, ObjectPosition *
                                   s16 phase, MATRIX transform, SVECTOR direction);
 void update_heat_wave_spell(PlacedEffectSpellBody *effect_arg, ObjectPosition *position);
 #include "dungeon/player/actor_sprite_sources.h"
+
+/* The two spells use the same rotations and substitute one for either zero divisor. */
+static __inline__ void compute_spell_direction_angles(s16 start_x, s16 start_y, s16 start_z, s16 end_x, s16 end_y,
+                                                      s16 end_z, s16 *angles) {
+    IntVector3 delta;
+    s32 divisor;
+
+    delta.x = end_x - start_x;
+    delta.y = end_y - start_y;
+    delta.z = end_z - start_z;
+
+    divisor = delta.z;
+    if (divisor == 0) {
+        divisor = 1;
+    }
+    angles[0] = -ratan2(delta.y, divisor);
+
+    divisor = SquareRoot0(delta.y * delta.y + delta.z * delta.z);
+    if (divisor == 0) {
+        divisor = 1;
+    }
+    angles[1] = ratan2(delta.x, divisor);
+    angles[2] = 0;
+}
+
 #endif

@@ -45,7 +45,7 @@ void snapshot_inventory_and_familiars(PlayerRecord *player_record) {
             get_bounded_stride_index((unsigned long)familiar_record_slots[i], (unsigned long)familiar_record_storage,
                                      sizeof(FamiliarRecord), FAMILIAR_RECORD_COUNT);
     }
-    for (i = 1; i >= 0; i--) {
+    for (i = COLLAR_SLOT_BLUE; i >= COLLAR_SLOT_RED; i--) {
         GAME_STATE->carry.familiar_items[i] =
             get_bounded_stride_index((unsigned long)player->familiar_items[i], (unsigned long)GAME_STATE->items,
                                      sizeof(DungeonItemEntry), CARRIED_ITEM_COUNT);

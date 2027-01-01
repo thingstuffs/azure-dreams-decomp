@@ -1,3 +1,4 @@
+/* Troll chooses its path, starts each step and prepares attacks with its sword, hammer or bow gun. */
 #include "shared/item_ids.h"
 #include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/level/tile.h"
@@ -8,7 +9,6 @@
 #include "dungeon/monster/path_choice.h"
 #include "shared/entity.h"
 #include "dungeon/item.h"
-/* Troll path movement, move eligibility checks, and directional animation setup. */
 #include "dungeon/monster/troll/troll_moves_and_attack.h"
 #include "shared/tile_object.h"
 #include "dungeon/actor/state_ids.h"
@@ -42,7 +42,7 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
         return;
     }
     path_length = actor->creature.movement_queue_state;
-    if (!(actor->creature.action_param < path_length)) {
+    if (actor->creature.action_param >= path_length) {
         return;
     }
 
@@ -126,7 +126,8 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
     }
 }
 
-/* Even with the Bow Gun, Troll starts an attack only if a foe stands on the tile ahead. */
+/* Even with the Bow Gun, Troll needs a suitable actor on the next tile to attack from here.
+ * A blind or confused Troll can attack its own side. */
 void choose_troll_move(ActorRecord *body, ObjectPosition *position,
                        SpriteFrameState *sprite, ActorRecord *actor) {
     s16 limit_detour = 0;

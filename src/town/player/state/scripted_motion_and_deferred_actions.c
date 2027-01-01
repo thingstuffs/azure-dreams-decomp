@@ -1,4 +1,5 @@
 /* Dispatch state callbacks by mode. */
+#include "shared/town_person_ids.h"
 #include "town/player/state/scripted_motion_and_deferred_actions.h"
 #include "town/player.h"
 #include "engine/script.h"
@@ -16,14 +17,14 @@ void dispatch_state_callback_by_mode(TownPlayerRecord *player, ObjectPosition *p
         return;
     }
     slots = object_index_slots;
-    status = slots[1].motion_id;
+    status = slots[TOWN_PERSON_PLAYER].motion_id;
     if (status >= 2) {
         slot_status_callbacks[status](player, position, sprite);
         return;
     }
     if (status < 0) {
         callback = town_player_action_callback;
-        slots[1].motion_id = 0;
+        slots[TOWN_PERSON_PLAYER].motion_id = 0;
         callback(player, position, sprite);
     }
 }

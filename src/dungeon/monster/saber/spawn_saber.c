@@ -30,14 +30,14 @@ ActorRecord *spawn_saber(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
     ObjectPosition *position;
     SpriteFrameState *sprite;
     ActorRecord *actor;
-    void *body_storage;
+    ActorRecord *body_storage;
 
     spawned_actor = NULL;
     object = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         u8 *direction_frames;
 
-        body_storage = object + 1;
+        body_storage = NODE_BODY(object);
         spawned_actor = body_storage;
         object->update_callback = update_monster_motion_and_facing_second;
         spawned_actor->creature.species = MONSTER_SABER;

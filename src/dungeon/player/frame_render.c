@@ -1,3 +1,4 @@
+/* Update dungeon nodes and the view, draw the scene and queue two framebuffer strips. */
 #include "dungeon/player.h"
 
 #include "common.h"

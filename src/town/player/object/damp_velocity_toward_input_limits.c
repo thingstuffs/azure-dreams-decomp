@@ -15,7 +15,7 @@
 void damp_velocity_toward_input_limits(ObjectPosition *motion) {
     s32 angle;
     s16 direction;
-    s32 y_direction;
+    s16 y_direction;
     s32 component_x;
     s32 limit_x;
     s32 limit_abs_x;
@@ -23,7 +23,6 @@ void damp_velocity_toward_input_limits(ObjectPosition *motion) {
     s32 current_x;
     s32 step_x;
     s32 below_limit;
-    s32 shifted_angle;
     s32 clamp_abs_x;
     s32 clamp_cur;
     s32 component_y;
@@ -60,12 +59,9 @@ void damp_velocity_toward_input_limits(ObjectPosition *motion) {
             if (below_limit) {
                 motion->velocity_x.v = limit_x;
             }
-            shifted_angle = angle << 16;
-        } else {
-            shifted_angle = (u32)(u16)angle << 16;
         }
 
-        y_direction = shifted_angle >> 16;
+        y_direction = angle;
         component_y = rcos(y_direction);
         current_abs_y = motion->velocity_y.v;
         limit_y = component_y << 7;

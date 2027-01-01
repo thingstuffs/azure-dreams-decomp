@@ -60,14 +60,12 @@ void create_scripted_sword_equip_sprite(void) {
             tile_y = (owner_y + 0x1F) >> TILE_SHIFT;
             offset_body->tile_y = tile_y;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-            sprite->source = beldo_action_offset_sprite_source;
-            encounter_offset_object = object;
         } else {
             tile_y >>= TILE_SHIFT;
             offset_body->tile_y = tile_y;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-            sprite->source = beldo_action_offset_sprite_source;
-            encounter_offset_object = object;
         }
+        sprite->source = beldo_action_offset_sprite_source;
+        encounter_offset_object = object;
     }
 }

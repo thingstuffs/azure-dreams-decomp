@@ -158,6 +158,7 @@ enum UBoatRiseStep {
 
 /* Values of tail.scratch.u_boat.step (wall finish). */
 enum UBoatFinishStep {
+    U_BOAT_FINISH_START_DELAY = 0,
     U_BOAT_FINISH_WAIT_HIDE = 1, /* U-Boat waits for the ten-tick timer to expire before hiding */
     U_BOAT_FINISH_HIDE = 2, /* Hide the periscope and signal the dark spot to fade out over twenty ticks */
     /* U-Boat waits 20 ticks for the dark spot to fade, then starts the final map delay */

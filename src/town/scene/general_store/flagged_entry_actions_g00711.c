@@ -25,7 +25,7 @@ void process_flagged_goods_entries(void) {
 
     entry = town_event_records;
     item_kind = entry->kind;
-    if (item_kind == 0) {
+    if (item_kind == ITEM_KIND_NONE) {
         return;
     }
 
@@ -47,5 +47,5 @@ void process_flagged_goods_entries(void) {
         }
         entry++;
         item_kind = entry->kind;
-    } while (item_kind != 0);
+    } while (item_kind != ITEM_KIND_NONE);
 }

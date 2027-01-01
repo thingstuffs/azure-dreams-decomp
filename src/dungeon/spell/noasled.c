@@ -1,9 +1,9 @@
+/* Noasled leaves a ground trail, flattens the target sprite and resets both scales to ONE after the hit. */
 #include "shared/audio_commands.h"
 #include "dungeon/effect/screen.h"
 #include "slus/imports.h"
 #include "shared/actor_status_ids.h"
 #include "sdk/abs.h"
-/* Directional attack trails, target sprite distortion, and homing particles. */
 #include "modules/dungeon_ovl_1852800.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_sprite_data.h"

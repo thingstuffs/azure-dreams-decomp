@@ -6,7 +6,8 @@
 #include "shared/entity.h"
 #include "shared/pad_state.h"
 
-/* Runs the fade manager's step, then updates its registration and sets the position marker unless removal was requested. */
+/* If a step runs and leaves the node marked for removal, return. Otherwise update draw registration
+ * and set the integer part of z to 5 while Triangle is held or 16 when released. */
 void update_fade_manager(FadeManagerBody *fade, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *game_work;
     s32 triangle_or_z;

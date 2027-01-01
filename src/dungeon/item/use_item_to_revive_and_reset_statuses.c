@@ -24,8 +24,6 @@
 s32 use_item_to_revive_and_reset_statuses(ActorRecord *actor, DungeonItemEntry *item, s16 action_type) {
     u8 *text_cursor;
     void *message_start;
-    u8 *msg;
-    u8 *buffer;
     DungeonGlobalStatus *counters;
     s32 status_type;
     if (actor == &dungeon_player_actor->actor) {
@@ -46,9 +44,8 @@ s32 use_item_to_revive_and_reset_statuses(ActorRecord *actor, DungeonItemEntry *
 
     if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
         text_cursor = get_unused_text_buffer();
-        msg = status_reset_lead_text;
-        buffer = text_cursor;
-        text_cursor = expand_text_control_codes(msg, message_start = buffer);
+        message_start = text_cursor;
+        text_cursor = expand_text_control_codes(status_reset_lead_text, text_cursor);
         clear_byte_and_advance(
             expand_text_control_codes(status_reset_suffix_text, append_entity_display_text(actor, text_cursor)));
         display_text_with_fullwidth_adjustment(message_start);

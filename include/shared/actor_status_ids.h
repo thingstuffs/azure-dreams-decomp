@@ -47,7 +47,4 @@ enum ActorStatusId {
 /* How long a wild monster sleeps that is asleep when it is created: 32 to 63 updates of its status slots. */
 #define NEW_MONSTER_SLEEP_TIME() ((generate_random_value() & 0x3F) | 0x20)
 
-/* The random roll for ending STATUS_SLEEP near the player. */
-#define MONSTER_WAKE_ROLL_MASK 7 /* Wake the sleeping monster when all three low random bits are clear */
-
 #endif

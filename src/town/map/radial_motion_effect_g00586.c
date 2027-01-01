@@ -31,7 +31,7 @@ ObjectNodeHeader *create_reverse_motion_effect(ObjectPosition *source_motion, u3
         register_node(effect, project_sprite_chain);
         direction_index = direction;
         motion->x.w.i = source_motion->x.w.i - (dir_step_x[direction_index] * 16);
-        motion->y.w.i = source_motion->y.w.i - (*(&dir_step_y[direction_index]) * 16);
+        motion->y.w.i = source_motion->y.w.i - (dir_step_y[direction_index] * 16);
         motion->z.w.i = source_motion->z.w.i;
         velocity_x = 0 - (source_motion->velocity_x.v * ((rand() & 1) + 2));
         launch = NODE_BODY(effect);

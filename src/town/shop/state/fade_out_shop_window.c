@@ -10,14 +10,12 @@
  * vertical scale falls below 17, release the parts and mark the window for removal. */
 void fade_out_shop_window(ShopWindow *window) {
     u16 decay_value;
-    s32 decay_shifted;
     ItemMenuDisplayBlock *display;
     ItemMenuDisplayBlock *same_display;
 
     display = window->links.display;
     decay_value = display->scale_y;
-    decay_shifted = decay_value << 16;
-    display->scale_y = decay_value - ((s32)((decay_shifted >> 16) + ((u32)decay_shifted >> 31)) >> 1);
+    display->scale_y = decay_value - (s16)decay_value / 2;
     same_display = window->links.display;
     same_display->scale_x -= 0x100;
     if (window->links.display->scale_y < 0x11) {

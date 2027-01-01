@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared/game_state.h"
+#include "shared/runtime_dispatch.h"
 #include "town/data.h"
 #include "town/map.h"
 #include "town/map/building_cursor_input.h"
@@ -18,7 +19,7 @@ void build_current_event_entry_list(void) {
     entries = town_current_event_entry_list;
     entries[0] = &town_map_primary_entry;
     entry_count = 1;
-    if (town_map_event_kind != 0x17) {
+    if (town_map_event_kind != SCENE_PLACE_RUN) {
         entry_count = 3;
         entries[1] = &town_map_secondary_entry;
         entries[2] = &town_map_tertiary_entry;

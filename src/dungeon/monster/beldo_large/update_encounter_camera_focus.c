@@ -41,7 +41,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         GameWork *opening_view_work;
 
         camera->timer = 0;
-        camera->octant_offset = 2;
+        camera->octant_offset = DIRECTION_QUARTER_TURN;
         camera->state++;
         beldo_camera_rotation.x = dungeon_camera_targets.rotation.x;
         beldo_camera_rotation.y = dungeon_camera_targets.rotation.y;
@@ -120,7 +120,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         camera->timer = 0;
         camera->state++;
         base_octant = get_player_relative_point_octant(beldo_pos);
-        yaw_index = base_octant + 2;
+        yaw_index = base_octant + DIRECTION_QUARTER_TURN;
         beldo_camera_rotation.x = dungeon_camera_targets.rotation.x;
         beldo_camera_rotation.y = dungeon_camera_targets.rotation.y;
         if (yaw_index >= DIRECTION_COUNT) {

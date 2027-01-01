@@ -69,7 +69,7 @@ extern s16 linked_effect_chain_count[6];
 extern s16 palette_transition_part_updated;
 extern u16 particle_fade_pixels[];
 extern SpriteSourceEntry spark_sprite_entries[];
-extern s32 wall_of_fire_sprite_entries;
+extern SpriteSourceEntry wall_of_fire_sprite_entries[];
 
 extern u8 actor_attack_frames[];
 extern s16 camera_depth_target[5];
@@ -111,7 +111,7 @@ extern u8 player_landing_direction_frames[];
 extern u8 player_push_frames[];
 extern u8 player_push_loop_frames[];
 extern u8 player_push_start_frames[];
-extern u8 player_sleep_frames;
+extern u8 player_sleep_frames[];
 extern u8 player_throw_followup_frames[8];
 extern s32 player_hp_regen_accumulator;
 extern u8 return_magic_frames[];
@@ -172,7 +172,7 @@ extern u8 hikewne_solo_spell_recovery_direction_frames[];
 extern u8 kewne_idle_pose_direction_frames[];
 extern u32 kewne_palette_colors[];
 extern u8 kewne_turn_frames[];
-extern u8 kraken_action_handlers[];
+extern s32 (*kraken_action_handlers[])(void *, void *, void *, void *);
 extern u8 metal_direction_frames[];
 #include "dungeon/monster/nyuel_frames.h"
 

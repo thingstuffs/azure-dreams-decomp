@@ -1,3 +1,4 @@
+/* Handle item pickup in the monster hut and hatch eggs into familiars. */
 #include "shared/dungeon_item_entries.h"
 #include "town/scene/monster_hut/item_pickup_and_egg_hatching.h"
 #include "town/player/record.h"
@@ -52,7 +53,7 @@ void move_slot_item_to_player_and_try_pickup(TownObjectRecord *entity, MovingCol
 
     motion->velocity_x.v = (view_reference_entity.x.v - motion->x.v) / 2;
     delta_y = view_reference_entity.y.v - motion->y.v;
-    motion->velocity_y.v = ((s32)(delta_y + (delta_y >> 31)) >> 1);
+    motion->velocity_y.v = (s32)delta_y / 2;
     offset_z = motion->z.v + 0x200000;
     motion->velocity_z.v = (view_reference_entity.z.v - offset_z) / 2;
     add_motion_deltas_to_position(motion);
@@ -117,7 +118,7 @@ void start_entity_bob(TownObjectRecord *entity, MovingCollider *collider, Object
 void start_slot_entity_move_toward_view(TownObjectRecord *entity, SceneCollider *collider,
                                         ObjectPosition *unused_motion, SpriteFrameState *unused_sprite) {
     u8 item_kind;
-    void *callback;
+    TownStateHandler callback;
 
     collider->mode = COLLIDER_ITEM;
     callback = &move_slot_item_to_player_and_try_pickup;

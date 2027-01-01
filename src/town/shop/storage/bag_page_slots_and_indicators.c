@@ -12,21 +12,21 @@ void update_alternate_storage_page_indicators(AlternateStorageOwner *menu) {
 
         menu->parts[ITEM_PART_PREVIOUS_PAGE]->handler = menu_left_marker_commands;
         flags = menu->flags;
-        flags &= ~2;
+        flags &= ~SHOP_PAGE_IS_FIRST;
         menu->flags = flags;
     } else {
         menu->parts[ITEM_PART_PREVIOUS_PAGE]->handler = NULL;
-        menu->flags |= 2;
+        menu->flags |= SHOP_PAGE_IS_FIRST;
     }
     source = menu->source;
     if (source->groups[ITEM_MOVE_MENU_ITEMS].current < source->groups[ITEM_MOVE_MENU_ITEMS].last) {
-        menu->flags &= -2;
+        menu->flags &= ~SHOP_PAGE_IS_LAST;
         menu->parts[ITEM_PART_NEXT_PAGE]->handler = menu_right_marker_commands;
         return;
     }
 
     menu->parts[ITEM_PART_NEXT_PAGE]->handler = NULL;
-    menu->flags |= 1;
+    menu->flags |= SHOP_PAGE_IS_LAST;
 }
 
 /* Refresh the storage menu page: its slots, its previous and next page indicators and the ten entries from part 26

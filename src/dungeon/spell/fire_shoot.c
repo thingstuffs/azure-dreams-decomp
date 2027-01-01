@@ -59,7 +59,7 @@ enum ScreenTransitionPhase {
     SCREEN_TRANSITION_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the ellipse and start to darken green and blue */
     SCREEN_TRANSITION_WAIT_ELLIPSE = 2, /* wait for the ellipse to enter SEGMENT_FLASH_BRIGHTEN */
     SCREEN_TRANSITION_PLAY_CUE = 3, /* wait 14 ticks, then play the CD cue or resume the paused stream */
-    SCREEN_TRANSITION_WAIT_CHAIN = 4, /* wait until the linked effects end */
+    SCREEN_TRANSITION_WAIT_CHAIN = 4, /* wait for the chain head to finish fading */
     SCREEN_TRANSITION_RESTORE = 5, /* bring the green and blue of the view back */
     SCREEN_TRANSITION_FINISH = 6, /* wait until no part was updated, then remove */
 };
@@ -77,9 +77,9 @@ static ObjectNodeHeader *create_linked_effect_segments(ObjectPosition *position)
 
 static ObjectNodeHeader *create_ring_object_group(s16 center_x, s16 center_y, s16 center_z, s16 radius_scale);
 
-static void *spawn_screen_copy_ring(s16 x, s16 y, s16 z);
+static ObjectNodeHeader *spawn_screen_copy_ring(s16 x, s16 y, s16 z);
 
-static void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle);
+static ObjectNodeHeader *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle);
 
 static void build_sprite_frame_matrix(MATRIX *dest, LinkedSpriteFrame *frame);
 
@@ -286,7 +286,6 @@ static ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *
     ObjectPosition *position;
     SpriteFrameState *sprite;
     ScreenTransitionEffectBody *body;
-    ScreenTransitionEffectBody *result;
 
     object = alloc_flagged_object_node(NODE_WITH_SPRITE);
     if (object != NULL) {
@@ -306,40 +305,16 @@ static ScreenTransitionEffectBody *create_screen_ellipse_effect(ObjectPosition *
         body = NODE_BODY(object);
         body->owner = NODE_HEADER(caster);
     }
-
-    result = NULL;
-    if (object != NULL) {
-        result = NODE_BODY(object);
-    }
-    return result;
+    return object != NULL ? NODE_BODY(object) : NULL;
 }
 
-/* Compute direction angles between two points, with the third angle set to zero. */
 static void compute_direction_angles_between_points(s16 start_x, s16 start_y, s16 start_z, s16 end_x, s16 end_y,
                                                     s16 end_z, s16 *angles) {
-    IntVector3 delta;
-    s32 divisor;
-
-    delta.x = end_x - start_x;
-    delta.y = end_y - start_y;
-    delta.z = end_z - start_z;
-
-    divisor = delta.z;
-    if (divisor == 0) {
-        divisor = 1;
-    }
-    angles[0] = -ratan2(delta.y, divisor);
-
-    divisor = SquareRoot0(delta.y * delta.y + delta.z * delta.z);
-    if (divisor == 0) {
-        divisor = 1;
-    }
-    angles[1] = ratan2(delta.x, divisor);
-    angles[2] = 0;
+    compute_spell_direction_angles(start_x, start_y, start_z, end_x, end_y, end_z, angles);
 }
 
 static __inline__ u16 segment_angle_bits(u16 raw_angle) {
-    return (raw_angle & ANGLE_HALF_TURN) ? (raw_angle | 0xF800) : (raw_angle & ANGLE_HALF_TURN_MASK);
+    return (raw_angle & ANGLE_HALF_TURN) ? (raw_angle | FACING_SIGN_BITS) : (raw_angle & ANGLE_HALF_TURN_MASK);
 }
 
 /* Across the half-turn boundary keep the current angle's upper four bits. */
@@ -730,8 +705,7 @@ static ObjectNodeHeader *create_ring_object_group(s16 center_x, s16 center_y, s1
     return object;
 }
 
-/* Moves a ring spark with damped speed and removes it when its time is up or the sum of its X and Y speeds is under 4
- * either way. */
+/* Remove the spark when its timer expires or the sum of the signed integer parts of its damped x and y velocities lies between -3 and 3 inclusive. */
 static void update_damped_motion(RingSparkBody *spark, ObjectPosition *motion) {
     s32 x_velocity;
     s32 y_velocity;
@@ -766,7 +740,7 @@ static void update_damped_motion(RingSparkBody *spark, ObjectPosition *motion) {
 }
 
 /* Spawns 32 copies of a 32-pixel screen square at (x, y, z), each moving up and outward at its own angle. */
-static void *spawn_screen_copy_ring(s16 x, s16 y, s16 z) {
+static ObjectNodeHeader *spawn_screen_copy_ring(s16 x, s16 y, s16 z) {
     ObjectPosition *position;
     ObjectNodeHeader *obj;
     s32 i;
@@ -948,7 +922,6 @@ static void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, Ob
     s32 probe_x_or_y_step;
     s32 probe_tile_y;
     ActorRecord *target_actor;
-    s16 steps_left;
     s8 frame;
     u8 brightness;
     u8 next_brightness;
@@ -1020,7 +993,7 @@ static void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, Ob
                 if (is_next_tile_blocked_or_without_floor(probe_x_or_y_step, tile_center(probe_tile_y),
                                                           effect_in->ground_height - HEIGHT_STEP,
                                                           effect_in->direction << DIRECTION_SHIFT) != 0 ||
-                    (steps_left = effect_in->steps_left - 1, effect_in->steps_left = steps_left, steps_left <= 0)) {
+                    (s16)--effect_in->steps_left <= 0) {
                     effect_in->phase = LINKED_CHAIN_FADE;
                     position->velocity_x.w.i =
                         dir_step_x[effect_in->direction] * 8;
@@ -1121,7 +1094,7 @@ static void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, Ob
 
 /* Creates 18 linked sprites at the given position, a quarter turn past the angle; removes them all if one cannot be
  * made. */
-static void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle) {
+static ObjectNodeHeader *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle) {
     ObjectNodeHeader *objects[LINKED_CHAIN_NODE_COUNT];
     s32 i;
     ObjectPosition *position;

@@ -19,10 +19,7 @@ s32 find_free_familiar_record_slot(void) {
 
         index++;
         entry++;
-        if (index >= FAMILIAR_RECORD_COUNT) {
-            break;
-        }
-    } while (1);
+    } while (index < FAMILIAR_RECORD_COUNT);
 
     result = -1;
     return result;

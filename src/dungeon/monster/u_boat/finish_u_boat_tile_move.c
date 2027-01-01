@@ -12,7 +12,7 @@
  * unless a surfaced U-Boat triggers a trap. */
 void walk_u_boat_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg) {
     SpriteFrameState *sprite_alias = sprite;
-    void *actor = actor_arg;
+    ActorRecord *actor = actor_arg;
 
     if (update_actor_movement_to_tile(body, motion, sprite_alias, actor_arg) != 0) {
         if (body->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) {

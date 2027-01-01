@@ -88,15 +88,13 @@ void update_radial_effect_segment(RadialEffectSegmentBody *effect, ObjectPositio
         index = 0;
         emit_offset = 0;
         do {
-            s32 color_or_z_step;
+            s32 color_or_z_step = 0xE0E0E0;
 
-            color_or_z_step = 0xE0E0E0;
-                        /*A*/
             create_offset_sprite_effect(NODE_HEADER(effect), color_or_z_step, 0, 0, emit_offset >> 16, (s16)index);
-            color_or_z_step = -0x40000;
+            color_or_z_step = WORLD_UNITS(-4);
             emit_offset += color_or_z_step;
-            index += 1;
-        } while (index < 0x51);
+            index++;
+        } while (index < 81);
     }
     effect->ticks_remaining--;
     if (effect->ticks_remaining <= 0) {

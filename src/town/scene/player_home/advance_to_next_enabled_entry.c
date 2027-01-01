@@ -10,27 +10,20 @@
 s32 advance_to_next_enabled_entry(void) {
     s32 start_index;
     s32 next_index;
-    u8 *entry_id;
 
     start_index = (s8)town_event_state->entry_index;
-    next_index = start_index + 1;
-    if (next_index != start_index) {
-        TownIndexedValueRecord *entries = town_selection_records;
-        u8 *entry_ids = town_enabled_entry_order;
+    for (next_index = start_index + 1; next_index != start_index; next_index++) {
+        u8 entry_id;
 
-        entry_id = &entry_ids[next_index];
-        do {
-            if (*entry_id == 0) {
-                entry_id = entry_ids;
-                next_index = 0;
-            }
-            if (get_script_flag_mask(entries[*entry_id].flag) != 0) {
-                break;
-            }
-            next_index++;
-            entry_id++;
-        } while (next_index != start_index);
+        if (town_enabled_entry_order[next_index] == 0) {
+            next_index = 0;
+        }
+        entry_id = town_enabled_entry_order[next_index];
+        if (get_script_flag_mask(town_selection_records[entry_id].flag) != 0) {
+            break;
+        }
     }
+
     town_event_state->entry_index = next_index;
     return town_enabled_entry_order[next_index];
 }

@@ -1,3 +1,4 @@
+/* Neabrid leaves a trail of fading sprites, then sends drops down before the water attack. */
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/spell/neabrid.h"
 #include "shared/sprite_source.h"
@@ -8,8 +9,6 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/actor_property_flags.h"
 #include "dungeon/actor/ability_eligibility.h"
-/* A water attack spell: the flight to the target tile with its trail of fading sprites, the falling drops and the
- * hit. */
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/vector.h"

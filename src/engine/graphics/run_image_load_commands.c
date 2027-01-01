@@ -90,8 +90,7 @@ void run_image_load_commands(CdImageStreamCommand *commands, u32 *scratch) {
             case_or_flags |= PALETTES_NOT_KEPT;
 sign_flags:
             index_flags_or_relocations = case_or_flags << 16;
-            index_flags_or_relocations >>= 16;
-            skip_flags = index_flags_or_relocations;
+            skip_flags = index_flags_or_relocations >> 16;
 call_tile:
             upload_vram_row_and_cache(palettes, clut_id, palette_count, skip_flags);
             DrawSync(GPU_SYNC_WAIT);

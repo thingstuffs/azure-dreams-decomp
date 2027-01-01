@@ -144,17 +144,14 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
         }
         row++;
         top_z -= 32;
-        if (row < 2) {
-            continue;
-        }
-
-        if (animation->phase < BELDO_RING_REMOVE) {
-            sound_tick = animation->sound_timer++;
-            if ((sound_tick & 0xF) == 1) {
-                play_sound_if_enabled(AUDIO_BELDO_RING);
+        if (row >= 2) {
+            if (animation->phase < BELDO_RING_REMOVE) {
+                sound_tick = animation->sound_timer++;
+                if ((sound_tick & 0xF) == 1) {
+                    play_sound_if_enabled(AUDIO_BELDO_RING);
+                }
             }
+            break;
         }
-
-        break;
     }
 }

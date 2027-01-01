@@ -1,3 +1,4 @@
+/* Noarise leaves fading motes along its flight path and draws strips of four quads over the target. */
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/rotating_quad.h"
 #include "dungeon/effect/screen.h"
@@ -7,7 +8,6 @@
 #include "sdk/libgpu.h"
 #include "shared/object_node_flags.h"
 #include "shared/audio_commands.h"
-/* Staged target effects, moving sprite fades, linked quad rendering, and five-point animation. */
 #include "shared/object_flags.h"
 #include "dungeon/spell/noarise.h"
 #include "shared/entity.h"
@@ -54,7 +54,7 @@ enum FadingSpriteSpellPhase {
 
 /* Values of EffectRecord.state. */
 enum NoariseMoteState {
-    NOARISE_MOTE_WAIT = 0, /* The mote moves already but is not drawn during its random delay */
+    NOARISE_MOTE_WAIT = 0, /* Wait at the spawn point until the delay expires, then register the mote for drawing. */
     NOARISE_MOTE_FADE = 1, /* The mote stays in place while it is animated and grows darker */
 };
 
@@ -464,7 +464,6 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect) {
                 effect->points[point_index].y = jitter_coord;
                 point_index++;
             } while (point_index < NOARISE_POINT_COUNT);
-            point_index = 1;
         } else {
             while (point_index < NOARISE_POINT_COUNT) {
                 point_index++;

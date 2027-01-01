@@ -23,7 +23,6 @@ u32 apply_bark_to_actor(ActorRecord *actor, s16 chance, s16 duration) {
     ActorRecord *linked_object;
     s32 ai_mode;
     s32 familiar_slot;
-    s32 state_offset;
     GameState *game;
 
     slot = COLLAR_SLOT_BLUE;
@@ -54,7 +53,6 @@ u32 apply_bark_to_actor(ActorRecord *actor, s16 chance, s16 duration) {
             familiar_slot = find_player_familiar_slot(actor);
             if (familiar_slot >= 0) {
                 game = GAME_STATE;
-                state_offset = familiar_slot * 2;
                 game->familiar_ai_mode[familiar_slot] = actor->creature.ai_mode;
             }
             display_message_after_actor_name(actor, familiar_ai_mode_advanced_message);
@@ -65,5 +63,5 @@ u32 apply_bark_to_actor(ActorRecord *actor, s16 chance, s16 duration) {
     }
 
     effect_result = try_apply_paralysis_effect(actor, chance, duration);
-    return (u32)~effect_result >> 31;
+    return effect_result >= 0;
 }

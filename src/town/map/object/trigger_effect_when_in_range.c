@@ -27,7 +27,6 @@ s32 trigger_effect_when_in_range(TownRangeEntry *entry) {
                 return 1;
             }
         }
-        return 0;
     }
     return 0;
 }

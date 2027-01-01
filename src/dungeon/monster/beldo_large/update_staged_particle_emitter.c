@@ -26,11 +26,7 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect) {
         effect->launch_velocity = 0xFFE80000;
 
     /* fallthrough */
-    case BELDO_EMITTER_BURST: {
-        u16 frame;
-        s32 next_frame;
-        s32 within_duration;
-
+    case BELDO_EMITTER_BURST:
         for (particle_index = 0; particle_index < 3; particle_index++) {
             create_short_lived_child_particle(NODE_HEADER(effect), 0, 0x2040F0, (rand() & 0xF) - 8, (rand() & 0xF) - 8,
                                               (rand() & 0xF) - 0x40,
@@ -56,23 +52,14 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect) {
         if ((effect->frame & 7) == 0) {
             play_sound_if_enabled(AUDIO_BELDO_RIBBON_SPARKS);
         }
-        frame = effect->frame;
-        next_frame = frame + 1;
-        within_duration = (s16)frame < 0x14;
-        effect->frame = next_frame;
-        if (within_duration) {
+        if (effect->frame++ < 20) {
             return;
         }
         effect->frame = 0;
         effect->phase += 1;
         return;
-    }
 
-    case BELDO_EMITTER_SCATTER: {
-        u16 frame;
-        s32 next_frame;
-        s32 within_duration;
-
+    case BELDO_EMITTER_SCATTER:
         for (particle_index = 0; particle_index < 2; particle_index++) {
             create_short_lived_colored_particle(NODE_HEADER(effect), 0, 0x2020F0, (rand() & 0xF) - 8,
                                                 (rand() & 0xF) - 8, (rand() & 0xF) - 0x40, effect->launch_velocity);
@@ -100,33 +87,19 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect) {
         if ((effect->frame & 7) == 0) {
             play_sound_if_enabled(AUDIO_BELDO_RIBBON_SPARKS);
         }
-        frame = effect->frame;
-        next_frame = frame + 1;
-        within_duration = (s16)frame < 0x28;
-        effect->frame = next_frame;
-        if (within_duration) {
+        if (effect->frame++ < 40) {
             return;
         }
         effect->frame = 0;
         effect->phase += 1;
         return;
-    }
 
     case BELDO_EMITTER_WAIT_REMOVE:
-    case BELDO_EMITTER_ALT_WAIT_REMOVE: {
-        u16 frame;
-        s32 next_frame;
-        s32 within_duration;
-
-        frame = effect->frame;
-        next_frame = frame + 1;
-        within_duration = (s16)frame < 0xA;
-        effect->frame = next_frame;
-        if (!within_duration) {
+    case BELDO_EMITTER_ALT_WAIT_REMOVE:
+        if (effect->frame++ >= 10) {
             NODE_MARK_REMOVE(effect);
         }
         return;
-    }
     default:
         return;
     }

@@ -1,4 +1,5 @@
 /* Choose the collar slot for a familiar and highlight its button. */
+/* Choose the collar slot for a familiar and highlight its button. */
 #include "dungeon/menu_cache_familiar_prompt.h"
 
 static const u8 cached_familiar_slot_highlights[4][2] = {
@@ -17,6 +18,7 @@ void shade_familiar_assignment_slots(ItemMenuPart **parts, s32 slot) {
     shade_familiar_slot(parts[PROMPT_L2_BUTTON], cached_familiar_slot_highlights[slot][COLLAR_SLOT_BLUE]);
 }
 
+/* Keep an assigned collar. With both collars unlocked, prefer the free one, keep the requested one if both are empty and default to red if both are occupied. */
 /* Keep an assigned collar. With both collars unlocked, prefer the free one, keep the requested one if both are empty and default to red if both are occupied. */
 s32 select_familiar_assignment_slot(ActorRecord *actor, s32 requested_slot, s32 available_mask) {
     s32 slot = get_menu_actor_index(actor);

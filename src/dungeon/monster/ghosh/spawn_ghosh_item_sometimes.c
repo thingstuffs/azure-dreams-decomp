@@ -25,7 +25,7 @@ void spawn_ghosh_item_sometimes(void) {
     ActorRecord *source_state;
     ObjectNodeHeader *effect;
     ObjectPosition *effect_pos;
-    void *source;
+    ObjectNodeHeader *source;
 
     source = ghosh_actor_node;
     low_byte = GAME_STATE->ghosh_counter_low;

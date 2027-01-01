@@ -325,13 +325,6 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *position, Sprite
         NODE_MARK_REMOVE(effect);
 
     /* fallthrough */
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
     default:
         return;
     }

@@ -31,7 +31,7 @@ void spawn_jittered_child_effect(
     s16 position_x;
     s16 position_y;
     s16 position_z;
-    void *draw_callback;
+    s32 (*draw_callback)(struct PointRecord *, struct ObjectPosition *, struct SpriteFrameState *);
     ObjectPosition *dest_x;
     ObjectPosition *dest_y;
     ObjectPosition *dest_z;

@@ -18,21 +18,15 @@
 /* Times Weadog's attack animation and damage around sprite pauses, then spends MP and restores the action
  * callback. */
 void update_weadog_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    ActorRecord *call_actor;
-    SpriteFrameState *call_sprite;
-
     switch (body->action_phase) {
     default:
         return;
 
     case ACTOR_TIMED_ATTACK_BEGIN:
-        call_actor = actor;
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_TIMED_ATTACK_FINISH;
-            call_sprite = sprite;
-            call_sprite->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->creature.facing,
-                                              ATTACK_ADJACENT_TILE);
+            sprite->flags |= SPRITE_ANIM_DONE;
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
             return;
         }
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
@@ -72,13 +66,9 @@ void update_weadog_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
             body->action_phase++;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
-        call_actor = actor;
         if (body->action_timer == 1 ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            call_sprite = sprite;
-            resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->creature.facing,
-                                              ATTACK_ADJACENT_TILE);
-            return;
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
         return;
 

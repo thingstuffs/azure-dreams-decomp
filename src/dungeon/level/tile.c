@@ -1,4 +1,5 @@
 /* Keep the actors in turn order and track tile occupancy. Check neighboring terrain and actors for movement, lifting and throwing. */
+/* Keep the actors in turn order and track tile occupancy. Check neighboring terrain and actors for movement, lifting and throwing. */
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "shared/game_state.h"

@@ -7,8 +7,8 @@
 #include "sdk/libgpu_types.h"
 #include "town/menu/catalog_grid_data.h"
 
-/* Draws the catalog page: a footer and the labels of its available entries, 16 to a page in three columns; page 3 has
- * only two. */
+/* Pack the footer and up to 16 labels into VRAM, three labels across for a two-column display.
+ * The last page has just two label slots. */
 void draw_catalog_entry_page(CatalogDisplay *display) {
     RECT draw_rect;
     CatalogGlyphEntry *entry;

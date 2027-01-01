@@ -1,6 +1,6 @@
+/* Neasled leaves a fading trail and sends sparks upward on impact. If both sprites are off screen, it attacks immediately. */
 #include "dungeon/effect/particle/create_two_row_object_group.h"
 #include "shared/object_node_flags.h"
-/* Projectile launch and impact sequencing, damped motion, and delayed sprite fading. */
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "dungeon/spell/neasled.h"

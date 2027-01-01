@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/monster_ids.h"
 #include "shared/tile_object.h"
 #include "dungeon/menu/state.h"
 #include "shared/game_work.h"
@@ -21,9 +22,8 @@ s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_positi
     s16 candidate_y;
     s16 checked_x;
     s16 checked_y;
-    u16 reserve_or_found;
+    s16 reserve_or_found;
     s32 species_test;
-    s32 shifted_reserve;
     s32 direction_index;
     s32 shifted_found;
     s8 next_y;
@@ -32,14 +32,14 @@ s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_positi
     reserve_or_found = 0;
     child = player->carried_or_pushed_object;
     player->actor.action_id = PLAYER_STATE_SUMMON_FAMILIAR;
-    player->actor.action_phase = 0;
+    player->actor.action_phase = SUMMON_BEGIN;
     player->actor.action_callback.handler = NULL;
     /* BUG: after a lift that could not create its object, carried_or_pushed_object still holds
      * LIFT_TARGET_NOT_CREATED. The null test lets it through, and the species is read from address 0x14. */
     if (child != NULL) {
         /* The carried kind byte is -1 on a dropped-item body: read it signed. */
         species_test = (s8)child->creature.species;
-        species_test = species_test > 0;
+        species_test = species_test > MONSTER_PLAYER;
         reserve_or_found = species_test;
     }
     clear_player_linked_action_flags();
@@ -53,8 +53,7 @@ s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_positi
     player->actor.creature.target_tile_y = next_y;
     if (find_valid_nearby_position(NULL, player->actor.creature.target_tile_x, next_y, &candidate_x, &candidate_y) !=
         0) {
-        shifted_reserve = reserve_or_found << 16;
-        if (shifted_reserve != 0) {
+        if (reserve_or_found != 0) {
             set_tile_flags_or_count_occupant(candidate_x, candidate_y, TILE_BLOCKED);
             reserve_or_found = find_valid_nearby_position(NULL, player->actor.creature.target_tile_x,
                                                           player->actor.creature.target_tile_y, &checked_x, &checked_y);

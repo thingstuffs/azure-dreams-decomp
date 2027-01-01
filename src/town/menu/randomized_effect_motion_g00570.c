@@ -15,8 +15,7 @@ void init_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectPositio
     s32 random_angle;
     SpriteSourceEntry *init_entry;
     s32 product;
-    s32 scale_numerator;
-    s32 scale_sample;
+    u16 scale_sample;
 
     sprite->scale_y = ONE;
     sprite->color.word = COLOR_NEUTRAL;
@@ -41,12 +40,8 @@ void init_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectPositio
         direction_angle = scale_random_by_limit(ANGLE_FULL_TURN) & 0xFFFF;
         tilt_angle = scale_random_by_limit(ANGLE_FULL_TURN) & 0xFFFF;
     }
-    scale_sample = scale_random_by_limit(0x1000) & 0xFFFF;
-    scale_numerator = scale_sample + 0x1000;
-    if (scale_numerator < 0) {
-        scale_numerator = scale_sample + 0x101F;
-    }
-    scale = scale_numerator >> 5;
+    scale_sample = scale_random_by_limit(0x1000);
+    scale = (scale_sample + 0x1000) / 32;
     position->velocity_x.v = rsin(direction_angle) * rsin(tilt_angle) / ONE;
 
     direction_term = rcos(direction_angle);

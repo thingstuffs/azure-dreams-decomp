@@ -5,31 +5,14 @@
 
 /* Return 1 if none of the 64 ground items is a Hikewne egg, else 0. */
 s16 ground_lacks_hikewne_egg(void) {
-    s32 entry_index;
-    s32 subtype;
-    s32 kind;
-    s32 result;
-    DungeonItemEntry *table;
-    DungeonItemEntry *entry;
+    s32 i;
 
-    entry_index = GROUND_ITEM_LAST_INDEX;
-    kind = ITEM_KIND_EGG;
-    subtype = MONSTER_HIKEWNE;
-    table = dungeon_ground_items;
-    entry = table + entry_index;
-    for (;;) {
-        if ((entry->kind != kind) || (entry->subtype != subtype)) {
-            entry_index -= 1;
-            if (entry_index < 0) {
-                result = 1;
-            } else {
-                entry--;
-                continue;
-            }
-        } else {
-            result = 0;
+    for (i = GROUND_ITEM_LAST_INDEX; i >= 0; i--) {
+        DungeonItemEntry *entry = &dungeon_ground_items[i];
+
+        if (entry->kind == ITEM_KIND_EGG && entry->subtype == MONSTER_HIKEWNE) {
+            return 0;
         }
-        break;
     }
-    return result;
+    return 1;
 }

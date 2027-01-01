@@ -5,7 +5,7 @@
 
 /* Runs the fallback if the action is unchanged and the player does not move along x or y. */
 void run_action_with_idle_fallback(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
-    void *old_action;
+    void (*old_action)();
 
     old_action = player->action_callback;
     dispatch_actor_interaction_actions(player, position, sprite);

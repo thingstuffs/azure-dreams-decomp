@@ -96,10 +96,10 @@ void update_monster_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
     s32 view_direction;
     s16 direction_index;
     s16 frame_direction;
-    void *call_entity;
-    void *call_motion;
+    ActorRecord *call_entity;
+    ObjectPosition *call_motion;
     SpriteFrameState *call_sprite;
-    void *call_self;
+    ActorRecord *call_self;
     ActorActionHandler callback;
     s16 ground_height;
     s16 base_height;
@@ -781,7 +781,6 @@ void update_dragon_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             }
         }
 
-finish:
         if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = dispatch_monster_actions_without_special;
             on_actor_status_updated(actor);
@@ -1367,8 +1366,8 @@ void wait_monster_mp_recovery_and_hover(ActorRecord *body, ObjectPosition *posit
     }
 }
 
-/* Follows the carrier while the actor is lifted, swapping its sleep frames back if it is awake and has MP. Once set
- * down, resumes monster actions if the floor trap check is positive. */
+/* Follows the carrier while the actor is lifted, switching from sleep to movement frames when ACTOR_ASLEEP and
+ * ACTOR_MP_EMPTY are both clear. Once set down, resumes monster actions if the floor trap check is positive. */
 void update_carried_dragon(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_carried_actor(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0)

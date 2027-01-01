@@ -57,11 +57,11 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
                 return;
             }
         } else {
-            if ((turn_flags & TURN_PLAYER_STEP) || ((try_claim_dungeon_action_slot(object) << 16) != 0)) {
+            if ((turn_flags & TURN_PLAYER_STEP) || try_claim_dungeon_action_slot(object) != 0) {
                 return;
             }
             start_camera_tracking_if_near(NODE_HEADER(object), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
-            if ((try_claim_dungeon_action_slot(object) << 16) != 0) {
+            if (try_claim_dungeon_action_slot(object) != 0) {
                 return;
             }
         }

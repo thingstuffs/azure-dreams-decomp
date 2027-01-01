@@ -1,4 +1,5 @@
 /* Report unlocked collars and choose the markers for empty and occupied familiar slots. */
+/* Report unlocked collars and choose the markers for empty and occupied familiar slots. */
 #include "shared/record_ptrs.h"
 #include "dungeon/menu_cache_familiar_prompt.h"
 #include "shared/actor_status_flags.h"

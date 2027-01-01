@@ -7,7 +7,6 @@
 u8 is_catalog_entry_available(u8 index) {
     u8 flag_index;
 
-    index &= 0xFF;
     flag_index = catalog_entry_flag_indices[index];
     return (GAME_STATE->catalog_flags[flag_index >> 2] >> ((flag_index & 3) * 2)) & 1;
 }

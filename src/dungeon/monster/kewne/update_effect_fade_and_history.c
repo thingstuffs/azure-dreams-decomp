@@ -16,7 +16,7 @@ void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *
 
     if (effect->fade_in_done == 0) {
         delay = effect->delay;
-        if (sprite->color.c.r < (0x80 >> delay)) {
+        if (sprite->color.c.r < (COLOR_NEUTRAL_LEVEL >> delay)) {
             sprite->color.word += 0x101010;
         } else {
             effect->fade_in_done++;

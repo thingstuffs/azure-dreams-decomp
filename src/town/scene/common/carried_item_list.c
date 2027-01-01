@@ -1,3 +1,4 @@
+/* Add and remove carried items, clear the records of released familiars and close gaps in the inventory list. */
 #include "shared/dungeon_item_entries.h"
 #include "town/scene/common/carried_item_list.h"
 #include "town/shop/object.h"

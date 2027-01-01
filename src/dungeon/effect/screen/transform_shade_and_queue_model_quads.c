@@ -1,4 +1,5 @@
 /* Project and shade model faces and queue visible rectangle copies. */
+/* Project and shade model faces and queue visible rectangle copies. */
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
 #include "shared/gpu_packets.h"

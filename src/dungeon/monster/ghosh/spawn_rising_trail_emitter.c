@@ -14,11 +14,11 @@
 void spawn_rising_trail_emitter(void) {
     SpriteFrameState *sprite;
     ObjectPosition *effect_pos;
-    ObjectPosition *source_pos;
+    ObjectPosition *selfi_position;
     ObjectNodeHeader *effect;
     GhoshTrailEmitterBody *effect_state;
 
-    source_pos = ghosh_boss_node->position;
+    selfi_position = ghosh_boss_node->position;
     effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect_state = NODE_BODY(effect);
@@ -29,9 +29,9 @@ void spawn_rising_trail_emitter(void) {
         sprite = effect->sprite;
         sprite->depth_bias = 0;
         effect_pos = effect->position;
-        effect_pos->x.v = source_pos->x.v;
-        effect_pos->y.v = source_pos->y.v;
-        effect_pos->z.v = source_pos->z.v;
+        effect_pos->x.v = selfi_position->x.v;
+        effect_pos->y.v = selfi_position->y.v;
+        effect_pos->z.v = selfi_position->z.v;
         effect_pos->x.w.i += (rand() & 0x3F) - 0x20;
         effect_pos->y.w.i += (rand() & 0x3F) - 0x20;
         sprite = effect->sprite;

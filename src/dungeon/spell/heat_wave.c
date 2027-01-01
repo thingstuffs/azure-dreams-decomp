@@ -23,29 +23,9 @@ enum {
     HOMING_ARC_BRIGHTEN = 3
 };
 
-/* Computes two orientation angles from the difference between the supplied positions and sets the
-   third angle to zero. */
 static void compute_direction_angles_between_points(s16 start_x, s16 start_y, s16 start_z, s16 end_x, s16 end_y,
                                                     s16 end_z, s16 *angles) {
-    IntVector3 delta;
-    s32 divisor;
-
-    delta.x = end_x - start_x;
-    delta.y = end_y - start_y;
-    delta.z = end_z - start_z;
-
-    divisor = delta.z;
-    if (divisor == 0) {
-        divisor = 1;
-    }
-    angles[0] = -ratan2(delta.y, divisor);
-
-    divisor = SquareRoot0(delta.y * delta.y + delta.z * delta.z);
-    if (divisor == 0) {
-        divisor = 1;
-    }
-    angles[1] = ratan2(delta.x, divisor);
-    angles[2] = 0;
+    compute_spell_direction_angles(start_x, start_y, start_z, end_x, end_y, end_z, angles);
 }
 
 /* Follows the source sprite until released, arcs toward the actor, then expands and brightens before
@@ -209,13 +189,17 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, ObjectPosit
     }
     brightness = sprite->color.c.b - 8;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
-    if (!brightness || (scale = sprite->scale_y - 0x100,
-                        sprite->scale_y = scale, sprite->scale_x = scale,
-                        sprite->angle_z = effect->angle, advance_sprite_animation_and_textures(sprite),
-                        ((sprite->flags & SPRITE_ANIM_DONE) != 0))) {
-        (NODE_HEADER(effect)->flags) = NODE_HEADER(effect)->flags | NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+    if (brightness) {
+        scale = sprite->scale_y - 0x100;
+        sprite->scale_y = scale;
+        sprite->scale_x = scale;
+        sprite->angle_z = effect->angle;
+        advance_sprite_animation_and_textures(sprite);
+        if (!(sprite->flags & SPRITE_ANIM_DONE)) {
+            return;
+        }
     }
+    NODE_MARK_REMOVE(effect);
 }
 
 /* Creates a gray sprite at a rotated radial offset using the source's saved position and transform. */
@@ -532,7 +516,6 @@ void update_heat_wave_spell(PlacedEffectSpellBody *effect_arg, ObjectPosition *p
                     target_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 }
             }
-        } else {
         }
         if (!(reference_tile_object.flags & SPRITE_OFFSCREEN)) {
             effect_arg->timer--;

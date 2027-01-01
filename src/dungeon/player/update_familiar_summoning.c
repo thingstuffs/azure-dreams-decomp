@@ -36,8 +36,8 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
                                ActorRecord *actor) {
 
     u8 *animation_table;
-    void *load_slot;
-    void *spawn_slot;
+    MonsterResourceSlot *load_slot;
+    MonsterResourceSlot *spawn_slot;
     u32 familiar_state_flags;
     u16 hold_ticks;
     u16 sprite_flags;
@@ -140,13 +140,10 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         }
         animation_table = player_wait_frames;
         sprite->flags = sprite_flags & ~SPRITE_UPLOAD_ALWAYS;
-set_animation:
         sprite->frameTable = animation_table;
         set_sprite_animation_frame(sprite, animation_table[VIEW_DIRECTION(actor->creature.facing)], 0,
                                    PLAYER_SPRITE_SLOT);
-advance_state:
         previous_state = body->action_phase;
-store_next_state:
         body->action_phase = previous_state + 1;
         return;
     case SUMMON_FINISH:

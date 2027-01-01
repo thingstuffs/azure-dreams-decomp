@@ -40,7 +40,7 @@ s32 old_snowball_initialize(void) {
         root = NODE_BODY(node);
         node->update_callback = old_snowball_update_controller;
     }
-    node = old_minigame_allocate_list_node(0x136, &old_minigame_node_list);
+    node = old_minigame_allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &old_minigame_node_list);
     /* BUG: Nothing here asks whether the root part was allocated. With the node pool exhausted, retail stores
      * through the null root part pointer here; the low 64 KB is mapped on the console, so the store does not fault. */
     root->actor_node = node;

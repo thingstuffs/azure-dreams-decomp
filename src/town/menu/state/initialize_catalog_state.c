@@ -5,7 +5,7 @@
 #include "town/menu/state.h"
 #include "dungeon/menu.h"
 
-/* Reset the catalog to its first page and entry, lock the last page unless entry 48 or 49 is available, and lay out
+/* Reset the catalog to its first page and entry, lock the last page unless entry 49 or 50 (index 48 or 49) is available, and lay out
  * the grid. */
 void init_catalog_state(CatalogDisplay *display) {
     display->transition_frame = 0;

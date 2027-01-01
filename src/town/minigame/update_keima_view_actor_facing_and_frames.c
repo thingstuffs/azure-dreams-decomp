@@ -61,7 +61,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosi
     case KEIMA_VIEW_MOVING:
         magnitude = player->speed;
         magnitude = abs(magnitude);
-        if (0xFFFF >= magnitude) {
+        if (magnitude <= 0xFFFF) {
             SELECT_VIEW_FRAMES(sprite, town_minigame_directional_frames, actor_alias->facing);
             actor->state++;
         }
@@ -70,7 +70,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosi
     case KEIMA_VIEW_STILL:
         magnitude = player->speed;
         magnitude = abs(magnitude);
-        if (0xFFFF < magnitude) {
+        if (magnitude > 0xFFFF) {
             direction_table = minigame_motion_frames;
             SELECT_VIEW_FRAMES(sprite, direction_table, actor_alias->facing);
             actor->state--;

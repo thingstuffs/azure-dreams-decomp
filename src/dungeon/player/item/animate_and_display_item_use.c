@@ -38,7 +38,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
     ObjectPosition *effect_position;
     HeldItemAttachment *effect;
     DungeonItemEntry *pending_item;
-    void *message_end;
+    u8 *message_end;
     void *text_root;
     u8 *text_cursor;
 

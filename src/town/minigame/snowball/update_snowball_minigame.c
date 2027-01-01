@@ -26,9 +26,6 @@
 #include "script_symbols.h"
 #include "engine/text.h"
 
-/* The current entry in snowball_round_scores determines the hit sound. */
-#define SNOWBALL_HIGH_HIT_THRESHOLD 7 /* Switch to the second sound from the seventh hit of the round onward */
-
 /* Runs the snowball game: brings the player into place, shows the aim, counts the targets hit in each of eight rounds
  * and ends the game. */
 void update_snowball_minigame(TownCollectionSequence *scene) {

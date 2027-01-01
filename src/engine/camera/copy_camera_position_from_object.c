@@ -1,3 +1,4 @@
+/* Set the camera position from an object or a vector through the active position slot. */
 #include "shared/game_work.h"
 #include "shared/entity.h"
 #include "engine/camera/position_work.h"

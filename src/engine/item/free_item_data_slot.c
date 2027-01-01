@@ -1,3 +1,4 @@
+/* Free an item data slot or clear the keys of one or all slots while retaining their data. */
 #include "common.h"
 #include "shared/resident_resources.h"
 #include "engine/item.h"

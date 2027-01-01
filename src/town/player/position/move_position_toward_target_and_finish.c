@@ -7,12 +7,11 @@
 void move_position_toward_target_and_finish(TownPlayerRecord *player, ObjectPosition *position,
                                             SpriteFrameState *sprite) {
     s16 steps_left;
-    s16 y_steps_left;
 
     steps_left = (player->timer -= 1);
     if (steps_left > 0) {
         position->x.v += ((player->move_target_x << 16) - position->x.v) / steps_left;
-        position->y.v += ((player->move_target_y << 16) - position->y.v) / (y_steps_left = player->timer);
+        position->y.v += ((player->move_target_y << 16) - position->y.v) / player->timer;
         return;
     }
     position->x.w.i = player->move_target_x;

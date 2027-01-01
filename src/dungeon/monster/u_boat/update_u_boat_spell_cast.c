@@ -32,7 +32,7 @@
 #define U_BOAT_SPELL_RESUME_FRAME 3 /* Resume the normal directional animation here during the spell */
 
 /* Runs U-Boat's spell: casts the chosen ability, adds a sprite copy on the third tick, lets the spell go at the
- * nineteenth or when the frames end, then ends the action. */
+ * nineteenth tick or when the animation loops, ends or goes off screen, then waits for the active actor to clear. */
 void update_u_boat_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                               ActorRecord *actor) {
     s16 combined_cast;

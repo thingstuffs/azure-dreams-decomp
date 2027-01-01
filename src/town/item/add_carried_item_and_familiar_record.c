@@ -33,7 +33,7 @@ static DungeonItemEntry *add_item_and_create_familiar_record(s32 slot_index, con
         apply_actor_template_and_direction(&town_actor_scratch, entry->subtype, NULL);
         record_buffer = &town_slot_snapshot;
         build_entity_slot_snapshot(record_buffer, &town_actor_scratch);
-        record_index = find_first_vacant_record(GAME_STATE->item_monsters, 0x14);
+        record_index = find_first_vacant_record(GAME_STATE->item_monsters, FAMILIAR_RECORD_COUNT);
         GAME_STATE->item_monsters[record_index] = *record_buffer;
         __builtin_memcpy(GAME_STATE->item_monsters[record_index].name, get_default_creature_name(entry->subtype),
                          CREATURE_DEFAULT_NAME_SIZE);

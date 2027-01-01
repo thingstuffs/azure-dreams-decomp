@@ -42,6 +42,7 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
     s16 facing_angle;
     s32 trig_value;
     s32 scaled_speed;
+    enum { LANDING_EXHAUSTED = 10, LANDING_FOUND = 11 };
     s32 attempt;
     s32 random_x_or_found;
     s32 random_y;
@@ -186,7 +187,7 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
         body->height_offset.w.i = body->tail.scratch.baloon.height - 300;
         sprite->scale_x = ONE * 3 / 8;
 
-        for (attempt = 0; attempt < 0xA; attempt++) {
+        for (attempt = 0; attempt < LANDING_EXHAUSTED; attempt++) {
             u16 landing_x;
             u16 landing_y;
 
@@ -219,13 +220,12 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
                 continue;
             }
 
-            random_x_or_found = 0xB;
-            attempt = random_x_or_found;
+            attempt = random_x_or_found = LANDING_FOUND;
             position->x.w.i += x_offset;
             position->y.w.i += y_offset;
         }
 
-        if (random_x_or_found == 0xB) {
+        if (random_x_or_found == LANDING_FOUND) {
             return;
         }
 

@@ -1,3 +1,4 @@
+/* Set the scene update callback or load the next scene and then clear the view callbacks. */
 #include "shared/runtime_dispatch.h"
 #include "common.h"
 #include "shared/game_work.h"

@@ -194,6 +194,7 @@ void run_map_object_callback(TownMapBody *body, ObjectPosition *position, Sprite
 }
 
 /* On the first tick below zero, install the next map update and run it immediately. */
+/* On the first tick below zero, install the next map update and run it immediately. */
 void update_town_map_countdown(TownMapBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     body->timer--;
     if (body->timer < 0) {

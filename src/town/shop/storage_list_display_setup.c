@@ -1,3 +1,4 @@
+/* Set up the list of stored items, its cursor and page indicators, and start the opening animation. */
 #include "town/shop/storage_list_display_setup.h"
 #include "town/menu.h"
 #include "town/person.h"

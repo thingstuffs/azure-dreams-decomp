@@ -1,3 +1,4 @@
+/* LeDown sends a pulsing shot, draws rippling strips over the target and tries to halve its defense. */
 #include "dungeon/effect.h"
 #include "shared/dungeon_effect_views.h"
 #include "dungeon/effect/sprite.h"
@@ -12,7 +13,6 @@
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "shared/object_node_flags.h"
 #include "shared/audio_commands.h"
-/* Textured strip rendering, shaded particles, timed fades, and a traveling effect sequence. */
 #include "shared/object_node.h"
 #include "dungeon/spell/ledown.h"
 #include "shared/object_flags.h"
@@ -56,7 +56,7 @@ void halve_actor_defense_unless_reflected(ActorRecord *entity, s32 chance, Actor
         roll_remainder = 0;
     }
 
-    /* A chance byte of 255 overrides a failed roll. */
+    /* At 255 the threshold is 8160. The remainder can be at most 254, so the roll always passes. */
     chance_value = chance & 0xff;
     passes_chance = roll_remainder < (chance_value << 5);
     if (!passes_chance) {
@@ -322,7 +322,7 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
  * Keeping the page pointer live across setup and spelling the sign extension as one expression
  * reproduce the retail allocation and call-argument order.
  *
- * Screen position: x, then y (a page-relative row).
+ * The caller gives VRAM x and y. Subtract the draw page's top row from y.
  *
  * Clip/fill rectangle: origin, then the size word copied verbatim.
  *
@@ -677,7 +677,7 @@ void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPo
         image_rect.h = 84;
         center.x = 880;
         center.y = 298;
-        draw_clipped_sprite_strips(body->strip_child, &image_rect, &center, 1, 1);
+        draw_clipped_sprite_strips(body->strip_child, &image_rect, &center, 1, CLIP_SET_PRIORITY);
         if (body->timer < 21) {
             sprite->color.c.b = (body->timer << 7) / 20;
             sprite->color.c.g = (body->timer << 7) / 20;
@@ -725,7 +725,7 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *position, S
     SVECTOR attachment;
     RECT clip = { 832, 256, 96, 84 };
     StripScreenPoint destination;
-    s16 direction_steps_table[DIRECTION_COUNT][2] = { { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, -32 }, { 0, -32 }, { 32, -32 } };
+    s16 direction_steps_table[DIRECTION_COUNT][2] = SPELL_HALF_TILE_STEPS;
     s32 index;
     s32 over_gap;
     s32 chance;

@@ -10,8 +10,6 @@
 void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosition *unused_position,
                              SpriteFrameState *sprite) {
     s32 direction_index;
-    s16 phase;
-    u16 phase_u;
     u16 scale;
 
     animation->ticks++;
@@ -25,25 +23,21 @@ void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosit
         select_sprite_entry(sprite, cyclone_move_direction_frames[direction_index], 0);
     }
 
-    phase = animation->phase;
-    phase_u = animation->phase;
-    if (phase != CYCLONE_GROWING) {
-        if (phase >= CYCLONE_FULL_SIZE) {
-            return;
+    switch (animation->phase) {
+    case CYCLONE_GROWTH_DELAY:
+        if (animation->ticks >= 8) {
+            animation->phase++;
         }
-        if (phase != CYCLONE_GROWTH_DELAY) {
-            return;
+        break;
+    case CYCLONE_GROWING:
+        scale = sprite->scale_y + 0x100;
+        sprite->scale_x = sprite->scale_y = scale;
+        if (scale >= ONE || sprite->scale_y >= ONE) {
+            sprite->scale_x = sprite->scale_y = ONE;
+            animation->phase++;
         }
-        if (animation->ticks < 8) {
-            return;
-        }
-        animation->phase = phase_u + 1;
-        return;
-    }
-    scale = sprite->scale_y + 0x100;
-    sprite->scale_x = sprite->scale_y = scale;
-    if (scale >= 0x1000 || sprite->scale_y >= ONE) {
-        sprite->scale_x = sprite->scale_y = ONE;
-        animation->phase++;
+        break;
+    case CYCLONE_FULL_SIZE:
+        break;
     }
 }

@@ -5,14 +5,14 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* ActorRecord.action_phase of the item that falls out of Picket. */
+/* ActorRecord.action_phase for an item dropped by Picket or Viper. */
 enum PicketDropPhase {
     PICKET_DROP_BEGIN = 0, /* set the ticks, or go to PLACE when it is off screen */
     PICKET_DROP_FALL = 1, /* fly to the tile in an arc for twelve ticks */
     PICKET_DROP_PLACE = 2, /* place the item on the floor, or lose it if there is no room, and remove the effect */
 };
 
-/* Move the dropped item toward Picket's tile for 12 ticks, then try to place it. Off screen, skip the flight and
+/* Move the item toward the holder's saved tile for 12 ticks, then try to place it. If it starts off screen, skip the flight and
  * attempt placement on the next update. */
 void update_carried_item_drop_effect(ActorRecord *drop, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 y_step;

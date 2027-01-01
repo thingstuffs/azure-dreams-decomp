@@ -34,9 +34,10 @@ void begin_familiar_removal_if_aware(void *player_data, ObjectPosition *unused_p
         message = get_unused_text_buffer();
         if (familiar_slot >= 0) {
             text = expand_text_control_codes(dungeon_familiar_lost_resolve_lead_message, message);
-            text = expand_text_control_codes(familiar_slot != 0 ? dungeon_familiar_blue_collar_label_message
-                                                                : dungeon_familiar_red_collar_label_message,
-                                             text);
+            text =
+                expand_text_control_codes(familiar_slot != COLLAR_SLOT_RED ? dungeon_familiar_blue_collar_label_message
+                                                                           : dungeon_familiar_red_collar_label_message,
+                                          text);
             text = expand_text_control_codes(dungeon_familiar_lost_resolve_tail_message, text - 3);
         } else {
             text = expand_text_control_codes(dungeon_familiar_collar_lost_resolve_message, message);

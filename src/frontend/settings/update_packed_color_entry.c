@@ -24,7 +24,7 @@ void update_packed_color_entry(MainTitleValueEntry *destination) {
         destination->panel.color = packed_value;
     }
     destination->panel.blend_mode = source->blend_mode;
-    if ((s16)source->flags & NODE_REMOVE) {
+    if ((s16)source->flags & SETTINGS_CLOSE_CHILDREN) {
         NODE_MARK_REMOVE(destination);
     }
 }

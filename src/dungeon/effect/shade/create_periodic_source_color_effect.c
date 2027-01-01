@@ -8,6 +8,7 @@
 #include "dungeon/effect.h"
 
 /* Start a 55-tick emitter at the source. Try to spawn a particle when the incremented age is odd and below 23. */
+/* Start a 55-tick emitter at the source. Try to spawn a particle when the incremented age is odd and below 23. */
 void create_periodic_source_color_effect(ObjectNodeHeader *source, u32 color) {
     TimedEmitterNode *effect;
     SpriteFrameState *render;

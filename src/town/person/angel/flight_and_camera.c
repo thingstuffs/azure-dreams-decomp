@@ -1,3 +1,4 @@
+/* Set up the angel and its follower, fix the camera target and control flight along Y and Z. */
 #include "shared/town_person_ids.h"
 #include "town/person/angel/flight_and_camera.h"
 #include "shared/object_node.h"

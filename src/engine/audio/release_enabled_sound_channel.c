@@ -5,9 +5,8 @@
 #include "shared/audio_commands.h"
 #include "engine/audio/data.h"
 
-/* Frees a sound bank that is marked as loaded. For bank 0 a playing sequence is stopped first, which may start a
- * waiting selection, and the pending selection is cleared.
- */
+/* Release a loaded bank. If bank 0 is playing a sequence, stop it and clear the pending selection.
+ * The stop itself may start the waiting selection before the clear. */
 void release_enabled_sound_channel(s16 bank_slot) {
     SoundPlaybackState *status = &sound_playback_state;
     if (status->playback_flags & (SOUND_BANK_LOADED << bank_slot)) {

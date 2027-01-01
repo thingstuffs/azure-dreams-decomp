@@ -11,7 +11,7 @@
 
 /* Chooses building 9 for the carpenter, asks the town service for its price and keeps the price. */
 s32 select_carpenter_building_and_query_price(void) {
-    DungeonItemEntry building_item = { 9, 0x17, 0, 0 };
+    DungeonItemEntry building_item = { TOWN_BUILDING_ARCADE, ITEM_KIND_BUILDING, 0, 0 };
     TownResourceContext *context;
     TownServiceTable *callback_table;
 

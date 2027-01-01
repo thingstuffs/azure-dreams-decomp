@@ -14,7 +14,6 @@
  * position. */
 void begin_spinning_line_mesh_control(TownPlayerRecord *player, IntVector3 *start_position,
                                       struct SpriteFrameState *sprite) {
-    s32 *position;
 
     dispatch_selected_entry_if_nonzero(position_interaction_direction_frames, player, sprite);
     player->action_callback = update_player_with_orbit_effect_input;
@@ -27,8 +26,7 @@ void begin_spinning_line_mesh_control(TownPlayerRecord *player, IntVector3 *star
     town_motion_orbit_angle.w.i = 0;
     town_motion_orbit_angle.w.frac = 0;
     town_motion_start_position.x = start_position->x;
-    position = &town_motion_start_position.x;
-    position[1] = start_position->y;
+    town_motion_start_position.y = start_position->y;
     town_saved_motion_pointer = town_motion_orbit_position;
-    position[2] = start_position->z;
+    town_motion_start_position.z = start_position->z;
 }

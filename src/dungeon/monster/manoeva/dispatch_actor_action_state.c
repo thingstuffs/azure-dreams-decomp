@@ -22,14 +22,14 @@ s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, Spr
     choice_or_may_continue = 0;
     if (choice >= 0) {
         switch (choice) {
-        case 0:
+        case TURN_CHOICE_WAIT:
             saved_actor->action_id = ACTOR_STATE_NO_OP;
             update_actor_status_and_mp(saved_actor);
             return 0;
-        case 2:
+        case TURN_CHOICE_MOVE:
             advance_actor_turn_path(saved_actor, position, sprite, saved_actor);
             return 0;
-        case 1:
+        case TURN_CHOICE_ACT:
             saved_actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
             if (has_pending_dungeon_activity(saved_actor) != 0) {
                 saved_actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

@@ -26,7 +26,7 @@ enum BeldoStrikePhase {
     BELDO_STRIKE_BEGIN = 0, /* stop and clear the scene flag */
     BELDO_STRIKE_WAIT_SCENE = 1, /* wait for the scripted scene, if one was asked for */
     BELDO_STRIKE_STRIKE = 2, /* do the damage at tick 17 */
-    BELDO_STRIKE_FOLLOW_THROUGH = 3, /* wait for the end of the frames */
+    BELDO_STRIKE_FOLLOW_THROUGH = 3, /* advance when the animation loops or ends, or when Beldo is off screen */
     BELDO_STRIKE_WAIT_CUE = 4, /* with a scripted scene, wait 40 more ticks */
     /* Restore turn control and start the transition scene if the target is the player with less than 2 HP. */
     BELDO_STRIKE_FINISH = 5,

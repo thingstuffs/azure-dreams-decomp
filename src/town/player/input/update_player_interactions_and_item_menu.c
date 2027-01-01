@@ -12,7 +12,7 @@
  * menu. */
 void update_player_interactions_and_item_menu(TownPlayerRecord *player, ObjectPosition *position,
                                               SpriteFrameState *sprite) {
-    void *saved_action;
+    void (*saved_action)();
     GameWork *game_work;
 
     game_work = &g_game_work;

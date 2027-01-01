@@ -15,7 +15,7 @@ void old_slots_draw_reel(s16 column, s16 row, s16 scroll_y) {
     s16 row_base;
     s32 tile_id;
 
-    row_base = row + 12;
+    row_base = row + SLOTS_STRIP_LENGTH;
     draw_x = (column << 4) + 384;
 
     rect.w = 16;
@@ -23,7 +23,7 @@ void old_slots_draw_reel(s16 column, s16 row, s16 scroll_y) {
 
     for (row_offset = -1; row_offset < SLOTS_ROWS; row_offset++) {
         if (row_offset >= SLOT_BOTTOM_ROW || scroll_y != 0) {
-            tile_id = slot_machine_symbol_strips[column][(row_base + row_offset) % 12];
+            tile_id = slot_machine_symbol_strips[column][(row_base + row_offset) % SLOTS_STRIP_LENGTH];
             rect.x = ((tile_id & 3) << 4) + 384;
             rect.y = (tile_id >> 2) << 5;
             top_offset = ((SLOT_TOP_ROW - row_offset) << 5) - scroll_y;

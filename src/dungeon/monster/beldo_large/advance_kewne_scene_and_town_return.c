@@ -1,3 +1,4 @@
+/* Kewne delivers the sword to the player. Both routes back to town wait until no Hikewne egg remains on the floor. */
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/monster/beldo_large_data.h"
 #include "shared/runtime_dispatch.h"

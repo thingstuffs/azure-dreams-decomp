@@ -108,6 +108,15 @@ void load_town_sound_selection(void) {
     }
 }
 
+static __inline__ void restart_town_sequence(TownPendingSound *active) {
+    u16 command;
+
+    SD_Call(AUDIO_STOP_SEQUENCE);
+    drain_audio_commands_and_service_channels();
+    command = active->sequence_command;
+    SD_Call(command);
+}
+
 /* Apply pending selections, update playback, and save the active state. */
 void apply_town_sound_selection(void) {
     u16 saved_command;
@@ -156,15 +165,9 @@ void apply_town_sound_selection(void) {
             }
         } else if (active->sequence_command != unset) {
             if (previous->sequence_command != active->sequence_command) {
-                SD_Call(AUDIO_STOP_SEQUENCE);
-                drain_audio_commands_and_service_channels();
-                stream_index_or_command = (u16)active->sequence_command;
-                SD_Call(stream_index_or_command);
+                restart_town_sequence(active);
             } else if (scene_music_hold == SCENE_MUSIC_FREE) {
-                SD_Call(AUDIO_STOP_SEQUENCE);
-                drain_audio_commands_and_service_channels();
-                stream_index_or_command = (u16)active->sequence_command;
-                SD_Call(stream_index_or_command);
+                restart_town_sequence(active);
             }
         } else {
             SD_Call(AUDIO_STOP_SEQUENCE);

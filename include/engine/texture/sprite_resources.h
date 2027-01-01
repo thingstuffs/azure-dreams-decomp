@@ -4,7 +4,7 @@
 #include "common.h"
 #include "engine/texture/sprite_part_list.h"
 
-void *register_and_upload_sprite_resource(s32 object_type, SpriteBundle *bundle);
-void *register_and_upload_three_slot_sprite_resource(s32 type_id, SpriteBundle *bundle);
+SpriteBundle *register_and_upload_sprite_resource(s32 object_type, SpriteBundle *bundle);
+SpriteBundle *register_and_upload_three_slot_sprite_resource(s32 type_id, SpriteBundle *bundle);
 
 #endif

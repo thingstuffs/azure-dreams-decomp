@@ -51,7 +51,6 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
                               ActorRecord *actor) {
     ActorAbility *ability;
     s16 is_combined;
-    s16 effect_count;
     ActorRecord *target;
     s16 floor_height;
 
@@ -185,8 +184,7 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
 
         floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                                                      actor->creature.ground_height - HEIGHT_STEP);
-        if ((body->height_offset.w.i -
-             (s16)(floor_height - actor->creature.ground_height)) != 0) {
+        if (body->height_offset.w.i != (s16)(floor_height - actor->creature.ground_height)) {
             return;
         }
         body->action_timer = 0;
@@ -214,10 +212,11 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
         }
         if (body->action_timer >= 10 && body->action_timer <= 16) {
             s16 angle;
+            s16 effect_count;
 
             for (angle = 0; angle < ANGLE_FULL_TURN; angle += ANGLE_STEP) {
                 if (angle != actor->creature.facing) {
-                    for (effect_count = 0; effect_count <= 0; effect_count++) {
+                    for (effect_count = 0; effect_count < 1; effect_count++) {
                         spawn_directional_random_velocity_effect(NODE_HEADER(body), angle);
                     }
                 }

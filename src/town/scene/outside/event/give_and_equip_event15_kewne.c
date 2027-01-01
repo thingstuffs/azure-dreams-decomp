@@ -21,6 +21,6 @@ void give_and_equip_event15_kewne(void) {
     root_or_game_state = (TownResourceContext *)root_or_game_state->town_state;
     /* BYTES: root_or_game_state is reused for the game state; a state pointer of its own swaps two registers before the call. */
     services->copy_monster_to_slot(0, item, &((GameState *)root_or_game_state)->item_monsters[slot], 1);
-    town_scene_root->services->equip_item(MONSTER_KEWNE, 0x13);
+    town_scene_root->services->equip_item(MONSTER_KEWNE, ITEM_KIND_FAMILIAR);
     town_scene_root->services->set_packed_flag(2, 1);
 }

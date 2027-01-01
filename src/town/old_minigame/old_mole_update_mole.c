@@ -1,3 +1,4 @@
+/* A mole follows a tunnel to its hole and may peek out before it rises far enough to be hit. */
 #include "common.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"

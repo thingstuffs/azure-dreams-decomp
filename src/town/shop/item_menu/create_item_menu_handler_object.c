@@ -11,7 +11,7 @@ ItemMenuObjectNode *create_item_menu_handler_object(ObjectNodeHeader *owner) {
     if (object != NULL) {
         ItemMenuDisplayBlock *display = object->menu.links.display;
         object->header.update_callback = update_item_menu_frame;
-        display->scale_y = 0x1000;
+        display->scale_y = ONE;
     }
     return object;
 }

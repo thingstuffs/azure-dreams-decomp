@@ -16,13 +16,13 @@ void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y) {
     s32 row;
     s32 tile;
 
-    base_index = tile_index + 12;
+    base_index = tile_index + SLOTS_STRIP_LENGTH;
     dest_x = (column * 16) + 384;
     rect.w = 16;
     rect.h = 32;
     for (row = -1; row < SLOTS_ROWS; row++) {
         if ((row >= SLOT_BOTTOM_ROW) || (scroll_y != 0)) {
-            tile = slot_machine_column_tiles[column][(base_index + row) % 12];
+            tile = slot_machine_column_tiles[column][(base_index + row) % SLOTS_STRIP_LENGTH];
             row_y = ((SLOT_TOP_ROW - row) << 5) - scroll_y;
             dest_y = row_y + 128;
             rect.x = ((tile & SLOT_TILE_COLUMN_MASK) * 16) + 384;

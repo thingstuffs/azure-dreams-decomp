@@ -25,5 +25,5 @@ s32 store_charge_for_selected_row(void) {
     return price;
 }
 
-/* The handler receives the low byte of the selected row.
- * slot is computed before kind is read, to match the original. */
+/* Compute the progress slot before reading the selected dish index.
+ * Use the low byte of that index for both the meal subtype and the saved event index. */

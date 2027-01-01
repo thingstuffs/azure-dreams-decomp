@@ -1,6 +1,7 @@
 /* Creates indexed effect objects and copies adjusted vectors while their state references match. */
 #include "town/menu/indexed_effect_vectors_g00583.h"
 #include "town/player/record.h"
+#include "shared/item_ids.h"
 #include "shared/object_flags.h"
 #include "town/event/state.h"
 #include "engine/menu.h"
@@ -30,7 +31,7 @@ void create_item_category_effect(s32 index, s32 kind) {
         body->item.subtype = index;
         body->item.kind = kind;
 
-        if ((kind & 0xFF) == 0x12) {
+        if ((kind & 0xFF) == ITEM_KIND_EGG) {
             source = item_effect_descriptor;
         } else {
             source = get_item_icon(body->item.kind, body->item.subtype);

@@ -16,11 +16,11 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
     s32 tile_x;
     s32 tile_y;
     s32 origin_x;
-    void *init_object;
-    void *active_object;
+    ObjectNodeHeader *init_object;
+    ObjectNodeHeader *active_object;
     SpriteFrameState *sprite;
     ActorRecord *drop;
-    ActorRecord *drop_alias;
+    FamiliarRecord *creature;
     void *render_asset;
     ObjectNodeHeader *object;
     ObjectPosition *transform;
@@ -39,9 +39,9 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
         transform->z.v = coord_z;
         register_node(init_object, project_sprite_chain);
         sprite->color.word = COLOR_NEUTRAL;
-        drop_alias = NODE_BODY(object);
         sprite->scale_x = sprite->scale_y = 0xC90;
         drop = NODE_BODY(object);
+        creature = &drop->creature;
         if (actor->creature.carried_item.kind == ITEM_KIND_EGG) {
             render_asset = item_effect_descriptor;
             sprite->source = render_asset;
@@ -56,7 +56,7 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
         drop->tail.scratch.picket_drop.tile_x = tile_x;
         tile_y = holder_sprite->tile_y;
         drop->tail.scratch.picket_drop.tile_y = tile_y;
-        drop_alias->creature.carried_item = actor->creature.carried_item;
+        creature->carried_item = actor->creature.carried_item;
         create_tracked_effect(active_object, TRACKED_SHADOW_STANDARD, NULL, NULL);
         object->update_callback = update_carried_item_drop_effect;
     }

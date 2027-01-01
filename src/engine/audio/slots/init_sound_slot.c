@@ -19,7 +19,7 @@ s32 init_sound_slot(VabHdr *sound, s16 requested_slot) {
                 break;
             }
             slot_index++;
-            if (slot_index >= 16) {
+            if (slot_index >= SOUND_BANK_COUNT) {
                 return -1;
             }
         }

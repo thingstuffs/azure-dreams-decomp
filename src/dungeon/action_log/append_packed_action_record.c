@@ -23,10 +23,7 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
     s8 saved_extra = extra_byte;
     ActionLogEntry *entry;
     ActionLogEntry *old_entry;
-    s32 direction;
-    s32 direction_bits;
-    u8 direction_byte;
-    s32 wanted_action;
+    s16 direction_bits;
     s32 entry_action;
     u8 entry_tag;
     s32 familiar_bit;
@@ -42,16 +39,11 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
     }
 
     entry = log->active_entries + log->head.write_index;
-    direction = FACING_DIRECTION(actor->creature.facing);
-    direction_byte = direction;
-    direction_bits = direction_byte;
+    direction_bits = FACING_DIRECTION(actor->creature.facing);
 
     if (entry->action != 0) {
-        if ((entry->action & DIRECTION_MASK) != direction ||
-            (wanted_action = (s16)action_code,
-             entry_action = entry->action,
-             entry_action &= LOG_ACTION_CODE_MASK,
-             entry_action != wanted_action) ||
+        if ((entry->action & DIRECTION_MASK) != direction_bits ||
+            ((entry_action = entry->action) & LOG_ACTION_CODE_MASK) != saved_action ||
             entry->payload >= 0x7F) {
             log->head.write_index++;
             entry++;

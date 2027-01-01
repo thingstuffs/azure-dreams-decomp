@@ -12,15 +12,19 @@ s32 offset_boxes_overlap(CollisionBounds *box_a, ObjectPosition *position_a, Col
     s32 axis_a;
     s32 axis_b;
 
-    if ((axis_a = position_a->x.v + box_a->offset_x, axis_b = position_b->x.v + box_b->offset_x,
-         axis_b + box_b->size_x >= axis_a) &&
-        axis_a + box_a->size_x >= axis_b &&
-        (axis_a = position_a->y.v + box_a->offset_y, axis_b = position_b->y.v + box_b->offset_y,
-         axis_b + box_b->size_y >= axis_a) &&
-        axis_a + box_a->size_y >= axis_b &&
-        (axis_a = position_a->z.v + box_a->offset_z, axis_b = position_b->z.v + box_b->offset_z,
-         axis_b + box_b->size_z >= axis_a) &&
-        axis_a + box_a->size_z >= axis_b) {
+    axis_a = position_a->x.v + box_a->offset_x;
+    axis_b = position_b->x.v + box_b->offset_x;
+    if (axis_b + box_b->size_x < axis_a || axis_a + box_a->size_x < axis_b) {
+        return 0;
+    }
+    axis_a = position_a->y.v + box_a->offset_y;
+    axis_b = position_b->y.v + box_b->offset_y;
+    if (axis_b + box_b->size_y < axis_a || axis_a + box_a->size_y < axis_b) {
+        return 0;
+    }
+    axis_a = position_a->z.v + box_a->offset_z;
+    axis_b = position_b->z.v + box_b->offset_z;
+    if (axis_b + box_b->size_z >= axis_a && axis_a + box_a->size_z >= axis_b) {
         return 1;
     }
     return 0;
@@ -45,23 +49,16 @@ SceneCollider *find_overlapping_active_node(SceneCollider *origin) {
     node = origin->next;
     origin_bounds = origin->bounds;
     origin_position = origin->position;
-    if (node != origin) {
-        do {
-            node_position = node->position;
-            node_bounds = node->bounds;
-            if (node->active != 0) {
-                if (node->mode < COLLIDER_FACE_AND_STAND || node->mode > COLLIDER_FACE_NO_CARRY ||
-                    (is_angle_within_tolerance(node->angle, origin->angle) != 0)) {
-                    if (offset_boxes_overlap(origin_bounds, origin_position, node_bounds, node_position) != 0) {
-                        return node;
-                    }
-                }
-            }
-            node = node->next;
-            if (node == origin) {
-                break;
-            }
-        } while (1);
+    while (node != origin) {
+        node_position = node->position;
+        node_bounds = node->bounds;
+        if (node->active != 0 &&
+            (node->mode < COLLIDER_FACE_AND_STAND || node->mode > COLLIDER_FACE_NO_CARRY ||
+             is_angle_within_tolerance(node->angle, origin->angle) != 0) &&
+            offset_boxes_overlap(origin_bounds, origin_position, node_bounds, node_position) != 0) {
+            return node;
+        }
+        node = node->next;
     }
     return NULL;
 }

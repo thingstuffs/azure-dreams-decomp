@@ -1503,7 +1503,7 @@ void update_volcano_rock_summon(ActorRecord *body, ObjectPosition *position, Spr
 #include "dungeon/monster/volcano.h"
 
 /* Runs Volcano's summoning gesture without making a rock: shows the message and sprite effects, then spends MP at a
- * base cost of 4. Off screen it skips both. */
+ * base cost of 4. An offscreen start skips the message, sound and sprites. The base MP cost stays the same. */
 void update_volcano_summon_without_rock(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                         ActorRecord *actor) {
     u16 flags;
@@ -1679,7 +1679,7 @@ void update_growing_gray_sprite_effect(GrowingGraySpriteBody *body, ObjectPositi
 #include "dungeon/monster/volcano.h"
 #include "shared/sprite_frame_state.h"
 
-/* Creates a growing gray sprite on the tile ahead and limits its height to the terrain surface. */
+/* Place the growing rock sprite on the tile ahead. Raise it to the floor if it would be below it. */
 ObjectNodeHeader *create_gray_sprite_ahead(ActorRecord *actor, ObjectPosition *initial_position,
                                            SpriteFrameState *source_sprite) {
     SpriteFrameState *sprite;

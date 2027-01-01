@@ -216,7 +216,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *positi
         }
 
         actor_state->creature.state_flags &= ~ACTOR_GROUNDED;
-        if ((actor_state->creature.state_flags & ~ACTOR_GROUNDED) & ACTOR_HOVERING) {
+        if (actor_state->creature.state_flags & ACTOR_HOVERING) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 action_state_flags = actor->action_state_flags;
                 if (action_state_flags & UNIVERN_CLIP_ENDED) {
@@ -272,7 +272,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *positi
         }
         actor_state->creature.state_flags &= ~ACTOR_GROUNDED;
 
-        if (!((actor_state->creature.state_flags & ~ACTOR_GROUNDED) & ACTOR_HOVERING)) {
+        if (!(actor_state->creature.state_flags & ACTOR_HOVERING)) {
             actor->tail.scratch.univern.bob_frame = 0;
             actor->height_offset.w.i -= bob;
             bob = 0;
@@ -418,7 +418,7 @@ void update_univern_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
     }
 
-    room_index = ((s8)find_active_room_at_tile((u8)(sprite->tile_x), (u8)(sprite->tile_y)));
+    room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
     sprite->room_index = room_index;
 
     if (actor->creature.pending_turn_updates > 0) {
@@ -1608,7 +1608,6 @@ void wait_univern_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
 
     state = body->action_phase;
     saved_entity = actor;
-#define actor saved_entity
     switch (state) {
     case ACTOR_REST_BEGIN: {
         DungeonGlobalStatus *counter_state;
@@ -1620,22 +1619,24 @@ void wait_univern_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
         counter_state = &g_dungeon_status;
         counter_state->activity_counts.parts.pending_action_count--;
         sprite->frameTable = univern_rest_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
-                    DIRECTION_SHIFT;
+        direction =
+            (g_game_work.view.camera_rotation.parts.viewAngle + saved_entity->creature.facing + ANGLE_STEP / 2) >>
+            DIRECTION_SHIFT;
         select_sprite_entry(sprite, univern_rest_direction_frames[direction & DIRECTION_MASK], 0);
         body->action_phase++;
         return;
     }
 
     case ACTOR_REST_WAIT:
-        if (actor->creature.mp != 0) {
+        if (saved_entity->creature.mp != 0) {
             DungeonGlobalStatus *counter_state;
 
             sprite->frameTable = univern_reset_direction_frames;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
-                        DIRECTION_SHIFT;
+            direction =
+                (g_game_work.view.camera_rotation.parts.viewAngle + saved_entity->creature.facing + ANGLE_STEP / 2) >>
+                DIRECTION_SHIFT;
             select_sprite_entry(sprite, univern_reset_direction_frames[direction & DIRECTION_MASK], 0);
-            actor->creature.state_flags |= ACTOR_HOVERING;
+            saved_entity->creature.state_flags |= ACTOR_HOVERING;
             counter_state = &g_dungeon_status;
             counter_state->activity_counts.parts.pending_action_count++;
             body->action_phase++;
@@ -1647,51 +1648,52 @@ void wait_univern_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
 
-        if ((actor->creature.hp_delta != 0) &&
+        if ((saved_entity->creature.hp_delta != 0) &&
             apply_healing_or_begin_recoil(body, saved_position, sprite, NULL)) {
             return;
         }
 
-        if (has_pending_actor_or_turn_action(actor) != 0) {
+        if (has_pending_actor_or_turn_action(saved_entity) != 0) {
             return;
         }
 
-        if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(body, saved_position, sprite, actor);
+        if (saved_entity->creature.state_flags & ACTOR_PUSH_PENDING) {
+            begin_pushed_actor_move(body, saved_position, sprite, saved_entity);
             return;
         }
 
-        if (actor->creature.state_flags & ACTOR_LIFTED) {
-            begin_carried_actor_state(body, saved_position, sprite, actor);
+        if (saved_entity->creature.state_flags & ACTOR_LIFTED) {
+            begin_carried_actor_state(body, saved_position, sprite, saved_entity);
             body->tail.scratch.univern.bob_frame = 0;
-            update_carried_univern(body, saved_position, sprite, actor);
+            update_carried_univern(body, saved_position, sprite, saved_entity);
             return;
         }
 
-        if (actor->creature.pending_turn_updates == 0) {
+        if (saved_entity->creature.pending_turn_updates == 0) {
             return;
         }
 
-        if (has_pending_actor_or_turn_action(actor) != 0) {
+        if (has_pending_actor_or_turn_action(saved_entity) != 0) {
             ActorRecord *primary_actor = primary_actor_record;
 
-            if (move_actor_after_in_turn_order(actor,
+            if (move_actor_after_in_turn_order(saved_entity,
                                                NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
 
-        update_actor_status_and_mp(actor);
-        on_actor_status_updated(actor);
-        if (actor->creature.mp == 0) {
+        update_actor_status_and_mp(saved_entity);
+        on_actor_status_updated(saved_entity);
+        if (saved_entity->creature.mp == 0) {
             return;
         }
 
         sprite->frameTable = univern_reset_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
-                    DIRECTION_SHIFT;
+        direction =
+            (g_game_work.view.camera_rotation.parts.viewAngle + saved_entity->creature.facing + ANGLE_STEP / 2) >>
+            DIRECTION_SHIFT;
         select_sprite_entry(sprite, univern_reset_direction_frames[direction & DIRECTION_MASK], 0);
-        actor->creature.state_flags |= ACTOR_HOVERING;
+        saved_entity->creature.state_flags |= ACTOR_HOVERING;
         dungeon_state->activity_counts.parts.pending_action_count++;
 
         body->action_phase++;
@@ -1706,7 +1708,7 @@ void wait_univern_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
 
         counter_state = &g_dungeon_status;
         counter_state->activity_counts.parts.pending_action_count--;
-        actor->creature.state_flags &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
+        saved_entity->creature.state_flags &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
         body->action_callback.handler = update_univern_turn;
         return;
     }

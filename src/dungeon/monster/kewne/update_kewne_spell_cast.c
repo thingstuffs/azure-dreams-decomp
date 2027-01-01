@@ -46,7 +46,7 @@ enum KewneSpellFrame {
 /* Temporary combined spell mark in the species byte during Kewne casting. */
 enum KewneSpeciesMark {
     KEWNE_SPECIES_CLEAR_MARK = 0x7F, /* Keep the species ID while removing the combined cast mark */
-    KEWNE_SPECIES_COMBINED_MARK = 0x80, /* Set the mark on a combined cast so the linked effect branch is skipped */
+    KEWNE_SPECIES_COMBINED_MARK = 0x80, /* A marked cast uses the single linked effect and clears the mark. */
 };
 
 /* Bit fields of kewne_spell_id_and_combined_flag, the saved spell choice. */

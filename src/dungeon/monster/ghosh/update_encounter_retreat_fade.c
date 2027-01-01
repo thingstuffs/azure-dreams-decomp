@@ -22,7 +22,7 @@ void update_encounter_retreat_fade(void) {
     ActorRecord *actor;
     ObjectPosition *position;
     SpriteFrameState *sprite;
-    ActorRecord *actor_alias;
+    FamiliarRecord *creature;
     ObjectNodeHeader *node;
     s32 intensity;
     s16 elapsed;
@@ -32,7 +32,7 @@ void update_encounter_retreat_fade(void) {
     actor = NODE_BODY(node);
     position = node->position;
     sprite = node->sprite;
-    actor_alias = actor;
+    creature = &actor->creature;
 
     switch (actor->action_id) {
     case GHOSH_PULUNPA_INIT:
@@ -54,7 +54,7 @@ void update_encounter_retreat_fade(void) {
             sprite->frameTable = ghosh_retreat_fade_direction_frames;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             select_sprite_entry(sprite,
-                                ghosh_retreat_fade_direction_frames[VIEW_DIRECTION(actor_alias->creature.facing)], 0);
+                                ghosh_retreat_fade_direction_frames[VIEW_DIRECTION(creature->facing)], 0);
         }
         break;
 

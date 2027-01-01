@@ -147,15 +147,11 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
         } else {
             distance_or_sector = 4;
             limit = 0x554;
-            while (1) {
-                if (dx_angle_shift_or_index < limit) {
-                    distance_or_sector--;
-                    if (distance_or_sector >= 0) {
-                        limit -= dy_or_sector_width;
-                        continue;
-                    }
+            for (;;) {
+                if (dx_angle_shift_or_index >= limit || --distance_or_sector < 0) {
+                    break;
                 }
-                break;
+                limit -= dy_or_sector_width;
             }
             game->result = (distance_or_sector & 1) ? WHEEL_FIELD_THREEFOLD : WHEEL_FIELD_TWOFOLD;
         }

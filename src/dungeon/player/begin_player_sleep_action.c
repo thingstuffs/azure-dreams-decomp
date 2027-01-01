@@ -15,13 +15,13 @@ void begin_player_sleep_action(PlayerRecord *body, ObjectPosition *unused_positi
     s32 paralysis_mask;
 
     actor->action_id = ACTOR_STATE_ASLEEP;
-    actor->action_phase = 0;
+    actor->action_phase = PLAYER_SLEEP_BEGIN;
     actor->action_callback.handler = NULL;
     actor->action_timer = 0;
     clear_player_linked_action_flags();
     paralysis_mask = ~ACTOR_PARALYZED;
     /* paralysis_mask is set before sleep_frames is loaded because the original does it in this order. */
-    sleep_frames = &player_sleep_direction_frames;
+    sleep_frames = player_sleep_direction_frames;
     entity->creature.state_flags &= paralysis_mask;
     sprite->frameTable = sleep_frames;
     set_sprite_animation_frame(sprite, sleep_frames[VIEW_DIRECTION(entity->creature.facing)], 0, PLAYER_SPRITE_SLOT);

@@ -1,3 +1,4 @@
+/* Garuda follows its path or takes its turn. Its special order tries to carry off the actor ahead. */
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/monster/action_entries.h"
 #include "dungeon/item.h"

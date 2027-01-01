@@ -1,4 +1,5 @@
 /* Open the familiar list and display five rows per page with the selected familiar's description and collar markers. */
+/* Open the familiar list and display five rows per page with the selected familiar's description and collar markers. */
 #include "engine/graphics.h"
 #include "engine/text.h"
 #include "engine/util.h"
@@ -14,7 +15,7 @@
 #include "slus/item_menu_primary_page_data.h"
 
 static const CachedFamiliarCursorShape cached_familiar_cursor_shape = {
-    0x80, 0x2a, -56, 9, 64, 64, 128, 0, { 0, 0 }, 112, 16
+    DISPLAY_LAST, 0x2a, -56, 9, 64, 64, 128, 0, { 0, 0 }, 112, 16
 };
 
 static const u8 cached_familiar_marker_parts[4] = { PROMPT_R2_MARKER, PROMPT_L2_MARKER };

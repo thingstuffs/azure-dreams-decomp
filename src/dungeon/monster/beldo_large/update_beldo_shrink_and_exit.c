@@ -57,11 +57,11 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
         }
         if (actor->action_timer == 1)
             play_sound_if_enabled(AUDIO_FADE_SEQUENCE_FAST);
-        phase_active = (actor->action_timer < 120);
-        if (phase_active == 0) {
-            actor->action_id++;
-            actor->action_timer = 0;
+        if (actor->action_timer < 120) {
+            break;
         }
+        actor->action_id++;
+        actor->action_timer = 0;
         break;
     }
     case BELDO_EFFECT_PARTICLES_AND_SPARKS: {
@@ -80,11 +80,11 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
         }
         if (!(actor->action_timer & 7))
             play_sound_if_enabled(AUDIO_EXPLOSION);
-        phase_active = (actor->action_timer < 20);
-        if (phase_active == 0) {
-            actor->action_id++;
-            actor->action_timer = 0;
+        if (actor->action_timer < 20) {
+            break;
         }
+        actor->action_id++;
+        actor->action_timer = 0;
         break;
     }
     case BELDO_EFFECT_SPARKS:

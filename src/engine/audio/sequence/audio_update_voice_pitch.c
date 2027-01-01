@@ -27,7 +27,7 @@ void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update) {
         mask_or_table = voice_masks + voice->index;
         packed_pitch = pitch_offset + base_pitch;
         coarse_pitch = (s16)packed_pitch >> 7;
-        packed_pitch &= 0x7F;
+        packed_pitch &= SPU_FINE_NOTE_MAX;
         audio_voice_request.voice = *mask_or_table;
         coarse_pitch <<= 8;
         packed_pitch |= coarse_pitch;

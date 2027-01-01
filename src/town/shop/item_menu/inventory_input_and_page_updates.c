@@ -161,8 +161,7 @@ void update_item_menu_frame(ItemMenuObject *entity) {
 void update_item_menu_open_ramp(ItemMenuObject *object) {
     object->links.display->scale_y = (object->open_step << 12) / 5;
     object->open_step++;
-    if (object->open_step < 6) {
-    } else {
+    if (object->open_step >= 6) {
         ITEM_MENU_OBJECT_NODE(object)->header.update_callback = update_item_menu_frame;
     }
     update_item_menu_selection(object);

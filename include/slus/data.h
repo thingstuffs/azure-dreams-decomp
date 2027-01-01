@@ -178,7 +178,7 @@ extern u8 orbit_motion_sprite_source[12];
 extern SpriteColor panel_gradient_primitive_template[1];
 extern RECT panel_primary_primitive_template[1];
 extern s16 selection_reverb_depths[][16];
-extern s32 primary_mode_resource_table;
+extern CdReadCommand primary_mode_resource_table;
 extern u8 patterned_icon_indices[16];
 extern u16 primary_voice_volume_scale_alias[8];
 #include "engine/text.h"
@@ -219,7 +219,7 @@ extern s32 script_command_resource_indices[32];
 extern struct WindowModel scrolling_window_display_storage[];
 extern ObjectNodeHeader scrolling_window_node_storage[]; /* WINDOW_NODE_STORAGE */
 extern struct InputRecord *second_house_rank_map_table[];
-extern s32 secondary_mode_resource_table;
+extern CdReadCommand secondary_mode_resource_table;
 extern u8 unpatterned_icon_indices[256];
 extern u8 selection_menu_animation_keys[][3];
 extern u8 selection_menu_shade_keys[];

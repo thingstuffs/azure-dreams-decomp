@@ -4,7 +4,7 @@
 #include "engine/audio/sequence.h"
 #include "shared/audio_commands.h"
 
-/* Stops, pauses or resumes the sequence, as the audio code says. After a stop a waiting selection starts. */
+/* Stop, pause or resume the sequence. After a stop, a pending selection waits for its bank if necessary. */
 void handle_sequence_control_code(u8 code) {
     switch (code) {
     case AUDIO_STOP_SEQUENCE:

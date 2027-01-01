@@ -18,6 +18,7 @@ void update_wall_of_fire(ActorRecord *actor, ObjectPosition *position, SpriteFra
     SpriteFrameState *actor_sprite = sprite;
     ActorRecord *object_base = object;
     ActorActionHandler callback;
+    ActorActionHandler wall_of_fire_action;
     s16 floor_height;
     u16 sprite_flags;
     u16 global_flags = g_dungeon_status.flags;
@@ -31,7 +32,8 @@ void update_wall_of_fire(ActorRecord *actor, ObjectPosition *position, SpriteFra
     if (callback != NULL) {
         callback(object_base, motion, actor_sprite, object_base);
     }
-    floor_contact_callbacks[object_base->action_id](object_base, motion, actor_sprite, object_base);
+    wall_of_fire_action = floor_contact_callbacks[object_base->action_id];
+    wall_of_fire_action(object_base, motion, actor_sprite, object_base);
 
     sprite_flags = actor_sprite->flags;
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {

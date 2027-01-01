@@ -29,7 +29,7 @@ void update_manoeva_item_disguise_recoil(ActorRecord *motion_state, ObjectPositi
         motion->velocity_y.v = (-dir_step_y[FACING_DIRECTION(entity->creature.movement_facing)]) << 15;
         motion_state->action_phase++;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            void *body;
+            ActorRecord *body;
             DungeonGlobalStatus *shared_state;
 
             if (entity->creature.hp != 0) {
@@ -66,7 +66,7 @@ void update_manoeva_item_disguise_recoil(ActorRecord *motion_state, ObjectPositi
             return;
         }
         if (entity->creature.hp == 0) {
-            void *body = entity;
+            ActorRecord *body = entity;
             DungeonGlobalStatus *shared_state = &g_dungeon_status;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             if (shared_state->pending_display_owner == NODE_HEADER(body)) {

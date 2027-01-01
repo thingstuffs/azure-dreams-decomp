@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "shared/game_state.h"
+#include "shared/sprite_part_command.h"
 
 struct DungeonItemEntry;
 struct ObjectNodeHeader;
@@ -107,7 +108,7 @@ int is_lifted_familiar_item(struct DungeonItemEntry *item);
 struct ObjectNodeHeader *create_item_view_for_entry(struct ObjectNodeHeader *owner, char *item_text, int subtype);
 
 /* decode_glyph_rectangle.c */
-void *decode_glyph_rectangle(void *dest, u8 glyph_code);
+SpritePartTextureRect *decode_glyph_rectangle(SpritePartTextureRect *dest, u8 glyph_code);
 
 /* delete_items_and_reset_state.c */
 void remove_items_and_reset_state(void);

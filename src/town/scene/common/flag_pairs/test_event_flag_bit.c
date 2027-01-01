@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "town/scene/flags/bitmap_test.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
@@ -9,8 +10,8 @@ s32 test_event_flag_bit(s32 flagIndex) {
     TownResourceContext *flagState;
     s32 flagWord;
 
-    if (flagIndex != 0) {
-        if (flagIndex != 1) {
+    if (flagIndex != snf_false) {
+        if (flagIndex != snf_truth) {
             flagState = town_scene_root;
             wordIndex = flagIndex / 32;
             flagWord = flagState->event_flags[wordIndex];

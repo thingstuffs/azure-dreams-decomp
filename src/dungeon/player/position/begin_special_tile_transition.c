@@ -24,7 +24,7 @@ void begin_special_tile_transition(ActorRecord *body, ObjectPosition *unused_pos
     s16 slot_index;
 
     body->action_id = PLAYER_STATE_FLOOR_EXIT;
-    body->action_phase = 0;
+    body->action_phase = FLOOR_EXIT_BEGIN;
     body->action_callback.handler = NULL;
     clear_player_linked_action_flags();
     if (get_entity_effect_value(&actor->creature, STATUS_FROG) == 0) {

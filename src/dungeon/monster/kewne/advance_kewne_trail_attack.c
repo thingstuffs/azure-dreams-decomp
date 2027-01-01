@@ -21,17 +21,11 @@
  * finish. The base cost is 1 MP. */
 void update_kewne_trail_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                ActorRecord *actor) {
-    s32 x_direction;
     u32 step_x;
     s32 step_y;
     u8 state;
     s32 direction;
     s32 arc;
-    s16 *directions_x;
-    s16 *directions_y;
-    s16 *direction_x_ptr;
-    s16 *direction_y_ptr;
-    s32 y_direction_or_arc;
     s32 velocity_x;
     s32 velocity_y;
 
@@ -89,30 +83,24 @@ void update_kewne_trail_attack(ActorRecord *body, ObjectPosition *position, Spri
         if (body->action_timer == 10) {
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
         }
-        directions_x = dir_step_x;
         direction = FACING_DIRECTION(actor->creature.facing);
-        direction_x_ptr = &directions_x[direction];
-        directions_y = dir_step_y;
-        direction_y_ptr = &directions_y[direction];
-        x_direction = *direction_x_ptr;
-        y_direction_or_arc = *direction_y_ptr;
-        step_x = x_direction << 16;
-        step_y = y_direction_or_arc << 16;
+        step_x = dir_step_x[direction] << 16;
+        step_y = dir_step_y[direction] << 16;
         position->velocity_x.v += step_x;
         position->velocity_y.v += step_y;
-        y_direction_or_arc = -rsin(body->action_timer * (ANGLE_HALF_TURN / 12));
-        body->action_work.height = ((y_direction_or_arc * 5) << 8) + 0x300000;
+        arc = -rsin(body->action_timer * (ANGLE_HALF_TURN / 12));
+        body->action_work.height = ((arc * 5) << 8) + 0x300000;
         body->action_timer++;
         if (body->action_timer < 13) {
             return;
         }
         SELECT_VIEW_FRAMES(sprite, kewne_trail_attack_recover_direction_frames, actor->creature.facing);
 
-        velocity_x = -directions_x[FACING_DIRECTION(actor->creature.facing)] << 18;
+        velocity_x = -dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 18;
         velocity_x += velocity_x >> 2;
         position->velocity_x.v = velocity_x;
 
-        velocity_y = -directions_y[FACING_DIRECTION(actor->creature.facing)] << 18;
+        velocity_y = -dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 18;
         velocity_y += velocity_y >> 2;
         position->velocity_y.v = velocity_y;
         body->tail.scratch.kewne.velocity_step_x = position->velocity_x.v / 24;

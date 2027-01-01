@@ -18,14 +18,12 @@ void follow_linked_position_or_retire(TownObjectRecord *object, ObjectPosition *
     s32 x_offset;
     s32 y_offset;
     TownSpawnEntry *spawn_entry;
-    u8 link_id;
     u8 link_index;
     ObjectNodeHeader *linked_record;
     TownObjectRecord *linked_entity;
     ObjectPosition *linked_position;
 
-    link_id = object->slot;
-    link_index = link_id & 0xFF;
+    link_index = object->slot;
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {
         spawn_entry = object->spawn_entry;
         if (spawn_entry != NULL) {

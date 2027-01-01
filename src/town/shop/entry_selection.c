@@ -68,7 +68,7 @@ s32 count_selected_inventory_items(DungeonItemEntry *entries) {
 
     item_kind = entries->kind;
     count = 0;
-    if (item_kind != 0) {
+    if (item_kind != ITEM_KIND_NONE) {
         entry = entries;
         do {
             if ((entry->flags & SHOP_ENTRY_SELECTED) &&
@@ -77,7 +77,7 @@ s32 count_selected_inventory_items(DungeonItemEntry *entries) {
             }
             entry++;
             item_kind = entry->kind;
-        } while (item_kind != 0);
+        } while (item_kind != ITEM_KIND_NONE);
     }
     return count;
 }

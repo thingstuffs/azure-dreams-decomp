@@ -29,10 +29,9 @@ ActorRecord *spawn_beldo_large(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spaw
     if (unblock_center_or_clear_first_item() == 0) {
         obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
         if (obj != NULL) {
-            spawned_actor = NODE_BODY(obj);
+            spawned_actor = actor = NODE_BODY(obj);
             beldo_actor_node = obj;
             obj->update_callback = &update_beldo_large_motion_and_facing;
-            actor = NODE_BODY(obj);
             actor->creature.species = MONSTER_BELDO_LARGE;
             register_node(obj, project_sprite_chain);
             position = obj->position;

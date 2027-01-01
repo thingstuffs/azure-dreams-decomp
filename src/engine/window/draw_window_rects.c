@@ -5,18 +5,22 @@
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgpu_packets.h"
 #include "shared/gpu_packets.h"
+#include "shared/vector.h"
 #include "engine/window.h"
 
 #include "sdk/libgpu_types.h"
 
 #define ON_SCREEN(v) \
-(((u16)((v).vx + 0x20) < 0x181U) && \
-    ((u16)((v).vy + 0x20) < 0x121U))
+(((u16)((v).xy.parts.x + 0x20) < 0x181U) && \
+    ((u16)((v).xy.parts.y + 0x20) < 0x121U))
 
 /* Project and enqueue visible textured and translucent blue gradient rectangles. */
 void draw_window_rects(DRAW_DESC *desc) {
     SVECTOR vertices[4];
-    SVECTOR projected[4]; /* RotTransPers4 screen XY outputs, one per vertex slot */
+    struct {
+        PackedScreenPoint xy;
+        u32 pad; /* Keep the eight-byte spacing of the RotTransPers4 outputs. */
+    } projected[4];
     s32 depth_cue;
     s32 transform_flags;
     TEX_RECT *textured;
@@ -44,7 +48,7 @@ void draw_window_rects(DRAW_DESC *desc) {
     vertices[0].vz = vertices[1].vz = vertices[2].vz = vertices[3].vz = 0;
 
     RotTransPers4(&vertices[0], &vertices[1], &vertices[2], &vertices[3],
-                  (s32 *)&projected[0], (s32 *)&projected[1], (s32 *)&projected[2], (s32 *)&projected[3],
+                  &projected[0].xy.word, &projected[1].xy.word, &projected[2].xy.word, &projected[3].xy.word,
                   &depth_cue, &transform_flags);
 
     if (ON_SCREEN(projected[0]) | ON_SCREEN(projected[1]) |
@@ -71,13 +75,13 @@ void draw_window_rects(DRAW_DESC *desc) {
         tex_quad->v2 = tex_quad->v3 = tex_v;
 
         /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
-        *(u32 *)&tex_quad->x0 = *(u32 *)&projected[0];
+        *(u32 *)&tex_quad->x0 = projected[0].xy.word;
         /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
-        *(u32 *)&tex_quad->x1 = *(u32 *)&projected[1];
+        *(u32 *)&tex_quad->x1 = projected[1].xy.word;
         /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
-        *(u32 *)&tex_quad->x2 = *(u32 *)&projected[2];
+        *(u32 *)&tex_quad->x2 = projected[2].xy.word;
         /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
-        *(u32 *)&tex_quad->x3 = *(u32 *)&projected[3];
+        *(u32 *)&tex_quad->x3 = projected[3].xy.word;
         AddPrim(&g_game_work.draw_buffer->orderTag[model->ordering_depth], tex_quad);
     }
 
@@ -88,7 +92,7 @@ void draw_window_rects(DRAW_DESC *desc) {
     vertices[0].vz = vertices[1].vz = vertices[2].vz = vertices[3].vz = 0;
 
     RotTransPers4(&vertices[0], &vertices[1], &vertices[2], &vertices[3],
-                  (s32 *)&projected[0], (s32 *)&projected[1], (s32 *)&projected[2], (s32 *)&projected[3],
+                  &projected[0].xy.word, &projected[1].xy.word, &projected[2].xy.word, &projected[3].xy.word,
                   &depth_cue, &transform_flags);
 
     if (ON_SCREEN(projected[0]) | ON_SCREEN(projected[1]) |
@@ -105,13 +109,13 @@ void draw_window_rects(DRAW_DESC *desc) {
         gradient_quad->blue1 = gradient_quad->blue3 = 0x40;
 
         /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
-        *(u32 *)&gradient_quad->x0 = *(u32 *)&projected[0];
+        *(u32 *)&gradient_quad->x0 = projected[0].xy.word;
         /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
-        *(u32 *)&gradient_quad->x1 = *(u32 *)&projected[1];
+        *(u32 *)&gradient_quad->x1 = projected[1].xy.word;
         /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
-        *(u32 *)&gradient_quad->x2 = *(u32 *)&projected[2];
+        *(u32 *)&gradient_quad->x2 = projected[2].xy.word;
         /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
-        *(u32 *)&gradient_quad->x3 = *(u32 *)&projected[3];
+        *(u32 *)&gradient_quad->x3 = projected[3].xy.word;
         AddPrim(&displays[0]->orderTag[model->ordering_depth], gradient_quad);
 
         display = displays[0];

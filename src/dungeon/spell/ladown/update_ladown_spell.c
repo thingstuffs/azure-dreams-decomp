@@ -1,3 +1,4 @@
+/* LaDown spins a shot and its mirror image in opposite directions, fades a copy of the target and tries to halve its attack. */
 #include "engine/scene.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "shared/sprite_frame_state.h"
@@ -76,9 +77,7 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *position, 
     ActorRecord *parent = effect->spell.caster;
     RECT texture_rect = tiled_fade_sprite_clip_rect;
     SignedPair16 draw_origin;
-    SignedPair16 direction_steps[DIRECTION_COUNT] = {
-        { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, -32 }, { 0, -32 }, { 32, -32 }
-    };
+    SignedPair16 direction_steps[DIRECTION_COUNT] = SPELL_HALF_TILE_STEPS;
     s32 hidden_flags;
     ActorRecord *follow_target;
     s32 trail_index;

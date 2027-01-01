@@ -1,4 +1,5 @@
 #include "common.h"
+#include "script_symbols.h"
 #include "town/scene/state_data.h"
 #include "town/scene/choice_data.h"
 #include "town/scene.h"
@@ -23,14 +24,14 @@ s32 mark_qualifying_entries_in_mode_two(void) {
             dest_entry = &entries[entry_index];
             if (get_script_flag_mask(source_entry->flag) != 0) {
                 if (source_entry->always_mark != 0) {
-                    dest_entry->bitmap_bit = 0x400;
+                    dest_entry->bitmap_bit = F_sbs01_pad11;
                     if (entry_index == 1) {
-                        entries[HOME_SPAWN_FIRST_COMPANION].bitmap_bit = 0x400;
+                        entries[HOME_SPAWN_FIRST_COMPANION].bitmap_bit = F_sbs01_pad11;
                     } else {
-                        entries[HOME_SPAWN_OTHER_COMPANION].bitmap_bit = 0x400;
+                        entries[HOME_SPAWN_OTHER_COMPANION].bitmap_bit = F_sbs01_pad11;
                     }
                 } else if (scene_choice_index == entry_index) {
-                    dest_entry->bitmap_bit = 0x400;
+                    dest_entry->bitmap_bit = F_sbs01_pad11;
                 }
             }
         }

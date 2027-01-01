@@ -42,8 +42,8 @@ void update_selfi_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
             body->action_id = ACTOR_STATE_NO_OP;
         }
         body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
-        if (!((actor->creature.hp_delta == 0) ||
-              (apply_healing_or_begin_recoil(body, position, sprite, ghosh_boss_hurt_direction_frames) == 0))) {
+        if (actor->creature.hp_delta != 0 &&
+            apply_healing_or_begin_recoil(body, position, sprite, ghosh_boss_hurt_direction_frames) != 0) {
             return;
         }
         if (actor->creature.state_flags & ACTOR_LIFTED) {

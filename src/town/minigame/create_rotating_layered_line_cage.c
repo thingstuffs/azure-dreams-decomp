@@ -33,7 +33,7 @@ void create_rotating_layered_line_cage(TownCollectionSequence *effect) {
     if (index < 0) {
         index = 0;
     } else if (index >= 0x100) {
-        index = 0xFF;
+        index = COLOR_CHANNEL_MAX;
     }
 
     color[1].word = index + (index << 8) + (index << 16);

@@ -6,8 +6,8 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/level/floor_flags.h"
 
-/* Returns 1 when a Garuda may not carry the actor off: on a scripted or boss floor, or by the ability of the creature,
- * for a party member of either familiar. */
+/* FLOOR_NO_SPAWNS protects everyone from abduction. Either deployed familiar's talent protects the whole party,
+ * while other actors rely on their own talent. */
 s32 is_actor_abduct_proof(ActorRecord *actor) {
     if (dungeon_floor_flags & FLOOR_NO_SPAWNS) {
         return 1;

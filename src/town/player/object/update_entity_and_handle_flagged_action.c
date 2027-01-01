@@ -13,7 +13,7 @@
  * start_player_idle_standing. */
 void update_standing_player_and_item_menu(TownPlayerRecord *player, ObjectPosition *position,
                                           SpriteFrameState *sprite) {
-    void *previous_action;
+    void (*previous_action)();
     GameWork *game_work;
 
     game_work = &g_game_work;

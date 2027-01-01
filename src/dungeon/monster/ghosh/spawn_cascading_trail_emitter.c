@@ -14,12 +14,12 @@
 void spawn_cascading_trail_emitter(void) {
     SpriteFrameState *sprite;
     int (*draw_callback)(void *, ObjectPosition *, SpriteFrameState *);
-    ObjectPosition *source_pos;
+    ObjectPosition *selfi_position;
     ObjectNodeHeader *effect;
     GhoshTrailEmitterBody *effect_params;
     ObjectPosition *effect_pos;
 
-    source_pos = ghosh_boss_node->position;
+    selfi_position = ghosh_boss_node->position;
     effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         draw_callback = project_sprite_chain;
@@ -31,9 +31,9 @@ void spawn_cascading_trail_emitter(void) {
         sprite = effect->sprite;
         sprite->depth_bias = 0;
         effect_pos = effect->position;
-        effect_pos->x.v = source_pos->x.v;
-        effect_pos->y.v = source_pos->y.v;
-        effect_pos->z.v = source_pos->z.v;
+        effect_pos->x.v = selfi_position->x.v;
+        effect_pos->y.v = selfi_position->y.v;
+        effect_pos->z.v = selfi_position->z.v;
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;

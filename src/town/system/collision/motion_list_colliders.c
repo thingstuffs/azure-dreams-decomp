@@ -1,3 +1,4 @@
+/* Insert colliders at either end of the town motion list and set up new colliders at the front. */
 #include "town/system/collision/motion_list_colliders.h"
 #include "town/scene.h"
 

@@ -72,11 +72,10 @@ void update_monster_motion_and_facing_with_facing_first(ActorRecord *body, Objec
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
-            apply_actor_status_tint(actor->creature.state_flags, &sprite->color);
         } else {
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
-            apply_actor_status_tint(actor->creature.state_flags, &sprite->color);
         }
+        apply_actor_status_tint(actor->creature.state_flags, &sprite->color);
     } else {
         if (sprite_flags & SPRITE_ANIM_PAUSED) {
             sprite->flags = sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));

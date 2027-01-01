@@ -1,3 +1,4 @@
+/* Thicken dots, stroke tips and tight turns in a font glyph, then blend each row into a 12 by 16 catalog tile. */
 #include "common.h"
 #include "shared/scratchpad.h"
 #include "town/menu.h"
@@ -159,6 +160,7 @@ static __inline__ void thicken_stroke(FilteredGlyphScratch *scratch, int x) {
     }
 }
 
+/* For a set pixel, count its eight neighbors and mark their directions to decide which strokes to thicken. */
 static __inline__ void filter_glyph_pixel(FilteredGlyphScratch *scratch, int x) {
     if (!glyph_pixel_is_set(scratch, x, 0)) {
         return;

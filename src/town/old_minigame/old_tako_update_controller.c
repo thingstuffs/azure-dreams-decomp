@@ -15,6 +15,7 @@
 #include "script_symbols.h"
 #include "shared/object_flags.h"
 #include "shared/pad_state.h"
+#include "engine/graphics.h"
 #include "town/scene/motion.h"
 #include "town/minigame/effect.h"
 
@@ -92,7 +93,7 @@ void old_tako_update_controller(TakoMinigameState *controller) {
         if (controller->timer > 0) {
             break;
         }
-        target_mode = 2;
+        target_mode = TAKO_TARGET_WAIT;
         for (i = 2; i >= 0; i--) {
             target_node = controller->targets[i];
             target_node->body.timer = 0;
@@ -138,7 +139,7 @@ void old_tako_update_controller(TakoMinigameState *controller) {
         } else {
             old_minigame_clear_resident_bit(F_sbs42_pad12);
         }
-        old_minigame_clear_alternate_texture_regions(2);
+        old_minigame_clear_alternate_texture_regions(TEXTURE_CLEAR_TAKO);
         devkit_reference_tile_object.color.word = COLOR_NEUTRAL;
         NODE_SET_REMOVE(controller);
         scene_object_flags |= OBJECT_REMOVE_PENDING;

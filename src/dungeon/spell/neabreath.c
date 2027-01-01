@@ -1,3 +1,4 @@
+/* Neabreath flies from the caster, tints its target blue and restores its color before the water attack. */
 #include "engine/graphics/sprite_list.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect.h"
@@ -8,7 +9,6 @@
 #include "shared/object_node_flags.h"
 #include "shared/audio_commands.h"
 #include "engine/graphics.h"
-/* Shaded particle rendering, scattered sprite motion, and projectile burst and impact effects. */
 #include "dungeon/spell/neabreath.h"
 #include "dungeon/effect/particle.h"
 #include "common.h"
@@ -31,7 +31,7 @@
 
 void (*const neabreath_entry)(ProjectileBurstImpactBody *, ObjectPosition *,
                               SpriteFrameState *) = update_neabreath_spell;
-const SpriteDirectionSteps textured_particle_direction_offsets = { { { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, -32 }, { 0, -32 }, { 32, -32 } } };
+const SpriteDirectionSteps textured_particle_direction_offsets = { SPELL_HALF_TILE_STEPS };
 
 /* textured_effect_update_flag records activity since the last Neabreath cleanup check. */
 enum NeabreathActivity {
@@ -42,10 +42,8 @@ enum NeabreathActivity {
 /* Advances the sprite animation and removes the sprite when its countdown runs out. */
 void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *body, ObjectPosition *unused_position,
                                             SpriteFrameState *sprite) {
-    s16 remaining;
-
-    (&textured_effect_update_flag)[0] = NEABREATH_UPDATED;
-    remaining = --body->remaining;
+    textured_effect_update_flag = NEABREATH_UPDATED;
+    --body->remaining;
     advance_sprite_animation_and_textures(sprite);
     if (body->remaining <= 0) {
         NODE_MARK_REMOVE(body);
@@ -241,7 +239,7 @@ void update_scattered_directional_particle(PointRecord *point, ObjectPosition *p
     }
 }
 
-/* Spawns an effect under its parent with random offsets of up to 31 per axis. The supplied offsets subtract half the jitter range. */
+/* Link a point after its parent. Add the supplied offset and a random displacement from -16 through 15 on each axis. */
 void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 direction, s32 point_color, s16 brightness,
                                     s16 offset_x, s16 offset_y, s16 offset_z) {
     u32 color = point_color;
@@ -392,7 +390,7 @@ void grow_timed_sprite_effect(TimedSpriteImpactBody *body, ObjectPosition *unuse
 enum TexturedBurstSpellPhase {
     TEXTURED_BURST_BEGIN = 0,
     TEXTURED_BURST_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
-    TEXTURED_BURST_FLY = 2, /* fly to the target; at a wall or without a target go to the end */
+    TEXTURED_BURST_FLY = 2, /* Fly to the target. An untargeted shot ends over a gap or when its steps run out. */
     TEXTURED_BURST_TINT_TARGET = 3, /* turn the target blue: its red and green fall, its blue rises */
     TEXTURED_BURST_GROW = 4, /* let the burst grow */
     TEXTURED_BURST_HIT = 5, /* throw two particles a tick while the count runs down, then do the damage */
@@ -400,7 +398,7 @@ enum TexturedBurstSpellPhase {
     TEXTURED_BURST_FINISH = 8, /* wait until no part was updated, then remove */
 };
 
-/* The sides of the impact, particle_index in update_neabreath_spell. */
+/* The low two bits of impact_step select the side. Starting at zero and adding two alternates +Y and +X. */
 enum NeabreathSide {
     /* Offset the burst sprite eight units along positive Y and give it a depth bias of seven */
     NEABREATH_SIDE_POSITIVE_Y = 0,

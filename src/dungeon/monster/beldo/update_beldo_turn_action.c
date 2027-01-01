@@ -36,7 +36,6 @@ void update_beldo_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     s32 facing;
     s32 room_index;
     u16 facing_flags;
-    ActorRecord *actor_alias;
 
     if (turn_flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
@@ -128,10 +127,9 @@ void update_beldo_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
                 replay_actor_direction_commands(body, position, sprite);
                 path_length = actor->creature.movement_queue_state;
-                actor_alias = actor;
                 path_length &= PATH_LENGTH_MASK;
                 actor->creature.movement_queue_state = path_length;
-                update_actor_status_and_mp(actor_alias);
+                update_actor_status_and_mp(actor);
                 actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 return;
             }
@@ -156,9 +154,8 @@ void update_beldo_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         case TURN_ACTION_COMBINED_3:
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
-            actor_alias = actor;
             body->action_callback.handler = update_beldo_turn;
-            update_actor_status_and_mp(actor_alias);
+            update_actor_status_and_mp(actor);
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
 

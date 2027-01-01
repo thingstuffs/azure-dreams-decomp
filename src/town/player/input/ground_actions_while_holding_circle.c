@@ -1,3 +1,4 @@
+/* Check ground height and jump input. If the action stays the same, releasing Circle returns the player to standing. */
 #include "town/player/input/ground_actions_while_holding_circle.h"
 #include "town/player.h"
 #include "town/player/position.h"
@@ -38,7 +39,7 @@ void update_actor_ground_and_input(TownPlayerRecord *player, ObjectPosition *pos
  * the player is not moving. */
 void update_player_until_circle_release_or_stop(TownPlayerRecord *player, ObjectPosition *position,
                                                 SpriteFrameState *sprite) {
-    void *previous_action;
+    void (*previous_action)();
     GameWork *game_work = &g_game_work;
 
     previous_action = player->action_callback;
@@ -61,7 +62,7 @@ void update_player_until_circle_release_or_stop(TownPlayerRecord *player, Object
  * start_player_standing. */
 void update_player_until_circle_release(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *game_work;
-    void *old_action;
+    void (*old_action)();
 
     game_work = &g_game_work;
     old_action = player->action_callback;

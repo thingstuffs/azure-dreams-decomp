@@ -1,7 +1,7 @@
+/* Deaforth sends a spinning spark to the target, draws two bands of changing colour and then tries to heal it. */
 #include "engine/graphics/sprite_list.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/audio_commands.h"
-/* Color-cycling radial bands, rotating spark effects, and movement toward reachable tiles. */
 #include "dungeon/spell/deaforth.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libc.h"
@@ -185,7 +185,7 @@ s32 draw_indexed_shaded_quad(s16 texture_index, SpriteFrameState *sprite) {
     GpuContext *render_buffer;
     POLY_GT4 *packet;
     RadialBandQuadScratch *scratch;
-    s32 texture_u;
+    s16 texture_u;
     s16 texture_page;
     ScratchPair *screen_xy0;
     ScratchPair *screen_xy1;
@@ -203,7 +203,7 @@ s32 draw_indexed_shaded_quad(s16 texture_index, SpriteFrameState *sprite) {
     packet->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
 
     texture_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, MESH_BAND_PAGE_X, MESH_BAND_PAGE_Y);
-    texture_u = (texture_index << 16) >> 13;
+    texture_u = texture_index * 8;
     texture_u += 128;
     screen_xy0 = &scratch->screen[0];
     screen_xy1 = &scratch->screen[1];
@@ -450,15 +450,16 @@ void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPos
         variant = source->color_tick;
         body->duration = 48;
         body->tick = variant;
-        body->tip_band_angle = rand() % 0x1000;
-        body->ring_band_angle = rand() % 0x1000;
+        body->tip_band_angle = rand() % ANGLE_FULL_TURN;
+        body->ring_band_angle = rand() % ANGLE_FULL_TURN;
         body->target = source->target;
         *obj->position = *origin;
         register_node(obj, draw_two_radial_effect_bands);
     }
 }
 
-/* Per-frame update for the four-phase spark effect: drift, tint ramp, hold, then flag itself for removal once its animation ends. */
+/* The spark spins through flight and a 16-tick shrink, then cycles colors at fixed size for 32 ticks.
+ * In the last phase, remove it when the animation loops or ends. */
 void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 variant_index;
     s16 next_tick;
@@ -468,7 +469,9 @@ void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *p
     s32 elapsed_now;
     s32 variant_s16;
     s32 half_variant_b;
+    s16 blue_bit;
     s32 half_variant;
+    s16 blue_phase;
     s32 variant;
 
     obj->owner->child_updates++;
@@ -506,12 +509,11 @@ void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *p
 
         red -= fade_offset;
         sprite->color.c.r = red;
-        sprite->color.c.g =
-            ((((s16)half_variant - (((s32)((s16)half_variant + ((u32)(half_variant << 16) >> 31)) >> 1) * 2)) << 16) >>
-             9) -
-            ((obj->elapsed_ticks * 8) - 0x80);
-        sprite->color.c.b = (s8)((((variant_s16 - (half_variant * 2)) << 16) >> 9) -
-                                 (s16)((obj->elapsed_ticks * 8) - COLOR_NEUTRAL_LEVEL));
+        sprite->color.c.g = ((s16)half_variant % 2) * COLOR_NEUTRAL_LEVEL -
+                            ((obj->elapsed_ticks * 8) - COLOR_NEUTRAL_LEVEL);
+        blue_phase = variant_s16 % 2;
+        sprite->color.c.b = blue_phase * COLOR_NEUTRAL_LEVEL -
+                            ((obj->elapsed_ticks * 8) - COLOR_NEUTRAL_LEVEL);
         elapsed_now = obj->elapsed_ticks;
 
         sprite->scale_x = sprite->scale_y = (0x19 - elapsed_now) << 8;
@@ -530,11 +532,9 @@ void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *p
         }
         half_variant_b = variant_s16 / 2;
         sprite->color.c.r = (red_phase >> 2) << 7;
-        sprite->color.c.g =
-            ((((s16)half_variant_b - (((s32)((s16)half_variant_b + ((u32)(half_variant_b << 16) >> 31)) >> 1) * 2))
-              << 16) >>
-             9);
-        sprite->color.c.b = ((variant_s16 - (half_variant_b * 2)) << 16) >> 9;
+        sprite->color.c.g = ((s16)half_variant_b % 2) * COLOR_NEUTRAL_LEVEL;
+        blue_bit = variant_s16 % 2;
+        sprite->color.c.b = blue_bit * COLOR_NEUTRAL_LEVEL;
         if (obj->elapsed_ticks >= 32) {
             obj->elapsed_ticks = 0;
             obj->phase++;
@@ -553,7 +553,7 @@ void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *p
 ObjectNodeHeader *spawn_owner_random_variant_effect(FacingTravelSpell *owner, ObjectPosition *transform) {
     s32 roll;
     u8(*sprite_entries)[];
-    void *update_handler;
+    void (*update_handler)(SevenColorSparkBody *, ObjectPosition *, SpriteFrameState *);
     SpriteFrameState *render;
     SevenColorSparkBody *part;
     ObjectNodeHeader *obj;
@@ -606,8 +606,6 @@ void update_spinning_effect_motion(TravelSpinBody *particle, ObjectPosition *pos
 /* Spawn a spinning sprite for owner at origin, with the owner's travel time as its duration and a random starting
  * angle. Returns it, or 0. */
 ObjectNodeHeader *spawn_owned_spinning_effect(FacingTravelSpell *owner, ObjectPosition *origin) {
-    s32 random;
-    s32 roll_copy;
     ObjectNodeHeader *obj;
     SpriteFrameState *render;
     TravelSpinBody *body;
@@ -625,9 +623,7 @@ ObjectNodeHeader *spawn_owned_spinning_effect(FacingTravelSpell *owner, ObjectPo
         render->clut = CLUT_ID(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
         render->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render, seven_color_sprite_data, 0);
-        random = rand();
-        roll_copy = random;
-        render->angle_z = (random % ANGLE_FULL_TURN);
+        render->angle_z = rand() % ANGLE_FULL_TURN;
         render->scale_x = render->scale_y = ONE / 4;
         register_node(obj, draw_linked_sprites_clipped);
         dst = obj->position;

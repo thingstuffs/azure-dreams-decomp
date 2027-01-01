@@ -23,7 +23,7 @@ void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused
     u16 saved_x;
 
     actor->action_id = PLAYER_STATE_FAMILIAR_CHANGE;
-    actor->action_phase = 0;
+    actor->action_phase = FAMILIAR_CHANGE_BEGIN;
     actor->action_callback.handler = NULL;
     sprite->frameTable = direction_table;
     saved_x = target_x;

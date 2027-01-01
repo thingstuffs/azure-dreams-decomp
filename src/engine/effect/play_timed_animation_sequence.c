@@ -19,7 +19,6 @@ void trigger_timed_animation_sequence(ObjectNodeHeader *node) {
 /* Once triggered, shows pairs of text lines on their cue ticks; 400 ticks after the last cue, marks its 16 line
  * effects and itself for removal. */
 void play_timed_animation_sequence(CdCueSequenceBody *sequence) {
-    s16 *state_ptr;
     s16 elapsed_ticks;
     s16 entity_slot;
     ObjectNodeHeader *entity;
@@ -60,7 +59,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence) {
                 next_tick = frame[1].tick;
                 if (next_tick == 0) {
                     sequence->timer = 0;
-                    sequence->state = (*(state_ptr = &sequence->state)) + 1;
+                    sequence->state++;
                     return;
                 }
             } while (next_tick == sequence->timer);

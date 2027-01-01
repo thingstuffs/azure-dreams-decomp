@@ -19,29 +19,29 @@
  * node. */
 ActorRecord *spawn_selfi(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s16 spawn_side;
-    ObjectNodeHeader *obj;
+    ObjectNodeHeader *selfi_node;
     ObjectPosition *position;
     SpriteFrameState *sprite;
     ActorRecord *spawned_actor;
     s8 saved_tile_x;
     s8 saved_tile_y;
-    void *actor;
+    ActorRecord *actor;
     ActorRecord *actor_alias;
 
     spawned_actor = NULL;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    obj = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-    if (obj != NULL) {
-        spawned_actor = NODE_BODY(obj);
-        ghosh_boss_node = obj;
-        obj->update_callback = update_selfi_motion_and_facing;
+    selfi_node = alloc_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+    if (selfi_node != NULL) {
+        spawned_actor = NODE_BODY(selfi_node);
+        ghosh_boss_node = selfi_node;
+        selfi_node->update_callback = update_selfi_motion_and_facing;
         spawned_actor->creature.species = MONSTER_SELFI;
-        register_node(obj, project_sprite_chain);
+        register_node(selfi_node, project_sprite_chain);
 
-        position = obj->position;
+        position = selfi_node->position;
         position->z.w.i = spawn_height;
-        sprite = obj->sprite;
+        sprite = selfi_node->sprite;
         spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         sprite->frameTable = ghosh_selfi_direction_frames;
         sprite->tile_y = saved_tile_y;
@@ -56,7 +56,7 @@ ActorRecord *spawn_selfi(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
             spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
         }
 
-        init_actor_sprite_and_animation(obj, position, sprite, spawn_flags);
+        init_actor_sprite_and_animation(selfi_node, position, sprite, spawn_flags);
         actor_alias = actor;
         actor_alias->action_id = ACTOR_STATE_NONE;
         actor_alias->route_room = ROUTE_ROOM_NONE;

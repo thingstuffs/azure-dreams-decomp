@@ -20,7 +20,7 @@ s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 req
                 break;
             }
             slot_id++;
-            if (slot_id >= 16) {
+            if (slot_id >= SOUND_BANK_COUNT) {
                 return -1;
             }
         }

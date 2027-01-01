@@ -12,7 +12,7 @@ void begin_player_landing(ActorRecord *body, ObjectPosition *unused_position, Sp
                           ActorRecord *actor) {
     if (!(body->action_state_flags & (ACTION_NO_GRAVITY | ACTION_NO_LANDING))) {
         body->action_id = PLAYER_STATE_LANDING;
-        body->action_phase = 0;
+        body->action_phase = PLAYER_LANDING_TOUCH_DOWN;
         body->action_callback.handler = NULL;
         body->action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
         if (actor->creature.state_flags & ACTOR_CARRYING) {

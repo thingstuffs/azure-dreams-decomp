@@ -12,8 +12,8 @@ void resolve_collision_axis_order(ObjectPosition *position) {
 
     if (town_collision_motion.velocity_x.v > 0) {
         if (town_collision_motion.velocity_y.v > 0) {
-            s32 x_hit;
-            s32 y_hit;
+            s16 x_hit;
+            s16 y_hit;
             s32 prior_probe_x_hit;
 
             probe.position.x = position->x.v - town_collision_motion.velocity_x.v;
@@ -23,9 +23,7 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             probe.position.x = position->x.v;
             probe.position.y = position->y.v - town_collision_motion.velocity_y.v;
             probe.position.z = position->z.v;
-            y_hit = (evaluate_secondary_probe_samples(&probe.position, 0) << 16);
-            y_hit = position->y.v < y_hit;
-            y_hit ^= 1;
+            y_hit = position->y.v >= (evaluate_secondary_probe_samples(&probe.position, 0) << 16);
             if (!x_hit && !y_hit) {
                 if ((position->x.w.i & 0x3F) < (position->y.w.i & 0x3F)) {
                     clamp_x_then_correct_boundaries(position);
@@ -80,8 +78,8 @@ void resolve_collision_axis_order(ObjectPosition *position) {
     }
     if (town_collision_motion.velocity_x.v < 0) {
         if (town_collision_motion.velocity_y.v > 0) {
-            s32 x_hit;
-            s32 y_hit;
+            s16 x_hit;
+            s16 y_hit;
             s32 prior_probe_x_hit;
 
             probe.position.x = position->x.v - town_collision_motion.velocity_x.v;
@@ -91,9 +89,7 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             probe.position.x = position->x.v;
             probe.position.y = position->y.v - town_collision_motion.velocity_y.v;
             probe.position.z = position->z.v;
-            y_hit = (evaluate_secondary_probe_samples(&probe.position, 1) << 16);
-            y_hit = position->y.v < y_hit;
-            y_hit ^= 1;
+            y_hit = position->y.v >= (evaluate_secondary_probe_samples(&probe.position, 1) << 16);
             if (!x_hit && !y_hit) {
                 if ((abs(position->x.w.i) & 0x3F) < (position->y.w.i & 0x3F)) {
                     clamp_x_then_correct_boundaries(position);

@@ -1,4 +1,5 @@
 /* Choose a familiar for the party menu and move the entries between the menu and preview columns. */
+/* Choose a familiar for the party menu and move the entries between the menu and preview columns. */
 #include "dungeon/menu_cache.h"
 #include "dungeon/menu_cache_actor_choice.h"
 #include "engine/effect.h"
@@ -320,6 +321,7 @@ void release_party_actor_choice(ObjectNodeHeader *node) {
     }
 }
 
+/* If the entries are moving toward the other column, reverse the two steps and the time left in the current step. */
 /* If the entries are moving toward the other column, reverse the two steps and the time left in the current step. */
 void start_party_choice_focus(ObjectNodeHeader *node, s32 column) {
     CachedPartyChoice *choice = NODE_BODY(node);

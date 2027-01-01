@@ -7,7 +7,7 @@
 /* Advance the animation tick and upload the selected texture and palette frames. */
 void update_building_texture_frame(BuildingSelectionHandlerBody *body) {
     RECT *rect;
-    void *upload_data;
+    u32 *upload_data;
     s32 palette_phase;
     s32 texture_phase;
 

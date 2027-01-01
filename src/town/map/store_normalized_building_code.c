@@ -4,8 +4,6 @@
 #include "town/map/variant_data.h"
 #include "shared/game_state.h"
 
-#define BUILDING_PAIR_COUNT 5
-
 /* Stores a normalized code in its designated slot, avoiding duplicate code 9 entries. */
 void store_normalized_building_code(s32 code) {
     s8 stored_code;
@@ -30,8 +28,8 @@ void store_normalized_building_code(s32 code) {
             if (GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][BUILDING_SLOT_PENDING] ==
                 TOWN_BUILDING_ARCADE) return;
             list_index += 1;
-        } while (list_index < BUILDING_PAIR_COUNT);
-        for (list_index = 0; list_index < BUILDING_PAIR_COUNT; list_index++) {
+        } while (list_index < VENUE_LOT_COUNT);
+        for (list_index = 0; list_index < VENUE_LOT_COUNT; list_index++) {
             if (GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][BUILDING_SLOT_PENDING] == 0) {
                 GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][BUILDING_SLOT_PENDING] = stored_code;
                 return;

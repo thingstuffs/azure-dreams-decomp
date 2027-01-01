@@ -26,9 +26,6 @@
 void update_pulunpa_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                 ActorRecord *actor) {
     u16 facing_flags;
-    s32 target_x;
-    s32 current_x;
-    s32 current_y;
     s32 hop_frames;
     s32 actor_flags;
 
@@ -50,14 +47,9 @@ void update_pulunpa_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
         hop_frames = body->action_count;
         body->height_offset.v -= body->action_work.height;
         if (hop_frames != 0) {
-            target_x = tile_origin(sprite->tile_x);
-            current_x = position->x.w.i - TILE_SIZE / 2;
-            position->velocity_x.v = ((target_x - current_x) << 16) / hop_frames;
+            position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / hop_frames;
             position->velocity_y.v =
-                ((tile_origin(sprite->tile_y) -
-                  (current_y = position->y.w.i - TILE_SIZE / 2))
-                 << 16) /
-                body->action_count;
+                (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_count;
             body->action_work.height =
                 (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 9;
         }

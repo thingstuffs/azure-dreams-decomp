@@ -34,11 +34,7 @@ u8 map_fullwidth_character_to_glyph_byte(s32 char_code) {
         return output_char & 0xFF;
     }
 
-    if (code & 4) {
-        letter_code = code;
-    } else {
-        letter_code = code;
-    }
+    letter_code = code;
     if (letter_code & 8) {
         range_index = letter_code + 0x7DA0;
     } else {

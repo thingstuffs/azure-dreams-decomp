@@ -1,3 +1,4 @@
+/* Timer 2 setup and control of sequence updates. */
 #include "common.h"
 #include "engine/audio.h"
 #include "engine/audio/sequence.h"

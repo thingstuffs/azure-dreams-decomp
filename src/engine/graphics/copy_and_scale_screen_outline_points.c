@@ -16,16 +16,13 @@ void copy_and_scale_screen_outline_points(void) {
     s32 z_index = 2;
 
     while (record_count < VIEW_OUTLINE_POINTS) {
-        u16 coordinate = src_point->vx;
+        *dst_x = src_point->vx;
+        dst_base[z_index - 1] = outline_z[-1];
+        dst_base[z_index] = *outline_z;
         src_point++;
         record_count++;
-        *dst_x = coordinate;
-        coordinate = outline_z[-1];
         dst_x += OUTLINE_POINT_HALFWORDS;
-        dst_base[z_index - 1] = coordinate;
-        coordinate = *outline_z;
         outline_z += sizeof(SVECTOR) / sizeof(s16);
-        dst_base[z_index] = coordinate;
         z_index += OUTLINE_POINT_HALFWORDS;
     }
 

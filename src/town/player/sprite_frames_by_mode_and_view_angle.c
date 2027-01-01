@@ -1,3 +1,4 @@
+/* Select the player's direction frames by sprite mode and show the frame for the camera angle and facing. */
 #include "town/player/sprite_frames_by_mode_and_view_angle.h"
 #include "town/player.h"
 #include "engine/graphics.h"

@@ -1,7 +1,7 @@
+/* Handle twin shop input and submit the selected item's description in either shop input mode. */
 #include "shared/object_node.h"
 #include "shared/audio_commands.h"
 #include "engine/sprite.h"
-/* Twin shop input. */
 #include "town/shop/twin_shop_input.h"
 #include "engine/message/data.h"
 #include "engine/message.h"
@@ -13,7 +13,7 @@ void refresh_selected_item_name(GridMenuObject *grid) {
     submit_item_description(&grid->entry_base[grid->selected_index]);
 }
 
-/* Look up the selected item with its fallback names. */
+/* Show the selected item's description with fallback text chosen by the building slot check. */
 void refresh_selected_item_name_with_fallback(GridMenuObject *grid) {
     submit_item_description_by_building_slots(&grid->entry_base[grid->selected_index]);
 }

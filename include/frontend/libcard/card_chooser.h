@@ -37,6 +37,10 @@ typedef struct CardChooserBody {
     s32 format_countdown;
 } CardChooserBody;
 
+/* Both programs save the request for the chooser's next update. */
+void card_dev_set_chooser_request_and_mode(CardChooserBody *menu, ObjectNodeHeader *request, s32 mode);
+void set_card_chooser_request_and_mode(CardChooserBody *menu, ObjectNodeHeader *request, s32 mode);
+
 extern const char card_memory_assert_format[];
 
 extern const char card_memory_assert_filename[];

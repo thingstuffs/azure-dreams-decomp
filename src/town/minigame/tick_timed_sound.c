@@ -9,13 +9,15 @@ void tick_timed_sound(TimedSoundObject *object) {
     s16 state;
 
     state = object->state;
-    if (state != TAKO_SOUND_START) {
-        if (state != TAKO_SOUND_PLAYING) {
-            return;
-        }
-    } else {
+    switch (state) {
+    case TAKO_SOUND_START:
         SD_Call(AUDIO_TOWN_TAKO_TIMED);
         object->state++;
+        /* Fall through to count the first tick. */
+    case TAKO_SOUND_PLAYING:
+        break;
+    default:
+        return;
     }
 
     object->timer--;

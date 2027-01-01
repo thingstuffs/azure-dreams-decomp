@@ -375,7 +375,6 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
 
         state = player->actor.action_phase;
         if (state == PLAYER_LIFT_BEGIN) {
-            SpriteFrameState *sprite_alias;
             ActorRecord *carried;
             s32 entity_flags;
             s16 wait_roll;
@@ -384,11 +383,9 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
             lift_jitter_offsets[1] = 0;
             carried = player->carried_or_pushed_object;
             entity_flags = carried->creature.state_flags;
-            sprite_alias = animation;
             if (!(entity_flags & ACTOR_PLAYER_SIDE)) {
                 if (!(entity_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY))) {
                     wait_roll = random_dungeon_range_16(0, 0x10);
-                    sprite_alias = animation;
                     if (wait_roll < 6) {
                         player->actor.action_timer = 16;
                         player->actor.action_phase++;
@@ -397,8 +394,8 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
                 }
             }
             player->actor.action_callback.player_handler = handle_carrying_player_input;
-            sprite_alias->frameTable = player_carry_frames;
-            set_sprite_animation_frame(sprite_alias,
+            animation->frameTable = player_carry_frames;
+            set_sprite_animation_frame(animation,
                                        player_carry_frames[VIEW_DIRECTION(owner->actor.creature.facing)],
                                        0, PLAYER_SPRITE_SLOT);
             return;
@@ -485,7 +482,6 @@ void begin_put_down_if_space(ActorRecord *body, ObjectPosition *position, Sprite
     can_put_down = 0;
     if (held_item_record.kind == ITEM_KIND_FAMILIAR) {
         s32 clearance = check_movement_clearance_and_height(actor->creature.facing, sprite, actor, HEIGHT_STEP);
-        clearance <<= 16;
         can_put_down = clearance > 0;
     } else if (is_next_tile_blocked_or_without_floor(position->x.w.i, position->y.w.i, actor->creature.ground_height,
                                                      actor->creature.facing) == 0) {

@@ -7,8 +7,8 @@ struct SpriteFrameState;
 #include "shared/entity.h"
 #include "dungeon/effect/particle.h"
 struct ReturningParticleBody;
-struct Actor33;
-void update_loblind_spell(struct Actor33 *, ObjectPosition *, SpriteFrameState *);
+struct LoBlindSpell;
+void update_loblind_spell(struct LoBlindSpell *, ObjectPosition *, SpriteFrameState *);
 s32 draw_actor_effect_points(struct ReturningParticleBody *particle, struct ObjectPosition *position,
                              struct SpriteFrameState *unused_sprite);
 void accelerate_particle_toward_source(struct ReturningParticleBody *motion, ObjectPosition *position);

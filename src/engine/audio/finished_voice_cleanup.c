@@ -1,3 +1,4 @@
+/* Release voices whose envelopes have ended unless cleanup is suspended. */
 #include "common.h"
 #include "slus/audio_voice_data.h"
 #include "engine/audio/spu.h"

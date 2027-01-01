@@ -21,7 +21,7 @@ s32 begin_actor_out_of_mp(ActorRecord *body, ObjectPosition *position, SpriteFra
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     }
     body->action_id = ACTOR_STATE_OUT_OF_MP;
-    body->action_phase = 0;
+    body->action_phase = ACTOR_REST_BEGIN;
     body->action_callback.handler = NULL;
     body->action_state_flags &= ~ACTION_NO_GRAVITY;
     *(s16 *)&actor->creature.mp_fraction = 0;

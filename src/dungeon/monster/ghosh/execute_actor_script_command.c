@@ -14,7 +14,7 @@
 /* The opcodes of execute_actor_script_command. */
 enum GhoshActorCommand {
     GHOSH_ACTOR_END = 0, /* A whole byte of zero ends the script */
-    GHOSH_ACTOR_ADVANCE_PATH = 0x08, /* Face the scripted direction and advance the actor along its path */
+    GHOSH_ACTOR_ADVANCE_PATH = 0x08, /* Set the scripted facing and try to queue a step in that direction or a clear alternative. */
     /* Switch to the idle frames for the scripted facing unless that table is already active */
     GHOSH_ACTOR_IDLE = 0x10,
     /* Face the player and start the five-point return effect on the first action phase */
@@ -29,7 +29,6 @@ enum GhoshActorCommand {
 s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     GhoshScriptStep *command_stream;
     u16 command;
-    s32 command_wide;
     u8 repeat_limit;
     s16 repeat_count;
     s32 opcode;
@@ -41,8 +40,8 @@ s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, S
 
     command_stream = ghosh_script_cursor;
     command = command_stream->action_and_facing;
-    command_wide = command;
-    if (command_wide == GHOSH_ACTOR_END) {
+    opcode = command;
+    if (command == GHOSH_ACTOR_END) {
         actor->tail.scratch.ghosh.script_active = GHOSH_SCRIPT_INACTIVE;
         update_actor_status_and_mp(actor);
         return 0;
@@ -58,9 +57,8 @@ s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, S
 
     actor->creature.facing = (command & DIRECTION_MASK) << DIRECTION_SHIFT;
     actor->creature.action_flags |= ACTOR_ACTION_PENDING;
-    opcode = command_wide & 0xF8;
 
-    switch (opcode) {
+    switch (opcode & 0xF8) {
     default:
         update_actor_status_and_mp(actor);
         return 0;

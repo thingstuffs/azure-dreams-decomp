@@ -26,9 +26,6 @@
 
 /* Updates actor callbacks, facing, movement, and terrain height. */
 void update_beldo_large_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
-    void *call_owner;
-    ObjectPosition *call_motion;
-    SpriteFrameState *call_sprite;
     ActorRecord *actor = body;
     s16 previous_turn_updates;
     s16 direction;
@@ -79,12 +76,8 @@ void update_beldo_large_motion_and_facing(ActorRecord *body, ObjectPosition *pos
         }
     }
 
-    call_owner = body;
-    call_motion = position;
-    call_sprite = sprite;
-
     previous_turn_updates = actor->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(call_owner, call_motion, call_sprite, actor) != 0) {
+    if (refresh_actor_facing_and_lifecycle(body, position, sprite, actor) != 0) {
         return;
     }
 

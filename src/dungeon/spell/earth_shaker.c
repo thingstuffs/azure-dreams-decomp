@@ -57,11 +57,8 @@ enum GridStrikePhase {
 void update_earth_shaker_spell(TimedSpellBody *effect, ObjectPosition *position) {
     SVECTOR offset;
     s32 audio_command;
-    s16 direction;
     ActorRecord *target;
     void *emitter_or_grid;
-    TargetFragmentEmitterBody *sprite_effect;
-    RadialGridEffectBody *grid;
     SpriteFrameState *caster_sprite;
     ActorRecord *actor;
     ObjectNodeHeader *part_node;
@@ -90,6 +87,8 @@ void update_earth_shaker_spell(TimedSpellBody *effect, ObjectPosition *position)
         actor->tail.player.attack_spell_id = effect->effect.spell_id;
         part_node = alloc_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (part_node != NULL) {
+            TargetFragmentEmitterBody *sprite_effect;
+
             caster_sprite = caster_node->sprite;
             if (get_sprite_attachment_offset(caster_sprite->source, caster_sprite, &offset, 0) == NULL) {
                 offset.vx = offset.vy = offset.vz = 0;
@@ -127,13 +126,14 @@ void update_earth_shaker_spell(TimedSpellBody *effect, ObjectPosition *position)
         }
         part_node = alloc_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (part_node != NULL) {
+            RadialGridEffectBody *grid;
+
             emitter_or_grid = NODE_BODY(part_node);
             grid = emitter_or_grid;
             part_node->update_callback = update_radial_grid_age;
             register_node(part_node, draw_fading_radial_effect_grid);
-            direction = FACING_DIRECTION(primary_actor_record->creature.facing);
-            offset.vx = direction;
-            grid->origin_x = reference_tile_object.tile_x + dir_step_x[direction];
+            offset.vx = FACING_DIRECTION(primary_actor_record->creature.facing);
+            grid->origin_x = reference_tile_object.tile_x + dir_step_x[offset.vx];
             grid->origin_y = reference_tile_object.tile_y + dir_step_y[offset.vx];
             grid->origin_z = position->z.w.i;
             grid->owner = effect;
@@ -243,9 +243,7 @@ void update_player_fragment_emitter(TargetFragmentEmitterBody *effect) {
     s32 particle_index;
     void *source;
     TimedSpellBody *owner;
-    SpriteFrameState *approach_sprite;
     SpriteFrameState *approach_target;
-    SpriteFrameState *follow_sprite;
     SpriteFrameState *follow_target;
     ObjectNodeHeader *particle;
     FragmentSpawningEffectBody *particle_state;
@@ -268,8 +266,7 @@ void update_player_fragment_emitter(TargetFragmentEmitterBody *effect) {
     /* fallthrough */
     case FRAGMENT_APPROACH:
         last_particle = FRAGMENT_APPROACH_BURST_LAST;
-        approach_sprite = &reference_tile_object;
-        approach_target = approach_sprite;
+        approach_target = &reference_tile_object;
         if (get_sprite_attachment_offset(approach_target->source, approach_target, &attachment_offset, 0) != NULL) {
             effect->x.v += ((attachment_offset.vx + view_reference_entity.x.w.i) - effect->x.w.i) << 14;
             effect->y.v += ((attachment_offset.vy + view_reference_entity.y.w.i) - effect->y.w.i) << 14;
@@ -289,8 +286,7 @@ void update_player_fragment_emitter(TargetFragmentEmitterBody *effect) {
             last_particle = FRAGMENT_SPARSE_BURST_LAST;
         }
         effect->size += 2;
-        follow_sprite = &reference_tile_object;
-        follow_target = follow_sprite;
+        follow_target = &reference_tile_object;
         if (get_sprite_attachment_offset(follow_target->source, follow_target, &attachment_offset, 0) != NULL) {
             effect->x.v += ((attachment_offset.vx + view_reference_entity.x.w.i) - effect->x.w.i) << 15;
             effect->y.v += ((attachment_offset.vy + view_reference_entity.y.w.i) - effect->y.w.i) << 15;

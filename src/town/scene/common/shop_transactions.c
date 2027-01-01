@@ -31,15 +31,12 @@ void apply_shop_transaction(DungeonItemEntry *entries, s32 entry_mode) {
             if ((entry->flags & SHOP_ENTRY_SELECTED) && entry->kind != mode_or_kind) {
                 if (mode == SHOP_TRANSACTION_BUY) {
                     append_town_item(entry);
-                    entry++;
                 } else {
                     set_water_medal_sold_flag(entry);
                     release_lshop_entry(entry_index);
-                    entry++;
                 }
-            } else {
-                entry++;
             }
+            entry++;
             entry_index++;
         } while (entry->kind != ITEM_KIND_NONE);
     }

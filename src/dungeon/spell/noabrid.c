@@ -1,8 +1,8 @@
+/* Noabrid trails sparks and draws a flash over the target. If both sprites are off screen, it attacks immediately. */
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
 #include "shared/audio_commands.h"
-/* Staged target motion, layered sprite-chain drawing, and delayed sprite fading. */
 #include "shared/object_node.h"
 #include "dungeon/spell/noabrid.h"
 #include "shared/object_flags.h"
@@ -335,7 +335,7 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPositio
     u32 u_choices[2] = { 160, 128 };
     u32 v_choices[2] = { 0, 32 };
     SVECTOR world_pos;
-    SignedPair16 points[2];
+    PackedScreenPoint points[2];
     s32 scratch;
     POLY_FT4 *prim;
     POLY_GT4 *reservation;
@@ -354,10 +354,10 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPositio
         effect = node;
         world_pos = effect->position;
         for (i = 0; i < 2; i++) {
-            depth = RotTransPers(&world_pos, (s32 *)&points[i], &scratch, &scratch) - 8;
+            depth = RotTransPers(&world_pos, &points[i].word, &scratch, &scratch) - 8;
             world_pos.vz += 176;
         }
-        height = points[0].y - points[1].y;
+        height = points[0].parts.y - points[1].parts.y;
 
         if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
             u16 x;
@@ -373,12 +373,12 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPositio
             prim->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
             prim->clut = GetClut(EFFECT_STRIP_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
             scratch = height / 6;
-            x = points[0].x;
+            x = points[0].parts.x;
             half_width = scratch;
             prim->x0 = prim->x1 = x + half_width;
-            prim->x2 = prim->x3 = points[0].x - half_width;
-            prim->y0 = prim->y2 = points[0].y;
-            prim->y1 = prim->y3 = points[1].y;
+            prim->x2 = prim->x3 = points[0].parts.x - half_width;
+            prim->y0 = prim->y2 = points[0].parts.y;
+            prim->y1 = prim->y3 = points[1].parts.y;
             scratch = 7 - effect->ticks;
             frame = scratch;
             u = (frame & 3) << 5;
@@ -406,12 +406,12 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPositio
         i = rand() % 64 - 0x20;
         i = (i >> 1) + (i >> 2);
         scratch = height / 6;
-        glow_x = points[0].x;
+        glow_x = points[0].parts.x;
         glow_half_width = scratch;
         prim->x0 = prim->x1 = glow_x + glow_half_width + i;
-        prim->x2 = prim->x3 = points[0].x - glow_half_width + i * 2;
-        prim->y0 = prim->y2 = points[0].y;
-        prim->y1 = prim->y3 = points[1].y;
+        prim->x2 = prim->x3 = points[0].parts.x - glow_half_width + i * 2;
+        prim->y0 = prim->y2 = points[0].parts.y;
+        prim->y1 = prim->y3 = points[1].parts.y;
         addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], prim);
 
         next = NODE_HEADER(node)->chain_next;

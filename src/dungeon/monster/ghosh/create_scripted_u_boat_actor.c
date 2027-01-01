@@ -33,7 +33,7 @@ void create_scripted_u_boat_actor(void) {
 
         actor = NODE_BODY(object);
         actor->creature.species = MONSTER_U_BOAT;
-        actor->action_id = 0;
+        actor->action_id = GHOSH_SCENE_WAIT;
         actor->action_timer = 0;
         object->update_callback = &update_scripted_actor_motion;
         register_node(object, project_sprite_chain);

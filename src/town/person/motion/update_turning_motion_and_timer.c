@@ -24,9 +24,9 @@ void update_turning_motion_and_timer(TownObjectRecord *actor, ObjectPosition *po
     actor->heading = angle - 0x440;
 
     position->x.w.i = actor->origin_x +
-                      rsin(actor->origin_y) / (0x1000 / actor->origin_x);
+                      rsin(actor->origin_y) / (ONE / actor->origin_x);
     position->y.w.i = actor->origin_y +
-                      rcos(actor->origin_y) / (0x1000 / actor->origin_x) -
+                      rcos(actor->origin_y) / (ONE / actor->origin_x) -
                       actor->origin_x;
 
     adjustment = get_box_overlap_axis(&actor->collider.head, &town_actor_control.collider);

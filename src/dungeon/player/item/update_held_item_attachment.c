@@ -77,7 +77,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     }
 
     if (effect->pulse != 0) {
-        brightness = (rsin(effect->pulse_phase << 8) >> 6) + 0x80;
+        brightness = (rsin(effect->pulse_phase << 8) >> 6) + COLOR_NEUTRAL_LEVEL;
         intensity = sprite->color.c.r;
         intensity += (brightness - intensity) >> 2;
         sprite->color.c.r = intensity;

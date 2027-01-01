@@ -6,10 +6,8 @@ u8 *copy_string(u8 *destination, const char *source) {
     u8 *destination_start;
 
     destination_start = destination;
-    if (*source != 0) {
-        do {
-            *destination++ = *source++;
-        } while (*source != 0);
+    while (*source != 0) {
+        *destination++ = *source++;
     }
     *destination = 0;
     return destination_start;

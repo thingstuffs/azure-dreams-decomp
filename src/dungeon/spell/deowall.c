@@ -319,7 +319,6 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
     s32 point_index;
     u32 depth;
     s32 point_count;
-    s32 hard_zero = 0;
     u16 angle_y;
     u16 point_z;
     SVECTOR *vertex;
@@ -386,10 +385,8 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                     tag = (u8 *)(scratch->ot_index * 4);
                     tag += (u32)scratch->ordering_table;
                     addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode_packet);
-                    point_count = points->point_count;
-                } else {
-                    point_count = points->point_count;
                 }
+                point_count = points->point_count;
                 point_index += 1;
             } while (point_index < point_count);
         }
@@ -402,7 +399,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
         position = next_node->position;
         sprite = next_node->sprite;
     } while (1);
-    return hard_zero;
+    return 0;
 }
 
 /* Spins the point cloud about Z and fades it, removing it once its intensity runs out. */
@@ -953,10 +950,10 @@ const PointTable projectile_direction_steps = { { { 32, 0 }, { 32, 32 }, { 0, 32
 enum WindProtectSpellPhase {
     WIND_PROTECT_BEGIN = 0,
     WIND_PROTECT_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
-    WIND_PROTECT_FLY = 2, /* fly on, leaving flashes behind; at a wall or without a target go to the end */
+    WIND_PROTECT_FLY = 2, /* Leave flashes along the path. Without a target, stop at a detected floor gap or after the last step. */
     WIND_PROTECT_ARRIVE = 3, /* create the star at the target */
-    WIND_PROTECT_SPLASH = 4, /* fade and throw points for 20 ticks */
-    WIND_PROTECT_BRIGHTEN = 5, /* throw points that grow brighter for 40 ticks */
+    WIND_PROTECT_SPLASH = 4, /* Fade and emit points on ticks 1 through 19. Advance on tick 20. */
+    WIND_PROTECT_BRIGHTEN = 5, /* Spawn two clouds per tick for 40 ticks. Each pair starts brighter than the last and fades as it spins. */
     WIND_PROTECT_TINT_TARGET = 6, /* tint the target and back in 70 ticks, then try the protection */
     WIND_PROTECT_FINISH = 7, /* wait until no part was updated, then remove */
 };
@@ -976,7 +973,7 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *position, Sp
     ActorRecord *reset_target;
     /* The owner and the nodes that are made here share this temporary. */
     ObjectNodeHeader *node_ref;
-    void *target_position;
+    ObjectPosition *target_position;
     void *caster_position_or_star;
     ObjectNodeHeader *effect_object;
     SpriteFrameState *owner_sprite;
@@ -1080,15 +1077,14 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *position, Sp
             }
             effect->travel_ticks = tile_distance * 2 - 1;
         } else {
-            s16 travel_ticks;
+            u16 travel_ticks;
             u16 y_step;
 
             effect->travel_ticks = flight_ticks;
             x_offset = direction_steps.p[effect->direction].x << 4;
             effect->target_x = position->x.w.i + x_offset;
             y_step = direction_steps.p[effect->direction].y;
-            travel_ticks = (u8)effect->travel_ticks;
-            travel_ticks = (s8)travel_ticks;
+            travel_ticks = effect->travel_ticks;
             effect->target_y = position->y.w.i + y_step * travel_ticks;
             effect->target_z = owner->creature.ground_height - 80;
         }

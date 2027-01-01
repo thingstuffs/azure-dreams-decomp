@@ -29,6 +29,13 @@ enum PosePropPhase {
     POSE_PROP_WAIT_LEAVE = 0x60,
 };
 
+static __inline__ void update_return_pose(TownObjectRecord *actor, SpriteFrameState *sprite) {
+    if (sprite->flags & SPRITE_ANIM_DONE) {
+        select_record_entry_and_value(sprite, yorozu_pose_return_sprite_source, 0);
+        actor->phase = POSE_PROP_POSES;
+    }
+}
+
 /* Advances the actor animation state and applies a timed pose offset. */
 void update_actor_animation_pose(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     YorozuPoseSources animations;
@@ -65,16 +72,10 @@ void update_actor_animation_pose(TownObjectRecord *actor, ObjectPosition *positi
         actor->phase = POSE_PROP_BOB;
         break;
     case POSE_PROP_POSE_4:
-        if (!(sprite->flags & SPRITE_ANIM_DONE))
-            return;
-        select_record_entry_and_value(sprite, yorozu_pose_return_sprite_source, 0);
-        actor->phase = POSE_PROP_POSES;
+        update_return_pose(actor, sprite);
         break;
     case POSE_PROP_POSE_5:
-        if (!(sprite->flags & SPRITE_ANIM_DONE))
-            return;
-        select_record_entry_and_value(sprite, yorozu_pose_return_sprite_source, 0);
-        actor->phase = POSE_PROP_POSES;
+        update_return_pose(actor, sprite);
         break;
     case POSE_PROP_POSE_1:
     case POSE_PROP_POSE_2:

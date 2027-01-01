@@ -16,6 +16,7 @@ s32 choose_valid_entry_or_fallback(s32 candidate) {
     return find_first_enabled_entry_id();
 }
 
+/* Restart the entry list. If any entry is enabled, select the first and save its ID or the result of the priority scan. */
 void init_event_selection_state(s32 unused, s32 unused_second) {
     town_event_state->entry_index = 0xFF;
     if (count_enabled_town_entries() != 0) {

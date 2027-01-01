@@ -1,3 +1,4 @@
+/* Brid flies toward a tile, trailing sparks that fade and play a final animation. */
 #include "shared/vector.h"
 #include "dungeon/spell/brid.h"
 #include "shared/gpu_packets.h"
@@ -27,8 +28,6 @@ enum {
     BRID_PART_PLAY_OUT = 2
 };
 #define BRID_COLUMN_MASK 3
-
-/* Projectile movement and impact sequencing with projected textured sprite animation. */
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
@@ -262,11 +261,9 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
 s32 draw_animated_projectile_quads(TimedSpriteSpellBody *render_record, ObjectPosition *position,
                                    SpriteFrameState *unused_sprite) {
     SVECTOR world_point;
-    DVECTOR screen[2];
+    PackedScreenPoint screen[2];
     GameWork *render_state = &g_game_work;
-    DVECTOR *screen_base = screen;
     s32 half_width;
-    s32 *projection_out = &half_width;
     TimedSpriteSpellBody *frame_record;
     ObjectNodeHeader *next;
     u32 depth;
@@ -274,55 +271,56 @@ s32 draw_animated_projectile_quads(TimedSpriteSpellBody *render_record, ObjectPo
     s32 height;
     POLY_FT4 *poly;
 
-next_record:
-    world_point.vx = position->x.w.i;
-    frame_record = render_record;
-    world_point.vy = position->y.w.i;
-    world_point.vz = position->z.w.i - 14;
+    for (;;) {
+        world_point.vx = position->x.w.i;
+        frame_record = render_record;
+        world_point.vy = position->y.w.i;
+        world_point.vz = position->z.w.i - 14;
 
-    for (endpoint = 0; endpoint < 2; endpoint++) {
-        depth = RotTransPers(&world_point, (s32 *)&screen_base[endpoint], projection_out, projection_out) - 8;
-        world_point.vz += 28;
-    }
+        for (endpoint = 0; endpoint < 2; endpoint++) {
+            depth = RotTransPers(&world_point, &screen[endpoint].word, &half_width, &half_width) - 8;
+            world_point.vz += 28;
+        }
 
-    height = screen[0].vy - screen[1].vy;
-    if (++frame_record->frame >= 12) {
-        frame_record->frame = 8;
-    }
+        height = screen[0].parts.y - screen[1].parts.y;
+        if (++frame_record->frame >= 12) {
+            frame_record->frame = 8;
+        }
 
-    if (depth < GPU_ORDER_DEPTH_COUNT) {
-        u8 tex_u;
-        s32 tex_v;
-        poly = render_state->draw_buffer->packetCursor;
-        render_state->draw_buffer->packetCursor = poly + 1;
-        poly->color.word = COLOR_NEUTRAL;
-        SetPolyFT4(poly);
-        SetSemiTrans(poly, GPU_SEMITRANS_ON);
-        poly->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
-        poly->clut = GetClut(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
+        if (depth < GPU_ORDER_DEPTH_COUNT) {
+            u8 tex_u;
+            s32 tex_v;
+            poly = render_state->draw_buffer->packetCursor;
+            render_state->draw_buffer->packetCursor = poly + 1;
+            poly->color.word = COLOR_NEUTRAL;
+            SetPolyFT4(poly);
+            SetSemiTrans(poly, GPU_SEMITRANS_ON);
+            poly->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, PARTICLE_PAGE_X, PARTICLE_PAGE_Y);
+            poly->clut = GetClut(EFFECT_PALETTE_BASE_X, EFFECT_PALETTE_ROW_Y);
 
-        half_width = height >> 1;
-        poly->x0 = poly->x1 = screen[0].vx + half_width;
-        poly->x2 = poly->x3 = screen[0].vx - half_width;
-        poly->y0 = poly->y2 = screen[0].vy;
-        poly->y1 = poly->y3 = screen[1].vy;
+            half_width = height >> 1;
+            poly->x0 = poly->x1 = screen[0].parts.x + half_width;
+            poly->x2 = poly->x3 = screen[0].parts.x - half_width;
+            poly->y0 = poly->y2 = screen[0].parts.y;
+            poly->y1 = poly->y3 = screen[1].parts.y;
 
-        tex_u = frame_record->frame;
-        tex_u = (tex_u & BRID_COLUMN_MASK) << 5;
-        poly->u0 = poly->u1 = tex_u;
-        poly->u2 = poly->u3 = tex_u + EFFECT_STRIP_CELL_SPAN;
-        tex_v = (frame_record->frame >> 2) * 32 - 128;
-        poly->v0 = poly->v2 = tex_v;
-        poly->v1 = poly->v3 = tex_v + EFFECT_STRIP_CELL_SPAN;
+            tex_u = frame_record->frame;
+            tex_u = (tex_u & BRID_COLUMN_MASK) << 5;
+            poly->u0 = poly->u1 = tex_u;
+            poly->u2 = poly->u3 = tex_u + EFFECT_STRIP_CELL_SPAN;
+            tex_v = (frame_record->frame >> 2) * 32 - 128;
+            poly->v0 = poly->v2 = tex_v;
+            poly->v1 = poly->v3 = tex_v + EFFECT_STRIP_CELL_SPAN;
 
-        addPrim(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], poly);
-    }
+            addPrim(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], poly);
+        }
 
-    next = NODE_HEADER(render_record)->chain_next;
-    if (next != NULL) {
+        next = NODE_HEADER(render_record)->chain_next;
+        if (next == NULL) {
+            break;
+        }
         render_record = NODE_BODY(next);
         position = next->position;
-        goto next_record;
     }
     return 0;
 }
@@ -341,7 +339,6 @@ void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPositio
     s32 pos_x;
     s32 vel_x;
     void *sprite_source;
-    s32 timer_shift;
     s32 timer;
     u8 green_blue;
     TimedSpriteSpellBody *owner;
@@ -367,8 +364,7 @@ void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPositio
     effect->timer = timer;
     switch (state) {
     case BRID_PART_DELAY:
-        timer_shift = timer << 16;
-        if (timer_shift > 0) {
+        if ((s16)timer > 0) {
             return;
         }
         register_node(NODE_HEADER(effect), project_sprite_chain);

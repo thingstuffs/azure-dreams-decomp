@@ -1,3 +1,4 @@
+/* Award experience, adjust levels and stats, and track pending actions and departing actors. */
 #include "dungeon/player/familiar_record.h"
 #include "dungeon/player/object.h"
 #include "dungeon/player/object/action_state.h"
@@ -853,7 +854,7 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor) {
         }
         recipient_count = 1;
 
-        for (member_index = 1; member_index >= 0; member_index--) {
+        for (member_index = COLLAR_SLOT_BLUE; member_index >= COLLAR_SLOT_RED; member_index--) {
             member = dungeon_player_actor->actor.tail.player.familiars[member_index];
             if (member != NULL && member->creature.hp != 0) {
                 recipient_count++;
@@ -863,7 +864,7 @@ s32 distribute_experience_awards(ActorRecord *defeated_actor) {
         experience = (experience + recipient_count - 1) / recipient_count;
 
         if (defeated_actor->creature.target->creature.property_flags & ACTOR_PARTY_MEMBER) {
-            for (member_index = 1; member_index >= 0; member_index--) {
+            for (member_index = COLLAR_SLOT_BLUE; member_index >= COLLAR_SLOT_RED; member_index--) {
                 member = dungeon_player_actor->actor.tail.player.familiars[member_index];
                 if ((member != NULL) && (member->creature.hp != 0)) {
                     level_delta = member->creature.level - defeated_actor->creature.level;

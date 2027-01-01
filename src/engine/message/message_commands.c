@@ -149,7 +149,7 @@ void dispatch_two_choice_message_with_suffix(const char *text) {
     *cursor = SCRIPT_OP_CHOICE_MENU;
     cursor++;
     *cursor = 2;
-    cursor -= -1;
+    cursor++;
     *cursor = SCRIPT_OP_JUMP_BY_CHOICE;
     cursor++;
     word_ptr = &message_primary_output_control_word;

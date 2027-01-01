@@ -1,3 +1,4 @@
+/* Compute buying and selling prices, including any adjustment made by the item category. */
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 #include "engine/item.h"

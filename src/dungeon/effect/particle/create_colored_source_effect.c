@@ -13,7 +13,7 @@ void create_colored_source_effect(ObjectNodeHeader *source, u32 color) {
     TimedEmitterNode *effect;
     SpriteFrameState *render;
     ObjectPosition *position;
-    u32 packed_color;
+    const u32 *color_ptr = &color;
 
     effect = func_7003CF18(NODE_WITH_SPRITE);
     if (effect != NULL) {
@@ -31,10 +31,8 @@ void create_colored_source_effect(ObjectNodeHeader *source, u32 color) {
 
         render = effect->header.sprite;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
-        packed_color = *&color;
         render->scale_x = render->scale_y = ONE;
-        render->color.word = packed_color;
-        effect->body.color = packed_color;
+        effect->body.color = render->color.word = *color_ptr;
         render->clut = CLUT_ID(DUNGEON_PARTICLE_CLUT_X, DUNGEON_EFFECT_CLUT_Y);
         render->flags |= SPRITE_OWN_CLUT;
         func_7003A7C4(render, positioned_effect_source, 0);

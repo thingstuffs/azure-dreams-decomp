@@ -71,7 +71,7 @@ enum RisingSparksSpellPhase {
 /* RisingLandingEffectBody.state controls the Aqua Blade homing trail in update_homing_trail_particle. */
 enum AquaTrailState {
     AQUA_TRAIL_ARC = 0, /* Grow and curve toward the attachment until the animation pauses */
-    AQUA_TRAIL_CLOSE_IN = 1, /* Move halfway to the attachment each tick while the animation goes on */
+    AQUA_TRAIL_CLOSE_IN = 1, /* Halve the gap when the attachment is found. Clear the pause and resume growth at tick 18. */
     AQUA_TRAIL_FINISHED = 2, /* The trail has been marked for removal after 28 ticks */
 };
 
@@ -120,7 +120,6 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position) {
             particle_data = NODE_BODY(particle);
             particle->update_callback = update_homing_trail_particle;
             register_node(particle, project_sprite_chain);
-            color_or_roll = 0x00800000;
             sprite = particle->sprite;
             particle->position->x.v = position->x.v = owner->position->x.v + (offsets.vx << 16);
             particle->position->y.v = position->y.v = owner->position->y.v + (offsets.vy << 16);
@@ -130,10 +129,10 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position) {
             sprite->frame_entry = rising_sprite_entries;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             sprite->source = rising_sprite_entries->source;
-            color_or_roll |= 0x8080u;
+            color_or_roll = COLOR_NEUTRAL;
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
-            sprite->color.word = COLOR_NEUTRAL;
+            sprite->color.word = color_or_roll;
             particle_data->owner = body;
             particle_data->state = AQUA_TRAIL_ARC;
         }
@@ -162,7 +161,7 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position) {
                 if (particle != NULL) {
                     ObjectPosition *spark_x_transform;
                     ObjectPosition *spark_y_transform;
-                    SpriteSourceEntry *sprite_template;
+                    SpriteSourceEntry *sprite_template = NULL;
 
                     particle->update_callback = move_sprite_until_animation_ends;
                     register_node(particle, project_sprite_chain);
@@ -180,15 +179,14 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position) {
                         jitter_coordinate_32(reference_tile_object.tile_y +
                                                  dir_step_y[primary_actor_record->creature.facing >> DIRECTION_SHIFT],
                                              color_or_roll);
-                    sprite_template = NULL;
                     sprite_template = countdown_sprite_entries;
                     particle->position->z.w.i = height;
                     sprite->scale_x = ONE * 3 / 2;
                     sprite->scale_y = ONE * 2;
                     sprite->tpage_abr = BLEND_ADD_QUARTER;
-                    sprite->frame_entry = countdown_sprite_entries;
+                    sprite->frame_entry = sprite_template;
                     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    sprite->source = countdown_sprite_entries->source;
+                    sprite->source = sprite_template->source;
                     sprite->frame_index = 0;
                     sprite->frame_ticks = 0;
                     sprite->color.word = AQUA_SPARK_GRAY;
@@ -428,7 +426,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
     u16 sprite_flags;
     void *sprite_source;
     void *landing_source;
-    void *spell;
+    TimedSpellBody *spell;
     SpriteFrameState *particle_sprite;
     TimedSpellBody *owner;
     ObjectNodeHeader *particle;
@@ -513,7 +511,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
                         (((rand() & 0x3FF) - 0x1FF) << 10);
                     particle_work = NODE_BODY(particle);
                     particle->position->velocity_z.v =
-                        (0 - ((rand() & 0x3FF) << 8));
+                        -((rand() & 0x3FF) << 8);
                     particle_sprite->scale_x = particle_sprite->scale_y = ONE * 3 / 4;
                     particle_sprite->tpage_abr = BLEND_ADD;
                     particle_sprite->frame_entry = homing_particle_sprite_entries;

@@ -16,9 +16,10 @@
  * n inserts message string n and 0xFF + addr32 inserts the string whose address is stored at addr32. Each insertion
  * pushes a return address that a 0x00 byte pops (the text return). - SCRIPT_OP_JUMP_BY_CHOICE is followed by an
  * inline table of addr32 entries, one per option of the preceding choice menu (0x19, 0x2A or 0x2C) and one more for
- * the timeout of a timed menu. - SCRIPT_OP_PAGE_BREAK: in an active window the byte after it is the wait mode (0
- * silent, 1 sound 0xB4, otherwise sound 0x74 and wait idle). The table below has one slot per opcode. Six no-op
- * slots share script_nop; slot 0x58 holds dispatch_town_transition. */
+ * the timeout of a timed menu. - In an active window the byte after SCRIPT_OP_PAGE_BREAK selects the CD action
+ * once the stream is past startup. Mode 0 leaves it alone, mode 1 fades it with 0xB4 and other modes stop it
+ * with 0x74 and wait for idle. The table below has one slot per opcode. Six no-op slots share script_nop.
+ * Slot 0x58 holds dispatch_town_transition. */
 ScriptOpcodeHandler script_opcode_handlers[SCRIPT_OP_COUNT] = {
     [SCRIPT_OP_NOP_00] = script_nop,
     [SCRIPT_OP_END_MESSAGE] = script_end_message,
@@ -126,40 +127,38 @@ s32 interpret_script_opcodes(MessageWindow *window, ScriptController *controller
                 return 1;
             }
             window->text_advance_mode = MESSAGE_TEXT_PACED;
-            goto return_zero;
+        } else {
+            goto fallback;
         }
-        goto fallback;
-    }
+    } else {
+        opcode_handlers = script_opcode_handlers;
+        dispatch_action = update_message_window;
 
-    opcode_handlers = script_opcode_handlers;
-    dispatch_action = update_message_window;
+        do {
+            cursor = window->cursor;
+            opcode = *cursor;
+            window->cursor = cursor + 1;
+            opcode_handlers[opcode](window);
+        } while ((s8)*window->cursor > 0 && window->message_handler == dispatch_action);
 
-    do {
-        cursor = window->cursor;
-        opcode = *cursor;
-        window->cursor = cursor + 1;
-        opcode_handlers[opcode](window);
-    } while ((s8)*window->cursor > 0 && window->message_handler == dispatch_action);
-
-    if (window->message_handler == noop_script_terminator_action) {
-        window->message_handler = NULL;
-        if (window->active == 0) {
+        if (window->message_handler == noop_script_terminator_action) {
+            window->message_handler = NULL;
+            if (window->active == 0) {
 fallback:
-            if (is_list_nonempty(controller) == 0) {
-                dispatch_sound_word_unless_disabled(AUDIO_FADE_CD_FAST);
-                reset_script_controller_for_mode(controller, controller->window_mode);
-                create_default_window_object(controller);
+                if (is_list_nonempty(controller) == 0) {
+                    dispatch_sound_word_unless_disabled(AUDIO_FADE_CD_FAST);
+                    reset_script_controller_for_mode(controller, controller->window_mode);
+                    create_default_window_object(controller);
+                }
                 return 0;
             }
-            return 0;
+            window->cursor++;
+            window->message_handler = select_message_wait_handler(window);
         }
-        window->cursor++;
-        window->message_handler = select_message_wait_handler(window);
-    }
 
-    if (window->text_advance_mode == MESSAGE_TEXT_INSTANT) {
-        return 1;
+        if (window->text_advance_mode == MESSAGE_TEXT_INSTANT) {
+            return 1;
+        }
     }
-return_zero:
     return 0;
 }

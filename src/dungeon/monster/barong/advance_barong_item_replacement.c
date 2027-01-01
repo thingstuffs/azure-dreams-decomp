@@ -1,6 +1,7 @@
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/direction.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
@@ -29,7 +30,6 @@ enum BarongReplaceItemPhase {
  * stretches and tosses a random item (the old one, if no draw fits) before spending MP and releasing the turn. */
 void update_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in,
                                     ActorRecord *actor_in) {
-    ObjectPosition *position_alias = position;
     SpriteFrameState *sprite = sprite_in;
     ActorRecord *actor = actor_in;
 
@@ -39,8 +39,8 @@ void update_barong_item_replacement(ActorRecord *body, ObjectPosition *position,
         s16 timer;
         u32 actor_flags;
 
-        facing_angle = get_direction_to_player(position_alias);
-        facing_angle = (facing_angle << 16) >> 7;
+        facing_angle = get_direction_to_player(position);
+        facing_angle = (s16)facing_angle * ANGLE_STEP;
         actor->creature.facing = facing_angle;
 
         timer = ++body->action_timer;
@@ -134,7 +134,7 @@ void update_barong_item_replacement(ActorRecord *body, ObjectPosition *position,
         sprite->scale_x = sprite->scale_y = ONE;
         SELECT_VIEW_FRAMES(sprite, barong_item_replacement_restored_scale_frames, actor->creature.facing);
         play_sound_if_enabled(AUDIO_EAT);
-        create_randomized_item_object(body, position_alias, sprite, actor);
+        create_randomized_item_object(body, position, sprite, actor);
         return;
     }
 

@@ -35,9 +35,11 @@ void update_u_boat_surface(ActorRecord *body, ObjectPosition *position, SpriteFr
             body->tail.scratch.u_boat.step++;
             body->action_timer = 4U;
             SELECT_VIEW_FRAMES(sprite, uboat_surface_frames, actor->creature.facing);
-            if (!((sprite->flags & SPRITE_OFFSCREEN) ||
-                  (play_sound_if_enabled(AUDIO_SURFACE), ((sprite->flags & SPRITE_OFFSCREEN) != 0)))) {
-                return;
+            if (!(sprite->flags & SPRITE_OFFSCREEN)) {
+                play_sound_if_enabled(AUDIO_SURFACE);
+                if (!(sprite->flags & SPRITE_OFFSCREEN)) {
+                    return;
+                }
             }
             /* fallthrough */
         case U_BOAT_RISE_WAIT:

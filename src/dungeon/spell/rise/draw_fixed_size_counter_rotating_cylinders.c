@@ -13,7 +13,8 @@ s32 draw_fixed_size_counter_rotating_cylinders(OrbitBurstSpell *spell, ObjectPos
     draw_shaded_textured_cylinder(spell, center, sprite, spell_age << 5, height, 32, BLEND_RATE_ADD_QUARTER, 0x40);
 
     spell_age = spell->age;
-    draw_shaded_textured_cylinder(spell, center, sprite, -(spell_age << 6), height, 24, BLEND_RATE_ADD, 0xFF);
+    draw_shaded_textured_cylinder(spell, center, sprite, -(spell_age << 6), height, 24, BLEND_RATE_ADD,
+                                  COLOR_CHANNEL_MAX);
 
     return 0;
 }

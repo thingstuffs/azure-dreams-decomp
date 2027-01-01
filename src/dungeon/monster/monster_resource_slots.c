@@ -1,3 +1,4 @@
+/* Find monster banks for the floor, familiars and summons, and release unused familiar banks. */
 #include "dungeon/monster/monster_resource_slots.h"
 #include "dungeon/item.h"
 #include "shared/monster_ids.h"
@@ -27,11 +28,10 @@ s16 is_monster_bank_cached(s32 entry_id) {
 /* Returns the resource slot for a monster: a set one for summons and two special species, else a matching or free
  * one, or NULL. */
 MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type) {
-    MonsterResourceSlot *slot_result_2;
     MonsterResourceSlot *reserved_slot;
     s32 slot_type;
     s32 match_id;
-    s32 short_id;
+    s16 short_id;
     s16 slot_id;
     s16 saved_type;
     s32 slot_index;
@@ -42,7 +42,6 @@ MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 r
     saved_type = requested_type;
     slot_type = requested_type;
     short_id = requested_id;
-    short_id = (s16)short_id;
     if (short_id == MONSTER_BELDO_LARGE) {
         MonsterResourceSlot *table;
         table = monster_resource_cache_slots;
@@ -89,8 +88,7 @@ MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 r
     goto scan;
 return_type_two:
     monster_resource_cache_ids[MONSTER_CACHE_SUMMONED] = 0;
-    slot_result_2 = entry;
-    return slot_result_2;
+    return entry;
 scan:
     if (slot_index < MONSTER_CACHED_SLOTS) {
         s32 type_one;

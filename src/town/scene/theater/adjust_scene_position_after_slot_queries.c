@@ -3,6 +3,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 
+/* Ask for Vivian's facing and position. Add 64 to the script Y coordinate for directions 0 and 2, or subtract 64 from X otherwise. */
 void adjust_scene_position_after_slot_queries(void) {
     ScriptVariableBlock *position;
     s32 direction;

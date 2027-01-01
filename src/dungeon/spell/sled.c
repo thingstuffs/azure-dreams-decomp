@@ -42,6 +42,8 @@ static void update_delayed_sprite_animation(DelayedSpellSprite *body, ObjectPosi
 /* The entry pointer, the first word of the bank. */
 void (*const sled_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_sled_spell;
 
+/* Stagger sprites along the ground and around the target unless both spell and target are offscreen.
+ * Hit any target when the timer expires. Remove the spell after 16 more ticks and once its sprites stop updating. */
 void update_sled_spell(TimedSpellBody *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectNodeHeader *caster_node;

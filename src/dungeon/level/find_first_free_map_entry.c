@@ -7,13 +7,10 @@
 s32 find_first_free_map_entry(void) {
     s32 entry_index;
 
-    entry_index = 0;
-    do {
-        if (floor_objects[entry_index].kind != ITEM_KIND_NONE) {
-            entry_index++;
-            continue;
+    for (entry_index = 0; entry_index < FLOOR_OBJECT_COUNT; entry_index++) {
+        if (floor_objects[entry_index].kind == ITEM_KIND_NONE) {
+            return (s16)entry_index;
         }
-        return (s16)entry_index;
-    } while (entry_index < FLOOR_OBJECT_COUNT);
+    }
     return -1;
 }

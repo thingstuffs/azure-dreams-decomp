@@ -25,8 +25,8 @@ enum WeadogThrowPhase {
     WEADOG_THROW_WAIT_LANDING = 3, /* wait until the projectile lands and clears its mark, spend MP, give control back */
 };
 
-/* Runs Weadog's throw: winds up, throws a projectile in an arc and, once it has landed, spends 32 MP and returns to
- * its action dispatch. */
+/* Weadog throws a projectile in an arc. After switching back to idle frames, wait until the projectile
+ * is no longer marked in flight, then charge a base cost of 32 MP and resume the turn handler. */
 void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                      ActorRecord *actor) {
     SignedPair16 direction_vectors[DIRECTION_COUNT];

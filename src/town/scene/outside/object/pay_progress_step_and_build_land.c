@@ -6,7 +6,7 @@
 #include "town/scene/object.h"
 #include "town/scene/progress_data.h"
 
-/* Takes fountain_payment from the town money and builds the fountain once the progress total reaches its price. */
+/* Deduct the payment. Once the total reaches the price, place an order for the fountain on its lot. */
 void pay_progress_step_and_build_land(void) {
     GameState *game;
 

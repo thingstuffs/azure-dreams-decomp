@@ -91,7 +91,6 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion) {
     SpriteFrameState *target_or_burst_sprite;
     ObjectNodeHeader *actor_header;
     void *body;
-    GrowingTargetBurstBody *child_state;
     s32 phase;
 
     actor = effect_state->effect.caster;
@@ -154,6 +153,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion) {
             burst_obj = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (burst_obj != NULL) {
                 u16 sprite_flags;
+                GrowingTargetBurstBody *child_state;
 
                 register_node(burst_obj, project_sprite_chain);
                 target_or_burst_sprite = burst_obj->sprite;
@@ -277,7 +277,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion) {
 /* Grows one of the four burst sprites, then fades it and removes it. */
 static void grow_and_fade_target_burst_sprite(GrowingTargetBurstBody *burst, ObjectPosition *unused_position,
                                               SpriteFrameState *sprite) {
-    *&burst->parent_effect->particle_flags |= SPELL_PART_ALIVE;
+    burst->parent_effect->particle_flags |= SPELL_PART_ALIVE;
     burst->timer--;
     advance_sprite_animation_and_textures(sprite);
 

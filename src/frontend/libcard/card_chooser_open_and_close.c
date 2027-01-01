@@ -1,4 +1,4 @@
-
+/* Start the card server and open or close the memory card chooser. */
 struct ObjectNodeHeader;
 #include "frontend/libcard/card_chooser_open_and_close.h"
 #include "dungeon/system.h"

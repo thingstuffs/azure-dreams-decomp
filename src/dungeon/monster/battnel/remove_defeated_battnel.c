@@ -16,8 +16,8 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/audio_commands.h"
 
-/* Finish Battnel's defeat: after pending actions and its animation grant experience and remove Battnel from the
- * floor. */
+/* Wait for pending actions. Once the animation loops or ends, or the sprite is offscreen,
+ * award any experience due and remove Battnel from the floor. */
 void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
                              ActorRecord *actor) {
     s32 property_flags;

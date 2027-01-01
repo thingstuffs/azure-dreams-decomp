@@ -1,4 +1,5 @@
 /* Show the inventory in two columns and handle paging, sorting and selection of a second item. */
+/* Show the inventory in two columns and handle paging, sorting and selection of a second item. */
 #include "shared/dungeon_item_entries.h"
 #include "shared/menu_display.h"
 #include "town/shop/shop_window_layout.h"
@@ -305,6 +306,7 @@ CachedMenuRetryResult retry_item_pair_open(MenuPanelState *display) {
 }
 
 /* Cancel closes the menu unless a second item is being chosen. In that case clear the first item's mark and return to ordinary selection. */
+/* Cancel closes the menu unless a second item is being chosen. In that case clear the first item's mark and return to ordinary selection. */
 void cancel_item_selection(MenuPanelState *display) {
     CachedItemList *list = display->list;
 
@@ -358,6 +360,7 @@ void update_item_display_resume(MenuPanelState *display) {
     }
 }
 
+/* Open the action list, retrying if necessary. A second choice instead supplies the target item and closes the menus. */
 /* Open the action list, retrying if necessary. A second choice instead supplies the target item and closes the menus. */
 void confirm_item_selection(MenuPanelState *display) {
     CachedItemList *list = display->list;

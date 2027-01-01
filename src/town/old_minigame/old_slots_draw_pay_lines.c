@@ -40,10 +40,11 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition
                 }
             }
             line_buffer->packet_cursor = next_packet;
-            /* BUG: The cursor is null once the packet storage is full; see DevkitMinigameDrawBuffer. */
+            /* BUG: An exact fit leaves the cursor one past the buffer. An overrun clears it,
+             * but the write through line_packet still runs. */
             line_packet->color.word = indicators->blink_color;
             old_minigame_SetLineF2(line_packet);
-            old_minigame_SetSemiTrans(line_packet, 1);
+            old_minigame_SetSemiTrans(line_packet, GPU_SEMITRANS_ON);
             start_depth =
                 old_minigame_RotTransPers(&indicators->first.vx, &line_packet->first_xy.word,
                                           &cue_and_flag[0], flag_out);
@@ -67,9 +68,10 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition
                     }
                 }
                 mode_buffer->packet_cursor = next_packet;
-                /* BUG: The cursor is null once the packet storage is full; see DevkitMinigameDrawBuffer. */
-                tpage = old_minigame_GetTPage(0, 0, 0, 0);
-                old_minigame_SetDrawMode(draw_mode, 0, 0, (u16)tpage, 0);
+                /* BUG: An exact fit leaves the cursor one past the buffer. An overrun clears it,
+                 * but SetDrawMode still receives the saved pointer. */
+                tpage = old_minigame_GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0);
+                old_minigame_SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, (u16)tpage, 0);
                 addPrim(&(*render_context)->buckets[depth_index], draw_mode);
             }
         }

@@ -1,7 +1,7 @@
+/* Salaman pursues a target and tries to attack when both occupy the same tile. */
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/level/room_flags.h"
 #include "shared/sprite_frame_state.h"
-/* Checks adjacent tiles, advances routes, and selects eligible targets. */
 #include "dungeon/monster/salaman/target_pursuit_and_same_tile_attack.h"
 #include "dungeon/actor.h"
 #include "shared/tile_object.h"
@@ -173,36 +173,36 @@ s32 try_attack_target_tile(ActorRecord *body, ObjectPosition *position, SpriteFr
     object = body;
     actor = actor_ptr;
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
-        actor_sprite = sprite;
-
-        actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
-        actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
-        target_actor = find_eligible_entry_at_coordinates(actor, actor_sprite->tile_x, actor_sprite->tile_y);
-        actor->creature.property_flags &= ~ACTOR_BASE_PLAYER_SIDE;
-        actor->creature.state_flags &= ~ACTOR_PLAYER_SIDE;
-        global_flags = g_dungeon_status.flags;
-        if (!(global_flags & TURN_ACTORS_CHOOSE)) {
-            goto check_flag_8;
-        }
+    if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
+        return MONSTER_ATTACK_DEFERRED;
     }
-fail:
-    return MONSTER_ATTACK_DEFERRED;
-check_flag_8:
+
+    actor_sprite = sprite;
+    actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+    actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
+    target_actor = find_eligible_entry_at_coordinates(actor, actor_sprite->tile_x, actor_sprite->tile_y);
+    actor->creature.property_flags &= ~ACTOR_BASE_PLAYER_SIDE;
+    actor->creature.state_flags &= ~ACTOR_PLAYER_SIDE;
+
+    global_flags = g_dungeon_status.flags;
+    if (global_flags & TURN_ACTORS_CHOOSE) {
+defer_attack:
+        return MONSTER_ATTACK_DEFERRED;
+    }
     if (global_flags & TURN_PLAYER_STEP) {
-        goto fail;
+        goto defer_attack;
     }
 
     if ((u16)(-get_actor_height_difference(target_actor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
         return MONSTER_ATTACK_REJECTED;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        goto fail;
+        goto defer_attack;
     }
 
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) != 0) {
-        goto fail;
+        goto defer_attack;
     }
 
     object->action_phase = ACTOR_ATTACK_STEP_ON;

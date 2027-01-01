@@ -8,6 +8,7 @@
 #include "dungeon/level/movement_limits.h"
 
 #define MAP_CURSOR_SECONDARY_COUNT 33
+#define MAP_CURSOR_BUILDING_COUNT 67
 
 /* Store the selected building and request SCENE_PLACE at the centre of the tile one past the stored one in X and in
  * Y. */
@@ -28,20 +29,20 @@ void update_map_cursor_from_input(void) {
     s32 masked_buttons;
 
     if (input_flags & PAD_SECOND(left_button)) {
-        town_map_cursor_secondary_index += 0x20;
+        town_map_cursor_secondary_index += MAP_CURSOR_SECONDARY_COUNT - 1;
     }
     if (input_flags & PAD_SECOND(PAD_RIGHT)) {
         town_map_cursor_secondary_index++;
     }
     town_map_cursor_secondary_index %= MAP_CURSOR_SECONDARY_COUNT;
     if (input_flags & PAD_SECOND(PAD_DOWN)) {
-        town_map_cursor_building_index += 0x42;
+        town_map_cursor_building_index += MAP_CURSOR_BUILDING_COUNT - 1;
     }
     if (input_flags & PAD_SECOND(PAD_UP)) {
         town_map_cursor_building_index++;
     }
     building_index_or_buttons = town_map_cursor_building_index;
-    building_index_or_buttons -= building_index_or_buttons / 67 * 67;
+    building_index_or_buttons -= (building_index_or_buttons / MAP_CURSOR_BUILDING_COUNT) * MAP_CURSOR_BUILDING_COUNT;
     town_map_cursor_building_index = building_index_or_buttons;
     building_index_or_buttons = input_state->controller.held;
     masked_buttons = building_index_or_buttons & PAD_SECOND(PAD_TRIANGLE | PAD_CROSS);

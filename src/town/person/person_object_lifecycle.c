@@ -26,8 +26,6 @@ void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition 
             clear_object_slot_and_mark_removed(object);
             return;
         }
-        update_person_state_and_facing_sprite(object, position, sprite);
-        return;
     }
     update_person_state_and_facing_sprite(object, position, sprite);
 }

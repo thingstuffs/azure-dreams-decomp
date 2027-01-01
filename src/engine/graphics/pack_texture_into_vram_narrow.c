@@ -20,30 +20,28 @@ void pack_texture_into_vram_narrow(SpritePartCommand *part, SpriteBundle *bundle
     word_width = (part->data.texture.width + 3) / 4;
     rect.w = word_width;
     rect.h = part->data.texture.height + 1;
-    if ((narrow_texture_pack_y + rect.h) >= 128) {
+    if ((narrow_texture_pack_y + rect.h) >= IMAGE_BLOCK_HEIGHT) {
         narrow_texture_pack_y = 0;
         narrow_texture_pack_x += narrow_texture_pack_column_width;
     }
     unsigned_width = word_width;
-    if ((narrow_texture_pack_x + word_width) >= 0x20) {
+    if ((narrow_texture_pack_x + word_width) >= IMAGE_BLOCK_WIDTH) {
         if (narrow_texture_pack_column_width) {
             narrow_texture_pack_column_width = 0;
-            narrow_texture_pack_y = 0;
-            narrow_texture_pack_x = 0;
         } else {
             narrow_texture_pack_column_width = 0;
-            narrow_texture_pack_y = 0;
-            narrow_texture_pack_x = 0;
         }
+        narrow_texture_pack_y = 0;
+        narrow_texture_pack_x = 0;
     }
     if (narrow_texture_pack_column_width < unsigned_width) {
         narrow_texture_pack_column_width = word_width;
     }
-    vram_x = (narrow_texture_pack_x + ((part->tpage << 6) & TPAGE_VRAM_X_MASK)) + 0x20;
+    vram_x = (narrow_texture_pack_x + ((part->tpage << 6) & TPAGE_VRAM_X_MASK)) + IMAGE_BLOCK_WIDTH;
     rect.x = vram_x;
-    rect.y = (narrow_texture_pack_y + ((part->tpage * 0x10) & TPAGE_VRAM_Y_MASK)) + 0x80;
+    rect.y = (narrow_texture_pack_y + ((part->tpage * 0x10) & TPAGE_VRAM_Y_MASK)) + IMAGE_BLOCK_HEIGHT;
     part->data.texture.u0 = ((u8)narrow_texture_pack_x * 4) - 128;
-    part->data.texture.v0 = narrow_texture_pack_y + 128;
+    part->data.texture.v0 = narrow_texture_pack_y + IMAGE_BLOCK_HEIGHT;
     narrow_texture_pack_y += rect.h;
     decode_upload_image_from_wrapping_buffer((bundle->image_data + data_offset), &rect);
 }

@@ -21,10 +21,10 @@ void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, Sprit
 
     actor->creature.ground_height =
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                      position->z.w.i - 32);
+                                      position->z.w.i - HEIGHT_STEP);
 
     sprite->scale_x = sprite->scale_y = ONE;
-    sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
+    sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, COLOR_NEUTRAL);
     sprite->flags |= SPRITE_OFFSCREEN;
     insert_node_before_primary_actor(node);
 

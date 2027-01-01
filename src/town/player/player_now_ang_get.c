@@ -2,6 +2,7 @@
 #include "engine/message.h"
 #include "shared/object_index_slots.h"
 #include "shared/object_node.h"
+#include "shared/town_person_ids.h"
 #include "town/person.h"
 #include "town/player/record.h"
 
@@ -18,5 +19,5 @@ static __inline__ void store_facing(ScriptController *controller, int slot) {
 }
 /* Store the player's facing direction in script variable zero. */
 void player_now_ang_get(void) {
-    store_facing(&runtime_script_state, 1);
+    store_facing(&runtime_script_state, TOWN_PERSON_PLAYER);
 }

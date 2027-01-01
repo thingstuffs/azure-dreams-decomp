@@ -49,10 +49,8 @@ void create_viewport_transition_object(void) {
             /* The transition resets both angles twice. */
             sprite->angle_x = sprite->angle_y = 0;
             sprite->angle_x = sprite->angle_y = 0;
-            /* BYTES: Halfword stores change the viewport setup. */
-            *(s32 *)&transition->view_x = config_word;
-            /* BYTES: Halfword stores change the viewport setup. */
-            *(s32 *)&transition->target_x = config_word;
+            transition->view_corner.word = config_word;
+            transition->target_corner.word = config_word;
             config_word = (&GAME_STATE->map_view.size)->word;
             /* BYTES: Halfword stores change the viewport setup. */
             *(s32 *)&transition->view_width = config_word;

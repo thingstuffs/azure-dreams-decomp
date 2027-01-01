@@ -22,7 +22,7 @@
 
 /* Extracts flag 0x2000 from the supplied word. */
 static __inline__ u16 active_flag(u32 flags) {
-    return flags & 0x2000;
+    return flags & ACTOR_PLAYER_SIDE;
 }
 
 /* Create Kewne for the scene, remove him from tile occupancy and the turn order, and save his node for the script. */

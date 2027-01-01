@@ -11,7 +11,7 @@
 void begin_player_frog_jump(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
                             ActorRecord *actor) {
     body->action_id = PLAYER_STATE_FROG_JUMP;
-    body->action_phase = 0;
+    body->action_phase = FROG_JUMP_WAIT;
     body->action_callback.handler = NULL;
     sprite->frameTable = player_frog_jump_direction_frames;
     select_record_entry_and_value(sprite,

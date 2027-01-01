@@ -7,7 +7,7 @@
 
 /* Returns one response while script flag Ftt_pad82 is set and another while it is clear. */
 u8 *select_data_for_pad82_flag(struct SceneObjectSet *unused_set, s32 entry_index, s32 code) {
-    void *dispatch_result;
+    u8 *dispatch_result;
 
     if (get_script_flag_mask(Ftt_pad82) != 0) {
         dispatch_result = town_pad82_action_set_response;

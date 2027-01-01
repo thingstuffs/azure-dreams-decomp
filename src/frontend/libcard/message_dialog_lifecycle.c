@@ -1,3 +1,4 @@
+/* Create or reuse the card dialog, measure its message and start the handler for input or progress. */
 #include "slus.h"
 #include "frontend/libcard/message_dialog_lifecycle.h"
 #include "shared/object_node.h"
@@ -57,7 +58,7 @@ void card_boot_initialize_message_dialog_layout(CardMessageDialogBody *dialog, O
 
 /* Initialize the object from its table entry and select its callback. */
 void card_boot_activate_message_dialog(CardMessageDialogBody *dialog) {
-    void *callback;
+    void (*callback)(CardMessageDialogBody *);
 
     card_boot_build_message_window_packets(dialog->window_packets, dialog);
     card_boot_layout_five_entry_list(dialog);

@@ -41,7 +41,7 @@ void update_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position
                 fast_turn_allowed = check_fast_turn_allowed();
                 sleeping_actor = actor;
                 if (fast_turn_allowed != 0) {
-                    (&g_dungeon_status)->flags |= TURN_FAST;
+                    g_dungeon_status.flags |= TURN_FAST;
                 }
             }
             if (get_entity_effect_value(&sleeping_actor->creature, STATUS_SLEEP) == 0) {

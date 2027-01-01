@@ -56,10 +56,8 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position,
                         play_sound_if_enabled(AUDIO_REFUSED);
                         display_message_after_actor_name(action->carried_or_pushed_object,
                                                          dungeon_lift_floor_forbidden_tail_message);
-                        tail_result = 0;
-                    } else {
-                        tail_result = 0;
                     }
+                    tail_result = 0;
                     CLEAR_ITEM_ENTRY(&held_item_record);
                     action->carried_or_pushed_object = NULL;
                     action->actor.action_callback.player_handler = handle_player_input;

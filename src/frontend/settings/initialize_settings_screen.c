@@ -82,7 +82,7 @@ void create_settings_screen(void) {
         settings->color_channels[CHANNEL_GREEN] = (GAME_STATE->options.option_color >> 8) & 0xFF;
         settings->color_channels[CHANNEL_BLUE] = (GAME_STATE->options.option_color >> 16) & 0xFF;
         do {
-            if (settings->color_channels[index] >= 0xFF) {
+            if (settings->color_channels[index] >= COLOR_CHANNEL_MAX) {
                 settings->color_channels[index] = SETTINGS_SLIDER_MAX;
             }
             index -= 1;
@@ -170,7 +170,7 @@ void create_settings_screen(void) {
     frame.panel.panel.flags = 0;
     frame.panel.slider_index = CHANNEL_BLUE;
     do {
-        frame.panel.panel.color = 0xFF << (frame.panel.slider_index * 8);
+        frame.panel.panel.color = COLOR_CHANNEL_MAX << (frame.panel.slider_index * 8);
         frame.panel.panel.y = (frame.panel.slider_index * 12) + 126;
         create_settings_value_entry(update_color_channel_entry, &frame.panel);
     } while (--frame.panel.slider_index >= 0);

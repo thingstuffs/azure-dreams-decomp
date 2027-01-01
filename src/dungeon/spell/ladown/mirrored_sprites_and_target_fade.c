@@ -185,8 +185,8 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
     }
 }
 
-/* Creates a half-scale sprite linked to the owner and target, copying its color and mirroring its
-   rotation. */
+/* Give the half-scale sprite the spell sprite's position and color and the opposite z rotation.
+ * Save the caster and its target, if any. */
 void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPosition *source_position,
                                          SpriteFrameState *source_sprite) {
     ObjectNodeHeader *node;

@@ -516,8 +516,6 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
     s32 frame;
     s32 peak_frame;
     s32 end_frame;
-    s32 state;
-    s32 next_state;
     s32 fade_in;
     s32 fade_out;
     s32 level_index;
@@ -559,16 +557,11 @@ void update_expanding_wave_impact_effect(ParticleState *effect, ObjectPosition *
         for (level_index = 0; level_index < WAVE_LEVEL_COUNT; level_index++) {
             effect->levels[level_index] = 0x46;
         }
-        state = effect->phase;
-        effect->phase_step = 0x64;
-    } else {
-        state = effect->phase;
-        effect->phase_step = 0x64;
     }
-    next_state = (u16)effect->phase + 1;
-    switch (state) {
+    effect->phase_step = 0x64;
+    switch (effect->phase) {
     case WAVE_PART_REVEAL:
-        effect->phase = next_state;
+        effect->phase++;
         sprite->flags &= ~SPRITE_HIDDEN;
         break;
     case WAVE_PART_DRAW:

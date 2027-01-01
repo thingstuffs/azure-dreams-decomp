@@ -1,3 +1,4 @@
+/* Find the selected word on the last line of a card dialog, set its glyph style and place its highlight. */
 #include "frontend/libcard/message_dialog.h"
 #include "frontend/libcard/display_node.h"
 #include "frontend/libcard/message/dialog_choice_highlight.h"
@@ -38,7 +39,7 @@ void card_boot_measure_dialog_choice_word(
                     if (lead_byte == 0) {
                         break;
                     }
-                    text += 2;
+                    text += TEXT_CELL_BYTES;
                     lead_byte = *text;
                     word_length++;
                     if (lead_byte == scan_space) {
@@ -46,7 +47,7 @@ void card_boot_measure_dialog_choice_word(
                     }
                 } while (1);
             }
-            byte_offset += word_length * 2;
+            byte_offset += word_length * TEXT_CELL_BYTES;
             word_count++;
             *length_out = word_length;
         } while (word_count <= word_index);

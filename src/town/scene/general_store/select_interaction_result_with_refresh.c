@@ -3,8 +3,8 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-/* Returns the fur shop response for the speaker (a fallback if the scene anchor is high), chosen by deepest floor
- * once the entry's flag is set. */
+/* Return the fallback when the anchor is above z = -47. Otherwise set the current entry flag.
+ * Keep the speaker's table reply unless the repeat flag calls for the meeting and floor checks. */
 u8 *select_interaction_result_with_refresh(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     u8 *result;
 

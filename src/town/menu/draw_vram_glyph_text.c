@@ -20,7 +20,7 @@ void draw_vram_glyph_text(u8 *text, s16 start_x, s16 y) {
         do {
             code_hi = cursor[0];
             code_lo = cursor[1];
-            cursor += 2;
+            cursor += TEXT_CELL_BYTES;
             compute_glyph_vram_rectangle(map_fullwidth_character_to_glyph_byte(code_lo | (code_hi << 8)) & 0xFF,
                                          &glyph);
             MoveImage(&glyph, x, y);

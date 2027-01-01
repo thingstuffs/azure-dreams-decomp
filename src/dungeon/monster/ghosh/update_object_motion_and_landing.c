@@ -87,7 +87,7 @@ check_falling:
         }
         position->z.w.i = sample_terrain_surface_height(tile_origin(motion->tile_x), tile_origin(motion->tile_y),
                                                         position->z.w.i -
-                                                            32);
+                                                            HEIGHT_STEP);
         position->z.w.frac = 0;
 mark_removed:
         NODE_MARK_REMOVE(motion);

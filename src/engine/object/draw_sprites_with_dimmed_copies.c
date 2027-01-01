@@ -1,3 +1,6 @@
+/* Project each linked town sprite once. If its depth is in range, draw its
+ * textured parts. Within COPY_RANGE of the centre on both axes, repeat the
+ * part list four times with offset origins and quarter RGB. */
 #include "engine/graphics/sprite_packet.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "engine/graphics/sprite_visibility.h"
@@ -14,10 +17,6 @@
 #include "slus/data.h"
 #include "shared/sprite_part_command.h"
 #include "sdk/libgpu_packets.h"
-
-/* Project each linked town sprite once. If its depth is in range, draw its
- * textured parts. Within COPY_RANGE of the centre on both axes, repeat the
- * part list four times with offset origins and quarter RGB. */
 
 enum {
     ORIGINAL_PASS = 0,

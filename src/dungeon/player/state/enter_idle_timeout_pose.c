@@ -15,7 +15,7 @@ void enter_idle_timeout_pose(ActorRecord *body, ObjectPosition *unused_position,
                                    0, PLAYER_SPRITE_SLOT);
         g_dungeon_status.flags |= 0x100;
         body->action_id = PLAYER_STATE_IDLE_POSE;
-        body->action_phase = 0;
+        body->action_phase = IDLE_POSE_WAIT_FRAMES;
         body->action_callback.handler = NULL;
     }
 }

@@ -1,3 +1,4 @@
+/* Choose a town resident's response to a carried item from the resident flags, previous queries and the item itself. */
 #include "shared/town_person_ids.h"
 #include "town/data.h"
 #include "slus/map_state.h"
@@ -244,7 +245,7 @@ void remove_carry_item_and_retry_sound(void) {
 u8 *select_response_text(struct SceneCollider *person_collider, TownObjectRecord *object) {
     TownObjectRecord *person = (TownObjectRecord *)person_collider;
     s32 person_id;
-    void *update;
+    void (*update)();
 
     if ((person_collider != NULL) && (object != NULL)) {
         if (((object->collider.head.mode == COLLIDER_ITEM) ||

@@ -25,7 +25,7 @@ s32 card_dev_format_card_and_wait(s32 card_index) {
     card_server_format(*card_path);
     while (1) {
         status = card_server_card_boot_take_hardware_status();
-        if (status != 0) {
+        if (status != CARD_EVENT_NONE) {
             break;
         }
         wait_frames++;

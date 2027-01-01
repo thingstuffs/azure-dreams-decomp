@@ -15,6 +15,11 @@
 #include "shared/entity_action_selectors.h"
 #include "shared/audio_commands.h"
 
+static inline void display_feed_message(s8 *start, u8 *end) {
+    clear_byte_and_advance(end);
+    display_text_with_fullwidth_adjustment(start);
+}
+
 /* Feeds the actor: restores MP by gain mode and item, up to its maximum, and returns the mode used (0 if anorexia
  * refuses the food). */
 s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) {
@@ -26,10 +31,10 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
     base_message = get_unused_text_buffer();
     message = base_message;
     if (get_entity_effect_value(&actor->creature, STATUS_ANOREXIA) != 0) {
-        clear_byte_and_advance(expand_text_control_codes(
+        message = expand_text_control_codes(
             feed_period,
-            append_entity_display_text(actor, expand_text_control_codes(feed_refused_anorexia_text, base_message))));
-        display_text_with_fullwidth_adjustment(base_message);
+            append_entity_display_text(actor, expand_text_control_codes(feed_refused_anorexia_text, base_message)));
+        display_feed_message(base_message, message);
         return 0;
     }
 
@@ -67,12 +72,8 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
         break;
     }
 
-    if (item != NULL) {
-        clear_byte_and_advance(message);
-        display_text_with_fullwidth_adjustment(base_message);
-    } else if (mode == FEED_GAIN_NONE) {
-        clear_byte_and_advance(message);
-        display_text_with_fullwidth_adjustment(base_message);
+    if (item != NULL || mode == FEED_GAIN_NONE) {
+        display_feed_message(base_message, message);
     }
     if (old_mp_fixed != mp_fixed) {
         play_sound_if_enabled(AUDIO_FEED_OR_GRAB);

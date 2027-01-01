@@ -49,7 +49,7 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *position
     u8 *radii;
     SpriteColor *outer;
     u16 facing;
-    void *target_actor;
+    ActorRecord *target_actor;
     u8 current_tile_x;
     s16 steps_left;
     u8 current_tile_y;

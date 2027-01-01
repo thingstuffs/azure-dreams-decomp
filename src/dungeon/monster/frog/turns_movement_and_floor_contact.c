@@ -1,3 +1,4 @@
+/* Monsters in frog form choose a path, hop between tiles and hop in place while idle. */
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/level/room_flags.h"
 #include "shared/actor_status_flags.h"
@@ -16,6 +17,8 @@
 #include "dungeon/player/object.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/monster/path_choice.h"
+
+#define FROG_HOP_FRAMES 0x1
 
 /* Update entity callbacks, facing, movement, and floor contact. */
 void update_frog_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -60,7 +63,7 @@ void update_frog_motion_and_facing(ActorRecord *entity, ObjectPosition *position
         lookup_direction = VIEW_DIRECTION(entity->creature.facing);
         compare_direction = lookup_direction;
         if (entity->sprite_direction != compare_direction) {
-            unsigned char **direction_table = sprite->frameTable;
+            SpriteSourceEntry **direction_table = sprite->frameTable;
             if (direction_table != NULL) {
                 select_record_entry_and_value(sprite,
                                               direction_table[compare_direction],
@@ -98,7 +101,7 @@ void update_frog_motion_and_facing(ActorRecord *entity, ObjectPosition *position
         hop_timer = (--entity->action_work.parts.ticks);
         if (hop_timer == 2) {
             s32 hop_direction;
-            entity->action_state_flags |= ACTION_ABILITY_ALLOWED;
+            entity->action_state_flags |= FROG_HOP_FRAMES;
             sprite->frameTable = actor_movement_frames;
             hop_direction = VIEW_DIRECTION(actor->creature.facing);
             select_record_entry_and_value(sprite, actor_movement_frames[hop_direction], 0);
@@ -115,11 +118,11 @@ void update_frog_motion_and_facing(ActorRecord *entity, ObjectPosition *position
         }
 
         if (entity->action_work.parts.ticks < -7) {
-            entity->action_state_flags &= (0xFFFF & ~ACTION_ABILITY_ALLOWED);
+            entity->action_state_flags &= (0xFFFF & ~FROG_HOP_FRAMES);
             entity->action_work.parts.ticks = (rand() & 0x3F) | 0x40;
         }
     } else {
-        entity->action_state_flags &= (0xFFFF & ~ACTION_ABILITY_ALLOWED);
+        entity->action_state_flags &= (0xFFFF & ~FROG_HOP_FRAMES);
     }
 
     if (entity->action_state_flags & ACTION_NO_GRAVITY) {
@@ -232,7 +235,7 @@ void update_frog_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
 
             if (actor->creature.state_flags & ACTOR_LIFTED) {
                 body->height_offset.v = 0;
-                body->action_state_flags &= (0xFFFF & ~ACTION_ABILITY_ALLOWED);
+                body->action_state_flags &= (0xFFFF & ~FROG_HOP_FRAMES);
                 position->velocity_z.v = 0;
                 /*
                  * BUG: Tumna leaves an already lifted familiar on Koh's tile. Restarting lift setup here
@@ -292,7 +295,7 @@ void update_frog_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         if (sprite->frameTable == anim_table) {
             return;
         }
-        if (body->action_state_flags & 1) {
+        if (body->action_state_flags & FROG_HOP_FRAMES) {
             return;
         }
     }

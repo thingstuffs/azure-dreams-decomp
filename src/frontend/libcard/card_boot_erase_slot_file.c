@@ -16,10 +16,10 @@ s32 card_boot_erase_slot_file(s32 file_index) {
     erase(file_path);
     do {
         erase_status = card_boot_take_hardware_status();
-        if (erase_status == 0) {
+        if (erase_status == CARD_EVENT_NONE) {
             VSync(VSYNC_WAIT_NEXT);
         }
-    } while (erase_status == 0);
+    } while (erase_status == CARD_EVENT_NONE);
     if (file_index < CARD_SLOT_COUNT) {
         card_save_slot_metadata[file_index].marker = 0;
         card_boot_refresh_directory_summary();
