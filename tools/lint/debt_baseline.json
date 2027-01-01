@@ -1,4 +1,4 @@
-{"by_class":{"generated_layouts":5,"goto":58,"local_externs":19,"m2c_macros":0,"pointer_casts":521,"sign_views":554,"volatile":7},"by_file":{
+{"by_class":{"generated_layouts":5,"goto":58,"local_externs":16,"m2c_macros":0,"pointer_casts":521,"sign_views":554,"volatile":7},"by_file":{
 "src/dungeon/actor":{
 "ability_eligibility.c":[4473,{"get_selected_item_data#1":[55,0,0,0,0,0,1],"select_floor_entry_under_player#1":[299,0,0,0,0,0,10]}],
 "begin_actor_attack.c":[153,{"begin_actor_attack#1":[143,0,0,0,0,0,0,1]}],
@@ -38,10 +38,7 @@
 "create_egg_bomb_effect.c":[180,{"create_egg_bomb_effect#1":[180,0,0,0,0,0,2]}]
 },
 "src/dungeon/effect/particle":{
-"create_two_row_object_group.c":[4098,{"draw_fading_linked_quads#1":[976,0,0,0,0,0,1]}],
-"spawn_alternating_tick_effects.c":[242,{"<global>":[18,1]}],
-"spawn_periodic_source_effect.c":[236,{"<global>":[18,1]}],
-"spawn_young_emitter_particles.c":[269,{"<global>":[18,1]}]
+"create_two_row_object_group.c":[4098,{"draw_fading_linked_quads#1":[976,0,0,0,0,0,1]}]
 },
 "src/dungeon/effect/screen":{
 "change.c":[5857,{"<global>":[8,0,1],"pack_and_submit_cell_height_levels#1":[505,0,0,0,0,0,1],"refresh_packed_grid_nibbles#1":[427,0,0,0,0,0,1],"resolve_attack_damage_and_effects#1":[1448,0,0,0,0,0,1,1],"update_packed_map_levels#1":[468,0,0,0,0,0,1]}],
@@ -620,4 +617,4 @@
 "src/town/system/collision":{
 "collider_overlaps.c":[1031,{"resolve_collider_overlaps#1":[869,0,0,0,0,0,1]}]
 }
-},"classes":["local_externs","generated_layouts","m2c_macros","goto","volatile","pointer_casts","sign_views"],"report_counts":{"address_named_types":4,"file_local_macro_casts":0,"generic_index_views":7,"header_macro_casts":7024,"signedness_unions":0,"source_local_single_function_types":20,"unions_total":67},"bad_label_sites":["include/dungeon/level/floor_object_sprite_sources.h::FloorObjectSpriteSource.FloorObjectSpriteSource#1","include/engine/item.h::ItemCategory.records#1","include/engine/scene/cd_cohort_types.h::CdQueueEntry.argument#1","include/shared/animation_views.h::AnimationFrameEntry.source#1","include/shared/entity.h::ActorRecord.action_data#1","include/shared/town_object.h::TownObjectRecord.animation_tables#1","include/shared/town_object.h::TownObjectRecord.creation_argument#1","include/shared/town_pointees.h::TownProgressEntry.TownProgressEntry#1","include/town/map/variant_data.h::TownSpawnEntry.creation_argument#1","include/town/scene/object.h::FlagPairObjectSet.choices#1","include/town/scene/object.h::SceneObjectSet.choices#1"],"schema_version":3}
+},"classes":["local_externs","generated_layouts","m2c_macros","goto","volatile","pointer_casts","sign_views"],"report_counts":{"address_named_types":4,"file_local_macro_casts":0,"generic_index_views":7,"header_macro_casts":7031,"signedness_unions":0,"source_local_single_function_types":20,"unions_total":67},"bad_label_sites":["include/dungeon/level/floor_object_sprite_sources.h::FloorObjectSpriteSource.FloorObjectSpriteSource#1","include/engine/item.h::ItemCategory.records#1","include/engine/scene/cd_cohort_types.h::CdQueueEntry.argument#1","include/shared/animation_views.h::AnimationFrameEntry.source#1","include/shared/entity.h::ActorRecord.action_data#1","include/shared/town_object.h::TownObjectRecord.animation_tables#1","include/shared/town_object.h::TownObjectRecord.creation_argument#1","include/shared/town_pointees.h::TownProgressEntry.TownProgressEntry#1","include/town/map/variant_data.h::TownSpawnEntry.creation_argument#1","include/town/scene/object.h::FlagPairObjectSet.choices#1","include/town/scene/object.h::SceneObjectSet.choices#1"],"schema_version":3}

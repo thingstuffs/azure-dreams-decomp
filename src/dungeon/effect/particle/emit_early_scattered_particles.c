@@ -25,7 +25,7 @@ void emit_early_scattered_particles(TimedParticleEmitter *self, ObjectPosition *
                 func_7010B30C(particle, self, position, sprite);
                 particle->body.remaining_ticks = 10;
                 particle->body.initial_ticks = 10;
-                particle->header.update_callback = D_8010B008;
+                particle->header.update_callback = update_rising_fading_particle;
                 motion = particle->header.position;
                 motion->x.w.i += (effects_rand() & 0x3F) - 31;
                 motion->y.w.i += (effects_rand() & 0x3F) - 31;

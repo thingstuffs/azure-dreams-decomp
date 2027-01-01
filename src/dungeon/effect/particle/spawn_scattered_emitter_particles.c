@@ -27,7 +27,7 @@ void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosi
             particle_coords = particle->header.position;
             particle->body.remaining_ticks = 20;
             particle->body.initial_ticks = 20;
-            particle->header.update_callback = D_8010BA44;
+            particle->header.update_callback = update_stretching_fading_particle;
             particle_coords->x.v += (((effects_rand() & 0x7FFF) - 0x4000) << 7);
             particle_coords->y.v += (((effects_rand() & 0x7FFF) - 0x4000) << 7);
             particle_render = particle->header.sprite;

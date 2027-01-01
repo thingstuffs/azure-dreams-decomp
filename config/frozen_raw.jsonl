@@ -489,6 +489,13 @@
 {"path":"raw/dungeon/D_81994844.c","sha256":"e10a515b10ca6d851d2d36c989d754bf7d1f1b14dc366afc94b9925e7fb215e2","size":174}
 {"path":"raw/dungeon/D_81994848.c","sha256":"c80348a6de10ea3ad4a832ebdacddde97864e300f728534a1fb22da989de7cd9","size":377}
 {"path":"raw/dungeon/func_7FFE7804.c","sha256":"ee24374ad9ed387b9bc34e2433fb32776428d0ac19d5d01f7c9f29a25c245862","size":3167}
+{"path":"raw/dungeon/func_7FFE8004.c","sha256":"7516f999731f418a6f20e7ba2e9fa92fe24c6580fb7e415dbf5dfd2b1e9c296a","size":1084}
+{"path":"raw/dungeon/func_7FFE8804.c","sha256":"05429d84370616ded67e5a33c74017283c2f4450052a008316b5ee7e67b0f096","size":1266}
+{"path":"raw/dungeon/func_7FFE9004.c","sha256":"c02bf9aa8c5417c99355f3559f88dac3bf8123bef8b5394b709bd1bb802122d6","size":1067}
+{"path":"raw/dungeon/func_7FFE9804.c","sha256":"cf2e996e8516da19372509f9483c1a7f3272cd497ec47e41d75c1186d73a6eb1","size":1461}
+{"path":"raw/dungeon/func_7FFEA004.c","sha256":"ff0f0c1f796209dce4c1636b758f67c8dc41c9f5c9990e2614fa60f1cd7c2380","size":1670}
+{"path":"raw/dungeon/func_7FFEA804.c","sha256":"8d40184d10a00b3f354822c49c1fd1943529003ebe7b156f87ed797c246cca24","size":1805}
+{"path":"raw/dungeon/func_7FFEB828.c","sha256":"c8a907b17b8523bf138131cae03f88a58cdbe937e3bfc2283950e21696990575","size":1653}
 {"path":"raw/dungeon/func_7FFE79F4.c","sha256":"c3de96597eabd0cc41cba1bf9e8730ed0ceb52fe2132dbb7eccfab63de8a61ea","size":2882}
 {"path":"raw/dungeon/func_7FFE7BE8.c","sha256":"abe4b04c3f09ecf398c992dacb53944995ba15953cc8ae73378fd5fb025f580f","size":1253}
 {"path":"raw/dungeon/func_7FFE7CBC.c","sha256":"946107d47c66c00530ee01e754faad959a9fc9afee1afb84bd82448f3e9b0645","size":1926}

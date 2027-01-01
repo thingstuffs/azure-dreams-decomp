@@ -2,15 +2,15 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; the counts are computed, none is typed in.
 
-Generated 2027-01-01T13:37:41Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2027-01-01T16:50:21Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
 
 | | |
 |---|---|
-| **Matched** | 21,641 functions and data rows, 8,264,980 bytes, in 5 containers (`slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town` = TOWN overlays, `dungeon` = DUNGEON overlays, `ovmovie` = OVMOVIE overlay) |
-| **Compared with retail** | every row: `make check` compares the whole images and stops when an overlay row lies outside the images. 21,014 rows also have a first score of their own; 627 were registered later without one |
+| **Matched** | 21,649 functions and data rows, 8,268,412 bytes, in 5 containers (`slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town` = TOWN overlays, `dungeon` = DUNGEON overlays, `ovmovie` = OVMOVIE overlay) |
+| **Compared with retail** | every row: `make check` compares the whole images and stops when an overlay row lies outside the images. 21,014 rows also have a first score of their own; 635 were registered later without one |
 | **Code that is C** | 99.9% as C; 99.9% counting byte-identical copies of C functions proven elsewhere (of 7,781,148 bytes of classified or estimated code in `dungeon`, `main`, `ovmovie`, `town`; `slus` is accounted by its own rows; breakdown under Not yet C) |
 | **Assembler scaffolding left** | 0 pin sites in 0 rows (from 25,850 at the first pass) |
 | **Readability** | L3 87.9% of bytes (levels below) |
@@ -53,9 +53,9 @@ Older DUNGEON head-bank program: 12,156 bytes of separately reproduced code, out
 | slus | 851 | 455,984 | 850 | 455,780 | 1 |
 | main | 511 | 72,268 | 458 | 65,952 | 53 |
 | town | 6,110 | 838,872 | 5,859 | 812,068 | 251 |
-| dungeon | 14,158 | 6,894,228 | 13,836 | 6,673,524 | 322 |
+| dungeon | 14,166 | 6,897,660 | 13,836 | 6,673,524 | 330 |
 | ovmovie | 11 | 3,628 | 11 | 3,628 | 0 |
-| ALL | 21,641 | 8,264,980 | 21,014 | 8,010,952 | 627 |
+| ALL | 21,649 | 8,268,412 | 21,014 | 8,010,952 | 635 |
 
 The last three columns come from `ledger/baseline.jsonl`, the score a row got by itself when it was first registered. A row registered later has none; that says nothing about its bytes. `make check` compares the whole images that hold the rows.
 
@@ -97,7 +97,7 @@ Defects still present in the current tree (files = source texts, one for each ro
 | any live audit site, unnarrowed | 1,486 | 2,673,616 | 32.3% |
 | do{}while(0) scheduling barrier | 2 | 232 | 0.0% |
 | local address-named struct | 4 | 10,092 | 0.1% |
-| clean shape | 7,366 | 8,147,000 | 98.6% |
+| clean shape | 7,373 | 8,150,432 | 98.6% |
 
 <details><summary>pinned first-pass text vs current tree, every defect</summary>
 
@@ -117,7 +117,7 @@ Defects still present in the current tree (files = source texts, one for each ro
 | do{}while(0) scheduling barrier (scaffolding, pure C) | 226 | 155,656 | 1.9% | 2 | 232 | 0.0% |
 | fake dependency x=(e)+a;x-=a / arg+v-v (scaffolding, pure C) | 1 | 408 | 0.0% | 0 | 0 | 0.0% |
 | local address-named struct | 617 | 336,268 | 4.1% | 4 | 10,092 | 0.1% |
-| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 610 | 144,940 | 1.8% | 7366 | 8,147,000 | 98.6% |
+| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 610 | 144,940 | 1.8% | 7373 | 8,150,432 | 98.6% |
 
 </details>
 
@@ -126,7 +126,7 @@ Pin sites now: 0 in 0 rows; none left.  At the pin: 25,850; REG 12,778, KEEP 6,9
 
 ## Image proof
 
-`make check`: 1415/1415 images exact; 9644 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
+`make check`: 1423/1423 images exact; 9651 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
 
 
 

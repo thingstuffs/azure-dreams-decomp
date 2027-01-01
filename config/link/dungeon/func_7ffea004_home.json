@@ -1,0 +1,20 @@
+{
+  "schema": "azure-clean.linklist.v0",
+  "image": "dungeon/func_7ffea004_home",
+  "container": "dungeon",
+  "foff": "0xa004",
+  "size": "0x1c8",
+  "vma": "0x7ffea004",
+  "evidence": "Existing compiler home for dungeon/func_7FFEA004: it links at its synthetic window address. The sector header puts the original routine at 0x8010c460.",
+  "entries": [
+    {
+      "row": "dungeon/func_7FFEA004",
+      "tu": "src/dungeon/effect/particle/update_shrinking_spinning_particle.c",
+      "home": "dungeon/func_7FFEA004",
+      "foff": "0xa004",
+      "vma": "0x7ffea004",
+      "size": 456,
+      "evidence": "Existing compiler home for dungeon/func_7FFEA004: it links at its synthetic window address. The sector header puts the original routine at 0x8010c460."
+    }
+  ]
+}

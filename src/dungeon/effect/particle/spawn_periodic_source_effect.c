@@ -8,8 +8,6 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 
-void D_8010C460(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-
 /* Spawn an effect on odd ages below 23 and retire the emitter when its countdown ends. */
 void spawn_periodic_source_effect(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition *effect_position;
@@ -22,7 +20,7 @@ void spawn_periodic_source_effect(TimedParticleEmitter *emitter, ObjectPosition 
             func_7010C7A8(effect, emitter, position, sprite);
             effect->body.remaining_ticks = 30;
             effect->body.initial_ticks = 30;
-            effect->header.update_callback = D_8010C460;
+            effect->header.update_callback = update_shrinking_spinning_particle;
             effect_position = effect->header.position;
             effect_position->z.w.i -= emitter_height_offsets[emitter->source->creature.species] >> 1;
             render_state = effect->header.sprite;

@@ -27,7 +27,7 @@ void emit_scattered_particles_then_wait_to_expire(TimedParticleEmitter *self, Ob
                 func_7010D810(particle, self, position, sprite);
                 particle->body.remaining_ticks = 32;
                 particle->body.initial_ticks = 32;
-                particle->header.update_callback = func_8010D440;
+                particle->header.update_callback = update_jittering_fading_particle;
                 motion = particle->header.position;
                 motion->x.w.i += (effects_rand() & 0x3F) - 31;
                 motion->y.w.i += (effects_rand() & 0x3F) - 31;

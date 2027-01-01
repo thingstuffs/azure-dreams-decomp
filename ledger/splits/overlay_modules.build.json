@@ -1,6 +1,6 @@
 {
   "schema": "overlay-module-native-v4",
-  "logical_rows": 20790,
+  "logical_rows": 20798,
   "edges": [
     {
       "module": "dungeon_cd_control_d79c4",
@@ -9777,6 +9777,16 @@
       ]
     },
     {
+      "source": "src/dungeon/effect/particle/update_rising_fading_particle.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": "--expand-div"
+      },
+      "rows": [
+        "dungeon/func_7FFE8004"
+      ]
+    },
+    {
       "source": "src/dungeon/effect/particle/emit_early_scattered_particles.c",
       "recipe": {
         "cfg": "2.6.3-G0",
@@ -9804,6 +9814,16 @@
       },
       "rows": [
         "dungeon/func_7FFE83DC"
+      ]
+    },
+    {
+      "source": "src/dungeon/effect/particle/update_damped_fading_particle.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": "--expand-div"
+      },
+      "rows": [
+        "dungeon/func_7FFE8804"
       ]
     },
     {
@@ -9837,6 +9857,16 @@
       ]
     },
     {
+      "source": "src/dungeon/effect/particle/update_stretching_fading_particle.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": "--expand-div"
+      },
+      "rows": [
+        "dungeon/func_7FFE9004"
+      ]
+    },
+    {
       "source": "src/dungeon/effect/particle/spawn_scattered_emitter_particles.c",
       "recipe": {
         "cfg": "2.6.3-G0",
@@ -9864,6 +9894,16 @@
       },
       "rows": [
         "dungeon/func_7FFE93E8"
+      ]
+    },
+    {
+      "source": "src/dungeon/effect/particle/update_growing_spinning_particle.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": "--expand-div"
+      },
+      "rows": [
+        "dungeon/func_7FFE9804"
       ]
     },
     {
@@ -9897,6 +9937,16 @@
       ]
     },
     {
+      "source": "src/dungeon/effect/particle/update_shrinking_spinning_particle.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": "--expand-div"
+      },
+      "rows": [
+        "dungeon/func_7FFEA004"
+      ]
+    },
+    {
       "source": "src/dungeon/effect/particle/spawn_periodic_source_effect.c",
       "recipe": {
         "cfg": "2.6.3-G0",
@@ -9924,6 +9974,16 @@
       },
       "rows": [
         "dungeon/func_7FFEA420"
+      ]
+    },
+    {
+      "source": "src/dungeon/effect/particle/update_falling_spark_particle.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": "--expand-div"
+      },
+      "rows": [
+        "dungeon/func_7FFEA804"
       ]
     },
     {
@@ -9957,6 +10017,16 @@
       ]
     },
     {
+      "source": "src/dungeon/effect/particle/update_shrinking_spinning_particle.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": "--expand-div"
+      },
+      "rows": [
+        "dungeon/func_7FFEB004"
+      ]
+    },
+    {
       "source": "src/dungeon/effect/particle/spawn_alternating_tick_effects.c",
       "recipe": {
         "cfg": "2.6.3-G0",
@@ -9984,6 +10054,16 @@
       },
       "rows": [
         "dungeon/func_7FFEB428"
+      ]
+    },
+    {
+      "source": "src/dungeon/effect/particle/update_jittering_fading_particle.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": "--expand-div"
+      },
+      "rows": [
+        "dungeon/func_7FFEB828"
       ]
     },
     {

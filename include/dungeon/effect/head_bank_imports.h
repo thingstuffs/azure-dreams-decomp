@@ -13,6 +13,8 @@
 #include "common.h"
 
 struct ObjectNodeHeader;
+struct SVECTOR;
+struct DVECTOR;
 struct ObjectPosition;
 struct SpriteFrameState;
 void func_7003A7C4(struct SpriteFrameState *, void *, u32);
@@ -21,9 +23,12 @@ void effects_register_node(struct ObjectNodeHeader *node,
                            s32 (*draw_callback)(void *, struct ObjectPosition *, struct SpriteFrameState *)); /* 0x80040A18 */
 /* 0x8004136C */
 s32 effects_project_sprite_chain(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+/* 0x8006F508 */
+s32 effects_RotTransPers(struct SVECTOR *vertex, struct DVECTOR *screen, s32 *depth_cue, s32 *gte_flags);
 s32 effects_rsin(s32); /* 0x8006DC5C */
 s32 effects_rcos(s32); /* 0x8006DD28 */
 s32 effects_rand(void); /* 0x800750E0 */
+s32 effects_rand_resident(void); /* the same routine, for a caller that is linked where the older program had it */
 struct EmitterParticleNode;
 struct TimedParticleEmitter;
 struct ObjectPosition;
@@ -65,14 +70,24 @@ void spawn_young_emitter_particles(struct TimedParticleEmitter *emitter, struct 
 void emit_scattered_particles_then_wait_to_expire(struct TimedParticleEmitter *self, struct ObjectPosition *position,
                                                   struct SpriteFrameState *sprite);
 
-/* Particle callbacks at the start of each sector. The first sector's orbit and fade routine is present as
- * advance_centered_fading_effect. */
-void D_8010AA44(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);
-void D_8010B008(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);
-void D_8010B4EC(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);
-void D_8010BA44(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);
-void D_8010BF40(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);
-void func_8010D440(struct FadingMotionParticleBody *, struct ObjectPosition *, struct SpriteFrameState *);
+/* Particle updates: each emitter installs the one at the start of its own sector. */
+void update_rising_fading_particle(struct FadingMotionParticleBody *effect, struct ObjectPosition *position,
+                                   struct SpriteFrameState *sprite);
+void update_damped_fading_particle(struct FadingMotionParticleBody *effect, struct ObjectPosition *position,
+                                   struct SpriteFrameState *sprite);
+void update_stretching_fading_particle(struct FadingMotionParticleBody *effect, struct ObjectPosition *position,
+                                       struct SpriteFrameState *sprite);
+void update_growing_spinning_particle(struct FadingMotionParticleBody *effect, struct ObjectPosition *position,
+                                      struct SpriteFrameState *sprite);
+void update_shrinking_spinning_particle(struct FadingMotionParticleBody *effect, struct ObjectPosition *position,
+                                        struct SpriteFrameState *sprite);
+/* the same update at the start of a second sector, 0x8010CEE0 */
+void update_shrinking_spinning_particle_b(struct FadingMotionParticleBody *effect, struct ObjectPosition *position,
+                                          struct SpriteFrameState *sprite);
+void update_falling_spark_particle(struct FadingMotionParticleBody *effect, struct ObjectPosition *position,
+                                   struct SpriteFrameState *sprite);
+void update_jittering_fading_particle(struct FadingMotionParticleBody *effect, struct ObjectPosition *position,
+                                      struct SpriteFrameState *sprite);
 /* --- end of imports --- */
 
 #endif

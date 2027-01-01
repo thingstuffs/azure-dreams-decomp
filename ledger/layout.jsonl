@@ -2951,6 +2951,13 @@
 {"id":"town/D_80951000","path":"src/town/scene/draft/image_root_pointer_slot_second.c"}
 {"id":"town/D_80951004","path":"src/town/scene/draft/entry_invoke_match_callback_or_lookup.c"}
 {"id":"dungeon/func_7FFE7804","path":"src/dungeon/effect/particle/advance_centered_fading_effect.c"}
+{"id":"dungeon/func_7FFE8004","path":"src/dungeon/effect/particle/update_rising_fading_particle.c"}
+{"id":"dungeon/func_7FFE8804","path":"src/dungeon/effect/particle/update_damped_fading_particle.c"}
+{"id":"dungeon/func_7FFE9004","path":"src/dungeon/effect/particle/update_stretching_fading_particle.c"}
+{"id":"dungeon/func_7FFE9804","path":"src/dungeon/effect/particle/update_growing_spinning_particle.c"}
+{"id":"dungeon/func_7FFEA004","path":"src/dungeon/effect/particle/update_shrinking_spinning_particle.c"}
+{"id":"dungeon/func_7FFEA804","path":"src/dungeon/effect/particle/update_falling_spark_particle.c"}
+{"id":"dungeon/func_7FFEB828","path":"src/dungeon/effect/particle/update_jittering_fading_particle.c"}
 {"id":"dungeon/func_7FFE79F4","path":"src/dungeon/effect/particle/update_emitter_and_spawn_particles.c"}
 {"id":"dungeon/func_7FFE7BE8","path":"src/dungeon/effect/particle/initialize_emitter_colored_particle.c"}
 {"id":"dungeon/func_7FFE7CBC","path":"src/dungeon/effect/particle/create_colored_source_effect.c"}

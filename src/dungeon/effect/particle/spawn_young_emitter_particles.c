@@ -8,8 +8,6 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 
-void D_8010C994(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-
 /* Spawns randomized particles while the emitter is young and marks it inactive when its timer expires. */
 void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *origin, SpriteFrameState *sprite) {
     s32 spawn_index;
@@ -25,7 +23,7 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition
                 position = particle->header.position;
                 particle->body.remaining_ticks = 8;
                 particle->body.initial_ticks = 8;
-                particle->header.update_callback = D_8010C994;
+                particle->header.update_callback = update_falling_spark_particle;
                 position->x.w.i += (effects_rand() & 0x3F) - 0x1F;
                 position->y.w.i += (effects_rand() & 0x3F) - 0x1F;
                 source_actor = emitter->source;

@@ -76,7 +76,8 @@ void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsig
  * centered updates fade that color by remaining_ticks / initial_ticks. Some emitters set angle, radius and origin for
  * particles that orbit it, others give the particle its own sprite command (command). */
 typedef struct FadingMotionParticleBody {
-    u8 pad_00[0xC];
+    u8 pad_00[0xA];
+    s16 fall_phase; /* update_falling_spark_particle: 0 while the color comes up, 1 while the particle falls */
     SpriteColor color;
     u8 pad_10[0xE];
     s16 remaining_ticks;
@@ -89,7 +90,7 @@ typedef struct FadingMotionParticleBody {
     u16 origin_x;
     u16 origin_y;
     u8 pad_3C[4];
-    u16 origin_z;
+    s16 origin_z;
     SpritePartTexture command;
 } FadingMotionParticleBody;
 

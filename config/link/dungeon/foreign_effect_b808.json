@@ -1,0 +1,20 @@
+{
+  "schema": "azure-clean.linklist.v0",
+  "image": "dungeon/foreign_effect_b808",
+  "container": "dungeon",
+  "foff": "0xb808",
+  "size": "0x228",
+  "vma": "0x8010d420",
+  "evidence": "The older Dungeon head-bank program's sector at DUNGEON +0xb800 supplies the constructor pointer. emit_scattered_particles_then_wait_to_expire installs this update at 0x8010d440, and its switch table stands before it at 0x8010d420.",
+  "entries": [
+    {
+      "row": "dungeon/func_7FFEB828",
+      "home": "dungeon/func_7FFEB828",
+      "tu": "src/dungeon/effect/particle/update_jittering_fading_particle.c",
+      "foff": "0xb828",
+      "vma": "0x8010d440",
+      "size": 520,
+      "evidence": "The older Dungeon head-bank program's sector at DUNGEON +0xb800 supplies the constructor pointer. emit_scattered_particles_then_wait_to_expire installs this update at 0x8010d440, and its switch table stands before it at 0x8010d420."
+    }
+  ]
+}

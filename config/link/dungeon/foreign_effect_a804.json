@@ -1,0 +1,20 @@
+{
+  "schema": "azure-clean.linklist.v0",
+  "image": "dungeon/foreign_effect_a804",
+  "container": "dungeon",
+  "foff": "0xa804",
+  "size": "0x1d0",
+  "vma": "0x8010c994",
+  "evidence": "The older Dungeon head-bank program's sector at DUNGEON +0xa800 supplies the constructor pointer. spawn_young_emitter_particles installs this update at 0x8010c994, and its own jumps at +0xa820 and +0xa954 lead to 0x8010cb5c, inside it.",
+  "entries": [
+    {
+      "row": "dungeon/func_7FFEA804",
+      "home": "dungeon/func_7FFEA804",
+      "tu": "src/dungeon/effect/particle/update_falling_spark_particle.c",
+      "foff": "0xa804",
+      "vma": "0x8010c994",
+      "size": 464,
+      "evidence": "The older Dungeon head-bank program's sector at DUNGEON +0xa800 supplies the constructor pointer. spawn_young_emitter_particles installs this update at 0x8010c994, and its own jumps at +0xa820 and +0xa954 lead to 0x8010cb5c, inside it."
+    }
+  ]
+}

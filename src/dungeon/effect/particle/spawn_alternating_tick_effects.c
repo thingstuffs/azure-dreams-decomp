@@ -7,8 +7,6 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 
-void D_8010CEE0(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-
 /* Spawn a 30-tick effect on odd ages 1 through 21 and remove the emitter when its lifetime ends. */
 void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition *origin, SpriteFrameState *sprite) {
     EmitterParticleNode *spawned_effect;
@@ -21,7 +19,7 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
             func_7010D230(spawned_effect, effect, origin, sprite);
             spawned_effect->body.remaining_ticks = 30;
             spawned_effect->body.initial_ticks = 30;
-            spawned_effect->header.update_callback = D_8010CEE0;
+            spawned_effect->header.update_callback = update_shrinking_spinning_particle_b;
 
             position = spawned_effect->header.position;
             position->z.w.i -= emitter_height_offsets[effect->source->creature.species] >> 1;

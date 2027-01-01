@@ -4006,7 +4006,15 @@
 0x8010C628	func_8010C628	spawn_periodic_source_effect	src/dungeon/effect/particle/spawn_periodic_source_effect.c. DUNGEON +0xa450 installs this entry.
 0x8010C0F8	func_8010C0F8	spawn_odd_tick_emitter_effects	(medium) src/dungeon/effect/particle/spawn_odd_tick_emitter_effects.c-: Spawns effects on early odd ticks and retires the emitter when its timer expires; caller none found in src/dungeon
 0x8010D0A8	func_8010D0A8	spawn_alternating_tick_effects	src/dungeon/effect/particle/spawn_alternating_tick_effects.c. DUNGEON +0xb458 installs this entry.
-0x7FFE7804	func_7FFE7804	advance_centered_fading_effect	(medium) src/dungeon/effect/particle/advance_centered_fading_effect.c:12-: Advances effect around its center, fades its color and flags it when lifetime ends; caller none found in src/dungeon
+0x8010AA44	func_8010AA44	advance_centered_fading_effect	(medium) src/dungeon/effect/particle/advance_centered_fading_effect.c:12-: Advances effect around its center, fades its color and flags it when lifetime ends; caller none found in src/dungeon
+0x8010B008	func_8010B008	update_rising_fading_particle	src/dungeon/effect/particle/update_rising_fading_particle.c. emit_early_scattered_particles.c installs this entry.
+0x8010B4EC	func_8010B4EC	update_damped_fading_particle	src/dungeon/effect/particle/update_damped_fading_particle.c. emit_parent_relative_particles.c installs this entry.
+0x8010BA44	func_8010BA44	update_stretching_fading_particle	src/dungeon/effect/particle/update_stretching_fading_particle.c. spawn_scattered_emitter_particles.c installs this entry.
+0x8010BF40	func_8010BF40	update_growing_spinning_particle	src/dungeon/effect/particle/update_growing_spinning_particle.c. spawn_odd_tick_emitter_effects.c installs this entry.
+0x8010C460	func_8010C460	update_shrinking_spinning_particle	src/dungeon/effect/particle/update_shrinking_spinning_particle.c. spawn_periodic_source_effect.c installs this entry.
+0x8010CEE0	func_8010CEE0	update_shrinking_spinning_particle_b	src/dungeon/effect/particle/update_shrinking_spinning_particle.c at a further place; spawn_alternating_tick_effects.c installs this entry.
+0x8010C994	func_8010C994	update_falling_spark_particle	src/dungeon/effect/particle/update_falling_spark_particle.c. spawn_young_emitter_particles.c installs this entry.
+0x8010D440	func_8010D440	update_jittering_fading_particle	src/dungeon/effect/particle/update_jittering_fading_particle.c. emit_scattered_particles_then_wait_to_expire.c installs this entry.
 0x8010BB90	func_8010BB90	spawn_scattered_emitter_particles	(medium) src/dungeon/effect/particle/spawn_scattered_emitter_particles.c:18-: Updates emitter position, spawns scattered particles and retires the emitter at lifetime expiry; caller none found in src/dungeon
 0x8010B698	func_8010B698	emit_parent_relative_particles	src/dungeon/effect/particle/emit_parent_relative_particles.c. DUNGEON +0x8c80 installs this entry.
 0x8010B158	func_8010B158	emit_early_scattered_particles	(medium) src/dungeon/effect/particle/emit_early_scattered_particles.c:11-: Emits scattered particles during the first 19 ticks and marks the entity expired when its timer ends; caller none found in src/dungeon
@@ -13241,7 +13249,9 @@
 0x70040A18	func_70040A18	effects_register_node	include/dungeon/effect/head_bank_imports.h: a routine of the other build; its calls stand where the release calls register_node
 0x7006DC5C	func_7006DC5C	effects_rsin	include/dungeon/effect/head_bank_imports.h: a routine of the other build; its calls stand where the release calls rsin
 0x7006DD28	func_7006DD28	effects_rcos	include/dungeon/effect/head_bank_imports.h: a routine of the other build; its calls stand where the release calls rcos
+0x7006F508	func_7006F508	effects_RotTransPers	include/dungeon/effect/head_bank_imports.h: a routine of the other build; its call stands where the release calls RotTransPers
 0x700750E0	func_700750E0	effects_rand	include/dungeon/effect/head_bank_imports.h: a routine of the other build; its calls stand where the release calls rand
+0x800750E0	func_800750E0	effects_rand_resident	include/dungeon/effect/head_bank_imports.h: effects_rand at the address where the older program had it, for a caller that is linked at its own address too
 0x800161DC	func_800161DC	terminal_choice_text_return_zero	src/town/shop/item_menu/item_menu_return_zero.c at a further place: the text of the only choice in two scenes of the home; returns 0; attach_scene_event_data.c calls it
 0x800161E4	func_800161E4	terminal_choice_predicate_return_zero	src/town/shop/item_menu/item_menu_return_zero.c at a further place: the predicate of the only choice in two scenes of the home; returns 0; attach_scene_event_data.c calls it
 0x80017410	func_80017410	hide_previous_object_set_on_choice_failure_b	src/town/scene/outside/flags/hide_previous_object_set_on_choice_failure.c at a further place; apply_entry_selfy_rescued.c calls it

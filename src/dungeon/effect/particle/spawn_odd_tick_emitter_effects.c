@@ -19,7 +19,7 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPositio
             func_7010C274(effect, emitter, origin, sprite);
             effect->body.remaining_ticks = 30;
             effect->body.initial_ticks = 30;
-            effect->header.update_callback = D_8010BF40;
+            effect->header.update_callback = update_growing_spinning_particle;
             position = effect->header.position;
             position->z.w.i -= emitter_height_offsets[emitter->source->creature.species] >> 1;
             particle_sprite = effect->header.sprite;

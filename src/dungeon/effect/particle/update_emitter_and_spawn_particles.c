@@ -32,7 +32,7 @@ void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPos
                 particle_pos = particle->header.position;
                 particle->body.origin_x = position->x.w.i;
                 particle->body.origin_y = position->y.w.i;
-                particle->header.update_callback = D_8010AA44;
+                particle->header.update_callback = advance_centered_fading_effect;
                 particle_pos->x.w.i =
                     particle->body.origin_x + (particle->body.radius * effects_rcos(particle->body.angle) >> 12);
                 particle_pos->y.w.i =
