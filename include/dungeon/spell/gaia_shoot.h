@@ -19,7 +19,6 @@ extern LauncherAnimationSlot warp_piece_slots[];
 
 struct EventState;
 struct WarpTrailMotion;
-struct Position;
 
 void update_gaia_shoot_spell(struct EventState *event);
 struct WarpPhaseEffectBody;

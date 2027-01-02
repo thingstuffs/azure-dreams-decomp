@@ -67,7 +67,8 @@ void scr_func_sn_casino(void) {
     create_casino_minigame();
 }
 
-/* Load the casino module from CD and create the slot machine display objects. */
+/* Load the casino module from CD and create the slot machine display objects. Its member of TownServiceTable returns an
+ * int, because the caller was compiled so; the routine sets no result. */
 void scr_func_sn_casino_slot(void) {
     load_casino_module();
     create_slot_machine_objects();

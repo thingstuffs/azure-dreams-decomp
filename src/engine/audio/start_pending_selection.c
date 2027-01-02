@@ -39,7 +39,7 @@ void start_pending_selection(void) {
         return;
     }
     volume_offset = -(((u8)sound_playback_state.pending_selection >> 4) << 1);
-    if (copy_sound_slot_info(AUDIO_BANK_SEQUENCE, (u8 *)&bank_header) == 0) {
+    if (copy_sound_slot_info(AUDIO_BANK_SEQUENCE, &bank_header) == 0) {
         set_sequence_volume_and_target(bank_header.mvol + volume_offset);
     } else {
         set_sequence_volume_and_target(SEQUENCE_DEFAULT_VOLUME);

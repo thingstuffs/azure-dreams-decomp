@@ -34,6 +34,15 @@ void update_linear_motion_effect(KrakenParticleBody *effect, ObjectPosition *pos
 
 extern u8 kraken_hop_direction_frames[];
 
+/* Kraken's spell: the ticks before its next phase, and the lifetime of its two effect groups. */
+enum {
+    KRAKEN_SPELL_RELEASE_TICKS = 6,
+    KRAKEN_SPELL_IMAGE_TICKS = 10
+};
+
+/* Animation group of Kraken's recoil particles. */
+#define KRAKEN_RECOIL_PARTICLE_GROUP 0x2D
+
 /* Animation group of the hidden child sprite in the Kraken sleep action. */
 #define KRAKEN_SLEEP_CHILD_GROUP 0x27 /* Select the same clip at creation and whenever the sleeping child reappears */
 

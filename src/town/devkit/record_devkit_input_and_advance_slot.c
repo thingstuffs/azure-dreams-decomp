@@ -19,13 +19,13 @@ s32 record_devkit_input_and_advance_slot(s32 slot) {
         return dispatch_devkit_callback_by_run_length();
     }
 
-    if (devkit_callback_owner[0]->request(2) != 0) {
+    if (devkit_callback_owner[0]->rand_sn(2) != 0) {
         devkit_flag_state->input_flags |= 0x40000000;
     } else {
         devkit_flag_state->input_flags &= ~0x40000000;
     }
     if (test_indexed_flag(devkit_slot_reset_flag_id[0]) == 0) {
-        if ((devkit_callback_owner[0]->request(2)) == 0) {
+        if ((devkit_callback_owner[0]->rand_sn(2)) == 0) {
             return slot;
         }
         slot += 1;

@@ -11,9 +11,7 @@ struct TownPlayerRecord;
 #include "shared/town_state.h"
 
 struct MovingCollider;
-struct Actor;
 struct Motion;
-struct Subject;
 
 /* throw_carried_object.c */
 struct MovingCollider;

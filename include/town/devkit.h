@@ -199,7 +199,7 @@ s32 propagate_flag_pair_and_get_overlay_address(s32 table_index);
 s32 set_stage_bit_four_and_dispatch_page_two(s32 fallback_result);
 
 /* invoke_runtime_callback.c */
-s32 invoke_runtime_callback(void);
+struct ObjectNodeHeader *invoke_runtime_callback(void);
 
 /* invoke_indexed_runtime_operation.c */
 void invoke_indexed_runtime_operation(s32 scene_index);

@@ -1,4 +1,4 @@
-{"by_class":{"generated_layouts":5,"goto":58,"local_externs":16,"m2c_macros":0,"pointer_casts":521,"sign_views":554,"volatile":7},"by_file":{
+{"by_class":{"generated_layouts":5,"goto":58,"local_externs":10,"m2c_macros":0,"pointer_casts":520,"sign_views":554,"volatile":5},"by_file":{
 "src/dungeon/actor":{
 "begin_actor_spell_action.c":[520,{"begin_actor_spell_action#1":[514,0,0,0,0,0,0,2]}],
 "feed_actor_restore_mp.c":[459,{"feed_actor_restore_mp#1":[434,0,0,0,0,0,2]}],
@@ -8,7 +8,7 @@
 },
 "src/dungeon/actor/effect":{
 "effect.c":[6316,{"choose_water_medal_or_take_healing_herb#1":[253,0,0,0,0,0,1],"create_carryable_item_object#1":[397,0,0,0,0,0,3],"create_item_flight_to_tile#1":[178,0,0,0,0,0,1],"create_rising_fading_item#1":[130,0,0,0,0,0,1],"move_item_to_floor_tile#1":[284,0,0,0,0,0,1],"place_item_at_valid_floor_position#1":[262,0,0,0,0,0,2],"update_thrown_or_dropped_item#1":[1210,0,0,0,0,0,8]}],
-"render_actor_sprite_parts.c":[1800,{"draw_actor_sprite_parts#1":[1785,0,0,0,0,0,1,12]}],
+"render_actor_sprite_parts.c":[1796,{"draw_actor_sprite_parts#1":[1781,0,0,0,0,0,0,12]}],
 "update_owner_linked_pulsing_effect.c":[447,{"update_owner_linked_pulsing_effect#1":[430,0,0,0,0,0,2]}]
 },
 "src/dungeon/actor/state":{
@@ -18,7 +18,7 @@
 },
 "src/dungeon/effect":{
 "advance_actor_attack_sequence.c":[1684,{"advance_actor_attack_sequence#1":[1628,0,0,0,0,0,0,3]}],
-"dispatch.c":[8400,{"transform_mesh_and_append_draw_packets#1":[1041,0,0,0,0,0,3]}],
+"dispatch.c":[8386,{"transform_mesh_and_append_draw_packets#1":[1040,0,0,0,0,0,4]}],
 "oriented_mesh_quads.c":[2299,{"draw_mesh_quads_with_orientation_mode#1":[293,0,0,0,0,0,1],"fill_mesh_packet#1":[378,0,0,0,0,0,0,11]}],
 "sprite_shadows.c":[1802,{"draw_sprite_shadow#1":[1579,0,0,0,0,0,2,4]}],
 "trap.c":[9445,{"spring_go_up_trap#1":[212,0,0,0,2]}]
@@ -366,12 +366,11 @@
 "util.c":[16408,{"count_carried_items#1":[83,0,0,0,0,0,1],"create_pulsing_effect_object#1":[260,0,0,0,0,0,1],"detach_record_and_update_slot_state#1":[364,0,0,0,0,0,2],"draw_expanding_screen_rectangle#1":[265,0,0,0,0,0,1],"draw_fullscreen_grayscale_quad#1":[200,0,0,0,0,0,1],"get_selected_item_data#1":[55,0,0,0,0,0,1],"load_and_replace_actor#1":[1161,0,0,0,0,0,2],"player_has_item#1":[98,0,0,0,0,0,1],"raise_entity_level#1":[1647,0,0,0,1],"select_floor_entry_under_player#1":[299,0,0,0,0,0,10]}]
 },
 "src/engine/audio":{
-"sound_begin_cd_playback_setup.c":[106,{"sound_begin_cd_playback_setup#1":[106,0,0,0,0,0,1]}],
-"start_pending_selection.c":[329,{"start_pending_selection#1":[298,0,0,0,0,0,1]}]
+"sound_begin_cd_playback_setup.c":[106,{"sound_begin_cd_playback_setup#1":[106,0,0,0,0,0,1]}]
 },
 "src/engine/audio/sequence":{
 "audio_initialize_resident_sequence.c":[41,{"audio_initialize_resident_sequence#1":[34,0,0,0,0,0,1]}],
-"start_channel_note.c":[1995,{"<global>":[11,1],"start_channel_note#1":[1984,0,0,0,0,0,1]}],
+"start_channel_note.c":[1951,{"start_channel_note#1":[1951,0,0,0,0,0,1]}],
 "start_effect_tone_on_voice.c":[976,{"start_effect_tone_on_voice#1":[976,0,0,0,0,0,1]}],
 "start_sound_effect_program_voices.c":[1136,{"start_sound_effect_program_voices#1":[1136,0,0,0,0,0,1]}]
 },
@@ -449,21 +448,14 @@
 "create_animated_menu_panel.c":[192,{"create_animated_menu_panel#1":[192,0,0,0,0,0,1]}]
 },
 "src/frontend/card":{
-"card_dev_update_copy_destination_selection.c":[350,{"<global>":[10,2,0,0,0,2]}],
 "cardslot.c":[247,{"init_card_slot_object#1":[150,0,0,0,0,0,1]}],
 "init_card_background_object.c":[196,{"init_card_background_object#1":[196,0,0,0,0,0,1]}],
 "init_card_options_object.c":[156,{"init_card_options_object#1":[156,0,0,0,0,0,1]}],
 "init_card_sme_object.c":[154,{"init_card_sme_object#1":[154,0,0,0,0,0,1]}],
 "init_card_window_slot_object.c":[210,{"init_card_window_slot_object#1":[210,0,0,0,0,0,1]}]
 },
-"src/frontend/card/load":{
-"card_dev_handle_load_and_manage_input.c":[426,{"<global>":[8,2]}]
-},
 "src/frontend/card/message":{
 "init_card_message_object.c":[165,{"init_card_message_object#1":[165,0,0,0,0,0,1]}]
-},
-"src/frontend/card/save":{
-"handle_menu_selection_input.c":[364,{"<global>":[4,1]}]
 },
 "src/frontend/libcard":{
 "card_boot_create_choice_panel.c":[142,{"card_boot_create_choice_panel#1":[142,0,0,0,0,0,1]}],
@@ -610,4 +602,4 @@
 "src/town/system/collision":{
 "collider_overlaps.c":[1031,{"resolve_collider_overlaps#1":[869,0,0,0,0,0,1]}]
 }
-},"classes":["local_externs","generated_layouts","m2c_macros","goto","volatile","pointer_casts","sign_views"],"report_counts":{"address_named_types":4,"file_local_macro_casts":0,"generic_index_views":7,"header_macro_casts":7031,"signedness_unions":0,"source_local_single_function_types":20,"unions_total":67},"bad_label_sites":["include/dungeon/level/floor_object_sprite_sources.h::FloorObjectSpriteSource.FloorObjectSpriteSource#1","include/engine/item.h::ItemCategory.records#1","include/engine/scene/cd_cohort_types.h::CdQueueEntry.argument#1","include/shared/animation_views.h::AnimationFrameEntry.source#1","include/shared/entity.h::ActorRecord.action_data#1","include/shared/town_object.h::TownObjectRecord.animation_tables#1","include/shared/town_object.h::TownObjectRecord.creation_argument#1","include/shared/town_pointees.h::TownProgressEntry.TownProgressEntry#1","include/town/map/variant_data.h::TownSpawnEntry.creation_argument#1","include/town/scene/object.h::FlagPairObjectSet.choices#1","include/town/scene/object.h::SceneObjectSet.choices#1"],"schema_version":3}
+},"classes":["local_externs","generated_layouts","m2c_macros","goto","volatile","pointer_casts","sign_views"],"report_counts":{"address_named_types":4,"file_local_macro_casts":0,"generic_index_views":7,"header_macro_casts":7031,"signedness_unions":0,"source_local_single_function_types":19,"unions_total":67},"bad_label_sites":["include/dungeon/level/floor_object_sprite_sources.h::FloorObjectSpriteSource.FloorObjectSpriteSource#1","include/engine/item.h::ItemCategory.records#1","include/engine/scene/cd_cohort_types.h::CdQueueEntry.argument#1","include/shared/animation_views.h::AnimationFrameEntry.source#1","include/shared/entity.h::ActorRecord.action_data#1","include/shared/town_object.h::TownObjectRecord.animation_tables#1","include/shared/town_object.h::TownObjectRecord.creation_argument#1","include/shared/town_pointees.h::TownProgressEntry.TownProgressEntry#1","include/town/map/variant_data.h::TownSpawnEntry.creation_argument#1","include/town/scene/object.h::FlagPairObjectSet.choices#1","include/town/scene/object.h::SceneObjectSet.choices#1"],"schema_version":3}

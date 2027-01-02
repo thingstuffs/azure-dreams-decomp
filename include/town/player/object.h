@@ -9,8 +9,6 @@ struct SpriteFrameState;
 #include "shared/entity.h"
 #include "shared/position_views.h"
 
-struct TownObject;
-
 /* start_player_bounce.c */
 void start_player_bounce(struct TownPlayerRecord *player, ObjectPosition *position,
                          struct SpriteFrameState *unused_sprite);

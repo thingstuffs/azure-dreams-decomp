@@ -4,11 +4,9 @@
 #include "frontend/card/load.h"
 #include "frontend/card/service.h"
 #include "frontend/card/server_imports.h"
-#include "shared/pad_state.h"
 #include "frontend/card/server_aliases.h"
+#include "shared/pad_buttons.h"
 #include "shared/audio_commands.h"
-
-extern s32 boot_pressed_buttons;
 
 /* Handles menu selection, held-button repeats, and menu exit. */
 void handle_menu_selection_input(CardDevSaveDestinationScreen *screen) {
@@ -16,16 +14,14 @@ void handle_menu_selection_input(CardDevSaveDestinationScreen *screen) {
     s32 pressed_buttons;
     s32 direction;
     s32 card_status;
-    s32 repeat_ticks;
+    s32 ticks;
     s32 repeat_buttons;
-    s32 *buttons_or_ticks;
+    s32 *repeat_ticks = &screen->repeat_ticks;
 
-    buttons_or_ticks = &boot_pad_state.held;
-    held_buttons = buttons_or_ticks[0];
+    held_buttons = boot_held_buttons;
     direction = 0;
     if (held_buttons != 0) {
-        buttons_or_ticks = &boot_pressed_buttons;
-        pressed_buttons = buttons_or_ticks[0];
+        pressed_buttons = boot_pressed_buttons;
         if (pressed_buttons & PAD_CROSS) {
             card_server_SD_Call(AUDIO_CANCEL);
             card_dev_release_save_destination_parts(NODE_HEADER(screen));
@@ -37,29 +33,25 @@ void handle_menu_selection_input(CardDevSaveDestinationScreen *screen) {
             route_save_destination_choice(screen);
         } else if (held_buttons & (PAD_UP | PAD_DOWN)) {
             if (pressed_buttons & (PAD_UP | PAD_DOWN)) {
-                buttons_or_ticks = &screen->repeat_ticks;
-                *buttons_or_ticks = 0;
-                buttons_or_ticks = &boot_pressed_buttons;
-                pressed_buttons = buttons_or_ticks[0];
+                *repeat_ticks = 0;
+                pressed_buttons = boot_pressed_buttons;
                 if (pressed_buttons & PAD_UP) {
                     direction = -1;
                 } else if (pressed_buttons & PAD_DOWN) {
                     direction = 1;
                 }
             } else {
-                repeat_ticks = screen->repeat_ticks;
-                if (repeat_ticks >= 13) {
-                    buttons_or_ticks = &screen->repeat_ticks;
-                    *buttons_or_ticks = repeat_ticks - 4;
-                    buttons_or_ticks = &boot_pad_state.held;
-                    repeat_buttons = buttons_or_ticks[0];
+                ticks = *repeat_ticks;
+                if (ticks >= 13) {
+                    *repeat_ticks = ticks - 4;
+                    repeat_buttons = boot_held_buttons;
                     if (repeat_buttons & PAD_UP) {
                         direction = -1;
                     } else if (repeat_buttons & PAD_DOWN) {
                         direction = 1;
                     }
                 } else {
-                    screen->repeat_ticks = repeat_ticks + 1;
+                    *repeat_ticks = ticks + 1;
                 }
             }
         }

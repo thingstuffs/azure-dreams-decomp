@@ -2970,6 +2970,8 @@
 {"id":"dungeon/D_800838A8","path":"src/dungeon/system/util.c"}
 {"id":"dungeon/D_80083B6C","path":"src/dungeon/effect/value_popup.c"}
 {"id":"dungeon/D_80083B84","path":"src/dungeon/effect/value_popup.c"}
+{"id":"dungeon/D_80EB5038","path":"src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c"}
+{"id":"dungeon/D_80EB5058","path":"src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c"}
 {"id":"dungeon/D_812A5048","path":"src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c"}
 {"id":"dungeon/D_812A5060","path":"src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c"}
 {"id":"dungeon/func_7FFE7804","path":"src/dungeon/effect/particle/advance_centered_fading_effect.c"}
@@ -4478,9 +4480,9 @@
 {"id":"dungeon/func_80EB5364","path":"src/dungeon/monster/kraken/update_actor_callbacks_movement_and_terrain.c"}
 {"id":"dungeon/func_80EB59A4","path":"src/dungeon/monster/kraken/update_actor_animation_and_dispatch.c"}
 {"id":"dungeon/func_80EB6CF4","path":"src/dungeon/monster/kraken/update_kraken_charge_attack.c"}
-{"id":"dungeon/func_80EB6FC8","path":"src/dungeon/monster/kraken/update_kraken_spell_cast.c"}
-{"id":"dungeon/func_80EB751C","path":"src/dungeon/monster/kraken/update_kraken_recoil.c"}
-{"id":"dungeon/func_80EB79FC","path":"src/dungeon/monster/kraken/update_kraken_defeat.c"}
+{"id":"dungeon/func_80EB6FC8","path":"src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c"}
+{"id":"dungeon/func_80EB751C","path":"src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c"}
+{"id":"dungeon/func_80EB79FC","path":"src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c"}
 {"id":"dungeon/func_80EB7D2C","path":"src/dungeon/monster/kraken/update_sleeping_kraken.c"}
 {"id":"dungeon/func_80EB886C","path":"src/dungeon/monster/kraken/update_linear_motion_effect.c"}
 {"id":"dungeon/func_80EDF000","path":"src/dungeon/monster/weadog/advance_item_flight_to_floor.c"}

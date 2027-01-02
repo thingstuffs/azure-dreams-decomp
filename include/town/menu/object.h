@@ -13,7 +13,6 @@
 
 struct DoorProjectionChild;
 struct SpriteFrameState;
-struct TownObject;
 struct DoorDisplayBody;
 struct ObjectPosition;
 struct LitMeshSprite;

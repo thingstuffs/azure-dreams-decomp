@@ -19,11 +19,11 @@ s32 update_flagged_selection_index(s32 initial_index) {
         *flag_bits |= 1 << (flag_id % 32);
         return dispatch_by_leading_id_flags();
     }
-    devkit_kind_callback_owner[0]->request(2);
+    devkit_kind_callback_owner[0]->rand_sn(2);
     record = devkit_state_block_pointer;
     record->status = record->status;
     if (test_indexed_flag(devkit_saved_selection_flag_id) == 0) {
-        if (devkit_kind_callback_owner[0]->request(2) != 0) {
+        if (devkit_kind_callback_owner[0]->rand_sn(2) != 0) {
             current_selection += 1;
         }
         devkit_saved_selection_index = current_selection;

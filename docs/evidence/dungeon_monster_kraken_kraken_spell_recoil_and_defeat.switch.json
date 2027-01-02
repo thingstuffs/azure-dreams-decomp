@@ -1,0 +1,152 @@
+{
+  "module": "dungeon_monster_kraken_kraken_spell_recoil_and_defeat",
+  "tables": [
+    {
+      "data_row": "dungeon/D_80EB5038",
+      "owner": "dungeon/func_80EB6FC8"
+    },
+    {
+      "data_row": "dungeon/D_80EB5058",
+      "owner": "dungeon/func_80EB79FC"
+    }
+  ],
+  "identity": {
+    "module": "dungeon_monster_kraken_kraken_spell_recoil_and_defeat",
+    "recipe": "2.7.2-cdk-G0",
+    "members": 3,
+    "member_text_bytes": 3308,
+    "switch_tables": [
+      {
+        "id": "dungeon/func_80EB6FC8",
+        "offset": 0,
+        "bytes": 28
+      },
+      {
+        "id": "dungeon/func_80EB79FC",
+        "offset": 32,
+        "bytes": 20
+      }
+    ],
+    "switch_rodata_sha256": "3fcb4c3db3d369b215fd38a11c88a1052b585c7faea172fb5c3f71a7a63b6364",
+    "switch_relocations": [
+      [
+        0,
+        "R_MIPS_32",
+        ".text.func_801727C8"
+      ],
+      [
+        4,
+        "R_MIPS_32",
+        ".text.func_801727C8"
+      ],
+      [
+        8,
+        "R_MIPS_32",
+        ".text.func_801727C8"
+      ],
+      [
+        12,
+        "R_MIPS_32",
+        ".text.func_801727C8"
+      ],
+      [
+        16,
+        "R_MIPS_32",
+        ".text.func_801727C8"
+      ],
+      [
+        20,
+        "R_MIPS_32",
+        ".text.func_801727C8"
+      ],
+      [
+        24,
+        "R_MIPS_32",
+        ".text.func_801727C8"
+      ],
+      [
+        32,
+        "R_MIPS_32",
+        ".text.func_801731FC"
+      ],
+      [
+        36,
+        "R_MIPS_32",
+        ".text.func_801731FC"
+      ],
+      [
+        40,
+        "R_MIPS_32",
+        ".text.func_801731FC"
+      ],
+      [
+        44,
+        "R_MIPS_32",
+        ".text.func_801731FC"
+      ],
+      [
+        48,
+        "R_MIPS_32",
+        ".text.func_801731FC"
+      ]
+    ],
+    "member_cells": [
+      "2.7.2-cdk-G0"
+    ],
+    "member_recipes": [
+      {
+        "id": "dungeon/func_80EB6FC8",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_80EB751C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_80EB79FC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      }
+    ],
+    "merged_text_bytes": 3308,
+    "text_equal": true,
+    "relocations_equal": true,
+    "relocations": 127,
+    "merged_other_sections": {},
+    "member_other_sections": [],
+    "proof_units": [
+      {
+        "id": "dungeon/func_80EB6FC8",
+        "members": [
+          "dungeon/func_80EB6FC8"
+        ],
+        "text": 1364,
+        "source": "src/dungeon/monster/kraken/update_kraken_spell_cast.c",
+        "other_sections": {}
+      },
+      {
+        "id": "dungeon/func_80EB751C",
+        "members": [
+          "dungeon/func_80EB751C"
+        ],
+        "text": 1248,
+        "source": "src/dungeon/monster/kraken/update_kraken_recoil.c",
+        "other_sections": {}
+      },
+      {
+        "id": "dungeon/func_80EB79FC",
+        "members": [
+          "dungeon/func_80EB79FC"
+        ],
+        "text": 696,
+        "source": "src/dungeon/monster/kraken/update_kraken_defeat.c",
+        "other_sections": {}
+      }
+    ],
+    "text_sha256": "cae202d8c3eba4eb7442dde530ae1409fdb2a3e4aaf8d1f7a1034e267628bfcc",
+    "equal": true
+  },
+  "basis": "Compiler-emitted table bytes and relocations identical to frozen members; evidenced registered table retained with its owner."
+}

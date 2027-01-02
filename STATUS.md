@@ -2,15 +2,15 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; the counts are computed, none is typed in.
 
-Generated 2027-01-02T10:16:46Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2027-01-02T14:06:18Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
 
 | | |
 |---|---|
-| **Matched** | 21,670 functions and data rows, 8,269,888 bytes, in 5 containers (`slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town` = TOWN overlays, `dungeon` = DUNGEON overlays, `ovmovie` = OVMOVIE overlay) |
-| **Compared with retail** | every row: `make check` compares the whole images and stops when an overlay row lies outside the images. 21,036 rows also have a first score of their own; 634 were registered later without one |
+| **Matched** | 21,672 functions and data rows, 8,269,936 bytes, in 5 containers (`slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town` = TOWN overlays, `dungeon` = DUNGEON overlays, `ovmovie` = OVMOVIE overlay) |
+| **Compared with retail** | every row: `make check` compares the whole images and stops when an overlay row lies outside the images. 21,038 rows also have a first score of their own; 634 were registered later without one |
 | **Code that is C** | 99.9% as C; 99.9% counting byte-identical copies of C functions proven elsewhere (of 7,793,232 bytes of classified or estimated code in `dungeon`, `main`, `ovmovie`, `town`; `slus` is accounted by its own rows; breakdown under Not yet C) |
 | **Assembler scaffolding left** | 0 pin sites in 0 rows (from 25,850 at the first pass) |
 | **Readability** | L3 87.9% of bytes (levels below) |
@@ -53,14 +53,14 @@ Older DUNGEON head banks: 72 bytes without C, outside the game-code totals; thei
 | slus | 851 | 455,984 | 850 | 455,780 | 1 |
 | main | 512 | 72,288 | 460 | 66,032 | 52 |
 | town | 6,116 | 839,700 | 5,865 | 812,896 | 251 |
-| dungeon | 14,180 | 6,898,288 | 13,850 | 6,674,152 | 330 |
+| dungeon | 14,182 | 6,898,336 | 13,852 | 6,674,200 | 330 |
 | ovmovie | 11 | 3,628 | 11 | 3,628 | 0 |
-| ALL | 21,670 | 8,269,888 | 21,036 | 8,012,488 | 634 |
+| ALL | 21,672 | 8,269,936 | 21,038 | 8,012,536 | 634 |
 
 The last three columns come from `ledger/baseline.jsonl`, the score a row got by itself when it was first registered. A row registered later has none; that says nothing about its bytes. `make check` compares the whole images that hold the rows.
 
 
-Data rows: 173 (7,524 B); stale-image residue DATA: 0 (0 B).
+Data rows: 175 (7,572 B); stale-image residue DATA: 0 (0 B).
 
 Placement unproven (excluded from L4 module placement): 6 rows (1,316 B): town/D_802F100C, town/D_802F1074, town/D_802F11AC, dungeon/D_808CB000, dungeon/D_80921000, dungeon/func_80921000
 
@@ -72,18 +72,18 @@ Baseline NOT exact: 0 rows
 
 | level | bytes | % |
 |---|---:|---:|
-| L0 | 8,012,488 | 96.9% |
-| L1 | 8,012,488 | 96.9% |
-| L2 | 8,012,488 | 96.9% |
+| L0 | 8,012,536 | 96.9% |
+| L1 | 8,012,536 | 96.9% |
+| L2 | 8,012,536 | 96.9% |
 | L3 | 7,268,320 | 87.9% |
-| L4 | 1,340,000 | 16.2% |
+| L4 | 1,343,308 | 16.2% |
 | L5 | 880,224 | 10.6% |
 
 L0 byte-exact, L1 no fidelity blockers, L2 typed field access, L3 readable body landed in `src/`, L4 zero pins and placed in a registered module (a modern grouping, so L4 and L5 do not measure readability) with a shared header and current make image proof, L5 nothing left (no fidelity site, goto table, inline asm or `NON_MATCHING`). Full definitions: docs/PLAN.md.
 
 On shared record headers (T7, `include/records/`): 0 rows, 0 bytes (0.0%); records used: 0.
 
-L4 residue (rows below L4, by blocker; a row can carry more than one; parked containers excluded): pins 0 rows (0 B), tail_jump 0 rows (0 B), not_in_module 17,931 rows (6,659,468 B).
+L4 residue (rows below L4, by blocker; a row can carry more than one; parked containers excluded): pins 0 rows (0 B), tail_jump 0 rows (0 B), not_in_module 17,928 rows (6,656,160 B).
 
 ## Code shape: what is left to clean in the C
 
@@ -92,12 +92,12 @@ Defects still present in the current tree (files = source texts, one for each ro
 | defect still in the clean tree | files | bytes | % of bytes |
 |---|---:|---:|---:|
 | goto | 34 | 118,088 | 1.4% |
-| inline asm outside macros | 2 | 5,228 | 0.1% |
+| inline asm outside macros | 1 | 880 | 0.0% |
 | any fidelity site | 1 | 84 | 0.0% |
 | any live audit site, unnarrowed | 1,486 | 2,673,616 | 32.3% |
 | do{}while(0) scheduling barrier | 2 | 232 | 0.0% |
 | local address-named struct | 4 | 10,092 | 0.1% |
-| clean shape | 7,394 | 8,151,800 | 98.6% |
+| clean shape | 7,396 | 8,151,848 | 98.6% |
 
 <details><summary>pinned first-pass text vs current tree, every defect</summary>
 
@@ -109,7 +109,7 @@ Defects still present in the current tree (files = source texts, one for each ro
 | ASM_ pins | 2124 | 1,452,268 | 17.6% | 0 | 0 | 0.0% |
 | goto | 1539 | 1,307,432 | 15.8% | 34 | 118,088 | 1.4% |
 | computed-goto jump table | 315 | 435,572 | 5.3% | 0 | 0 | 0.0% |
-| inline asm outside macros (clean: minus the composite-row carve debt, counted on its own line below) | 357 | 241,228 | 2.9% | 2 | 5,228 | 0.1% |
+| inline asm outside macros (clean: minus the composite-row carve debt, counted on its own line below) | 357 | 241,228 | 2.9% | 1 | 880 | 0.0% |
 | fidelity blocking site, LABEL_AS_CALL/PASSTHRU_NO_ARGS (pin: baseline audit of the frozen text; clean: live, L5 predicate) | 1489 | 676,096 | 8.2% | 0 | 0 | 0.0% |
 | any fidelity site (pin: any baseline audit class; clean: live L5 `fidelity_site` predicate, = levels.py) | 2648 | 1,273,908 | 15.4% | 1 | 84 | 0.0% |
 | any live audit site, unnarrowed (clean column only; pin column repeats the row above) | 2648 | 1,273,908 | 15.4% | 1486 | 2,673,616 | 32.3% |
@@ -117,7 +117,7 @@ Defects still present in the current tree (files = source texts, one for each ro
 | do{}while(0) scheduling barrier (scaffolding, pure C) | 226 | 155,656 | 1.9% | 2 | 232 | 0.0% |
 | fake dependency x=(e)+a;x-=a / arg+v-v (scaffolding, pure C) | 1 | 408 | 0.0% | 0 | 0 | 0.0% |
 | local address-named struct | 617 | 336,268 | 4.1% | 4 | 10,092 | 0.1% |
-| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 610 | 144,940 | 1.8% | 7394 | 8,151,800 | 98.6% |
+| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 610 | 144,940 | 1.8% | 7396 | 8,151,848 | 98.6% |
 
 </details>
 
@@ -126,7 +126,7 @@ Pin sites now: 0 in 0 rows; none left.  At the pin: 25,850; REG 12,778, KEEP 6,9
 
 ## Image proof
 
-`make check`: 1423/1423 images exact; 9594 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
+`make check`: 1423/1423 images exact; 9610 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
 
 
 
@@ -188,7 +188,7 @@ Choices the tree keeps on purpose and tracks; none is an assembler pin. The comp
 | one-trip barrier rows | 2 | `ledger/onetrip_barrier_rows.jsonl` |
 | load-bearing one-trip rows | 76 | `ledger/onetrip_loadbearing.jsonl` |
 | carve debt: composite rows | 0 statements in 0 rows | `tools/pin_census.py composite_asm_spans` |
-| hidden scaffolding (not pins) | 2 sites (1 symbol aliases) | `pin_census.hidden_asm` |
+| hidden scaffolding (not pins) | 1 sites (0 symbol aliases) | `pin_census.hidden_asm` |
 | per-row optimization flags | 2,150 rows with one, 0 with two or more | `ledger/rows.jsonl` |
 | site-for-pin trades | 27 | `ledger/recipe_trades.jsonl` |
 | dead-initializer trades | 24 | `ledger/recipe_trades.jsonl` |
@@ -203,7 +203,7 @@ Choices the tree keeps on purpose and tracks; none is an assembler pin. The comp
 
 Tracked, not pins (decision 2026-10-06): oddities 0 (ledger/oddities.jsonl - zero-byte fences retail needs, curiosities, not removal targets: -); one-trip barrier rows 2 (ledger/onetrip_barrier_rows.jsonl); load-bearing one-trip rows 76 (ledger/onetrip_loadbearing.jsonl, statement-macro bodies, not counted in the do{}while(0) row above).
 Carve debt - composite rows (a recorded decision kept the spelling for bytes; it is an artifact of one-row-per-function carving, owned by module placement): the `asm("func_X")` data prefix (another function's jump table / overlay data that retail places before this row's code) and its `.globl/.type/.size func_X` stamp (`pin_census.composite_asm_spans`), 0 statements in 0 rows - counted here, not in the inline-asm row above; still L5 `inline_asm` residue in levels.py until the module TU owns the data.
-Hidden scaffolding, not in the pin count (`pin_census.hidden_asm`): raw asm statements 0, calls of local asm wrappers 0, hand-written asm in function bodies 0 (C that is missing); symbol aliases 1 (a second typed name for one symbol: a missing type); file-scope asm directives 1; file-scope global register variables 0 (`register T g asm("$R")`).
+Hidden scaffolding, not in the pin count (`pin_census.hidden_asm`): raw asm statements 0, calls of local asm wrappers 0, hand-written asm in function bodies 0 (C that is missing); symbol aliases 0 (a second typed name for one symbol: a missing type); file-scope asm directives 1; file-scope global register variables 0 (`register T g asm("$R")`).
 
 Per-row optimization flags (weak evidence about the real build; each switch is undone from the `t30_cellpins` journal's `cell_from`): 2,150 rows carry one flag, 0 carry two or more.
 

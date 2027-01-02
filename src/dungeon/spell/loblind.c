@@ -31,7 +31,7 @@
 #include "dungeon/system.h"
 
 void (*const loblind_entry)(struct LoBlindSpell *, ObjectPosition *, SpriteFrameState *) = update_loblind_spell;
-const UnalignedDirectionSteps dungeon_18f4800_offsets = { {
+const UnalignedDirectionSteps loblind_direction_steps = { {
     {16, 0}, {16, 16}, {0, 16}, {-16, 16},
     {-16, 0}, {-16, 0xFFF0}, {0, 0xFFF0}, {16, 0xFFF0}
 } };
@@ -222,7 +222,7 @@ void update_loblind_spell(LoBlindSpell *spell, ObjectPosition *position, SpriteF
     OctantStep *y_step;
 
     caster = spell->spell.caster;
-    offsets = dungeon_18f4800_offsets;
+    offsets = loblind_direction_steps;
     owner = NODE_HEADER(caster);
     owner_motion = owner->position;
     spell->finish_timer++;

@@ -43,9 +43,11 @@ the channel, directory and operation-state globals. `CallbackSet`,
 [`interfaces.h`](../../include/frontend/libcard/interfaces.h). The comment in `boot_card_server_state.h` describes these as
 runtime/storage views without an enclosing allocation claim. The save image
 itself is [`CardSaveImage`](../../include/frontend/card/save_image.h). [`main/data.h`](../../include/main/data.h) collects imported
-MAIN data declarations. The shared
-[`PadState`](../../include/shared/pad_state.h) has held and pressed words with
-an unclassified middle word; retain that distinction when following menu input.
+MAIN data declarations. The card program of the development executable reads the
+held and the pressed buttons as two words of their own, `boot_held_buttons` and
+`boot_pressed_buttons` in
+[`server_imports.h`](../../include/frontend/card/server_imports.h); its source
+names nothing for the word between them.
 
 ## How this connects to loading
 

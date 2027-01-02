@@ -4,4 +4,4 @@
 const struct {
     void (*entry)(OrbitBurstSpell *, ObjectPosition *, SpriteFrameState *);
     u32 padding;
-} orbit_burst_bank_header = { update_rise_spell, 0 };
+} rise_entry = { update_rise_spell, 0 };

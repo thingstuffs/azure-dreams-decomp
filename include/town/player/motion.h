@@ -11,8 +11,6 @@ struct TownObjectRecord;
 #include "town/player/record.h"
 #include "shared/vector.h"
 
-struct Position;
-
 /* clear_blocked_motion.c */
 void clear_blocked_motion(ObjectPosition *motion);
 

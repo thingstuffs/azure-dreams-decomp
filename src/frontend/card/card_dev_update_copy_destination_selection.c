@@ -10,9 +10,6 @@
 #include "shared/pad_buttons.h"
 #include "shared/audio_commands.h"
 
-extern volatile s32 boot_pad_state;
-extern volatile s32 boot_pressed_buttons;
-
 /* Per-frame menu step: handle the pad's edge/repeat flags, move the cursor and run the post-step hooks. */
 void card_dev_update_copy_destination_selection(CardSaveOperationBody *root) {
     s32 direction = 0;
@@ -26,7 +23,7 @@ void card_dev_update_copy_destination_selection(CardSaveOperationBody *root) {
     s32 next_ticks;
     s32 card_status;
 
-    held_buttons = boot_pad_state;
+    held_buttons = boot_held_buttons;
     if (held_buttons != 0) {
         s32 pressed;
         s32 direction_buttons;
@@ -41,7 +38,7 @@ void card_dev_update_copy_destination_selection(CardSaveOperationBody *root) {
             card_server_SD_Call(AUDIO_ACCEPT);
             card_dev_check_copy_destination(root);
         } else {
-            direction_buttons = boot_pad_state;
+            direction_buttons = boot_held_buttons;
             if (direction_buttons & (PAD_UP | PAD_DOWN)) {
                 pressed_direction = pressed_buttons & (PAD_UP | PAD_DOWN);
                 if (pressed_direction != 0) {
@@ -57,7 +54,7 @@ void card_dev_update_copy_destination_selection(CardSaveOperationBody *root) {
                     if (ticks >= 13) {
                         next_ticks = ticks - 2;
                         *repeat_ticks = next_ticks;
-                        pad_state = boot_pad_state;
+                        pad_state = boot_held_buttons;
                         if (pad_state & PAD_UP) {
                             direction = -1;
                         } else if (pad_state & PAD_DOWN) {

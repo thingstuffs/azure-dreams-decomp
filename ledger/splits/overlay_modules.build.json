@@ -1,6 +1,6 @@
 {
   "schema": "overlay-module-native-v4",
-  "logical_rows": 20819,
+  "logical_rows": 20821,
   "edges": [
     {
       "module": "dungeon_cd_control_d79c4",
@@ -6622,6 +6622,21 @@
         "main/func_8001B268",
         "main/func_8001B290",
         "main/func_8001B2C8"
+      ]
+    },
+    {
+      "module": "dungeon_monster_kraken_kraken_spell_recoil_and_defeat",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "dungeon/D_80EB5038",
+        "dungeon/D_80EB5058",
+        "dungeon/func_80EB6FC8",
+        "dungeon/func_80EB751C",
+        "dungeon/func_80EB79FC"
       ]
     },
     {
@@ -88562,36 +88577,6 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_spell_cast.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_80EB6FC8"
-      ]
-    },
-    {
-      "source": "src/dungeon/monster/kraken/update_kraken_recoil.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_80EB751C"
-      ]
-    },
-    {
-      "source": "src/dungeon/monster/kraken/update_kraken_defeat.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_80EB79FC"
-      ]
-    },
-    {
       "source": "src/dungeon/monster/common/update_hop_and_shrink_callback.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -88842,7 +88827,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_spell_cast.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -88852,7 +88837,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_recoil.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -88862,7 +88847,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_defeat.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89122,7 +89107,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_spell_cast.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89132,7 +89117,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_recoil.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89142,7 +89127,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_defeat.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89402,7 +89387,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_spell_cast.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89412,7 +89397,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_recoil.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89422,7 +89407,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_defeat.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89682,7 +89667,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_spell_cast.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89692,7 +89677,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_recoil.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89702,7 +89687,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_defeat.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89962,7 +89947,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_spell_cast.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89972,7 +89957,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_recoil.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -89982,7 +89967,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_defeat.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -90242,7 +90227,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_spell_cast.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -90252,7 +90237,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_recoil.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -90262,7 +90247,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kraken/update_kraken_defeat.c",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""

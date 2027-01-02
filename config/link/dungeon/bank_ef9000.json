@@ -118,7 +118,7 @@
     },
     {
       "row": "dungeon/func_80EDAFC8",
-      "tu": "src/dungeon/monster/kraken/update_kraken_spell_cast.c",
+      "tu": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "home": "dungeon/func_80EB6FC8",
       "foff": "0xEFAFC8",
       "vma": "0x8014E7C8",
@@ -127,7 +127,7 @@
     {
       "row": "dungeon/func_80EDB51C",
       "home": "dungeon/func_80EB751C",
-      "tu": "src/dungeon/monster/kraken/update_kraken_recoil.c",
+      "tu": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "foff": "0x00EFB51C",
       "vma": "0x8014ED1C",
       "size": 1248,
@@ -154,7 +154,7 @@
     },
     {
       "row": "dungeon/func_80EDB9FC",
-      "tu": "src/dungeon/monster/kraken/update_kraken_defeat.c",
+      "tu": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
       "home": "dungeon/func_80EB79FC",
       "foff": "0xEFB9FC",
       "vma": "0x8014F1FC",

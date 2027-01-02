@@ -1,4 +1,3 @@
-#include "shared/pad_state.h"
 #include "common.h"
 #include "frontend/card.h"
 #include "frontend/card/message.h"
@@ -6,6 +5,7 @@
 #include "main/data.h"
 #include "frontend/card/server_imports.h"
 #include "frontend/card/message_display.h"
+#include "shared/pad_buttons.h"
 #include "shared/audio_commands.h"
 
 /* Handles the message dialog's confirm button and its left and right choice changes with key repeat. */
@@ -13,12 +13,13 @@ void card_dev_handle_message_dialog_input(CardDevDialogDisplay *menu) {
     s32 held_buttons;
     s32 pressed_buttons;
     s32 step;
-    s32 repeat_ticks;
+    s32 ticks;
+    s32 *repeat_ticks = &menu->repeat_ticks;
 
-    held_buttons = boot_pad_state.held;
+    held_buttons = boot_held_buttons;
     step = 0;
     if (held_buttons != 0) {
-        pressed_buttons = boot_pad_state.pressed;
+        pressed_buttons = boot_pressed_buttons;
         if (!(pressed_buttons & PAD_CROSS)) {
             if (pressed_buttons & PAD_CIRCLE) {
                 s32 action_result;
@@ -34,23 +35,23 @@ void card_dev_handle_message_dialog_input(CardDevDialogDisplay *menu) {
                 }
             } else if (held_buttons & (PAD_RIGHT | PAD_LEFT)) {
                 if (pressed_buttons & (PAD_RIGHT | PAD_LEFT)) {
-                    menu->repeat_ticks = 0;
-                    pressed_buttons = boot_pad_state.pressed;
+                    *repeat_ticks = 0;
+                    pressed_buttons = boot_pressed_buttons;
                     if (pressed_buttons & PAD_LEFT) {
                         step = -1;
                     } else if (pressed_buttons & PAD_RIGHT) {
                         step = 1;
                     }
                 } else {
-                    repeat_ticks = menu->repeat_ticks;
-                    if (repeat_ticks >= 3) {
+                    ticks = *repeat_ticks;
+                    if (ticks >= 3) {
                         if (held_buttons & PAD_LEFT) {
                             step = -1;
                         } else if (held_buttons & PAD_RIGHT) {
                             step = 1;
                         }
                     } else {
-                        menu->repeat_ticks = repeat_ticks + 1;
+                        *repeat_ticks = ticks + 1;
                     }
                 }
             }

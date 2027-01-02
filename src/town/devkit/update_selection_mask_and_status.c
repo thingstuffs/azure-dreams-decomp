@@ -19,7 +19,7 @@ s32 update_selection_mask_and_status(s32 index) {
         *word = (1 << shift) | old_word;
         return dispatch_devkit_callback_by_run_length();
     }
-    if (devkit_callback_owner[0]->request(2) != 0) {
+    if (devkit_callback_owner[0]->rand_sn(2) != 0) {
         devkit_flag_state->input_flags |= 0x40000000;
     } else {
         devkit_flag_state->input_flags &= ~0x40000000;

@@ -13,7 +13,7 @@ extern u32 audio_staging_spu_offsets[4];
 s16 transfer_sound_slot_body_to_spu(void *body, s16 entry_id);
 
 /* copy_sound_slot_info.c */
-s16 copy_sound_slot_info(s16 idx, u8 *dst);
+s16 copy_sound_slot_info(s16 idx, struct VabHdr *header);
 
 /* free_sound_slot.c */
 void free_sound_slot(s16 slot_index);

@@ -4443,9 +4443,6 @@
 {"id": "dungeon/func_80E8F3F8", "container": "dungeon", "module": "ovl_7f2c5800.c", "module_index": 109, "confidence": "weak"}
 {"id": "dungeon/func_80E8F548", "container": "dungeon", "module": "ovl_7f2c5800.c", "module_index": 109, "confidence": "weak"}
 {"id": "dungeon/func_80EB6CF4", "container": "dungeon", "module": "ovl_7f29b800.c", "module_index": 110, "confidence": "weak"}
-{"id": "dungeon/func_80EB6FC8", "container": "dungeon", "module": "ovl_7f29b800.c", "module_index": 110, "confidence": "weak"}
-{"id": "dungeon/func_80EB751C", "container": "dungeon", "module": "ovl_7f29b800.c", "module_index": 110, "confidence": "weak"}
-{"id": "dungeon/func_80EB79FC", "container": "dungeon", "module": "ovl_7f29b800.c", "module_index": 110, "confidence": "weak"}
 {"id": "dungeon/func_80EB7D2C", "container": "dungeon", "module": "ovl_7f29b800.c", "module_index": 110, "confidence": "weak"}
 {"id": "dungeon/func_80EB886C", "container": "dungeon", "module": "ovl_7f29b800.c", "module_index": 110, "confidence": "weak"}
 {"id": "dungeon/func_80EDFF18", "container": "dungeon", "module": "ovl_7f271800.c", "module_index": 111, "confidence": "weak"}
@@ -7859,3 +7856,8 @@
 {"id": "main/func_8001B290", "container": "main", "module": "c_server.c", "module_index": 134278, "confidence": "proven"}
 {"id": "main/func_8001B2C8", "container": "main", "module": "c_server.c", "module_index": 134278, "confidence": "proven"}
 {"id": "main/D_8001907C", "container": "main", "module": "c_server.c", "module_index": 134278, "confidence": "strong"}
+{"id": "dungeon/func_80EB6FC8", "container": "dungeon", "module": "kraken_spell_recoil_and_defeat.c", "module_index": 134279, "confidence": "strong"}
+{"id": "dungeon/func_80EB751C", "container": "dungeon", "module": "kraken_spell_recoil_and_defeat.c", "module_index": 134279, "confidence": "strong"}
+{"id": "dungeon/func_80EB79FC", "container": "dungeon", "module": "kraken_spell_recoil_and_defeat.c", "module_index": 134279, "confidence": "strong"}
+{"id": "dungeon/D_80EB5038", "container": "dungeon", "module": "kraken_spell_recoil_and_defeat.c", "module_index": 134279, "confidence": "strong"}
+{"id": "dungeon/D_80EB5058", "container": "dungeon", "module": "kraken_spell_recoil_and_defeat.c", "module_index": 134279, "confidence": "strong"}

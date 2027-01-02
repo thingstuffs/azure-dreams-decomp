@@ -18,7 +18,7 @@ s32 set_slot_bit_when_allowed(s32 slot) {
 
     /* update_selection_mask_and_status sets and clears this flag in a word; status is one byte, so both arms store
      * it back unchanged. */
-    if (devkit_kind_callback_owner[0]->request(2) != 0) {
+    if (devkit_kind_callback_owner[0]->rand_sn(2) != 0) {
         devkit_state_block_pointer->status |= 0x40000000;
     } else {
         devkit_state_block_pointer->status &= ~0x40000000;

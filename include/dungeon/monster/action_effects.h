@@ -12,6 +12,8 @@ struct SpriteFrameState;
 /* Noise, Saber and Glacier compute depth bias relative to the source actor.
  * When Noise has a flute target, the sprite starts above the target and uses a fixed bias of 4. */
 typedef struct TimedActorVisualEffectBody {
+    /* PAD: Bytes 0x00-0x93, 0x98-0x9D, 0xA0-0xA1, 0xA4-0xA7 keep the body layout. Nothing uses them after the node is
+     * cleared. */
     u8 pad_00[0x94];
     s16 source_facing_angle;
     s16 ticks_remaining;

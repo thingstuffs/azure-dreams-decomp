@@ -4,12 +4,13 @@
 /* Each gain uses 32767 for unity. The effect scale also weights a second voice by
  * dungeon floor for reverb. Keep the declared 16 bytes. The source accesses only
  * the first three shorts and does not establish the allocation's full extent. */
-extern struct SoundVolumeScales {
+typedef struct SoundVolumeScales {
     short effects;
     short sequence;
     short stream;
     short reserved[5];
-} g_volume_scale;
+} SoundVolumeScales;
+extern SoundVolumeScales g_volume_scale;
 
 /* The kinds of sound: the argument of read_sound_mode_blocking_status and of the volume routines
  * set_volume_scale_by_selector and get_volume_scale_by_selector. The low bits of the stop, pause, resume and fade commands

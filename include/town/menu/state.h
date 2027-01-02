@@ -12,7 +12,6 @@ struct CatalogDisplay;
 struct LitMeshSprite;
 void turn_door_mesh_by_negated_heading(DoorDisplayBody *door, ObjectPosition *unused_position,
                                        struct LitMeshSprite *mesh);
-struct TownObject;
 
 /* initialize_item_menu_state.c */
 void init_item_menu_state(ItemMenuObject *object, ObjectNodeHeader *owner);

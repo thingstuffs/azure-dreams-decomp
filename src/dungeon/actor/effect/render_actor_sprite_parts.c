@@ -45,7 +45,7 @@ void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position
     scratch->position.vx = position->x.w.i;
     scratch->position.vy = position->y.w.i;
     scratch->position.vz = position->z.w.i;
-    packet = (ShadedSpriteQuadPacket *)render_root->packetCursor;
+    packet = render_root->packetCursor;
     scratch->sort_depth =
         RotTransPers(&scratch->position, &scratch->screen_origin.word, &scratch->depth_cue, &scratch->gte_flag);
     sprite->flags |= SPRITE_OFFSCREEN;

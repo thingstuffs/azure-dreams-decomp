@@ -1,0 +1,3099 @@
+{
+  "schema": "r121m.slot-loader-authentication.v1",
+  "runtime_observed": false,
+  "normal_formula": {
+    "lba": "0x4340+(resource_id-1)*0x54+slot*12",
+    "destination": "0x80170800-slot*0x6000",
+    "sectors": 12,
+    "slot_domain": "0..6",
+    "exceptions": [
+      49,
+      56
+    ]
+  },
+  "loader": {
+    "id": "dungeon/func_8009B434",
+    "function": "func_800A0B94",
+    "foff": 767028,
+    "vma": 2148141972,
+    "size": 580,
+    "sha256": "02c31c35604cf5760235a28ec6ed0a5bfd4b488137288bb461ac7721e2710af8",
+    "source_sha256": "bf7714fa2037c67bb96e8ad04a8669e543a9557a7adefa2447d90fb803e10fa1",
+    "instructions": [
+      {
+        "foff": 767028,
+        "vma": 2148141972,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767028,
+            "length": 4,
+            "sha256": "405740de2317b0e7c3adcf2bf3d0b82d3c167e6afca6ca9287be51da4f90ffb0"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767032,
+        "vma": 2148141976,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767032,
+            "length": 4,
+            "sha256": "14faaf6054c174eca85665f6a027281086d07faa3bc9e3f4147d6699228d9eb2"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767036,
+        "vma": 2148141980,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767036,
+            "length": 4,
+            "sha256": "d3b2b8197c8be365d3635e0a7e7eff2e9bfb08b61e5f5cd7fa86454d0edd67b3"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767040,
+        "vma": 2148141984,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767040,
+            "length": 4,
+            "sha256": "1ee69a60a24c0f10c93c3b99be8562eb96b378a89b5c60903983e46114e63b77"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767044,
+        "vma": 2148141988,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767044,
+            "length": 4,
+            "sha256": "ee560aa368f74dd8ba1395d72862949791ecfb6e5c72f656263e27af7693a8d2"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767048,
+        "vma": 2148141992,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767048,
+            "length": 4,
+            "sha256": "29f18bfbbefaab0646bc14b77d0b7622ed1fae7c35deb285268a36dafe6d96ba"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767052,
+        "vma": 2148141996,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767052,
+            "length": 4,
+            "sha256": "66cc9457bbc80d8690366fab1811c8e36d85c2dfee1684bc68a21b1482085c50"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767056,
+        "vma": 2148142000,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767056,
+            "length": 4,
+            "sha256": "67992de3f9757aaeff871582f7ddf977476d0d23a21bb00c8085380d80052733"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767060,
+        "vma": 2148142004,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767060,
+            "length": 4,
+            "sha256": "6f8c3ff530c524cba1cfa3362bab21c8c3fe4902235052e1a47fc5370319e0ac"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767064,
+        "vma": 2148142008,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767064,
+            "length": 4,
+            "sha256": "79bdd68009ecdc37b9cf4873f1398fc4c2518d5f932919abdde81b793deeeb2f"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767068,
+        "vma": 2148142012,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767068,
+            "length": 4,
+            "sha256": "8ea2fd0e405380d5ba16dc32e7b4449ac0cbb558b5d303f52b95409fff1e287c"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767072,
+        "vma": 2148142016,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767072,
+            "length": 4,
+            "sha256": "fe38c0553fdb9aa3d587f55b86a582c4e92cb5ab69dafb1fcd2a841e7b7d5fa6"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767076,
+        "vma": 2148142020,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767076,
+            "length": 4,
+            "sha256": "41e12e1fd383cb8eef54fa73acb95e197965fa3b5e70f4177de10fcd618ea6cf"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767080,
+        "vma": 2148142024,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767080,
+            "length": 4,
+            "sha256": "19f9cba361312232c841dd1240aea019874c370c9b86bb805630404e40a9495e"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767084,
+        "vma": 2148142028,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767084,
+            "length": 4,
+            "sha256": "3888be3ebfdde83376ba095f478b2c64ad000c45ff30d63e87ca754678383e44"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767088,
+        "vma": 2148142032,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767088,
+            "length": 4,
+            "sha256": "942ded3ac25948b2607b988aac2ee425339dc43b9394faee066c844792366ba1"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767092,
+        "vma": 2148142036,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767092,
+            "length": 4,
+            "sha256": "a67e270b9fb3eb57e9fdae91fac5d6e2bf1a9a00f6a0f3c58dac2ffde59e66de"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767096,
+        "vma": 2148142040,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767096,
+            "length": 4,
+            "sha256": "5369d3d8d61184ae74ee7d52772c48f50ff700ea849bef55bebe9ef01acaaf0c"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767100,
+        "vma": 2148142044,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767100,
+            "length": 4,
+            "sha256": "b1665f2213bdc1ced152be1fd69ba10665db184b6423d26099fc2927588b3ba2"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767104,
+        "vma": 2148142048,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767104,
+            "length": 4,
+            "sha256": "066705b9fb88f16e44da27bc0e5e25f1a51dd5b49d1b637ac6e7ba14925f848a"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767108,
+        "vma": 2148142052,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767108,
+            "length": 4,
+            "sha256": "ac94d05a37f6e466f2f17cf3e8e4328f6b8a7e2dbe3b7c0a5d7474d2e23b1bf6"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767112,
+        "vma": 2148142056,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767112,
+            "length": 4,
+            "sha256": "53c4adab6c9e20b4444d96b636296e578daab413526de79cff298cee253a522f"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767116,
+        "vma": 2148142060,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767116,
+            "length": 4,
+            "sha256": "809bffc676ed47c041d154901276c01297f02263b6145baf74f6edd0106a731e"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767120,
+        "vma": 2148142064,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767120,
+            "length": 4,
+            "sha256": "68b74c4de730a14af22c7b39ae5ffe1f84149f266feac954386688fe6a2b1567"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767124,
+        "vma": 2148142068,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767124,
+            "length": 4,
+            "sha256": "f1ab8df3a7723cce07bc370dfce4ec69b964e131d9fac082368b1a5acd8b3343"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767128,
+        "vma": 2148142072,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767128,
+            "length": 4,
+            "sha256": "16f59297e88d743bcd5cc593630a6f69ceada3ed2ce64f45befcb96d3591892d"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767132,
+        "vma": 2148142076,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767132,
+            "length": 4,
+            "sha256": "7c044ade9fa0219616942e46cda0265bee1c34d72b7b5ad9778cf9c94dc04782"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767136,
+        "vma": 2148142080,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767136,
+            "length": 4,
+            "sha256": "0965eeccbe4f9964619d462c18d0a55933ab86de4a6ba8041e4b4434950520e7"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767140,
+        "vma": 2148142084,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767140,
+            "length": 4,
+            "sha256": "4a3d0afda07c7e1dab17fd954a465de603e83026ec4f7baf1dbff93d34574372"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767144,
+        "vma": 2148142088,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767144,
+            "length": 4,
+            "sha256": "845aa13c809fd05b3981968e27f9f3ba8a5f569d346bd475c2ea3463f426767e"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767148,
+        "vma": 2148142092,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767148,
+            "length": 4,
+            "sha256": "58ff0ab984eaff9eb7ea0fc34095d70d800479715136ace749ae726ad4243fdd"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767152,
+        "vma": 2148142096,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767152,
+            "length": 4,
+            "sha256": "e900ffd14db7034c7649dcf43a9031644665689323d4f308c9e2e6843342db77"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767156,
+        "vma": 2148142100,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767156,
+            "length": 4,
+            "sha256": "ccaa523be1a05c3147fc8401c1e7f009a6e625bdcd2f2c704483212bfbd3aefd"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767160,
+        "vma": 2148142104,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767160,
+            "length": 4,
+            "sha256": "dfdecc1a3de8eab1d0382c447224c722d5b375b197d6e30013c8a5bfc4ddddbd"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767164,
+        "vma": 2148142108,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767164,
+            "length": 4,
+            "sha256": "b14c8138f986d238d5471561b5ef3d91eaa85545182a2ee1abcd408bece3e98e"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767168,
+        "vma": 2148142112,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767168,
+            "length": 4,
+            "sha256": "6d9b90a46f034ab1c3388f56122754ae88c03579343ba1cc77e9f3704ea083f2"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767172,
+        "vma": 2148142116,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767172,
+            "length": 4,
+            "sha256": "73430173950d5b9d3de0e4946e77d1e9302e2fff87b64328daa91a7b70709edc"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767176,
+        "vma": 2148142120,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767176,
+            "length": 4,
+            "sha256": "818470eb7952a1c0eabbf431628c8ef5bd43d186552e3f9dcd613bfd24be0d52"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767180,
+        "vma": 2148142124,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767180,
+            "length": 4,
+            "sha256": "2b3c9445974cc4dd473c24786ad18a402783f44c71b377ca40d939128e5ef8b0"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767184,
+        "vma": 2148142128,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767184,
+            "length": 4,
+            "sha256": "822ed6d47b80d95eea77c9954af3f3a9b2cef3c09d6a70e759911dd60df7acd3"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767188,
+        "vma": 2148142132,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767188,
+            "length": 4,
+            "sha256": "7e5bc4febe72ae399cdc29024a79fef6bb78f055ffbdb81d98a7ac634f3bb633"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767192,
+        "vma": 2148142136,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767192,
+            "length": 4,
+            "sha256": "6898a4675f5505ed49b6d61c85df2934983374e518ba0da12e978d545a093797"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767196,
+        "vma": 2148142140,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767196,
+            "length": 4,
+            "sha256": "323ca7930f83cb9f2f07a7cdf88a9358f73bed09802bb8c20837c80448926a32"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767200,
+        "vma": 2148142144,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767200,
+            "length": 4,
+            "sha256": "199d90c5a458a8d12537a6882bfa90c6a86886abf47cc9149515a53efaeba3dc"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767204,
+        "vma": 2148142148,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767204,
+            "length": 4,
+            "sha256": "9b862d04bde5179c6fc149ade60b54e1dbbf32aceb0d180dc9ad9bd09dd3f35d"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767208,
+        "vma": 2148142152,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767208,
+            "length": 4,
+            "sha256": "8e1c5fad2863b300cf5fc860f5436998be6c11604c9065f9a3e7d597eae71cb6"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767212,
+        "vma": 2148142156,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767212,
+            "length": 4,
+            "sha256": "b1b229df96fe02ea173a173282083de980118ce253e120be58708a7954ec89c8"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767216,
+        "vma": 2148142160,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767216,
+            "length": 4,
+            "sha256": "9ad36cb277de0a2f218888bbfd365e5d152cac1c723cb88d7922e3facc7d8ce6"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767220,
+        "vma": 2148142164,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767220,
+            "length": 4,
+            "sha256": "76dac3797bbbf13e3096a56b9bf51d6fc65ec0bf8175b43c5a2f506e5ecba1a6"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767224,
+        "vma": 2148142168,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767224,
+            "length": 4,
+            "sha256": "7849b556c7e9e37c6c10ceba0be2706c15c4db53bee8bdb082f9ec7ebb2274f9"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767228,
+        "vma": 2148142172,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767228,
+            "length": 4,
+            "sha256": "7c6cccfbb903fc58b097b30a1630ebb096640cbc447e61796afed6dc0d719d44"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767232,
+        "vma": 2148142176,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767232,
+            "length": 4,
+            "sha256": "640a19a241894b1a1a6282d2d15eb292956252861d18971cd3ff05ca0032c1c3"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767236,
+        "vma": 2148142180,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767236,
+            "length": 4,
+            "sha256": "ea3233878f355c79bfc031f8af6601a800751c014a258882e20c022ca083205b"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767240,
+        "vma": 2148142184,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767240,
+            "length": 4,
+            "sha256": "c0665e5e4462920dd105cf6cc586f1632a0d158cb04db634b2f49fce95c94b81"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767244,
+        "vma": 2148142188,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767244,
+            "length": 4,
+            "sha256": "ee594814def5a42348e263bd35dd9d4f4758c97454b32014d43c0052abf031fd"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767248,
+        "vma": 2148142192,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767248,
+            "length": 4,
+            "sha256": "1f058b8d749b17246cdc1354ab86ae2c35e5a5da19ffdac8e511e939839b1ac5"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767252,
+        "vma": 2148142196,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767252,
+            "length": 4,
+            "sha256": "6c4412d74965594d71fdcc20fec4244f39860f0a99f302e742269cf48d654c4f"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767256,
+        "vma": 2148142200,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767256,
+            "length": 4,
+            "sha256": "d4793161a0042c6ad47ab69b7a0c627d8ccd0ef36a4418ef207b989e93e86d84"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767260,
+        "vma": 2148142204,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767260,
+            "length": 4,
+            "sha256": "1af434894519d8dc6ec195ab79d56d0d880fbc07d7c0cceb88910be5c75a5912"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767264,
+        "vma": 2148142208,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767264,
+            "length": 4,
+            "sha256": "e95655b404e5224eb8cfdcf40180287c10a89d62cf1c85ffff9c9ffe76fc4895"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767268,
+        "vma": 2148142212,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767268,
+            "length": 4,
+            "sha256": "f83874d864954069be8c00c4315de084046f5a9c3f5b5b8d208f81e5d0404a96"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767272,
+        "vma": 2148142216,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767272,
+            "length": 4,
+            "sha256": "a431c43a9ac6ec1e47cd3ac2b76cc0314823cafdbabd8bb082447fcad945e77e"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767276,
+        "vma": 2148142220,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767276,
+            "length": 4,
+            "sha256": "3dd3473f71fb7f7de1fcd39ba77a415ad777105a67d26f8a3362f20335790a50"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767280,
+        "vma": 2148142224,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767280,
+            "length": 4,
+            "sha256": "cd806fe69e9fa00b059636d7ca863d17e8b386ca6d50c3d67d928846e25c12f4"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767284,
+        "vma": 2148142228,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767284,
+            "length": 4,
+            "sha256": "91ce941f8d8771b956b2bdd2f0a74167c986eba01e73f9945b3817c0955c46cd"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767288,
+        "vma": 2148142232,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767288,
+            "length": 4,
+            "sha256": "7c6f4491c12c49df47819a338123f606f01c2a19cdbedfaa3bd9e77bd9c8cc60"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767292,
+        "vma": 2148142236,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767292,
+            "length": 4,
+            "sha256": "59435d9f331f9d8ac2f8386e5b77d33fd63c367630ad9867f9b3d6c058f2525d"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767296,
+        "vma": 2148142240,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767296,
+            "length": 4,
+            "sha256": "1628dce70424fdf3160fa5cef64c5df496929c92ebbb6c4151066d9a20b11a2c"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767300,
+        "vma": 2148142244,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767300,
+            "length": 4,
+            "sha256": "723685bce7e0d34a99410708a13406827e4c7322fb63de283d62b87bdc4e8d3f"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767304,
+        "vma": 2148142248,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767304,
+            "length": 4,
+            "sha256": "882a30b56fdf5b8285159779b38941a10f94b8a4d09fc521beb7359d20f6b44f"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767308,
+        "vma": 2148142252,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767308,
+            "length": 4,
+            "sha256": "1e6b7c23dd0af8e5c2547fff5e85736351e5de95b4ef3f599c366b1d26ab4e9e"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767312,
+        "vma": 2148142256,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767312,
+            "length": 4,
+            "sha256": "bd959ec61401206a8e71a9979ac6280b5f5a27d4bc89db63ae531bb3f7c841f0"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767316,
+        "vma": 2148142260,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767316,
+            "length": 4,
+            "sha256": "c52006c62530a8ffd744335611b5d08f3b6b2a4a0e28b27bcfc046062c8f3714"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767320,
+        "vma": 2148142264,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767320,
+            "length": 4,
+            "sha256": "ba524a824ab4991ee28e80a50fe77bd1e386a513b1df2bf001b3a03f9a6739e4"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767324,
+        "vma": 2148142268,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767324,
+            "length": 4,
+            "sha256": "213062fdb6308843fb09be89196393d8706aeacff95f89f32a0bb98a183596f4"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767328,
+        "vma": 2148142272,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767328,
+            "length": 4,
+            "sha256": "f724ea1cb4ebb4c0e89770a4f0ea7e140d9ee05bd2aee495ea82dd28ec04514f"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767332,
+        "vma": 2148142276,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767332,
+            "length": 4,
+            "sha256": "0aec0849697f6aba28a8f0ab1a1e60345d3d2e1d4f70faea9ebd5cde9b21ff9e"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767336,
+        "vma": 2148142280,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767336,
+            "length": 4,
+            "sha256": "af936c12650090ebbcff1d4f3b4b4edf8610077c040820d714faf5ae12040f7d"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767340,
+        "vma": 2148142284,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767340,
+            "length": 4,
+            "sha256": "06e20463b2baca23ce38d02b6e0ef6ec19d53832f215ea457aab59c4e8b0040b"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767344,
+        "vma": 2148142288,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767344,
+            "length": 4,
+            "sha256": "6a9de8031606a0fdad9c98185f1d83b3901ced7be25856d55a270e674c652fb6"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767348,
+        "vma": 2148142292,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767348,
+            "length": 4,
+            "sha256": "af5d97ca8ed92b8020d67cf03dbd9282ed8000c3751ebe60d6582bf71c572bc0"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767352,
+        "vma": 2148142296,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767352,
+            "length": 4,
+            "sha256": "b120641205f9aa4cebe46fe55d30f1012f105e1857e4d82e048947cd494a13f3"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767356,
+        "vma": 2148142300,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767356,
+            "length": 4,
+            "sha256": "a6cef9c73a68fbbca9c1d7fe6ee3fc2e30131469f16fc941988b317283e7fce0"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767360,
+        "vma": 2148142304,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767360,
+            "length": 4,
+            "sha256": "e655a323e49ed9ec15e8593ae2f4fc11fd0b05fde85f443878fb36f422ef4500"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767364,
+        "vma": 2148142308,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767364,
+            "length": 4,
+            "sha256": "81c570d185bad539f87d72b641b6d2b3e091b52e27505dfed76404d2fa2303f3"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767368,
+        "vma": 2148142312,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767368,
+            "length": 4,
+            "sha256": "924634a755ca560e4376ca65d947e3629d9deb3639dd78cdb47f52fb0e07d2d9"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767372,
+        "vma": 2148142316,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767372,
+            "length": 4,
+            "sha256": "c01acf720192672e354812f009b1cafaa95f586e338dab534e3e5a64ca5aa05a"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767376,
+        "vma": 2148142320,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767376,
+            "length": 4,
+            "sha256": "7c06fe1990ce64da7237bc754ab3cdcdc86959d8c7f82055a4938a1fef46c48f"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767380,
+        "vma": 2148142324,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767380,
+            "length": 4,
+            "sha256": "35c78c68819644d93086234f1470fd9bee47606a52d1d5ea33a66757ca2baca1"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767384,
+        "vma": 2148142328,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767384,
+            "length": 4,
+            "sha256": "b1665f2213bdc1ced152be1fd69ba10665db184b6423d26099fc2927588b3ba2"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767388,
+        "vma": 2148142332,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767388,
+            "length": 4,
+            "sha256": "848b04886dedc1fa817da5e3601e9ac2638323ac5f516c6885d722c13fa8d686"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767392,
+        "vma": 2148142336,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767392,
+            "length": 4,
+            "sha256": "806b7f47c51b6fba5da72fd950b41aa86d98867665fc18403ed6b836a99a9081"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767396,
+        "vma": 2148142340,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767396,
+            "length": 4,
+            "sha256": "3693143f673f35d9add53feff18a7ac00bde94c441e026fc13629f1045f44a94"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767400,
+        "vma": 2148142344,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767400,
+            "length": 4,
+            "sha256": "474da1a0474f4c2d93f07eaa46ac498bb2d47c4b5a251c8a32ed4f6186ad6356"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767404,
+        "vma": 2148142348,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767404,
+            "length": 4,
+            "sha256": "84ceb7c93829f43f7405d58db260f39dfb0a1cf011dbd8b76372e8387d264b46"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767408,
+        "vma": 2148142352,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767408,
+            "length": 4,
+            "sha256": "8ce0d8521f976447d70fc5cc19d1395f8be03957f0b175099506a8da13fb4e76"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767412,
+        "vma": 2148142356,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767412,
+            "length": 4,
+            "sha256": "60bd96ee822ef644c70f544225f39ecb207c330267902530d50dc5cfcf8a91e5"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767416,
+        "vma": 2148142360,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767416,
+            "length": 4,
+            "sha256": "0922b490fca4471c84c602d6113ebbaa77427058f213cc6499400efa4b496b62"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767420,
+        "vma": 2148142364,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767420,
+            "length": 4,
+            "sha256": "22c570d61e381f5679012b2e331b1aa0cfae3570ef65ba68b7b856e5037e46cb"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767424,
+        "vma": 2148142368,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767424,
+            "length": 4,
+            "sha256": "2f9710c33480374d85c44a6e891ae594ea1d579c51305cf5ee9665358e25c871"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767428,
+        "vma": 2148142372,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767428,
+            "length": 4,
+            "sha256": "b1665f2213bdc1ced152be1fd69ba10665db184b6423d26099fc2927588b3ba2"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767432,
+        "vma": 2148142376,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767432,
+            "length": 4,
+            "sha256": "21e84d785f8feeb9af715a0f0e6a4524c29ad190772e0f15d92d94e1f1cb8b4c"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767436,
+        "vma": 2148142380,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767436,
+            "length": 4,
+            "sha256": "0fa8f2c14b83c4d7d6ce4efe9ef7f895b6e66168d14cd083fd9c5f82aa2da824"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767440,
+        "vma": 2148142384,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767440,
+            "length": 4,
+            "sha256": "336248b5580b37a369c4ace2ffece87b63b0af919c71a7adf88a3c84e76eb582"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767444,
+        "vma": 2148142388,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767444,
+            "length": 4,
+            "sha256": "7c59fa7498cccf736aa141c447b8462dec905b95c745dffea644c8505a040fb6"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767448,
+        "vma": 2148142392,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767448,
+            "length": 4,
+            "sha256": "cf8364a7894b38f4616b466bfba294d5522295b949231684ffd51f2e16039bc6"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767452,
+        "vma": 2148142396,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767452,
+            "length": 4,
+            "sha256": "82eae530fa8dc4287f876683f838c75c59d87d044e8bf0cbc6bf2b0da6486414"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767456,
+        "vma": 2148142400,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767456,
+            "length": 4,
+            "sha256": "0affe9518504296a265a729dcc57651d31db9e3b055b4941ecdf92a400867777"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767460,
+        "vma": 2148142404,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767460,
+            "length": 4,
+            "sha256": "3020d5ab40d5ba893f4c94095d9006ea66a298e5245570b15db155f2d4a5d59d"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767464,
+        "vma": 2148142408,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767464,
+            "length": 4,
+            "sha256": "35c78c68819644d93086234f1470fd9bee47606a52d1d5ea33a66757ca2baca1"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767468,
+        "vma": 2148142412,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767468,
+            "length": 4,
+            "sha256": "b1665f2213bdc1ced152be1fd69ba10665db184b6423d26099fc2927588b3ba2"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767472,
+        "vma": 2148142416,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767472,
+            "length": 4,
+            "sha256": "848b04886dedc1fa817da5e3601e9ac2638323ac5f516c6885d722c13fa8d686"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767476,
+        "vma": 2148142420,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767476,
+            "length": 4,
+            "sha256": "678683c3ccd6302285ba514dadb3cc479fb62972fe72f66180f0757599d76dce"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767480,
+        "vma": 2148142424,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767480,
+            "length": 4,
+            "sha256": "afda476a3a46681f6954938eff4fa4b3ecb0c3d06e017237ccbbc0be1d1c63df"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767484,
+        "vma": 2148142428,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767484,
+            "length": 4,
+            "sha256": "c45a4fa60fa978f88514ab7a4cb245e8c6d6e4523c27fa7dbb07ce9c8d339a44"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767488,
+        "vma": 2148142432,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767488,
+            "length": 4,
+            "sha256": "0dccb38c68ee1bdebb89f561111650605675c770183003420adea7ef411c7e8a"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767492,
+        "vma": 2148142436,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767492,
+            "length": 4,
+            "sha256": "530b4eee7a4391d2a2db81977557ae9b1f2075033f4e90db13ff9344fa499d7b"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767496,
+        "vma": 2148142440,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767496,
+            "length": 4,
+            "sha256": "3dbec50be579d752266559a52f95767b4146b576c4f8ad303ce6d4ce651c9d51"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767500,
+        "vma": 2148142444,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767500,
+            "length": 4,
+            "sha256": "213b5992553028e4c5f8a19e78800806c23b51ff9acbef1b8bc19baee9b9ae3f"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767504,
+        "vma": 2148142448,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767504,
+            "length": 4,
+            "sha256": "120fbe5bee5e2ebe5bd464778064f9f41b6be6a1f824fe04fcedbe61cdd836f0"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767508,
+        "vma": 2148142452,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767508,
+            "length": 4,
+            "sha256": "e0bdff39f18a304e5733f3e3ad84cb088a7f88394f2d213f6a6fab5fc414fa3d"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767512,
+        "vma": 2148142456,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767512,
+            "length": 4,
+            "sha256": "09ecf0d8a9eecb5193bc71d1baa6ac88c35cc9b3099aaf7eead3a3322a9d2413"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767516,
+        "vma": 2148142460,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767516,
+            "length": 4,
+            "sha256": "525f738fb736846048324f8e0cf23c9b279dbcba20f75fa44cf996d1152f6d46"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767520,
+        "vma": 2148142464,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767520,
+            "length": 4,
+            "sha256": "a1a83e22a1ec6af77f8ed4409bdc4b159dbedda8e44874cd44d0c83e433af453"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767524,
+        "vma": 2148142468,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767524,
+            "length": 4,
+            "sha256": "6f51d5c5bdf419db68d9ad44039ae0b1a6913263e1c9ed64f3e20461f77a4e4b"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767528,
+        "vma": 2148142472,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767528,
+            "length": 4,
+            "sha256": "366d16c2b213334225d5aea92569005f29e1b994b1a2fbe626cc5142a4b4cb0a"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767532,
+        "vma": 2148142476,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767532,
+            "length": 4,
+            "sha256": "afb7e96eae3c179ece488d00387fe81a1a85ee9939b651f8f5f51c298cc00342"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767536,
+        "vma": 2148142480,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767536,
+            "length": 4,
+            "sha256": "d2bee67307e5188687892233c02e8c85ffe89cea07101e6c88eb78df41286fda"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767540,
+        "vma": 2148142484,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767540,
+            "length": 4,
+            "sha256": "720e83e657b9acd62cf89b348b7d4e1c7beb7441dbb7c7f886f1e5be63eaad0a"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767544,
+        "vma": 2148142488,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767544,
+            "length": 4,
+            "sha256": "d9f9f9590c5578c3fa805a02d28b99d011e7ed3d2644cc48bf1d93f2a273db6b"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767548,
+        "vma": 2148142492,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767548,
+            "length": 4,
+            "sha256": "d8842ec8cd5981eb0897a6308a885c52406aa3acbc9687864ad6b27999959416"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767552,
+        "vma": 2148142496,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767552,
+            "length": 4,
+            "sha256": "822fec829e681c6ed34c0c62675e3cfb0016bd2a7cad08f621f39d439e85fb79"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767556,
+        "vma": 2148142500,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767556,
+            "length": 4,
+            "sha256": "bf261c307c8609f2d5e4ee7f01ef4781e77ae04d52e24a4479a3f0077c9f5aae"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767560,
+        "vma": 2148142504,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767560,
+            "length": 4,
+            "sha256": "da416fbfe9f81c90a334edcec0079c392d7d33f471e3678bbe6f5c607572a83b"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767564,
+        "vma": 2148142508,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767564,
+            "length": 4,
+            "sha256": "a8cecf29efbf6e0862948a9af34032212abfe808f7cf14b74d9460a3fe73f622"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767568,
+        "vma": 2148142512,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767568,
+            "length": 4,
+            "sha256": "156b84cf415213c9abe7615b1f2e0362bcd0f9b151df45787d5ce52b114d3768"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767572,
+        "vma": 2148142516,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767572,
+            "length": 4,
+            "sha256": "6c613072bb4f448521ee3088b656e899dddbe53b16ffdef7897c40a7b4aaba07"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767576,
+        "vma": 2148142520,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767576,
+            "length": 4,
+            "sha256": "8e092d6d29e33ad372c95fadef8d0d0101a9d03d521b73ba50bfd4af448e287a"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767580,
+        "vma": 2148142524,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767580,
+            "length": 4,
+            "sha256": "71cebe3555358daa373de056fe1fe80a7d4e43b87437fce286165bed7ec69bc7"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767584,
+        "vma": 2148142528,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767584,
+            "length": 4,
+            "sha256": "a40241bff6eada29105a0c99755c4fcad5439470694fc3f30338ddf73e47d18e"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767588,
+        "vma": 2148142532,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767588,
+            "length": 4,
+            "sha256": "ad392e0d6f42b773ced1ef3418aa95f0027f71765e03333cb464abb9653c3bda"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767592,
+        "vma": 2148142536,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767592,
+            "length": 4,
+            "sha256": "71da6e67e29b85171b147c282e9abaa0cbee7994e7c0fc87fa87b1090ca477de"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767596,
+        "vma": 2148142540,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767596,
+            "length": 4,
+            "sha256": "d5ce49602e7d80eca69ad8336636e5129d9ddea22572ecbc4d20ee88e5d41a66"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767600,
+        "vma": 2148142544,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767600,
+            "length": 4,
+            "sha256": "c02faec46441a48e89defa199d37b81536467c8d009bccf784d226dd8d9c51bd"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      },
+      {
+        "foff": 767604,
+        "vma": 2148142548,
+        "word": {
+          "$retail": {
+            "file": "DUNGEON/DUNGEON.BIN",
+            "offset": 767604,
+            "length": 4,
+            "sha256": "61896f9d59075558f72944082364c44fc3b4f1430b92d13966c799e22f6809c2"
+          },
+          "format": {
+            "kind": "int_hex",
+            "prefix": "0x",
+            "width": 8,
+            "uppercase": false
+          }
+        }
+      }
+    ]
+  },
+  "iso_extent": {
+    "path": "DUNGEON/DUNGEON.BIN",
+    "lba": 12310,
+    "size": 27813888,
+    "directory_lba": 12309,
+    "record_offset": 96,
+    "record_hex": {
+      "$retail": {
+        "file": "DUNGEON/",
+        "offset": 96,
+        "length": 60,
+        "sha256": "1b0e70dbbcf57e41f63bc6e0c9b37fbc6bd831a047aeb6f393135fa166852728"
+      },
+      "format": "hex"
+    }
+  },
+  "iso_record_verified": true,
+  "cd_decoder": [
+    {
+      "container": "SLUS",
+      "file_offset": "0x12ed4",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 77524,
+          "length": 4,
+          "sha256": "d7362b2939e70f0f62c74215641a4b0c8aecd66ea0d80c0d6afa9b4b53d7929d"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x12ed8",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 77528,
+          "length": 4,
+          "sha256": "b5f162bf46a46559618cb2ee9a6bfc10eca139223ef74fcfe0ccf2df099ce588"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x12edc",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 77532,
+          "length": 4,
+          "sha256": "ff2a2698b3e1445f898292bc831699ebe0c2a2fc69bab7d078135ca320b3bbf7"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x12ee0",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 77536,
+          "length": 4,
+          "sha256": "83b33bbded61e0ecd126d788a4fda2bd3014646be495ded61432cf46e42ed42b"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x12ee4",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 77540,
+          "length": 4,
+          "sha256": "c7734251f8da43c17e523aa3d22a18628d4da5ce54f328ef5064b516bf948dce"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x12ee8",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 77544,
+          "length": 4,
+          "sha256": "106ebb4f93741f0a35040def057d3a20a1919aadcebb947a6a4d3c82b4af5087"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x12eec",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 77548,
+          "length": 4,
+          "sha256": "86b5b773dbbd2df1c42346af85a40b2529babd251ef9f1b18f2b011d8ef3424c"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x12ef0",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 77552,
+          "length": 4,
+          "sha256": "518e8ddab772f6cb6f49161a888d6f17bffd78baa0961361b8680aaabcf079f9"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x121ec",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 74220,
+          "length": 4,
+          "sha256": "165522ee3602fc5da2154658464f24e0edc09ec0eaa086e6884c33705e71d5c7"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x121f0",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 74224,
+          "length": 4,
+          "sha256": "c3233b46d6fe3934b8232c01e07eb7a80a0ddf4d3e016323b389c47a12f84346"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x121f4",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 74228,
+          "length": 4,
+          "sha256": "39492a64aa8d077a2115b14762c206146335edd782d61aab3e2f6c7942ec8b0a"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x121f8",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 74232,
+          "length": 4,
+          "sha256": "a52fef0ea394710f917f148ce47642231e2bb4af72fb8bbb45a41992a917fc6c"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x121fc",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 74236,
+          "length": 4,
+          "sha256": "dad596d05825921839ec3a538fdcc37cab0c82742e7ad37b7412f513e75f16cf"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x12204",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 74244,
+          "length": 4,
+          "sha256": "2b712569c2b84204112ec0f27364b8afa9c5cd27863d7e496af9c4c80fb26688"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x12218",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 74264,
+          "length": 4,
+          "sha256": "1e6abe7eb0c068f854f12f9fb98a3a22413a379df24edda36bf1b8dd1fffcf30"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x1221c",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 74268,
+          "length": 4,
+          "sha256": "d805baf274b046673890b15fce33815db70f61cb5a9f5ba4a8376bb5765ce087"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x122a4",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 74404,
+          "length": 4,
+          "sha256": "cb887678d7c324c2e11befbdf058ef6f73ecf6ef9321577c6a9b4c666cd3e858"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x122a8",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 74408,
+          "length": 4,
+          "sha256": "1aa5df152d9733cee9a32a2e94c673128865ce56a22ebb0332ee9d61d110cba4"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x122e4",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 74468,
+          "length": 4,
+          "sha256": "bf32890e881b798002cbb61802c8e76941dd5e67f9f94e6ac5818b6099df5d6f"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x122e8",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 74472,
+          "length": 4,
+          "sha256": "060e3b56c95ac1950444030aa63e065b3e4b3b79a4119532e8495b99c265e169"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x122ec",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 74476,
+          "length": 4,
+          "sha256": "17d0a5d9fb656064478afb6d805853b1e718ea8917a4a8fece18cec9d394f78d"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    },
+    {
+      "container": "SLUS",
+      "file_offset": "0x122f0",
+      "word": {
+        "$retail": {
+          "file": "SLUS_006.14",
+          "offset": 74480,
+          "length": 4,
+          "sha256": "3c4394a4987284e2334e2f9f1f344b9f82580ae78ac881920cfe9fda94c542c3"
+        },
+        "format": {
+          "kind": "int_hex",
+          "prefix": "0x",
+          "width": 8,
+          "uppercase": false
+        }
+      }
+    }
+  ],
+  "slot_load": {
+    "resource_id": 33,
+    "slot": 0,
+    "lba": 19904,
+    "file_start": 15552512,
+    "file_end": 15577088,
+    "destination": 2148993024,
+    "delta": 2133440512,
+    "sectors": 12,
+    "disc_container_equal": true,
+    "bank_sha256": "c13bcfcba3abc626e3072b92241e1d62f6b19c62fb6535aeca6cc9bf542ae3b5",
+    "entry_word": {
+      "$retail": {
+        "file": "DUNGEON/DUNGEON.BIN",
+        "offset": 15552512,
+        "length": 4,
+        "sha256": "c1acf5976edeef58bf8ada8dc2770c4d6bd32af28a5a72cc1a4ffa9cfda5c2c3"
+      },
+      "format": {
+        "kind": "int_hex",
+        "prefix": "0x",
+        "width": 8,
+        "uppercase": false
+      }
+    },
+    "existing_regions": [
+      {
+        "schema": "azure-clean.rowbase.v1",
+        "region": "sweep_0ED5000",
+        "foff_start": "0xED5000",
+        "foff_end": "0xED81D0",
+        "delta": "0x7F29B800",
+        "base_confidence": "proven",
+        "proof": "j-solve sweep 2026-07-19 (decision C): unique 0x800-aligned delta with full j-consistency across 7 row(s); scoring-only until a byte-exact recompile promotes to proven; PROMOTED solved->proven: byte-exact recompile func_80EB7D2C at true base 0x8017352C (candidate sha 126a2c30d9f7 @ 2.8.1-G0, linked-strict isolation compare, phase-2 item-3 hook)"
+      },
+      {
+        "schema": "azure-clean.rowbase.v1",
+        "region": "img_ed81d0_801739d0",
+        "foff_start": "0xED81D0",
+        "foff_end": "0xED8974",
+        "delta": "0x7F29B800",
+        "base_confidence": "proven",
+        "proof": "static per-floor image base proof 2026-08-23 (docs/port_handback_20260822/dungeon_base_proofs/proofs.json, image img0236@0xED5364, verdict PROVEN, K 0x7F29B800). M1 local-`j` containment: 14 of 27 functions in the image are pinned to this delta by 85 in-function absolute `j` target(s) that can only land inside their own function's span, 0 more by in-function switch-table containment, pin_conflict=false, under the measured image-base law K = 0 mod 0x800; M4 Evidence-B1 10 same-K `jal` onto in-image function start(s) of 10 in-band target(s), in-image coherence 1.00; M5 Evidence-B2 2/3 switch table(s) resolved in span, 0 violation(s); M6 Evidence-A 37 resident-EXE call confirm(s) over 9 distinct callee(s), 0 contra; M7 116 re-link resident identit(y/ies), 7 unexplained; M3 0/0 leading inline jump table(s) fully contained; corroborating methods: b1-same-K-call-hits, evidence-A-resident-calls, rowbase-ledger-agreement, b2-switch-table-containment, relink-resident-identity; EXTENT = 10 of the image's own member function span(s), 0xED81D0-0xED8974; the image's other bytes are either already covered by an existing rowbase record (sweep_0ED5000) or are not member spans, and are left uncovered rather than asserted; gate window dungeon_deep_ed5364_truebase_80170b64 (0xED5364-0xED8974) states this same base and re-gated MATCH against the container on 2026-08-23 (381/381); STATIC EVIDENCE ONLY -- no RAM capture, no overlay-streamer transfer observed at runtime, nothing here is a runtime observation. Scoring-grade (`solved`) until a byte-exact recompile at this base promotes it via tools/rowbase.py promote; PROMOTED solved->proven: byte-exact recompile func_80EB8904 at true base 0x80174104 (candidate sha f70b91a70c05 @ 2.7.2-cdk-G0, linked-strict isolation compare, phase-2 item-3 hook)"
+      }
+    ],
+    "conflicts": []
+  },
+  "review": "pending",
+  "reviewer": null
+}

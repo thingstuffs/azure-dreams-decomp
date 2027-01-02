@@ -8,8 +8,6 @@
 #include "sdk/libspu.h"
 #include "engine/audio/bank_table.h"
 
-extern s32 D_80073734_late[4] __asm__("D_80073734");  /* D_80073734_late is a second declaration of D_80073734, made because the voice loops do not match without it. */
-
 /* Allocates or reuses voices for matching tones and applies channel note settings. */
 void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
     u8 tone_pan;
@@ -23,7 +21,6 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
     ProgAtr *program;
     s32 reuse_active_mono;
     u32 note_key;
-    u16 channel_key;
     AudioChannelControl *channel;
     VagAtr *tone;
     SoundVoiceRecord *voice;
@@ -37,8 +34,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
     s32 voice_status;
     u32 prev_note;
     u8 glide_note;
-    s32 match_note;
-    u32 match_channel;
+    u8 match_note;
     u16 adsr1;
     u16 adsr2;
 
@@ -60,7 +56,6 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
         return;
     }
     note_key = note & 0xFF;
-    channel_key = channel_id;
     do {
         tone = &bank_data->tones[tone_group_index * VAB_TONES_PER_PROGRAM + tone_idx];
         reuse_active_mono = 0;
@@ -69,7 +64,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
             if (channel->mono != 0) {
                 voice_idx = 0;
                 while (1) {
-                    if (channel_key == audio_voice_records[voice_idx].channel) {
+                    if (channel_id == audio_voice_records[voice_idx].channel) {
                         break;
                     }
                     if (++voice_idx >= audio_voice_count) {
@@ -182,30 +177,25 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
                         }
                     }
                     if (voice_idx == VOICE_SLOT_NONE) {
-                        s32 voice_search_limit;
-
                         voice_idx = 0;
-                        match_channel = channel_key;
-                        match_note = note & 0xFF;
-                        voice_search_limit = D_80073734_late[0];
+                        match_note = note;
                         while (1) {
-                            if ((match_channel == audio_voice_records[voice_idx].channel) &&
+                            if ((channel_id == audio_voice_records[voice_idx].channel) &&
                                 (audio_voice_records[voice_idx].note == match_note)) {
                                 break;
                             }
-                            if (++voice_idx >= voice_search_limit) {
+                            if (++voice_idx >= audio_voice_count) {
                                 voice_idx = VOICE_SLOT_NONE;
                                 break;
                             }
                         }
                         if (voice_idx == VOICE_SLOT_NONE) {
                             voice_idx = 0;
-                            voice_search_limit = D_80073734_late[0];
                             while (1) {
                                 if (audio_voice_records[voice_idx].slot_state == VOICE_SLOT_FREE) {
                                     break;
                                 }
-                                if (++voice_idx >= voice_search_limit) {
+                                if (++voice_idx >= audio_voice_count) {
                                     voice_idx = VOICE_SLOT_NONE;
                                     break;
                                 }
@@ -264,7 +254,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
                 voice->tone_index = tone_idx;
                 voice->note = start_note & MIDI_DATA_MASK;
                 voice->base_note = start_note & MIDI_DATA_MASK;
-                voice->channel = channel_key;
+                voice->channel = channel_id;
                 voice->slot_state = VOICE_SLOT_IN_USE;
                 channel->vibrato_offset = 0;
                 voice->program_volume = program->mvol;

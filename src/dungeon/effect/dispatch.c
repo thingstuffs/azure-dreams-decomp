@@ -71,12 +71,6 @@ struct ObjectPosition;
 
    /* The mesh renderer gets its draw buffer from g_game_work. */
 
-/* A draw mode and the place of the next triangle behind it. */
-typedef struct DrawModeAndTriangle {
-    DR_MODE mode;
-    ProjectedShadedTriangle triangle;
-} DrawModeAndTriangle;
-
 /* The teleport mesh clamps each vertex shade before using it as HSV saturation. */
 enum TeleportSaturation {
     TELEPORT_SATURATION_MIN = 0x20, /* Keep some saturation even at the lowest vertex shade */
@@ -99,7 +93,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
     PackedQuadVertex *vertices;
     TeleportMeshFace *face;
     ProjectedShadedTriangle *prim;
-    DrawModeAndTriangle *draw_pair;
+    DR_MODE *draw_mode;
     s32 origin_depth;
     s32 saturation_or_shade_offset;
     GameWork *game_work;
@@ -214,10 +208,11 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
                 AddPrim(scratch->ordering_table + scratch->vertex_depth[0], prim);
                 prim++;
                 sprite->flags &= ~SPRITE_OFFSCREEN;
-                draw_pair = (DrawModeAndTriangle *)prim;
-                SetDrawMode(&draw_pair->mode, 0, GPU_DITHER_OFF, 0, NULL);
-                AddPrim(scratch->ordering_table + scratch->vertex_depth[0], &draw_pair->mode);
-                prim = &draw_pair->triangle;
+                /* A draw mode stands behind the triangle; the cursor steps over both. */
+                draw_mode = (DR_MODE *)prim;
+                SetDrawMode(draw_mode, 0, GPU_DITHER_OFF, 0, NULL);
+                AddPrim(scratch->ordering_table + scratch->vertex_depth[0], draw_mode);
+                prim = (ProjectedShadedTriangle *)(draw_mode + 1);
             }
         }
 

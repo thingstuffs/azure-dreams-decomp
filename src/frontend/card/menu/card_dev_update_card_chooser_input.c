@@ -1,4 +1,3 @@
-#include "shared/pad_state.h"
 #include "common.h"
 #include "shared/object_node.h"
 #include "frontend/libcard/card_chooser.h"
@@ -9,6 +8,7 @@
 #include "frontend/card.h"
 #include "frontend/card/server_aliases.h"
 #include "shared/object_node_flags.h"
+#include "shared/pad_buttons.h"
 #include "shared/audio_commands.h"
 
 /* Card chooser input: left or right picks the card, Circle confirms, Cross leaves. Also tracks which cards are
@@ -21,10 +21,10 @@ void card_dev_update_card_chooser_input(CardChooserBody *menu) {
     s32 selection_changed;
     s32 old_selection;
 
-    held_buttons = boot_pad_state.held;
+    held_buttons = boot_held_buttons;
     selection_changed = 0;
     if (held_buttons != 0) {
-        pressed_buttons = boot_pad_state.pressed;
+        pressed_buttons = boot_pressed_buttons;
         if (pressed_buttons & PAD_CROSS) {
             ObjectNodeHeader *linked_object;
 

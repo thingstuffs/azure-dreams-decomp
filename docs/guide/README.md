@@ -86,7 +86,7 @@ A function counts as named when its name is not an address: names that match
 spelling, not recovered original names or reviewed gameplay meanings.
 
 <!-- generated:source-census -->
-Counted in the tree that follows landing 307: 5,269 C files and 0 local
+Counted in the tree that follows landing 308: 5,267 C files and 0 local
 headers with 8,436 function definitions, of which 8,424 (99.9%) are named.
 <!-- /generated -->
 

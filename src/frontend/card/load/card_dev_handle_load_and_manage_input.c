@@ -9,22 +9,19 @@
 #include "shared/pad_buttons.h"
 #include "shared/audio_commands.h"
 
-extern s32 boot_pad_state;
-extern s32 boot_pressed_buttons;
-
 /* Navigate four management options or five save slots and refresh the selection. Circle enters slot selection or
  * runs the option, and Cross returns to the card chooser. */
 void card_dev_handle_load_and_manage_input(CardSaveOperationBody *menu) {
     s32 held_buttons;
+    s32 repeat_buttons;
     s32 pressed_buttons;
     s32 direction;
     s32 card_status;
     s32 needs_refresh;
-    s32 repeat_ticks;
-    s32 *held_p = &boot_pad_state;
-    s32 *press_p = &boot_pressed_buttons;
+    s32 ticks;
+    s32 *repeat_ticks = &menu->repeat_ticks;
 
-    held_buttons = boot_pad_state;
+    held_buttons = boot_held_buttons;
     direction = 0;
     needs_refresh = 0;
     if (held_buttons != 0) {
@@ -44,23 +41,25 @@ void card_dev_handle_load_and_manage_input(CardSaveOperationBody *menu) {
             }
         } else if (held_buttons & (PAD_UP | PAD_DOWN)) {
             if (pressed_buttons & (PAD_UP | PAD_DOWN)) {
-                menu->repeat_ticks = 0;
-                if (*press_p & PAD_UP) {
+                *repeat_ticks = 0;
+                pressed_buttons = boot_pressed_buttons;
+                if (pressed_buttons & PAD_UP) {
                     direction = -1;
-                } else if (*press_p & PAD_DOWN) {
+                } else if (pressed_buttons & PAD_DOWN) {
                     direction = 1;
                 }
             } else {
-                repeat_ticks = menu->repeat_ticks;
-                if (repeat_ticks >= 13) {
-                    menu->repeat_ticks = repeat_ticks - 4;
-                    if (*held_p & PAD_UP) {
+                ticks = *repeat_ticks;
+                if (ticks >= 13) {
+                    *repeat_ticks = ticks - 4;
+                    repeat_buttons = boot_held_buttons;
+                    if (repeat_buttons & PAD_UP) {
                         direction = -1;
-                    } else if (*held_p & PAD_DOWN) {
+                    } else if (repeat_buttons & PAD_DOWN) {
                         direction = 1;
                     }
                 } else {
-                    menu->repeat_ticks = repeat_ticks + 1;
+                    *repeat_ticks = ticks + 1;
                 }
             }
         } else if (held_buttons & (PAD_RIGHT | PAD_LEFT)) {

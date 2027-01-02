@@ -39,6 +39,11 @@ void card_server_set_glyph_style_index(struct CardDevRowEntry *entry, s32 mode);
 /* The devkit executable's routine at the calls where the released game has noop_release_notification. */
 void card_server_noop_release_notification(void *text); /* 0x80051FBC */
 
+/* The controller words of that build's executable. They are volatile words of their own: every use loads its word
+ * again by its own address, where the released game reads g_game_work.controller through one base address. */
+extern volatile s32 boot_held_buttons;    /* 0x801379A8 */
+extern volatile s32 boot_pressed_buttons; /* 0x801379B0 */
+
 /* server functions at their true addresses */
 s32 card_server_card_dev_event_ioe_handler(void); /* 0x804009C0 */
 s32 card_server_card_dev_event_error_handler(void); /* 0x804009D4 */

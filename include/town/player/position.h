@@ -16,7 +16,6 @@ struct SpriteFrameState;
 
 struct PlayerMotionBounds;
 struct TownRectangle;
-struct TownObject;
 
 /* Current collision-probe position and its displacement from the preceding position. */
 extern ObjectPosition town_collision_motion;

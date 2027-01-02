@@ -27,10 +27,12 @@ struct ObjectPosition;
 
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "dungeon/actor/spell_effect_cache_data.h"
-extern struct ActiveSpellParameters {
+/* The spell that create_actor_spell_effect started last; a reflected spell is made from it. */
+typedef struct ActiveSpellParameters {
     u8 spell_id;
     u8 effective_level;
-} active_spell_parameters;
+} ActiveSpellParameters;
+extern ActiveSpellParameters active_spell_parameters;
 extern u8 spell_period[];
 extern u8 spell_mp_costs[];
 extern u8 alternate_spell_mp_costs[];

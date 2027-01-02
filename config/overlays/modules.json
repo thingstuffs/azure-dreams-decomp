@@ -2096,7 +2096,7 @@
           "vma": 2147631108,
           "size": 32,
           "kind": "direction_offsets",
-          "symbol": "dungeon_18f4800_offsets",
+          "symbol": "loblind_direction_steps",
           "pairs": [
             [
               16,
@@ -96178,6 +96178,342 @@
         ".text.func_80402268",
         ".text.func_80402290",
         ".text.func_804022C8"
+      ]
+    },
+    {
+      "key": "dungeon_monster_kraken_kraken_spell_recoil_and_defeat",
+      "container": "dungeon",
+      "name": "kraken_spell_recoil_and_defeat.c",
+      "region": "native_slot_ed5000_80170800",
+      "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
+      "headers": [
+        "include/dungeon/monster/kraken.h",
+        "include/common.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "dungeon/func_80EB6FC8",
+          "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
+          "function": "func_801727C8",
+          "foff": 15560648,
+          "vma": 2149001160,
+          "size": 1364
+        },
+        {
+          "id": "dungeon/func_80EB751C",
+          "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
+          "function": "func_80172D1C",
+          "foff": 15562012,
+          "vma": 2149002524,
+          "size": 1248
+        },
+        {
+          "id": "dungeon/func_80EB79FC",
+          "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
+          "function": "func_801731FC",
+          "foff": 15563260,
+          "vma": 2149003772,
+          "size": 696
+        }
+      ],
+      "owned_data": [],
+      "imports": [
+        {
+          "symbol": "D_8006CCD8",
+          "kind": "runtime_data",
+          "vma": 2147929304,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.imports.json",
+          "declaration": "include/shared/dir_step.h"
+        },
+        {
+          "symbol": "D_8006CCE8",
+          "kind": "runtime_data",
+          "vma": 2147929320,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.imports.json",
+          "declaration": "include/shared/dir_step.h"
+        },
+        {
+          "symbol": "D_8006DE24",
+          "kind": "runtime_data",
+          "vma": 2147933732,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.imports.json",
+          "declaration": "include/shared/def_table.h"
+        },
+        {
+          "symbol": "D_800814A0",
+          "kind": "runtime_data",
+          "vma": 2148013216,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.imports.json",
+          "declaration": "include/shared/object_flags.h"
+        },
+        {
+          "symbol": "D_800814A8",
+          "kind": "runtime_data",
+          "vma": 2148013224,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.imports.json",
+          "declaration": "include/shared/record_ptrs.h"
+        },
+        {
+          "symbol": "D_80083160",
+          "kind": "runtime_data",
+          "vma": 2148020576,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.imports.json",
+          "declaration": "include/shared/game_work.h"
+        },
+        {
+          "symbol": "D_80083460",
+          "kind": "runtime_data",
+          "vma": 2148021344,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.imports.json",
+          "declaration": "include/shared/dungeon_status.h"
+        },
+        {
+          "symbol": "D_80083498",
+          "kind": "runtime_data",
+          "vma": 2148021400,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.imports.json",
+          "declaration": "include/shared/object_node.h"
+        },
+        {
+          "symbol": "D_8017418C",
+          "kind": "data",
+          "vma": 2149007756,
+          "foff": 15567244,
+          "view_bytes": 8,
+          "owner": "retail_asset:dungeon:native_slot_ed5000_80170800"
+        },
+        {
+          "symbol": "D_80174194",
+          "kind": "data",
+          "vma": 2149007764,
+          "foff": 15567252,
+          "view_bytes": 32,
+          "owner": "retail_asset:dungeon:native_slot_ed5000_80170800"
+        },
+        {
+          "symbol": "D_801741B4",
+          "kind": "data",
+          "vma": 2149007796,
+          "foff": 15567284,
+          "view_bytes": 8,
+          "owner": "retail_asset:dungeon:native_slot_ed5000_80170800"
+        },
+        {
+          "symbol": "D_801741BC",
+          "kind": "data",
+          "vma": 2149007804,
+          "foff": 15567292,
+          "view_bytes": 49,
+          "owner": "retail_asset:dungeon:native_slot_ed5000_80170800"
+        },
+        {
+          "symbol": "func_8003F270",
+          "kind": "function",
+          "vma": 2147742320
+        },
+        {
+          "symbol": "func_8003FD64",
+          "kind": "function",
+          "vma": 2147745124
+        },
+        {
+          "symbol": "func_8004491C",
+          "kind": "function",
+          "vma": 2147764508
+        },
+        {
+          "symbol": "func_80045340",
+          "kind": "function",
+          "vma": 2147767104
+        },
+        {
+          "symbol": "func_80047784",
+          "kind": "function",
+          "vma": 2147776388
+        },
+        {
+          "symbol": "func_8009A028",
+          "kind": "function",
+          "vma": 2148114472
+        },
+        {
+          "symbol": "func_8009A3D0",
+          "kind": "function",
+          "vma": 2148115408
+        },
+        {
+          "symbol": "func_800A05A4",
+          "kind": "function",
+          "vma": 2148140452
+        },
+        {
+          "symbol": "func_800A2B04",
+          "kind": "function",
+          "vma": 2148150020
+        },
+        {
+          "symbol": "func_800A2FE0",
+          "kind": "function",
+          "vma": 2148151264
+        },
+        {
+          "symbol": "func_800A32A4",
+          "kind": "function",
+          "vma": 2148151972
+        },
+        {
+          "symbol": "func_800A4ACC",
+          "kind": "function",
+          "vma": 2148158156
+        },
+        {
+          "symbol": "func_800A56E0",
+          "kind": "function",
+          "vma": 2148161248
+        },
+        {
+          "symbol": "func_800A94A0",
+          "kind": "function",
+          "vma": 2148177056
+        },
+        {
+          "symbol": "func_800AAA54",
+          "kind": "function",
+          "vma": 2148182612
+        },
+        {
+          "symbol": "func_800ACF88",
+          "kind": "function",
+          "vma": 2148192136
+        },
+        {
+          "symbol": "func_800AD4D0",
+          "kind": "function",
+          "vma": 2148193488
+        },
+        {
+          "symbol": "func_800BCB04",
+          "kind": "function",
+          "vma": 2148256516
+        },
+        {
+          "symbol": "func_800DB2DC",
+          "kind": "function",
+          "vma": 2148381404
+        },
+        {
+          "symbol": "func_801711A4",
+          "kind": "function",
+          "vma": 2148995492
+        },
+        {
+          "symbol": "func_8017406C",
+          "kind": "function",
+          "vma": 2149007468
+        },
+        {
+          "symbol": "rand",
+          "kind": "function",
+          "vma": 2147917560
+        }
+      ],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "automated review"
+      },
+      "review_inputs": [
+        "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.md",
+        "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.membership.json",
+        "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.recipe.json",
+        "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.imports.json",
+        "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
+        "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.switch.json"
+      ],
+      "membership_evidence": "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.membership.json",
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/dungeon_monster_kraken_kraken_spell_recoil_and_defeat.recipe.json"
+      },
+      "data_members": [
+        {
+          "id": "dungeon/D_80EB5038",
+          "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
+          "symbol": "D_80170838",
+          "foff": 15552568,
+          "vma": 2148993080,
+          "size": 28
+        },
+        {
+          "id": "dungeon/D_80EB5058",
+          "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c",
+          "symbol": "D_80170858",
+          "foff": 15552600,
+          "vma": 2148993112,
+          "size": 20
+        }
+      ],
+      "allocation_model": "separated-switch-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 15552568,
+          "vma": 2148993080,
+          "size": 52,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "switch_table",
+              "offset": 0,
+              "size": 28,
+              "owner": "func_801727C8",
+              "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c"
+            },
+            {
+              "kind": "switch_table",
+              "offset": 32,
+              "size": 20,
+              "owner": "func_801731FC",
+              "source": "src/dungeon/monster/kraken/kraken_spell_recoil_and_defeat.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 15560648,
+          "vma": 2149001160,
+          "size": 3308,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_801727C8",
+        ".rodata",
+        ".text.func_80172D1C",
+        ".text.func_801731FC"
       ]
     }
   ]

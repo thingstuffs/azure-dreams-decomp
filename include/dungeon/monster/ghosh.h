@@ -124,7 +124,7 @@ void update_ghosh_trail_fade(DampedFadeBody *fade, ObjectPosition *position);
 
 /* Callback entry points. */
 typedef struct GhoshBrightenBody {
-    /* The brighten callback leaves the cleared bytes before the template unused. */
+    /* PAD: Bytes 0x00-0x2B keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2C];
     SpritePartTexture sprite_data;
 } GhoshBrightenBody;

@@ -48,31 +48,6 @@
  * a damage guard, and a message ends the spell. The other routines are that copy, its trail, the sparks and the
  * flash. The bank's message and what stands before it are data of the disc. */
 
-/* Body of the grey sprite that create_positioned_render_effect places at the projectile's impact:
- * it sets both counts to 60 and keeps the projectile's target, and installs
- * spin_scale_and_flicker_sprite, which counts ticks_left down to removal. */
-typedef struct PositionedRenderEffectBody {
-    /* PAD: Bytes 0x00-0x59, 0x5E-0x75, 0x82-0x87 keep the body layout.
-     * Nothing uses them after the node is cleared. Observed from creation to removal. */
-    u8 pad_00[0x5A];
-    s16 ticks_left;
-    s16 tick_total;
-    u8 pad_5E[0x18];
-    SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
-    u8 pad_82[0x6];
-    struct ActorRecord *target;
-} PositionedRenderEffectBody;
-
-/* Body of the sprite effect that grows and fades: create_random_offset_effect sets the two counts and
- * installs grow_and_fade_trail_sprite. */
-typedef struct FadingSpriteEffectBody {
-    /* PAD: Bytes 0x00-0x59 keep the body layout.
-     * Nothing uses them after the node is cleared. Observed from creation to removal. */
-    u8 pad_00[0x5A];
-    s16 ticks_left;
-    s16 tick_total;
-} FadingSpriteEffectBody;
-
 /* ResolvedItemProjectile.phase */
 enum ItemProjectilePhase {
     ITEM_PROJECTILE_BEGIN = 0,

@@ -13,6 +13,7 @@
 
 /* Color and origin saved for the falling spark. */
 typedef struct TintedSpriteEffectBody {
+    /* PAD: Bytes 0x03-0x19, 0x1C-0x3F keep the body layout. Nothing uses them after the node is cleared. */
     u8 red;
     u8 green;
     u8 blue;
