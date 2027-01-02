@@ -1,0 +1,4447 @@
+{
+  "module": "dungeon_system_util",
+  "retired_modules": [
+    {
+      "key": "dungeon_engine_dungeon_util",
+      "container": "dungeon",
+      "name": "dungeon_util.c",
+      "region": "xfer_dungeon_A3000",
+      "source": "src/dungeon/system/util.c",
+      "headers": [
+        "include/dungeon/system/util.h",
+        "include/modules/dungeon_engine_dungeon_util_fragment_c05e4.h",
+        "include/modules/dungeon_engine_dungeon_util_fragment_c1094.h",
+        "include/common.h",
+        "include/shared/dungeon_floor.h",
+        "include/shared/dungeon_item_entries.h",
+        "include/shared/dungeon_status.h",
+        "include/shared/entity.h",
+        "include/shared/game_work.h",
+        "include/shared/gpu_packets.h",
+        "include/shared/object_flags.h",
+        "include/shared/object_node.h",
+        "include/shared/record_ptrs.h",
+        "include/shared/slus_callbacks.h",
+        "include/shared/sys_flags.h",
+        "include/shared/tile_object.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "membership_evidence": "docs/evidence/dungeon_engine_dungeon_util.membership.json",
+      "members": [
+        {
+          "id": "dungeon/func_8009FF30",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A5690",
+          "foff": 786224,
+          "vma": 2148161168,
+          "size": 48
+        },
+        {
+          "id": "dungeon/func_8009FF60",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A56C0",
+          "foff": 786272,
+          "vma": 2148161216,
+          "size": 32
+        },
+        {
+          "id": "dungeon/func_8009FF80",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A56E0",
+          "foff": 786304,
+          "vma": 2148161248,
+          "size": 64
+        },
+        {
+          "id": "dungeon/func_8009FFC0",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A5720",
+          "foff": 786368,
+          "vma": 2148161312,
+          "size": 148
+        },
+        {
+          "id": "dungeon/func_800A0054",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A57B4",
+          "foff": 786516,
+          "vma": 2148161460,
+          "size": 116
+        },
+        {
+          "id": "dungeon/func_800A00C8",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A5828",
+          "foff": 786632,
+          "vma": 2148161576,
+          "size": 496
+        },
+        {
+          "id": "dungeon/func_800A02B8",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A5A18",
+          "foff": 787128,
+          "vma": 2148162072,
+          "size": 216
+        },
+        {
+          "id": "dungeon/func_800A0390",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A5AF0",
+          "foff": 787344,
+          "vma": 2148162288,
+          "size": 384
+        },
+        {
+          "id": "dungeon/func_800A0510",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A5C70",
+          "foff": 787728,
+          "vma": 2148162672,
+          "size": 212
+        },
+        {
+          "id": "dungeon/func_800A05E4",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A5D44",
+          "foff": 787940,
+          "vma": 2148162884,
+          "size": 24
+        },
+        {
+          "id": "dungeon/func_800A05FC",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A5D5C",
+          "foff": 787964,
+          "vma": 2148162908,
+          "size": 96
+        },
+        {
+          "id": "dungeon/func_800A065C",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A5DBC",
+          "foff": 788060,
+          "vma": 2148163004,
+          "size": 64
+        },
+        {
+          "id": "dungeon/func_800A069C",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A5DFC",
+          "foff": 788124,
+          "vma": 2148163068,
+          "size": 316
+        },
+        {
+          "id": "dungeon/func_800A07D8",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A5F38",
+          "foff": 788440,
+          "vma": 2148163384,
+          "size": 136
+        },
+        {
+          "id": "dungeon/func_800A0860",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A5FC0",
+          "foff": 788576,
+          "vma": 2148163520,
+          "size": 324
+        },
+        {
+          "id": "dungeon/func_800A09A4",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6104",
+          "foff": 788900,
+          "vma": 2148163844,
+          "size": 56
+        },
+        {
+          "id": "dungeon/func_800A09DC",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A613C",
+          "foff": 788956,
+          "vma": 2148163900,
+          "size": 88
+        },
+        {
+          "id": "dungeon/func_800A0A34",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6194",
+          "foff": 789044,
+          "vma": 2148163988,
+          "size": 184
+        },
+        {
+          "id": "dungeon/func_800A0AEC",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A624C",
+          "foff": 789228,
+          "vma": 2148164172,
+          "size": 256
+        },
+        {
+          "id": "dungeon/func_800A0BEC",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A634C",
+          "foff": 789484,
+          "vma": 2148164428,
+          "size": 108
+        },
+        {
+          "id": "dungeon/func_800A0C58",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A63B8",
+          "foff": 789592,
+          "vma": 2148164536,
+          "size": 200
+        },
+        {
+          "id": "dungeon/func_800A0D20",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6480",
+          "foff": 789792,
+          "vma": 2148164736,
+          "size": 136
+        },
+        {
+          "id": "dungeon/func_800A0DA8",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6508",
+          "foff": 789928,
+          "vma": 2148164872,
+          "size": 36
+        },
+        {
+          "id": "dungeon/func_800A0DCC",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A652C",
+          "foff": 789964,
+          "vma": 2148164908,
+          "size": 244
+        },
+        {
+          "id": "dungeon/func_800A0EC0",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6620",
+          "foff": 790208,
+          "vma": 2148165152,
+          "size": 352
+        },
+        {
+          "id": "dungeon/func_800A1020",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6780",
+          "foff": 790560,
+          "vma": 2148165504,
+          "size": 116
+        },
+        {
+          "id": "dungeon/func_800A1094",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A67F4",
+          "foff": 790676,
+          "vma": 2148165620,
+          "size": 124
+        },
+        {
+          "id": "dungeon/func_800A1110",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6870",
+          "foff": 790800,
+          "vma": 2148165744,
+          "size": 80
+        },
+        {
+          "id": "dungeon/func_800A1160",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A68C0",
+          "foff": 790880,
+          "vma": 2148165824,
+          "size": 52
+        },
+        {
+          "id": "dungeon/func_800A1194",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A68F4",
+          "foff": 790932,
+          "vma": 2148165876,
+          "size": 52
+        },
+        {
+          "id": "dungeon/func_800A11C8",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6928",
+          "foff": 790984,
+          "vma": 2148165928,
+          "size": 84
+        },
+        {
+          "id": "dungeon/func_800A121C",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A697C",
+          "foff": 791068,
+          "vma": 2148166012,
+          "size": 104
+        },
+        {
+          "id": "dungeon/func_800A1284",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A69E4",
+          "foff": 791172,
+          "vma": 2148166116,
+          "size": 136
+        },
+        {
+          "id": "dungeon/func_800A130C",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6A6C",
+          "foff": 791308,
+          "vma": 2148166252,
+          "size": 48
+        },
+        {
+          "id": "dungeon/func_800A133C",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6A9C",
+          "foff": 791356,
+          "vma": 2148166300,
+          "size": 212
+        },
+        {
+          "id": "dungeon/func_800A1410",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6B70",
+          "foff": 791568,
+          "vma": 2148166512,
+          "size": 76
+        },
+        {
+          "id": "dungeon/func_800A145C",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6BBC",
+          "foff": 791644,
+          "vma": 2148166588,
+          "size": 68
+        },
+        {
+          "id": "dungeon/func_800A14A0",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6C00",
+          "foff": 791712,
+          "vma": 2148166656,
+          "size": 304
+        },
+        {
+          "id": "dungeon/func_800A15D0",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6D30",
+          "foff": 792016,
+          "vma": 2148166960,
+          "size": 48
+        },
+        {
+          "id": "dungeon/func_800A1600",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6D60",
+          "foff": 792064,
+          "vma": 2148167008,
+          "size": 56
+        },
+        {
+          "id": "dungeon/func_800A1638",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6D98",
+          "foff": 792120,
+          "vma": 2148167064,
+          "size": 12
+        },
+        {
+          "id": "dungeon/func_800A1644",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6DA4",
+          "foff": 792132,
+          "vma": 2148167076,
+          "size": 108
+        },
+        {
+          "id": "dungeon/func_800A16B0",
+          "source": "src/dungeon/system/util.c",
+          "function": "func_800A6E10",
+          "foff": 792240,
+          "vma": 2148167184,
+          "size": 124
+        }
+      ],
+      "imports": [
+        {
+          "symbol": "D_80013714",
+          "kind": "runtime_data",
+          "vma": 2147563284,
+          "view_bytes": 2,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json",
+          "declaration": "include/shared/sys_flags.h"
+        },
+        {
+          "symbol": "D_80073414",
+          "kind": "data",
+          "vma": 2147955732,
+          "foff": 289812,
+          "view_bytes": 4,
+          "owner": "retail_asset:baserom/slus_006.14",
+          "asset": "baserom/slus_006.14",
+          "map": "slus_load",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_80080A88",
+          "kind": "data",
+          "vma": 2148010632,
+          "foff": 344712,
+          "view_bytes": 4,
+          "owner": "retail_asset:baserom/slus_006.14",
+          "asset": "baserom/slus_006.14",
+          "map": "slus_load",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800814A0",
+          "kind": "data",
+          "vma": 2148013216,
+          "foff": 347296,
+          "view_bytes": 4,
+          "owner": "retail_asset:baserom/slus_006.14",
+          "asset": "baserom/slus_006.14",
+          "map": "slus_load",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_80082E80",
+          "kind": "runtime_data",
+          "vma": 2148019840,
+          "view_bytes": 1,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json",
+          "declaration": "include/shared/tile_object.h"
+        },
+        {
+          "symbol": "D_80083160",
+          "kind": "runtime_data",
+          "vma": 2148020576,
+          "view_bytes": 512,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json",
+          "declaration": "include/shared/game_work.h"
+        },
+        {
+          "symbol": "D_80083460",
+          "kind": "runtime_data",
+          "vma": 2148021344,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json",
+          "declaration": "include/shared/dungeon_status.h"
+        },
+        {
+          "symbol": "D_80083498",
+          "kind": "runtime_data",
+          "vma": 2148021400,
+          "view_bytes": 32,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json",
+          "declaration": "include/shared/object_node.h"
+        },
+        {
+          "symbol": "D_80089000",
+          "kind": "data",
+          "vma": 2148044800,
+          "foff": 669856,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_80089074",
+          "kind": "data",
+          "vma": 2148044916,
+          "foff": 669972,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "func_800B06F0",
+          "kind": "function",
+          "vma": 2148206320,
+          "basis": "respelled callback address: transform_linked_quad_batches, the C function linked at this address (config/names.tsv); formerly the address-only data view D_800B06F0"
+        },
+        {
+          "symbol": "D_800DCF08",
+          "kind": "data",
+          "vma": 2148388616,
+          "foff": 1013672,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800DCF3C",
+          "kind": "data",
+          "vma": 2148388668,
+          "foff": 1013724,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800DCF44",
+          "kind": "data",
+          "vma": 2148388676,
+          "foff": 1013732,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800DCF48",
+          "kind": "data",
+          "vma": 2148388680,
+          "foff": 1013736,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800DCF4F",
+          "kind": "data",
+          "vma": 2148388687,
+          "foff": 1013743,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800DCF64",
+          "kind": "data",
+          "vma": 2148388708,
+          "foff": 1013764,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800DD854",
+          "kind": "data",
+          "vma": 2148390996,
+          "foff": 1016052,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800DD860",
+          "kind": "data",
+          "vma": 2148391008,
+          "foff": 1016064,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800DD878",
+          "kind": "data",
+          "vma": 2148391032,
+          "foff": 1016088,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800DD87C",
+          "kind": "data",
+          "vma": 2148391036,
+          "foff": 1016092,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800E045C",
+          "kind": "data",
+          "vma": 2148402268,
+          "foff": 1027324,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800E092B",
+          "kind": "data",
+          "vma": 2148403499,
+          "foff": 1028555,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800E0A03",
+          "kind": "data",
+          "vma": 2148403715,
+          "foff": 1028771,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800E0A12",
+          "kind": "data",
+          "vma": 2148403730,
+          "foff": 1028786,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800E0A1B",
+          "kind": "data",
+          "vma": 2148403739,
+          "foff": 1028795,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800E296C",
+          "kind": "data",
+          "vma": 2148411756,
+          "foff": 1036812,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800E3548",
+          "kind": "data",
+          "vma": 2148414792,
+          "foff": 1039848,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800E36C8",
+          "kind": "data",
+          "vma": 2148415176,
+          "foff": 1040232,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800E3CCE",
+          "kind": "data",
+          "vma": 2148416718,
+          "foff": 1041774,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800E3D7C",
+          "kind": "data",
+          "vma": 2148416892,
+          "foff": 1041948,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "D_800E3DF0",
+          "kind": "data",
+          "vma": 2148417008,
+          "foff": 1042064,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+        },
+        {
+          "symbol": "func_80035208",
+          "kind": "function",
+          "vma": 2147701256
+        },
+        {
+          "symbol": "func_80035348",
+          "kind": "function",
+          "vma": 2147701576
+        },
+        {
+          "symbol": "func_800353F4",
+          "kind": "function",
+          "vma": 2147701748
+        },
+        {
+          "symbol": "func_8003FC64",
+          "kind": "function",
+          "vma": 2147744868
+        },
+        {
+          "symbol": "func_8003FD64",
+          "kind": "function",
+          "vma": 2147745124
+        },
+        {
+          "symbol": "func_800422DC",
+          "kind": "function",
+          "vma": 2147754716
+        },
+        {
+          "symbol": "func_80042900",
+          "kind": "function",
+          "vma": 2147756288
+        },
+        {
+          "symbol": "func_8004491C",
+          "kind": "function",
+          "vma": 2147764508
+        },
+        {
+          "symbol": "func_80045340",
+          "kind": "function",
+          "vma": 2147767104
+        },
+        {
+          "symbol": "func_8004A658",
+          "kind": "function",
+          "vma": 2147788376
+        },
+        {
+          "symbol": "func_8004DA74",
+          "kind": "function",
+          "vma": 2147801716
+        },
+        {
+          "symbol": "func_80053DA8",
+          "kind": "function",
+          "vma": 2147827112
+        },
+        {
+          "symbol": "rsin",
+          "kind": "function",
+          "vma": 2147894456
+        },
+        {
+          "symbol": "AddPrim",
+          "kind": "function",
+          "vma": 2147902860
+        },
+        {
+          "symbol": "SetSemiTrans",
+          "kind": "function",
+          "vma": 2147903040
+        },
+        {
+          "symbol": "SetPolyF4",
+          "kind": "function",
+          "vma": 2147903200
+        },
+        {
+          "symbol": "SetDrawMode",
+          "kind": "function",
+          "vma": 2147909408
+        },
+        {
+          "symbol": "func_80098B38",
+          "kind": "function",
+          "vma": 2148109112
+        },
+        {
+          "symbol": "func_800990FC",
+          "kind": "function",
+          "vma": 2148110588
+        },
+        {
+          "symbol": "func_80099194",
+          "kind": "function",
+          "vma": 2148110740
+        },
+        {
+          "symbol": "func_80099290",
+          "kind": "function",
+          "vma": 2148110992
+        },
+        {
+          "symbol": "func_80099368",
+          "kind": "function",
+          "vma": 2148111208
+        },
+        {
+          "symbol": "func_80099734",
+          "kind": "function",
+          "vma": 2148112180
+        },
+        {
+          "symbol": "func_800997FC",
+          "kind": "function",
+          "vma": 2148112380
+        },
+        {
+          "symbol": "func_800999B0",
+          "kind": "function",
+          "vma": 2148112816
+        },
+        {
+          "symbol": "func_8009A028",
+          "kind": "function",
+          "vma": 2148114472
+        },
+        {
+          "symbol": "func_8009A3D0",
+          "kind": "function",
+          "vma": 2148115408
+        },
+        {
+          "symbol": "func_800A08A0",
+          "kind": "function",
+          "vma": 2148141216
+        },
+        {
+          "symbol": "func_800A1BD0",
+          "kind": "function",
+          "vma": 2148146128
+        },
+        {
+          "symbol": "func_800A32A4",
+          "kind": "function",
+          "vma": 2148151972
+        },
+        {
+          "symbol": "func_800A7A7C",
+          "kind": "function",
+          "vma": 2148170364
+        },
+        {
+          "symbol": "func_800A90E8",
+          "kind": "function",
+          "vma": 2148176104
+        },
+        {
+          "symbol": "func_800B1320",
+          "kind": "function",
+          "vma": 2148209440
+        },
+        {
+          "symbol": "func_800B135C",
+          "kind": "function",
+          "vma": 2148209500
+        },
+        {
+          "symbol": "func_800B13CC",
+          "kind": "function",
+          "vma": 2148209612
+        },
+        {
+          "symbol": "func_800B1400",
+          "kind": "function",
+          "vma": 2148209664
+        },
+        {
+          "symbol": "func_800B4C7C",
+          "kind": "function",
+          "vma": 2148224124
+        },
+        {
+          "symbol": "func_800B835C",
+          "kind": "function",
+          "vma": 2148238172
+        },
+        {
+          "symbol": "func_800C5BBC",
+          "kind": "function",
+          "vma": 2148293564
+        }
+      ],
+      "owned_data": [],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "orchestrator-r120"
+      },
+      "review_inputs": [
+        "docs/evidence/dungeon_engine_dungeon_util.md",
+        "docs/evidence/dungeon_engine_dungeon_util.membership.json",
+        "docs/evidence/dungeon_engine_dungeon_util.imports.json",
+        "docs/evidence/dungeon_engine_dungeon_util.recipe.json"
+      ],
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/dungeon_engine_dungeon_util.recipe.json"
+      }
+    },
+    {
+      "key": "dungeon_engine_experience",
+      "container": "dungeon",
+      "name": "experience.c",
+      "region": "xfer_dungeon_A3000",
+      "source": "src/dungeon/player/object/can_entity_gain_level.c",
+      "headers": [
+        "include/dungeon/player/object.h",
+        "include/dungeon/player/object/can_entity_gain_level.h",
+        "include/common.h",
+        "include/shared/def_table.h",
+        "include/shared/dungeon_floor.h",
+        "include/shared/dungeon_status.h",
+        "include/shared/entity.h",
+        "include/shared/record_ptrs.h",
+        "include/shared/sys_flags.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "membership_evidence": "docs/evidence/dungeon_engine_experience.membership.json",
+      "members": [
+        {
+          "id": "dungeon/func_8009C4F8",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A1C58",
+          "foff": 771320,
+          "vma": 2148146264,
+          "size": 244
+        },
+        {
+          "id": "dungeon/func_8009C5EC",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A1D4C",
+          "foff": 771564,
+          "vma": 2148146508,
+          "size": 1752
+        },
+        {
+          "id": "dungeon/func_8009CCC4",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A2424",
+          "foff": 773316,
+          "vma": 2148148260,
+          "size": 1728
+        },
+        {
+          "id": "dungeon/func_8009D384",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A2AE4",
+          "foff": 775044,
+          "vma": 2148149988,
+          "size": 32
+        },
+        {
+          "id": "dungeon/func_8009D3A4",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A2B04",
+          "foff": 775076,
+          "vma": 2148150020,
+          "size": 36
+        },
+        {
+          "id": "dungeon/func_8009D3C8",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A2B28",
+          "foff": 775112,
+          "vma": 2148150056,
+          "size": 52
+        },
+        {
+          "id": "dungeon/func_8009D3FC",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A2B5C",
+          "foff": 775164,
+          "vma": 2148150108,
+          "size": 128
+        },
+        {
+          "id": "dungeon/func_8009D47C",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A2BDC",
+          "foff": 775292,
+          "vma": 2148150236,
+          "size": 88
+        },
+        {
+          "id": "dungeon/func_8009D4D4",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A2C34",
+          "foff": 775380,
+          "vma": 2148150324,
+          "size": 68
+        },
+        {
+          "id": "dungeon/func_8009D518",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A2C78",
+          "foff": 775448,
+          "vma": 2148150392,
+          "size": 52
+        },
+        {
+          "id": "dungeon/func_8009D54C",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A2CAC",
+          "foff": 775500,
+          "vma": 2148150444,
+          "size": 12
+        },
+        {
+          "id": "dungeon/func_8009D558",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A2CB8",
+          "foff": 775512,
+          "vma": 2148150456,
+          "size": 176
+        },
+        {
+          "id": "dungeon/func_8009D608",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A2D68",
+          "foff": 775688,
+          "vma": 2148150632,
+          "size": 80
+        },
+        {
+          "id": "dungeon/func_8009D658",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A2DB8",
+          "foff": 775768,
+          "vma": 2148150712,
+          "size": 552
+        },
+        {
+          "id": "dungeon/func_8009D880",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A2FE0",
+          "foff": 776320,
+          "vma": 2148151264,
+          "size": 496
+        },
+        {
+          "id": "dungeon/func_8009DA70",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A31D0",
+          "foff": 776816,
+          "vma": 2148151760,
+          "size": 212
+        },
+        {
+          "id": "dungeon/func_8009DB44",
+          "source": "src/dungeon/player/object/can_entity_gain_level.c",
+          "function": "func_800A32A4",
+          "foff": 777028,
+          "vma": 2148151972,
+          "size": 536
+        }
+      ],
+      "imports": [
+        {
+          "symbol": "D_80013714",
+          "kind": "runtime_data",
+          "vma": 2147563284,
+          "view_bytes": 2,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json",
+          "declaration": "include/shared/sys_flags.h"
+        },
+        {
+          "symbol": "D_8006D168",
+          "kind": "data",
+          "vma": 2147930472,
+          "foff": 264552,
+          "view_bytes": 4,
+          "owner": "retail_asset:baserom/slus_006.14",
+          "asset": "baserom/slus_006.14",
+          "map": "slus_load",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_8006DE24",
+          "kind": "data",
+          "vma": 2147933732,
+          "foff": 267812,
+          "view_bytes": 4,
+          "owner": "retail_asset:baserom/slus_006.14",
+          "asset": "baserom/slus_006.14",
+          "map": "slus_load",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_8007359C",
+          "kind": "data",
+          "vma": 2147956124,
+          "foff": 290204,
+          "view_bytes": 4,
+          "owner": "retail_asset:baserom/slus_006.14",
+          "asset": "baserom/slus_006.14",
+          "map": "slus_load",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800814A8",
+          "kind": "runtime_data",
+          "vma": 2148013224,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json",
+          "declaration": "include/shared/record_ptrs.h"
+        },
+        {
+          "symbol": "D_80083460",
+          "kind": "runtime_data",
+          "vma": 2148021344,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json",
+          "declaration": "include/shared/dungeon_status.h"
+        },
+        {
+          "symbol": "D_800835E8",
+          "kind": "runtime_data",
+          "vma": 2148021736,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json",
+          "declaration": "include/engine/entity/experience_data.h"
+        },
+        {
+          "symbol": "D_80089000",
+          "kind": "data",
+          "vma": 2148044800,
+          "foff": 669856,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800DCE68",
+          "kind": "data",
+          "vma": 2148388456,
+          "foff": 1013512,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800DCF4F",
+          "kind": "data",
+          "vma": 2148388687,
+          "foff": 1013743,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800DDCBC",
+          "kind": "data",
+          "vma": 2148392124,
+          "foff": 1017180,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E0458",
+          "kind": "data",
+          "vma": 2148402264,
+          "foff": 1027320,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E0953",
+          "kind": "data",
+          "vma": 2148403539,
+          "foff": 1028595,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E095F",
+          "kind": "data",
+          "vma": 2148403551,
+          "foff": 1028607,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E0970",
+          "kind": "data",
+          "vma": 2148403568,
+          "foff": 1028624,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E0979",
+          "kind": "data",
+          "vma": 2148403577,
+          "foff": 1028633,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E098B",
+          "kind": "data",
+          "vma": 2148403595,
+          "foff": 1028651,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E099A",
+          "kind": "data",
+          "vma": 2148403610,
+          "foff": 1028666,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E09B2",
+          "kind": "data",
+          "vma": 2148403634,
+          "foff": 1028690,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E09BB",
+          "kind": "data",
+          "vma": 2148403643,
+          "foff": 1028699,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E09CD",
+          "kind": "data",
+          "vma": 2148403661,
+          "foff": 1028717,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E09D9",
+          "kind": "data",
+          "vma": 2148403673,
+          "foff": 1028729,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E09E6",
+          "kind": "data",
+          "vma": 2148403686,
+          "foff": 1028742,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E09EE",
+          "kind": "data",
+          "vma": 2148403694,
+          "foff": 1028750,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E09FB",
+          "kind": "data",
+          "vma": 2148403707,
+          "foff": 1028763,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E296C",
+          "kind": "data",
+          "vma": 2148411756,
+          "foff": 1036812,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E3D20",
+          "kind": "data",
+          "vma": 2148416800,
+          "foff": 1041856,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E3D7C",
+          "kind": "data",
+          "vma": 2148416892,
+          "foff": 1041948,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E3DF0",
+          "kind": "data",
+          "vma": 2148417008,
+          "foff": 1042064,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "D_800E3E48",
+          "kind": "data",
+          "vma": 2148417096,
+          "foff": 1042152,
+          "view_bytes": 4,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "dungeon_resident",
+          "evidence": "docs/evidence/dungeon_engine_experience.imports.json"
+        },
+        {
+          "symbol": "func_8003AD08",
+          "kind": "function",
+          "vma": 2147724552
+        },
+        {
+          "symbol": "func_80041E70",
+          "kind": "function",
+          "vma": 2147753584
+        },
+        {
+          "symbol": "func_80042900",
+          "kind": "function",
+          "vma": 2147756288
+        },
+        {
+          "symbol": "func_80042B68",
+          "kind": "function",
+          "vma": 2147756904
+        },
+        {
+          "symbol": "SquareRoot12",
+          "kind": "function",
+          "vma": 2147895200
+        },
+        {
+          "symbol": "func_800990FC",
+          "kind": "function",
+          "vma": 2148110588
+        },
+        {
+          "symbol": "func_80099194",
+          "kind": "function",
+          "vma": 2148110740
+        },
+        {
+          "symbol": "func_80099254",
+          "kind": "function",
+          "vma": 2148110932
+        },
+        {
+          "symbol": "func_80099290",
+          "kind": "function",
+          "vma": 2148110992
+        },
+        {
+          "symbol": "func_8009929C",
+          "kind": "function",
+          "vma": 2148111004
+        },
+        {
+          "symbol": "func_80099734",
+          "kind": "function",
+          "vma": 2148112180
+        },
+        {
+          "symbol": "func_800A18E8",
+          "kind": "function",
+          "vma": 2148145384
+        },
+        {
+          "symbol": "func_800A56E0",
+          "kind": "function",
+          "vma": 2148161248
+        },
+        {
+          "symbol": "func_800A5720",
+          "kind": "function",
+          "vma": 2148161312
+        },
+        {
+          "symbol": "func_800B4C7C",
+          "kind": "function",
+          "vma": 2148224124
+        }
+      ],
+      "owned_data": [],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "orchestrator-r120"
+      },
+      "review_inputs": [
+        "docs/evidence/dungeon_engine_experience.md",
+        "docs/evidence/dungeon_engine_experience.membership.json",
+        "docs/evidence/dungeon_engine_experience.imports.json",
+        "docs/evidence/dungeon_engine_experience.recipe.json"
+      ],
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/dungeon_engine_experience.recipe.json"
+      }
+    },
+    {
+      "key": "dungeon_actor_entity_spawn_load",
+      "container": "dungeon",
+      "name": "entity_spawn_load.c",
+      "region": "xfer_dungeon_A3000",
+      "source": "src/dungeon/actor/entity_spawn_load.c",
+      "headers": [
+        "include/dungeon/actor/entity_spawn_load.h",
+        "include/common.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "dungeon/func_8009F6CC",
+          "source": "src/dungeon/actor/entity_spawn_load.c",
+          "function": "func_800A4E2C",
+          "foff": 784076,
+          "vma": 2148159020,
+          "size": 544
+        },
+        {
+          "id": "dungeon/func_8009F8EC",
+          "source": "src/dungeon/actor/entity_spawn_load.c",
+          "function": "func_800A504C",
+          "foff": 784620,
+          "vma": 2148159564,
+          "size": 1604
+        }
+      ],
+      "owned_data": [],
+      "imports": [
+        {
+          "symbol": "D_80023000",
+          "kind": "runtime_data",
+          "vma": 2147627008,
+          "view_bytes": 1,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_entity_spawn_load.imports.json",
+          "declaration": "include/dungeon/actor/entity_spawn_load.h"
+        },
+        {
+          "symbol": "D_80080A90",
+          "kind": "runtime_data",
+          "vma": 2148010640,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_entity_spawn_load.imports.json",
+          "declaration": "include/dungeon/actor/entity_spawn_load.h"
+        },
+        {
+          "symbol": "D_80081468",
+          "kind": "runtime_data",
+          "vma": 2148013160,
+          "view_bytes": 6,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_entity_spawn_load.imports.json",
+          "declaration": "include/dungeon/actor/entity_spawn_load.h"
+        },
+        {
+          "symbol": "D_80081488",
+          "kind": "runtime_data",
+          "vma": 2148013192,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_entity_spawn_load.imports.json",
+          "declaration": "include/dungeon/actor/entity_spawn_load.h"
+        },
+        {
+          "symbol": "D_8008149C",
+          "kind": "runtime_data",
+          "vma": 2148013212,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_entity_spawn_load.imports.json",
+          "declaration": "include/dungeon/actor/entity_spawn_load.h"
+        },
+        {
+          "symbol": "D_800814A0",
+          "kind": "runtime_data",
+          "vma": 2148013216,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_entity_spawn_load.imports.json",
+          "declaration": "include/dungeon/actor/entity_spawn_load.h"
+        },
+        {
+          "symbol": "D_800814A8",
+          "kind": "runtime_data",
+          "vma": 2148013224,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_entity_spawn_load.imports.json",
+          "declaration": "include/shared/record_ptrs.h"
+        },
+        {
+          "symbol": "D_80083160",
+          "kind": "runtime_data",
+          "vma": 2148020576,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_entity_spawn_load.imports.json",
+          "declaration": "include/dungeon/actor/entity_spawn_load.h"
+        },
+        {
+          "symbol": "D_80083460",
+          "kind": "runtime_data",
+          "vma": 2148021344,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_entity_spawn_load.imports.json",
+          "declaration": "include/dungeon/actor/entity_spawn_load.h"
+        },
+        {
+          "symbol": "D_800DCF5C",
+          "kind": "data",
+          "vma": 2148388700,
+          "foff": 1013756,
+          "view_bytes": 1,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DCF5E",
+          "kind": "data",
+          "vma": 2148388702,
+          "foff": 1013758,
+          "view_bytes": 2,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800E2970",
+          "kind": "data",
+          "vma": 2148411760,
+          "foff": 1036816,
+          "view_bytes": 4,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800E3DF0",
+          "kind": "data",
+          "vma": 2148417008,
+          "foff": 1042064,
+          "view_bytes": 4,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800E3E40",
+          "kind": "data",
+          "vma": 2148417088,
+          "foff": 1042144,
+          "view_bytes": 4,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_8014A000",
+          "kind": "runtime_data",
+          "vma": 2148835328,
+          "view_bytes": 1,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_entity_spawn_load.imports.json",
+          "declaration": "include/shared/dungeon_image_buffer.h"
+        },
+        {
+          "symbol": "func_8003E140",
+          "kind": "function",
+          "vma": 2147737920
+        },
+        {
+          "symbol": "func_8003E188",
+          "kind": "function",
+          "vma": 2147737992
+        },
+        {
+          "symbol": "func_8003E4FC",
+          "kind": "function",
+          "vma": 2147738876
+        },
+        {
+          "symbol": "func_8003FA44",
+          "kind": "function",
+          "vma": 2147744324
+        },
+        {
+          "symbol": "func_800424E0",
+          "kind": "function",
+          "vma": 2147755232
+        },
+        {
+          "symbol": "func_80042560",
+          "kind": "function",
+          "vma": 2147755360
+        },
+        {
+          "symbol": "func_80042640",
+          "kind": "function",
+          "vma": 2147755584
+        },
+        {
+          "symbol": "func_80042710",
+          "kind": "function",
+          "vma": 2147755792
+        },
+        {
+          "symbol": "func_80044A50",
+          "kind": "function",
+          "vma": 2147764816
+        },
+        {
+          "symbol": "func_80047738",
+          "kind": "function",
+          "vma": 2147776312
+        },
+        {
+          "symbol": "func_80047DB8",
+          "kind": "function",
+          "vma": 2147777976
+        },
+        {
+          "symbol": "func_80047E30",
+          "kind": "function",
+          "vma": 2147778096
+        },
+        {
+          "symbol": "func_80047FF4",
+          "kind": "function",
+          "vma": 2147778548
+        },
+        {
+          "symbol": "func_80048118",
+          "kind": "function",
+          "vma": 2147778840
+        },
+        {
+          "symbol": "func_80053EF0",
+          "kind": "function",
+          "vma": 2147827440
+        },
+        {
+          "symbol": "func_8009A028",
+          "kind": "function",
+          "vma": 2148114472
+        },
+        {
+          "symbol": "func_8009A350",
+          "kind": "function",
+          "vma": 2148115280
+        },
+        {
+          "symbol": "func_8009A3D0",
+          "kind": "function",
+          "vma": 2148115408
+        },
+        {
+          "symbol": "func_800A0B94",
+          "kind": "function",
+          "vma": 2148141972
+        },
+        {
+          "symbol": "func_800A152C",
+          "kind": "function",
+          "vma": 2148144428
+        },
+        {
+          "symbol": "func_800A1618",
+          "kind": "function",
+          "vma": 2148144664
+        },
+        {
+          "symbol": "func_800A1BD0",
+          "kind": "function",
+          "vma": 2148146128
+        },
+        {
+          "symbol": "func_800A6D30",
+          "kind": "function",
+          "vma": 2148166960
+        }
+      ],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "r121w-tumerge1b"
+      },
+      "review_inputs": [
+        "docs/evidence/dungeon_actor_entity_spawn_load.md",
+        "docs/evidence/dungeon_actor_entity_spawn_load.membership.json",
+        "docs/evidence/dungeon_actor_entity_spawn_load.recipe.json",
+        "docs/evidence/dungeon_runtime_image_buffer.json",
+        "include/shared/dungeon_image_buffer.h",
+        "src/engine/node/allocate_node_body.c",
+        "src/engine/texture/queue_sprite_resource_slot_reads.c",
+        "src/engine/texture/register_and_upload_sprite_resource.c",
+        "docs/evidence/dungeon_actor_entity_spawn_load.imports.json"
+      ],
+      "membership_evidence": "docs/evidence/dungeon_actor_entity_spawn_load.membership.json",
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/dungeon_actor_entity_spawn_load.recipe.json"
+      }
+    },
+    {
+      "key": "dungeon_actor_ability_eligibility",
+      "container": "dungeon",
+      "name": "ability_eligibility.c",
+      "region": "xfer_dungeon_A3000",
+      "source": "src/dungeon/actor/ability_eligibility.c",
+      "headers": [
+        "include/dungeon/actor/ability_eligibility.h",
+        "include/common.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "dungeon/func_8009DD5C",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A34BC",
+          "foff": 777564,
+          "vma": 2148152508,
+          "size": 92
+        },
+        {
+          "id": "dungeon/func_8009DDB8",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A3518",
+          "foff": 777656,
+          "vma": 2148152600,
+          "size": 44
+        },
+        {
+          "id": "dungeon/func_8009DDE4",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A3544",
+          "foff": 777700,
+          "vma": 2148152644,
+          "size": 96
+        },
+        {
+          "id": "dungeon/func_8009DE44",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A35A4",
+          "foff": 777796,
+          "vma": 2148152740,
+          "size": 52
+        },
+        {
+          "id": "dungeon/func_8009DE78",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A35D8",
+          "foff": 777848,
+          "vma": 2148152792,
+          "size": 132
+        },
+        {
+          "id": "dungeon/func_8009DEFC",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A365C",
+          "foff": 777980,
+          "vma": 2148152924,
+          "size": 88
+        },
+        {
+          "id": "dungeon/func_8009DF54",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A36B4",
+          "foff": 778068,
+          "vma": 2148153012,
+          "size": 364
+        },
+        {
+          "id": "dungeon/func_8009E0C0",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A3820",
+          "foff": 778432,
+          "vma": 2148153376,
+          "size": 44
+        },
+        {
+          "id": "dungeon/func_8009E0EC",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A384C",
+          "foff": 778476,
+          "vma": 2148153420,
+          "size": 1228
+        },
+        {
+          "id": "dungeon/func_8009E5B8",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A3D18",
+          "foff": 779704,
+          "vma": 2148154648,
+          "size": 528
+        },
+        {
+          "id": "dungeon/func_8009E7C8",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A3F28",
+          "foff": 780232,
+          "vma": 2148155176,
+          "size": 292
+        },
+        {
+          "id": "dungeon/func_8009E8EC",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A404C",
+          "foff": 780524,
+          "vma": 2148155468,
+          "size": 96
+        },
+        {
+          "id": "dungeon/func_8009E94C",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A40AC",
+          "foff": 780620,
+          "vma": 2148155564,
+          "size": 324
+        },
+        {
+          "id": "dungeon/func_8009EA90",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A41F0",
+          "foff": 780944,
+          "vma": 2148155888,
+          "size": 168
+        },
+        {
+          "id": "dungeon/func_8009EB38",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A4298",
+          "foff": 781112,
+          "vma": 2148156056,
+          "size": 104
+        },
+        {
+          "id": "dungeon/func_8009EBA0",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A4300",
+          "foff": 781216,
+          "vma": 2148156160,
+          "size": 300
+        },
+        {
+          "id": "dungeon/func_8009ECCC",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A442C",
+          "foff": 781516,
+          "vma": 2148156460,
+          "size": 72
+        },
+        {
+          "id": "dungeon/func_8009ED14",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A4474",
+          "foff": 781588,
+          "vma": 2148156532,
+          "size": 108
+        },
+        {
+          "id": "dungeon/func_8009ED80",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A44E0",
+          "foff": 781696,
+          "vma": 2148156640,
+          "size": 248
+        },
+        {
+          "id": "dungeon/func_8009EE78",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A45D8",
+          "foff": 781944,
+          "vma": 2148156888,
+          "size": 176
+        },
+        {
+          "id": "dungeon/func_8009EF28",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A4688",
+          "foff": 782120,
+          "vma": 2148157064,
+          "size": 240
+        },
+        {
+          "id": "dungeon/func_8009F018",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A4778",
+          "foff": 782360,
+          "vma": 2148157304,
+          "size": 376
+        },
+        {
+          "id": "dungeon/func_8009F190",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A48F0",
+          "foff": 782736,
+          "vma": 2148157680,
+          "size": 428
+        },
+        {
+          "id": "dungeon/func_8009F33C",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A4A9C",
+          "foff": 783164,
+          "vma": 2148158108,
+          "size": 48
+        },
+        {
+          "id": "dungeon/func_8009F36C",
+          "source": "src/dungeon/actor/ability_eligibility.c",
+          "function": "func_800A4ACC",
+          "foff": 783212,
+          "vma": 2148158156,
+          "size": 188
+        }
+      ],
+      "owned_data": [],
+      "imports": [
+        {
+          "symbol": "D_8006CCD8",
+          "kind": "runtime_data",
+          "vma": 2147929304,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_ability_eligibility.imports.json",
+          "declaration": "include/dungeon/actor/ability_eligibility.h"
+        },
+        {
+          "symbol": "D_8006CCE8",
+          "kind": "runtime_data",
+          "vma": 2147929320,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_ability_eligibility.imports.json",
+          "declaration": "include/dungeon/actor/ability_eligibility.h"
+        },
+        {
+          "symbol": "D_8006DE24",
+          "kind": "runtime_data",
+          "vma": 2147933732,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_ability_eligibility.imports.json",
+          "declaration": "include/shared/def_table.h"
+        },
+        {
+          "symbol": "D_8007359C",
+          "kind": "runtime_data",
+          "vma": 2147956124,
+          "view_bytes": 16,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_ability_eligibility.imports.json",
+          "declaration": "include/dungeon/actor/ability_eligibility.h"
+        },
+        {
+          "symbol": "D_80081470",
+          "kind": "runtime_data",
+          "vma": 2148013168,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_ability_eligibility.imports.json",
+          "declaration": "include/dungeon/actor/ability_eligibility.h"
+        },
+        {
+          "symbol": "D_800814A8",
+          "kind": "runtime_data",
+          "vma": 2148013224,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_ability_eligibility.imports.json",
+          "declaration": "include/shared/record_ptrs.h"
+        },
+        {
+          "symbol": "D_80082E80",
+          "kind": "runtime_data",
+          "vma": 2148019840,
+          "view_bytes": 64,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_ability_eligibility.imports.json",
+          "declaration": "include/shared/tile_object.h"
+        },
+        {
+          "symbol": "D_80083460",
+          "kind": "runtime_data",
+          "vma": 2148021344,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_actor_ability_eligibility.imports.json",
+          "declaration": "include/dungeon/actor/ability_eligibility.h"
+        },
+        {
+          "symbol": "D_800E3548",
+          "kind": "data",
+          "vma": 2148414792,
+          "foff": 1039848,
+          "view_bytes": 256,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800E3648",
+          "kind": "data",
+          "vma": 2148415048,
+          "foff": 1040104,
+          "view_bytes": 4,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800E3CD8",
+          "kind": "data",
+          "vma": 2148416728,
+          "foff": 1041784,
+          "view_bytes": 32,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800E3D7C",
+          "kind": "data",
+          "vma": 2148416892,
+          "foff": 1041948,
+          "view_bytes": 4,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800E3DF0",
+          "kind": "data",
+          "vma": 2148417008,
+          "foff": 1042064,
+          "view_bytes": 4,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "func_80042900",
+          "kind": "function",
+          "vma": 2147756288
+        },
+        {
+          "symbol": "func_80042B68",
+          "kind": "function",
+          "vma": 2147756904
+        },
+        {
+          "symbol": "func_80042BDC",
+          "kind": "function",
+          "vma": 2147757020
+        },
+        {
+          "symbol": "func_8009A350",
+          "kind": "function",
+          "vma": 2148115280
+        },
+        {
+          "symbol": "func_8009A540",
+          "kind": "function",
+          "vma": 2148115776
+        },
+        {
+          "symbol": "func_8009FB34",
+          "kind": "function",
+          "vma": 2148137780
+        },
+        {
+          "symbol": "func_8009FD40",
+          "kind": "function",
+          "vma": 2148138304
+        },
+        {
+          "symbol": "func_8009FE94",
+          "kind": "function",
+          "vma": 2148138644
+        },
+        {
+          "symbol": "func_800A0818",
+          "kind": "function",
+          "vma": 2148141080
+        },
+        {
+          "symbol": "func_800A2CB8",
+          "kind": "function",
+          "vma": 2148150456
+        },
+        {
+          "symbol": "func_800A4B88",
+          "kind": "function",
+          "vma": 2148158344
+        },
+        {
+          "symbol": "func_800A5DFC",
+          "kind": "function",
+          "vma": 2148163068
+        },
+        {
+          "symbol": "func_800A6D30",
+          "kind": "function",
+          "vma": 2148166960
+        },
+        {
+          "symbol": "func_800A70E4",
+          "kind": "function",
+          "vma": 2148167908
+        },
+        {
+          "symbol": "func_800B500C",
+          "kind": "function",
+          "vma": 2148225036
+        },
+        {
+          "symbol": "func_800BCB04",
+          "kind": "function",
+          "vma": 2148256516
+        }
+      ],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "r121w-tumerge1b"
+      },
+      "review_inputs": [
+        "docs/evidence/dungeon_actor_ability_eligibility.md",
+        "docs/evidence/dungeon_actor_ability_eligibility.membership.json",
+        "docs/evidence/dungeon_actor_ability_eligibility.recipe.json",
+        "docs/evidence/dungeon_actor_ability_eligibility.imports.json"
+      ],
+      "membership_evidence": "docs/evidence/dungeon_actor_ability_eligibility.membership.json",
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/dungeon_actor_ability_eligibility.recipe.json"
+      }
+    }
+  ],
+  "frozen_inputs": {
+    "include/dungeon/player/familiar_record_entry.h": "13c6a37c843657e86ebada5f4fed2425b454a953107080ba773092b30aa382b6",
+    "include/dungeon/actor.h": "6b537a786e11f1ccda4c30ac1ee6caa9e302a56c20993d2d22676275aad86226",
+    "include/engine/audio/data.h": "131597fea184fd2c17c216f0c95f288ca0c75d93fd9f25b65f8846adcb9c4ce9",
+    "include/dungeon/player/familiar_record.h": "2e61ca34f92a7ac2ae80a644d6afb2ad6f5398f9742ffd59ae3b38fd8405321c",
+    "include/shared/game_work.h": "45e3ada2334cba5bd8a6a7be1c4b94f818241d4bf2bc24c56f8a1f50a5993a93",
+    "include/sdk/strcpy.h": "fca8eb20edbd953fad1d56673cfc8f08f8a2c5ecaf102315332da0bf7615a9d5",
+    "include/dungeon/system.h": "de9894df112d1502ae69d6091ee8134c494f6b20119239b9026281d45ec594ce",
+    "include/shared/spell_ids.h": "99b78c480b4915570086119e11c44c57c6173799e57521e06b69144c24a1b823",
+    "include/engine/scene/scene_load.h": "73e96bcea95ba6f9e7fd980cd85fd3d1f53ff3a5f1a2afef59f6a6db3b36bcd8",
+    "include/shared/dungeon_status.h": "e8f61e8be95cf72ff958eb5ef3dc57810f09036fcb1965e6845878a9fe485016",
+    "include/town/map/variant_data.h": "9844098562d0f215e9a0f43a5ebf1a0ca28fb144ce7e0f5b1c8c417614949b62",
+    "include/dungeon/actor/lifecycle.h": "7bd255561a2b3c113c73bbc1c36c207dcf153404d74e6fec58793848c5ccccbd",
+    "include/dungeon/system/util.h": "096ba5e3270ed92ed11b0a9ddfe7547cf8d5351119f7c506ddfd6be5713e7953",
+    "include/engine/graphics/sprite_list.h": "f757640c4a0eec3a388717125e5e83929988a137d9d4a202fa6158cf8bcb5825",
+    "include/shared/sys_flags.h": "a940ca478364e5911431f24d8328ce9d0e7f9970ca55d0af111ca5de962c62e7",
+    "include/shared/entity.h": "44bc8f039de0d22e8c8fd3bd3408fa5ee159cb5881128a7af01b30b65a45939b",
+    "include/engine/scene/transition_audio_and_timing.h": "05b9a24389ad2374482ecce72f5ccb236f4924019db51e0575001661b601413d",
+    "include/slus/stream_cue.h": "fe18d879fda0e61dbc8fc8b8830b53fe0c43fea861975e59e2eb78c2764b760b",
+    "include/shared/item_menu.h": "ab8adea201a862f8e386ab57f3ceb416dbc1c483544f027bb3dd9ca6a4991e5d",
+    "include/dungeon/monster/garuda_frames.h": "93761408738f44bb7bd6dcc45d8398df821a90c4d674fadb2325e9b5f7aa15e8",
+    "include/shared/actor_status_ids.h": "96a02c5b6027f08936b75f0aa05008aad2cb9b97d7a87e48d875beb85b0be103",
+    "include/shared/item_ids.h": "f2e15754a9e551032487f4562650aa0fb3cc557b30157c05e23bd1d8657f70ff",
+    "include/dungeon/level/unlink_entity_node_api.h": "35f2a35d6ef62d1fe23be711ffd33dac202854ad508ed5a992c5ef148b98ada9",
+    "include/dungeon/monster/u_boat_frames.h": "90a873d0bf120992d1bf88dc43d08fbffc48efdbacb04fa5c689dd1f0d937016",
+    "include/shared/gpu_packets.h": "a2417b91d2e5448a0f4e103c2332bb16991c5fb3da9e3e0ff1831006f9d9982d",
+    "include/dungeon/item/category.h": "370b1d225f8a6e9bf7305969a7d4750c65853af30c7be073d5dbe627ffdfb322",
+    "include/sdk/libgpu_types.h": "abb111e649e84108c4f06ddfd93e0ac7bdcd1cd7f3d6979e36f3ea23d7a3c66e",
+    "include/engine/graphics.h": "941770ab5638e31628c237c719f95a8c80ac2a2d1d5b6ad0e7549b2c8dbcca38",
+    "include/shared/town_pointees.h": "751a6d22ba54f7b92ae732a7e21bc21c8b9dbd1c1d614055bd53aff138ad582a",
+    "include/dungeon/level/update_map_cell_flags_with_item_limit_api.h": "254c1920acb139661024b1f2161505a98f58c6d0b121c5c69db8f1b62c3f94ac",
+    "include/engine/audio/sequence.h": "39d36bdc6144f160b9b295b613bcf9672a6bfa121f5b2c7ec021935183115443",
+    "include/shared/record_ptrs.h": "e14083f6ae4d1fd57cb2f4a7608ee6a819d6c77470492275c708a11f318eafb5",
+    "include/engine/graphics/select_sprite_entry_api.h": "81afb8f22ad2eb2813c0388c1574983a394aaef86fce823370f41b19641e5eee",
+    "docs/evidence/dungeon_engine_dungeon_util.membership.json": "c1e8c295a96816e345a1340eb4feab9892dbef4090a3f1bb71b799e455027867",
+    "include/sdk/libgpu.h": "931acc3e51be53f108e1bea955989353d710b8ee4c69cb72d7dd861a23c9ce7a",
+    "include/engine/message.h": "6bf32c24c79fe95d2c8ab97a200fe47a97cd3b5c74fe5398b128383a5a467824",
+    "include/sdk/memory.h": "9e0152752b5c192cf182af387dc3444e1f14f39b4cbbc25025bacd909970bbe7",
+    "include/shared/dungeon_moving_views.h": "d3c63328c0ee07a0e19fb3c123634441b5d06b03aecbfaae0772d131e06fd49a",
+    "include/dungeon/item/actor_target.h": "91b5901a4efcf880a2a0c4e5d67724f18d11e50520f82cbfa9fe9cc3da7e2b9d",
+    "include/dungeon/actor/status.h": "5c25c3ea9fda0a597462c8f27b08125bd37fc9de68e9a6b603961522af497dd4",
+    "include/dungeon/monster/troll_frames.h": "6c23f5b1af3c1706cfd6fd5738f48d21ac5f13c74339f368554a9c0b22823d21",
+    "include/engine/audio/commands.h": "1ecc4d7eb416a9932c015288f01be123ab7f667ee9ce83395746cf12c004bb4a",
+    "include/dungeon/player/object/experience.h": "04fd905cc66b4e909b497f24a38858b9d560abc4a75b98b51f53f6e493b2ded7",
+    "include/shared/actor_status.h": "a899c0cd7950819e1f03b43cfb736b6c186ebb37dea0c2c0e606bae6b586b2c8",
+    "include/shared/actor_property_flags.h": "034ef211307892bf25149797bd58b15cf3ea18897be46ee0c7e42f388269a292",
+    "include/slus/utility_hooks.h": "0b1c323a2948df1f96920ec46c9eb122a0cb3e82c2ed8b13e71d45bfe0c9b5ce",
+    "include/shared/dungeon_particle_template.h": "1dbf544730715fe414d6c44416e8ea13930ac72d0904ec366ea5bb137821bad3",
+    "include/sdk/libgte.h": "e5b9b8fed9deade7799d63020bf27514f80d7f6e0f3bd3f0d04990f0ccdd544e",
+    "include/engine/audio/slots.h": "2870296fa407eb5b7e4ef67f006fff5b24119e4235c7795ff53046c0687ce459",
+    "include/engine/window/model.h": "78a68506a0e13d76a612d347d49126e2270f5ea9f3c418aa0aae1d4f270b1ce5",
+    "include/dungeon/item/message/buffer.h": "2410cf5d67991e804c506be50a2b0b48bb497728678ec01f46c635420d951662",
+    "include/slus.h": "a64e9a717c583b7759e4c3cc241c7714996d19d7ef9c4a89d00ae5db08ae8fe0",
+    "include/dungeon/player/state.h": "d87727dd7675222f5f7a0b36692a3dd9eb5e5e80b38ec01935c1fda91b08999a",
+    "include/shared/vector.h": "01e1c0543c87a55dc1ca0f1949c383b72f77edeb97931e517ae6978d33edcba7",
+    "include/engine/graphics/image_commands.h": "9fe80a031f08371ffb17e4d2587ff700ef375f85a5c9d7f3e89842a693c80cdd",
+    "include/dungeon/menu/textured_quad_batches.h": "c939dab4b73b0eba0d8c038cf094049feecbb0687a0e3f36d0a6a931a75d64f2",
+    "include/engine/graphics/sprite_scratch.h": "b8845e526cf0c63a278107ea024a3e2dee7ff621899033b8a2c4ff030a7c26d2",
+    "include/shared/direction.h": "f91a81d7d64f9f5d85c1e5387564f14cdfe12e10c11ed05d8cbe23c195cc9921",
+    "include/engine/item.h": "1d3aa7583d1bb56d51a64d2dbb67d9d0e0a061f38dc20cb3a9f75c03fc0f3a92",
+    "include/sdk/libc.h": "b666d9d352b183b6a0eb794a912ab5af684ff6d3f4325cf599fb73589c6b1284",
+    "include/shared/action_log_codes.h": "0977663e6a33acda25587199550fbb311cac58a2a15ea30d51efc4ac376a6d27",
+    "include/dungeon/item/monster_slot_types.h": "5c144ede1e1a4a5d590065e2caaee6045dd019d0be2f4b4a817a4ddc7d1b1fc1",
+    "include/sdk/gpu_codes.h": "d07b1733c08bffbc3b19f72f3e92a75cfa75f8825aa3b9b94e0320eceab4590f",
+    "include/dungeon/player/object/action_state.h": "a9fa4eeeef9fa9d8f81dae2ba3f9df673eb35fc92b73416ac7aad44b3e16368d",
+    "include/shared/sprite_part_command.h": "e76990257678a251f449a2678433ec5d0b3473dbe4d6903b0eb8e6a0aa5aa429",
+    "include/engine/cd.h": "51fda50cef52cdc14d48912b0bc3f039c1b12cca3009cc4f2e2ec0a9b745bdba",
+    "include/engine/object.h": "7570869dbc343258acb7464860afe2f67119f039da2abbe75020e4f00697e50c",
+    "include/engine/object/linked_sprite_display.h": "738f461d6504ddb3a1c96c600fd6472ab78f1b722615a940d6e5409399fedcf1",
+    "include/engine/camera.h": "d996b00617a95ada8095e21a16c72ca736e732abe025f60a25477be4e7cceff0",
+    "include/dungeon/monster/beldo_large_frames.h": "8f70f57792fda0d6974bbb16f84b9212769488a3c8ad1f96093363047f8b68bf",
+    "include/sdk/libsnd.h": "189a329744deb85be792233235de4cc03acdd775f8b2b16496aa369f1f5d8dcd",
+    "include/shared/sprite_frame_state.h": "feff68f2df7febcf9bb314a382729b8827a933e5979fde4b405145564d3695d6",
+    "include/shared/runtime_dispatch.h": "3fa213ca1b9b1e4d8110db89fd16a748bb1c762e18b428ea675409e4d557d6bb",
+    "include/shared/actor_status_flags.h": "6be662a9e5dd66233b20104d600450bea47d66c0abdb7384b3d4693814389ee8",
+    "include/dungeon/effect.h": "6310bf9bada999bbab3f704be34b5b22c52ffd5c1e0010872d28d5409699543b",
+    "include/slus/display_commands.h": "b3ca1f28f7bb423f5e3fadfd71600dee929cadeb108b8babf422ca4ccdfafc9c",
+    "include/shared/slus_cd_callback.h": "7e82fc36e8ff1096a3d4bf6b3407c0817dd12187b955587256f3a801a75d4299",
+    "include/shared/vec3s.h": "c93a7a4c3ea322a4f8a47630c92e57abafa5c0b92bf58dd6d6d5317ae53c4819",
+    "include/shared/town_object.h": "5c9bf396bb5a86379519a0b4096da7ac975d9a4ffe3718fffcdf5fa9ed144538",
+    "include/engine/audio/channel_voice.h": "80599471908bb20418315c7a692f0b8d983e763ac79978ce1739d56941b944c3",
+    "include/dungeon/monster/pulunpa_frames.h": "ae6015d4d15c5ef679c476c026d973b7570c4d87e83357ededc360e6bdc2a5e5",
+    "include/dungeon/effect/screen.h": "8984a64eb473c1ffa8f123077e1ff2bdd2a8e73e9d5d2f9eb5a75ad94b6c7987",
+    "include/shared/resident_resources.h": "588a78632faad7def60a5aa3cc47ab9f9597d60435c8d4c6fc2614c978846031",
+    "include/shared/menu_display.h": "8711077366dc56d09df7c737197362a082bd589f9d703006b0a595d1e7b11f09",
+    "include/dungeon/monster/picket_frames.h": "12d0ae1f0062fc3d7b8a7b12b681be11a778caafde0dedf80196208fab26fa3d",
+    "include/shared/dungeon_floor.h": "116fdf45b761a983f0abb1ec25b31dcca6474fc814aa59356ae01b094513dd97",
+    "include/dungeon/actor/effect.h": "e81a3398b85dbb3dbe50debf82746b353f8a321641eefdff0546bff5cfb5bb0c",
+    "include/dungeon/monster/barong_frames.h": "02391df05c27ba287723bea3219c6fc573e614bdec755f4364882de394fafca9",
+    "include/shared/tile_object.h": "0ec8559b56f5cc0d7abcc5810016538508b2c6fbc416c49773dd093f36f579df",
+    "include/dungeon/item/message.h": "d1b6f2c292658d93af1c48c37c7db06e01df90e760bda5ff41ec047477002746",
+    "docs/evidence/dungeon_engine_dungeon_util.imports.json": "cbedd8fd0a05b362b640d3f6ddd6f69921d119a665f695b7b6b13245ed6c9ef6",
+    "include/dungeon/monster/viper_frames.h": "68550fe2513903f69def593d0b88aee2072c03ebda32364038c1d597377d6dba",
+    "include/engine/scene/cd_state.h": "456be7a307c75ebe050a664020816e56637aa48f9a22bb4fa8b4caf5e9b57b6d",
+    "include/dungeon/monster/saber_frames.h": "1f8ba6fc0bbc7f0464111f5c5f489dd2d6d250dd4aa38d60a63a29eb7af33990",
+    "include/slus/resource_transition_task.h": "e9d42a0af80bce61190283203afc8d97f3782415952b30cfbe69686219675a7c",
+    "include/shared/catalog_text.h": "1d6e554b1c886656dabbdb06731a09873ac7b091e61a7d3f9322add55585b4d9",
+    "docs/evidence/dungeon_engine_dungeon_util.md": "1e52f2170114ad6fb426e160b8ba5a7020fae2f3f6147b650e2cdcb06d0fda95",
+    "include/dungeon/system/random.h": "dc3b6225440048a9218f74b59783ff541795357227bd8eae8c2afacf5bb65eae",
+    "include/engine/script/vm.h": "2cba23a64b43a0f9aa9d90a7d34ca00a978b64cf125c33eaa5ea6f248a35dee1",
+    "include/include_asm.h": "b07191b5b52fe5a0cc20e2114349a7ccfb537bba948ba277f375d9de2559a16e",
+    "include/dungeon/effect/tracked_sprite.h": "b4e4583771c0957a7a78b16bf8c2a52fa0d5b178b4c56c012620571b2f3cf15c",
+    "include/dungeon/player/object.h": "7e69f98703c10615a3cbf5a9d9ac873385a54e5449ed246a9b596b98342dc16b",
+    "include/engine/menu/category_sort.h": "edf1b8e0af59afcded86425a5bc3ab28bf90eb7b42cdc048b86c1abd9362316a",
+    "include/dungeon/menu.h": "c09d7870de1f4362015ba2fc7e994c2ad02d4e68555a5cb7707f5c1dd74d12a5",
+    "include/shared/object_flags.h": "28754e3555e40ce3c2dd13a4d71b62b79a79d527cf8cd9d57358e9820bfc59f2",
+    "include/shared/pad_state.h": "98c4abc91d3f9a276b67ec52efc019f8b93b39a70ef9ae6706422f12f62c4f88",
+    "include/dungeon/effect/motion/variant_effect_with_random_motion.h": "cbd440b7dcece53df4bab3896c7e3f7a91fdfeafe337ddc2235ceaa129ca5537",
+    "include/engine/message/controller.h": "846955b1f1224c5c44775ec15c841529c745bf2329238768eb5b4dcc249ab313",
+    "include/shared/dungeon_trail_views.h": "f8c507a34c8442772b9cf1d601bd287562f38c4fc2758463f21ae2468eeac731",
+    "include/dungeon/item/state.h": "6f0bca65cc1c78854918d9fa7b2ba7494d573024a11c6635cefe05aa9f4c1fda",
+    "include/engine/menu/animated_panel.h": "ebe9b405c1345553eb7a20bedb812eae61951bc0fb490d918331600194264065",
+    "include/dungeon/effect/spell_effect.h": "71b0d6147bc301280140ff4db5eca564c3c6e0323681cd9fb2fc803bd2f02777",
+    "include/dungeon/system/random_range.h": "2647305d45caec3e65c97c7341de12df58aadda0daa48a720415c98b24f30018",
+    "include/engine/scene/command_words.h": "43d2fd52c1bf5751af3e9765c54b784e1a6b0b931b2a5fed184644509c545716",
+    "include/dungeon/item/message/text.h": "0aadba4241a0debeb9a835ac93c4f0a613d9fdf220065fd22ed2b1c5331f4cff",
+    "include/engine/script/opcodes.h": "85cdc595a4f29bd9f4efc78206a9ce621e4d2d622bace3dd3e82e2fc92214dea",
+    "include/shared/game_state.h": "fd6cb32d6d6a6c4ada064f64dc1bfd36fc2d403655e1e9154e84d1d3cd05d57a",
+    "include/modules/dungeon_engine_dungeon_util_fragment_c05e4.h": "cc24d435a802bdfcf65498b9451918760d3ac8db90b19eac35efa7a087440bcc",
+    "include/shared/timed_stream.h": "d0859a2362b10310feb836ed2a8cfdf378ec32e0c9dfbceaff1b788d6fc8d0bc",
+    "include/engine/scene.h": "d3e5f73ad67fb8d5f866997ab61444f1e74599af2544dd3727307c68f6e58d9c",
+    "include/shared/slus_callbacks.h": "5cf1f344fc1b0966c399d225afeda56cb20812260aca895785a7a8383af9e841",
+    "include/shared/ot_link.h": "e6c6484e8d37933a14623f161e8633d36e4561f016a45e9aeaa89b20e5e22867",
+    "include/dungeon/monster/baloon_frames.h": "55e7fd81c86ebb996ab476b5f8c23028a07fe3785e482be46f347f57f3c6f025",
+    "include/dungeon/monster/ghosh_frames.h": "87ad831189d12b6d77c894ec8a13fef13e2da9cf6f9eba16d951ec67aa569f83",
+    "include/shared/audio_commands.h": "b1d044d554ca88b6224cc9cd8c71b148d30ee290f9351bd6c533fd424d3f5aad",
+    "include/engine/script.h": "8673eb9683ce0ba0b18c8a4979207cc73c52b0a143e5dcc6c7a80ed3131388cf",
+    "include/engine/entity.h": "18a2130e85e7aa5dd96d230b3d3519357f14dfb5d76153b1381572e7fc8d734b",
+    "include/shared/object_node_flags.h": "d184acdeb6ea5e9c99928b7b066d54e84b56d20a96684d2cf4fcda1a32e1c850",
+    "include/dungeon/monster/nyuel_frames.h": "ee35eb3666c5a3c72bba1ac0c56e02c333e651d6f10254bb5632d1257e986b2e",
+    "include/engine/node/registration.h": "5ee63c239804e17cf69e116e2b24427a78e74cdb711184ff7892d4e43a04dac2",
+    "include/shared/entity_action_selectors.h": "24c4883efc6505f124fa7a2e6386c71f6643a52d452e3974cb3defa1744a4bf5",
+    "include/dungeon/level/floor_flags.h": "559921999c5cfdcac706bd14621970411c5419067617b5c3f76d4538a8fd4956",
+    "include/game.h": "d5edfdedac476d8d2d85a314a33aaf3ffa4a738c9242fd680badc933ebc8fe76",
+    "include/dungeon/player/object/pending_activity.h": "c260c4e0e476925e8db76b88eb660374145da4b66a9bf3e15f48155cafbeb7f1",
+    "include/engine/window/params.h": "fde3ac62af8ce093c0aed498b21b97431424e0b5772e18edcdd57cefd3f33969",
+    "include/dungeon/actor/salam_particles.h": "9b2485eb3ab25b13cdb9189798fbe37532a88b8e694b6e653952916efeadd3da",
+    "docs/evidence/dungeon_engine_dungeon_util.recipe.json": "5ae97fa0b2b12bd51be7c936bce509a675b743a5140347263d06e32b87ae22d5",
+    "include/engine/menu/backdrop.h": "63cf3d837df01e2397e182ec970a3c2052717dd4e3968f6d6f245fff9041ec4a",
+    "include/shared/town_event_state.h": "edb756f4858f8555dcb9aacebe0cda4bd2e1485da98bbf7949b38158f4fb86f1",
+    "include/dungeon/monster/kraken_frames.h": "7861dd7c8f1f9fce9af92798bad82a6297f3380b63b926cb31ac6931793bbc20",
+    "include/shared/monster_ids.h": "3f35f6dd298d04ad974ea866f8a288b49492a03d505386fbada419a5b50b849d",
+    "include/dungeon/monster/stealth_frames.h": "248af631dc41183187d56550fb538bf4c8531b2876a49653f051c23bef977a29",
+    "include/dungeon/actor/state/create_status_linked_render_effect_api.h": "e5774f780c64a9f506dc04f3d1e9426092e9e9b32cf5b347167ab0b9453b7489",
+    "include/sdk/libgte_matrix.h": "2dbd5a180c99fbdf2efb834b9435d1bea206ce6b1cfe83c58ce8e81848b005ab",
+    "include/engine/menu/animated_selection_body.h": "f1264bb2cf88fde6732fa375c9c9bc03f63b941b83de7461efe770087e80a063",
+    "include/dungeon/player/object/set_record_integer_tile_center_api.h": "3139799cebb3e7877dcbd304d92e136b894ee77fe92e1e08e7f67bab3bd8c336",
+    "include/engine/scene/removal_counter.h": "38f17916656983bcace74accddd5c0247246f7a12d8f907c9c0c3208066696eb",
+    "include/slus/saved_volume_scales_data.h": "b055d7e0abdc1c6e82eade48ba57337188ddec0809ec48baf6171f35ace2464a",
+    "include/engine/audio/midi.h": "69dfd4ada1f9c349c7b33a7776a68a408ee8074e38a13fade30cb38d654a40df",
+    "include/sdk/libgpu_packets.h": "05255ee8e12d7b0fc763f9eb3ffca1e12a79cd3dcf92ac9540113dd1412934eb",
+    "src/dungeon/system/util.c": "6914c4c987625e5efbea433c58944a1c70af2e1de6e84963c8a986a6052f51bc",
+    "include/slus/menu_count_template.h": "aa26f45a89ed3a76c0387f5fad172223b0a6c8b02bfe82ca5b591bd71eb76303",
+    "include/engine/camera/interpolation.h": "bf4dad196b8e985d5a84ee9b791254bc4ab54071a1f164e27cab5147387d94fa",
+    "include/dungeon/monster/weadog_frames.h": "adb792bf9b7a28f15de5353b95b82ca837a8e2be128963981ce0fd29e11456ea",
+    "include/engine/node/allocation.h": "c246f94188f6eb8e22270c63b50bda7d50a56abd2b6e04a8450fc17a102f69c4",
+    "include/engine/entity/effect_slots.h": "012ad6ec5eaf90c059be940ac51bc5081e5bb862f8f62b91c937489fdd1e9f15",
+    "include/sdk/abs.h": "594ae41236877bd24269317dc2cc0313efebfe3ec06f2a87a02b8db08b2e7c8d",
+    "include/dungeon/level/floor_label.h": "7d8a233da78961bd8fbeb145e067c492f38d24d2407a1a02b35a2c5447208cd7",
+    "include/engine/entity/experience_data.h": "4a7e0eb6439ad016dff935efa5f1fa9959eb597fd97bd5e0fe2df3b79fbbaf6d",
+    "include/dungeon/item/position.h": "e2e6322e24d0d787a9dc8448dd7e435d0c241ea3b7a5813502494b6046d98805",
+    "include/globals.h": "75d348e158cc5eef6e32fb50497a8a946d10194f287bfaa0cfea497dedcdf5f2",
+    "include/dungeon/item.h": "07bd1d696e82f60f649dc7c0b0892495e37e441493ba761efc16ec6961d331ff",
+    "include/sdk/line_primitives.h": "e59cf0aff96db122d76a683c69545690d1089db0e4c58112fdef74433e04d498",
+    "include/town/scene/collision.h": "dbda0dcb8a496ea3f1697e64a5514347a4c74c42efb45863314728a114957572",
+    "include/dungeon/effect/object.h": "99ebc8dfe9978bcd52cd7e2ae6d840f56a4438206e549f6fa56996f648d688f7",
+    "include/engine/audio/sequence_control.h": "2be150c0c3e1f73d10fb603b3c8a809f8c64e16e323f080b810b6e8c57041730",
+    "include/dungeon/globals.h": "c43ef35e4f41be9a7d5edc61844c0bfb20ec5ba02ec9beae0e7147864bb74d5b",
+    "include/engine/menu.h": "0879accecb112e91a230cb506f0a633842e3f6f231dc197de0a4f48fb00a7ce3",
+    "include/engine/cd/cd_command_queue.h": "3022ab7702332f1dabdf8406783fddfe630c85b6c78602460948a8af982c6478",
+    "include/common.h": "5c210112e09859043c78c328224d57d01b02f997be3b75c2f8305404ca36c0ac",
+    "include/dungeon/level/map_cell_flags.h": "7a13222161352aff6ae89bccef8ccf681d002329ca3e74a6027fdac4ab0f2015",
+    "include/engine/text.h": "c0a379a1b6c6dfb66381026cda951992502e9e539e45a56a61cbec0fcaeaceb4",
+    "include/town/player/overlay_height_data.h": "14d06f53705a7786c07708c9c0f3bb23e12e3cd61c377693e28770a3865e787a",
+    "include/shared/dungeon_item_entries.h": "5cb2a17816b9f5b5457d308c1ec5ffd1e97ebc823e70d336f27e98a338db4463",
+    "include/dungeon/data.h": "c75901dbb33cb0819fb11c0e153d9478f27b4f69f07df7c59c07e2e2ba04bf85",
+    "include/engine/texture/packing_state.h": "e1569ccb4e8d84bb9e003224250b6ddb3b8a28a330646ec19480fc8d69b775f9",
+    "include/slus/animation_tick_data.h": "2b9656c3126da6c7365e6454e49a94139d559984d35e3b6c55e458626fc044c4",
+    "include/engine/graphics/sprite_packet.h": "83016e479d0451e8baf1cd80ddf083b221338b4a7cfe39661b005a60898c654f",
+    "include/engine/scene/sprite_slot_state.h": "f76bad614e28195998c7881d9049a0c5b2ff29c0eba24681d80eec1cad1cc464",
+    "include/sdk/rand.h": "d2c9848aadfb7dfa2f614432897dbd966cb373b3752fd134a1be0fc040929a05",
+    "include/dungeon/level/movement_limits.h": "fb3cca914050108dfe0f8bafa36e8a08c2136172ef373e4bca36f64863d947a9",
+    "include/shared/sound_volume.h": "1017a1b1aab30bf95c8c153f16afe8652b1572b7b80eb99299641e5b64d130f8",
+    "include/dungeon/actor/effect/create_item_render_object_api.h": "7c99366821b2ba2b26b0d8a4cb9d85f2fef71a759590bd418d907b909aa7958e",
+    "include/sdk/libspu.h": "5b0ba918bca60663166790b8d1909c4f6ddc2b30de8a54c32db1e09baf0100a0",
+    "include/modules/dungeon_engine_dungeon_util_fragment_c1094.h": "db97884a2af83aa458c196877ecadeb79d935094838ba558dc38d7bd5f8e3f70",
+    "include/dungeon/system/restore_actor_script_data.h": "17d6202b335fb863a76f44ae0f9a7c7673ba6374263f88f933682ed38e80f89d",
+    "include/engine/menu/selection_menu.h": "7ecadb5c151d7f20e5dd44f1d3fb669a659a90af25dd39397ef475d9afbe04f9",
+    "include/dungeon/player.h": "9fba84e334d38d9231e848adb4a6b4fd4f94b1f620cb80db64001bd3acec311d",
+    "include/shared/pad_buttons.h": "df562d21496cb03606a77f331ae7f7783378b677c355b50d49d2aed9fd61d8a4",
+    "include/engine/graphics/sprite_animation.h": "cb66ba5e00f236f9680d916a42341262e56220f8bc73db94fce61819c8c9fab8",
+    "include/shared/object_node.h": "d3f194142fe3ded2789a765615ea2982de1b3e111fca6f4e5bedc0242da458e7",
+    "include/dungeon/monster/beldo_frames.h": "01125eb602a31439460d8e2f3ef198c973ccede98303e9e787e1118fc6042f07",
+    "include/engine/object/runtime_linked_node.h": "fcb1ddafd6ead2a75e994897b5f9d0e5aac4406c0571f5e2600cf06da0163ac0",
+    "include/shared/sprite_source.h": "776b97d5fa3ec84d144a4280c6706fe4d70292387d008cb5144d1dd74f6f08d7",
+    "include/dungeon/actor/pending_marked_actor_count_data.h": "bf330fbe926bb257f0f20ef8058110997311da39a487f2e286d71f5998c91a9f",
+    "include/dungeon/player/object/can_entity_gain_level.h": "8d12725fd7f20504c0c980f360184b2e4ee661333ebe9919f5905284714957d4",
+    "include/dungeon/player/action_handlers_data.h": "8d4d51bbfee69a7984d0a94e9d1cffaa6e0e64abb0294ab98e835af32ed9a609",
+    "docs/evidence/dungeon_engine_experience.recipe.json": "1c6f4992349d211333b862fb46f5b49ddea10f6d46af7f0b837b911b26b8cf71",
+    "docs/evidence/dungeon_engine_experience.md": "8bb9831f8481b6d7586c3ccf2a972484d95b691090a3e4109d834e590684429d",
+    "src/dungeon/player/object/can_entity_gain_level.c": "946c630a3f0fda0ad6fc4ce71e406756bb8d363263ce599dbacba308016778f9",
+    "include/engine/town.h": "3f2769cbfa743f4680fcc48513fcb21aad06554035d6969502a1693b609aaf52",
+    "include/dungeon/monster/tyrant/actions.h": "e533f2eb38a0ec996f5576960240c5d8d1cf72e98c7d71272c0d346e759e844d",
+    "docs/evidence/dungeon_engine_experience.imports.json": "2d2a8e0d9e0e3182029ca20b2b1d8310595933d9fe5284be9f051ac708437813",
+    "include/shared/def_table.h": "c26d074c8460787caf0d04b2a9fabb9eab4dc0b16ff97ecaff68607b156038dd",
+    "docs/evidence/dungeon_engine_experience.membership.json": "b6321661d922acc09e6c4250b4f1bc489d30112ba2b4bed28e6490800381702e",
+    "include/engine/util.h": "13fe1a47301429ba5be353bf00c94fc74d2eaacb0eb048a637ec774f7f83863e",
+    "include/engine/texture/sprite_resources.h": "efa813169fcd26ad76ac4c6211439b1d3b41d43e072fc93b9227386f5c5a9b03",
+    "include/dungeon/monster/monster_resource_slots.h": "236f860811b4db130a91e39466676ee84e44a3d40ec58cf37863acf28e5cadd2",
+    "include/dungeon/level/tile_flags.h": "ecd2723b84e76f4756e40408f1ee9428e1be64b2b9c9629ce03753e675991540",
+    "include/dungeon/actor/entity_spawn_load.h": "824b6f7631800988b0a343aeeda274ffa5213453d47b8f7db243596560a97045",
+    "include/shared/dungeon_image_buffer.h": "80074c8fa1cf7ae7d47851e57c7dd81c873f5077b1171d4c2fe7915929a9948d",
+    "include/shared/dungeon_effect_status.h": "b0f94d43b12c1317e72ddca6bc7c71205d763ccac43e197b3a900f1f267c64bf",
+    "include/dungeon/actor/entity_resource_read_complete.h": "0ad458f0bc1a5cf08d7bdb2cd878147b2c5bae60f568aeb06b034140e10fd172",
+    "include/sdk/libcd_commands.h": "5e6822c5ebaec8f4e38c610178c5c2f061b96dacdf9327f50421c95a959cd606",
+    "docs/evidence/dungeon_actor_entity_spawn_load.md": "dcd2a2fa9b1671f8442efbfd737850129dab497d4ad55f4c196db7d62a755b01",
+    "include/engine/util/field_buffer.h": "e4529c63cd0023ddbbaf81573c4041be1ce06c5815413fd14616a45217fae265",
+    "include/dungeon/level/floor_object_positions.h": "b172f6ee7b9af77a5a131125ce7cbcad4c3d0f91b6daec61b02774b237844077",
+    "include/shared/resource_queue_image_data.h": "2492a76c9ba0cba66bc4e20986e764c4d6bbbcad2c304fcf5aecbc498b8f3eb6",
+    "include/shared/entity_height_offsets.h": "797fee1bb6ae747fe90812a38ffc434d0f3270373f918731a269ce434458b564",
+    "include/dungeon/level/trap_always_works.h": "494f5d7dd6fd3fbf98fd9165d8b2ed783a575a6de349cfd6d51d03b894ed879c",
+    "include/engine/texture/sprite_resource_base_data.h": "5b2ce21a1decd794b677c0098e4294580e79769096d742cd3ca8c456fa28efec",
+    "include/engine/texture.h": "4dcfaa8f55a60c40855ab48cc4362268541085c028268e99eb4873576226867a",
+    "include/shared/dir_step.h": "7630dfb3f02e9f7d40fdcdbd8165b287bdca8e076ad37876e8bd96dffab3d200",
+    "include/shared/animation_views.h": "8dde95860a9426435846f7b81db7ac0d7af6a2e0091b7cf4d758e97d183c40f0",
+    "include/dungeon/effect/trap.h": "11b7582ada9207d5f80d818e3f34ffaa07f5e8393c3c296395feb58a51e4e312",
+    "docs/evidence/dungeon_actor_entity_spawn_load.imports.json": "2bf30262b9fb6945df9a0b6fe2205fa9eb3a82a7c083510bd292607dbc75fb3f",
+    "include/dungeon/level/monster_spawn.h": "4e48476b492ad73688d8aae0048a204902d27cd976dada8b23f50c391f995b45",
+    "src/engine/node/allocate_node_body.c": "b15e60ee92b6bd279e8d0824d30557de682eba5f51e659961aff84cdf567ad96",
+    "src/engine/texture/queue_sprite_resource_slot_reads.c": "64dfd83d111ed2c3ff034b9554c3bd887c9527be8f7dd21213e476d25a2453cf",
+    "include/engine/node.h": "4077f2e68ccf3cfb9fd0724cde05357723c310f002ee1a056eac57d1b66aac15",
+    "include/engine/texture/sprite_part_list.h": "8df6bbc440cc2decdf0d9694342fca70e29957d939f353c300752b9f8bf5a62c",
+    "include/dungeon/level/generation_cell.h": "3a2f6c34bc15c106e23da766a5c0a81d5bab6ff4c6d8129e9d0de13b4558ad06",
+    "include/dungeon/actor/sprite_resource_completion_data.h": "d96c6f61e73a63a37ba71d17c7b17e9628251b9141e3ce7439d54c49372d4ecd",
+    "include/dungeon/effect/bomb_trap_quad_source.h": "0a58e5e59d8c4864c4a704dc9cd9f26c36291c24e97ccd2bb2bf110c086caba0",
+    "src/engine/texture/register_and_upload_sprite_resource.c": "587ce3a2927be912928cc79caf059f3097ea65a0cf5e231bba0560d1a22bc3ef",
+    "src/dungeon/actor/entity_spawn_load.c": "89e1ed1e96d7b121ed945b795e88ffeaf05bb7249cc84e64dfd0f1ba572dfe3a",
+    "include/engine/resource.h": "eb0060d3f37547e6f8541c0c4d8bbcbec1a95145dfbc2a01083b2ed5d0ae2f56",
+    "include/dungeon/level.h": "2a6b8588669e55143b781528332428824e06c281deb3461a83ffa9499128fbf7",
+    "include/engine/cd_commands.h": "c3cfeb973ed999df3d05d111325f2764570ba87dd873ab79692188d5323d7624",
+    "docs/evidence/dungeon_runtime_image_buffer.json": "ea80bc16cfbb6174c1624fd82c4269ed58de92f8b465c49c908881a954b1383f",
+    "docs/evidence/dungeon_actor_entity_spawn_load.recipe.json": "af2baca8c0dc180230671b8c2e6e76954e343e6cd9bb37202aff1cfa7ecfe548",
+    "docs/evidence/dungeon_actor_entity_spawn_load.membership.json": "32c8823cc4ad3fdd887fd0469547f84b3433a8e97c0bfae9ad3af56e12c94915",
+    "include/dungeon/level/terrain_surface_height_api.h": "3ba7db46b264c5dd3699c177293308a739c805b9a00cb65c46be83a45ca4d786",
+    "docs/evidence/dungeon_actor_ability_eligibility.md": "8f2d68a90a6a6533fa8e9c1e48b49d6337b7f54e965f2be5b6c9f753db41ba30",
+    "include/dungeon/actor/actor_page.h": "0b3ccebfede463499f09fcb92b8535692496b089ca9784883d698f6c0b81a0de",
+    "docs/evidence/dungeon_actor_ability_eligibility.imports.json": "85ac840032b96bbdd12e67d86778637211b6ad0914e11b9060c06bc83057b9e1",
+    "src/dungeon/actor/ability_eligibility.c": "543a80f1167e842cf1b47ca035ed22d5b949c6b5caffb97bacb0b240dfe32d99",
+    "include/shared/actor_action_flags.h": "ef14d17aac8d6996008ffb48d784990b3f264bf53f2dd70ebc4f2a27b8428cbe",
+    "include/dungeon/actor/ability_eligibility.h": "8e0c2a738fef2488b30d59246fcf5ec8e9b0e76fc6c0f1b5e0380acf9ec18a85",
+    "include/shared/dungeon_height_query.h": "37ffbd5a2c6cfbaa30281084bfe16cda43ad0c950df95c3da6169145f46bdc26",
+    "include/dungeon/actor/object.h": "f413ec555ec82927114c69e82a267de50ffbf8d7858f2b6f5905fb5dc37c9422",
+    "docs/evidence/dungeon_actor_ability_eligibility.membership.json": "af5907479cd924e22125110d0eb989be23403bd971a7285869f73b8787ead86a",
+    "include/dungeon/item/find_active_rect_containing_point_api.h": "c8090baafb7a8b83201b13af42cda75664ab065ffef6ac0f851dc53f96113e8a",
+    "docs/evidence/dungeon_actor_ability_eligibility.recipe.json": "d4b692ac6966140e9dd21ff32d1b47d13b490ae578398c7b4d3cc105ac386932",
+    "include/dungeon/system/get_tile_chebyshev_distance_api.h": "452badb41f7340b106729f1a4b706008a3b0c234e55904df7c28a40a3b20d0d5"
+  },
+  "ended_former_paths": [
+    {
+      "old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "new": "src/dungeon/player/object/can_entity_gain_level.c"
+    }
+  ],
+  "previous_inline": [
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_8009FF30.c",
+      "member_id": "dungeon/func_8009FF30",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 1,
+      "offset": 787,
+      "source_sha256": "a6ec97fd364a37506549ca1281f742456eb390d4e1e4f11288c621e061a0bdd4",
+      "bytes": 1507,
+      "inlined_bytes": 1507,
+      "original_includes": [
+        "dungeon/system/restore_actor_script_data.h",
+        "dungeon/menu.h",
+        "engine/node/allocation.h",
+        "dungeon/player/state.h",
+        "engine/object.h",
+        "engine/script.h",
+        "engine/menu.h",
+        "dungeon/item/state.h",
+        "engine/entity.h",
+        "engine/scene.h",
+        "sdk/libc.h",
+        "sdk/libgpu.h",
+        "sdk/libgpu_types.h",
+        "sdk/libgpu_packets.h",
+        "slus.h",
+        "dungeon/actor.h",
+        "dungeon/actor/effect.h",
+        "dungeon/player/object.h",
+        "dungeon/level/movement_limits.h",
+        "shared/item_ids.h",
+        "shared/monster_ids.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_8009FF60.c",
+      "member_id": "dungeon/func_8009FF60",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 2,
+      "offset": 2294,
+      "source_sha256": "72f7dceb29bc5415d1834691db81cbd2e33bc86ec6b9e9938e4fdbd208542e87",
+      "bytes": 165,
+      "inlined_bytes": 165,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_8009FF80.c",
+      "member_id": "dungeon/func_8009FF80",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 3,
+      "offset": 2459,
+      "source_sha256": "d63391a1e8d82e7b6f3bf54f3bda8991eb26e07b40b16cf5d67416e0daead990",
+      "bytes": 488,
+      "inlined_bytes": 488,
+      "original_includes": [
+        "shared/sys_flags.h",
+        "shared/game_state.h",
+        "shared/spell_ids.h",
+        "engine/text.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_8009FFC0.c",
+      "member_id": "dungeon/func_8009FFC0",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 4,
+      "offset": 2947,
+      "source_sha256": "7cc9ce4c63c4ae64935e9fbc6c7c799739cdb382f9dd15d3b866c02573fefc7b",
+      "bytes": 915,
+      "inlined_bytes": 915,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A0054.c",
+      "member_id": "dungeon/func_800A0054",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 5,
+      "offset": 3862,
+      "source_sha256": "c8f427c06ae44ddf212e301f78a411e69c28f8cabf07e43b68b665ac0a095f68",
+      "bytes": 479,
+      "inlined_bytes": 479,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A00C8.c",
+      "member_id": "dungeon/func_800A00C8",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 6,
+      "offset": 4341,
+      "source_sha256": "a2876640989e18e76bdce8d1f725ea4e44ff617b6b391f4763d152c259f49745",
+      "bytes": 2292,
+      "inlined_bytes": 2292,
+      "original_includes": [
+        "shared/game_work.h",
+        "shared/object_flags.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A02B8.c",
+      "member_id": "dungeon/func_800A02B8",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 7,
+      "offset": 6633,
+      "source_sha256": "3869391e8546af7a113680288498f700d22de1031cde6ed64eedc26574826b02",
+      "bytes": 1334,
+      "inlined_bytes": 1334,
+      "original_includes": [
+        "shared/object_node.h",
+        "shared/slus_callbacks.h",
+        "engine/node/registration.h",
+        "dungeon/effect/screen.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A0390.c",
+      "member_id": "dungeon/func_800A0390",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 8,
+      "offset": 7967,
+      "source_sha256": "c9abacbcbf7a614161386c3745b88f50ee84f3296c7de01e2850229eae38124d",
+      "bytes": 1933,
+      "inlined_bytes": 1933,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A0510.c",
+      "member_id": "dungeon/func_800A0510",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 9,
+      "offset": 9900,
+      "source_sha256": "dfc89784ac6c5f719748963b69033ee6af0001c1941ad8dfba4899ca8ed7d5f7",
+      "bytes": 1568,
+      "inlined_bytes": 1568,
+      "original_includes": [
+        "shared/dungeon_floor.h",
+        "shared/tile_object.h",
+        "shared/record_ptrs.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A05E4.c",
+      "member_id": "dungeon/func_800A05E4",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 10,
+      "offset": 11468,
+      "source_sha256": "07d454261aad593e11ca884bab7857f3a257e41de5a760963e8544e5744c3644",
+      "bytes": 293,
+      "inlined_bytes": 293,
+      "original_includes": [
+        "modules/dungeon_engine_dungeon_util_fragment_c05e4.h",
+        "shared/dungeon_status.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A05FC.c",
+      "member_id": "dungeon/func_800A05FC",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 11,
+      "offset": 11761,
+      "source_sha256": "4965e738afbbcf5f2c11c34f022389f4727b9a187c4bbc036c73cb8a78196ee7",
+      "bytes": 326,
+      "inlined_bytes": 326,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A065C.c",
+      "member_id": "dungeon/func_800A065C",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 12,
+      "offset": 12087,
+      "source_sha256": "252d24d52967832cbc7256a6af882e01312fa31b6da4dee304dd84ca22926d9c",
+      "bytes": 312,
+      "inlined_bytes": 312,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A069C.c",
+      "member_id": "dungeon/func_800A069C",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 13,
+      "offset": 12399,
+      "source_sha256": "0cc13cc9878553577d3e5b776aef1676e1bfffebe9ee7703f27fd038b9e1b043",
+      "bytes": 1287,
+      "inlined_bytes": 1287,
+      "original_includes": [
+        "shared/entity.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A07D8.c",
+      "member_id": "dungeon/func_800A07D8",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 14,
+      "offset": 13686,
+      "source_sha256": "9c83d1192c03d8f8228cffd8fc4b326512cfda3cfd937ce104058c82e27f6c16",
+      "bytes": 822,
+      "inlined_bytes": 822,
+      "original_includes": [
+        "shared/dungeon_item_entries.h",
+        "town/player/overlay_height_data.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A0860.c",
+      "member_id": "dungeon/func_800A0860",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 15,
+      "offset": 14508,
+      "source_sha256": "d4a3bc51e0599c34461d4a48134de1b7cc4363b6d54fee2af677c84caf244e1f",
+      "bytes": 1572,
+      "inlined_bytes": 1572,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A09A4.c",
+      "member_id": "dungeon/func_800A09A4",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 16,
+      "offset": 16080,
+      "source_sha256": "6e2cd0a653d1d9fb20fe6051dd77badd8a19fda8627a4fe7ce331ef3ca515a9c",
+      "bytes": 439,
+      "inlined_bytes": 439,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A09DC.c",
+      "member_id": "dungeon/func_800A09DC",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 17,
+      "offset": 16519,
+      "source_sha256": "ab935adf0bb434dc1836824345c52f772924772ccbb3c1a9f6e158cacc7eb01d",
+      "bytes": 554,
+      "inlined_bytes": 554,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A0A34.c",
+      "member_id": "dungeon/func_800A0A34",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 18,
+      "offset": 17073,
+      "source_sha256": "8a33ba5c9e3d18dcdd105061fddfe34d3ed5e3835f3b41a891a373a52eb1da56",
+      "bytes": 765,
+      "inlined_bytes": 765,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A0AEC.c",
+      "member_id": "dungeon/func_800A0AEC",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 19,
+      "offset": 17838,
+      "source_sha256": "6382e9ccaec2be44310de55d47374b60a4e0e2d93459c67ed23456b94039ca0b",
+      "bytes": 1186,
+      "inlined_bytes": 1186,
+      "original_includes": [
+        "shared/gpu_packets.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A0BEC.c",
+      "member_id": "dungeon/func_800A0BEC",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 20,
+      "offset": 19024,
+      "source_sha256": "c30eb6c0fab6b8cfeb511ca07a8c7d88667c3a7c1fc77145ed16aec14d34cebd",
+      "bytes": 581,
+      "inlined_bytes": 581,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A0C58.c",
+      "member_id": "dungeon/func_800A0C58",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 21,
+      "offset": 19605,
+      "source_sha256": "ddd2da40981d7893182aaeeba9549dfd020a2ece17a00fcdc8ee46ca112d083b",
+      "bytes": 1111,
+      "inlined_bytes": 1111,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A0D20.c",
+      "member_id": "dungeon/func_800A0D20",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 22,
+      "offset": 20716,
+      "source_sha256": "6769e2d945d93fe5ebbec658005f2874a77de36d6a930dae55b461caa06a7dc1",
+      "bytes": 772,
+      "inlined_bytes": 772,
+      "original_includes": [
+        "dungeon/item/message.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A0DA8.c",
+      "member_id": "dungeon/func_800A0DA8",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 23,
+      "offset": 21488,
+      "source_sha256": "2d4b8f569cdc19e24537d41c15b28b4ba361b8a71b3ef73577bf673785029cf9",
+      "bytes": 220,
+      "inlined_bytes": 220,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A0DCC.c",
+      "member_id": "dungeon/func_800A0DCC",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 24,
+      "offset": 21708,
+      "source_sha256": "b84b59da31b754e85736df7ec160b4b60a54fa7d4863c4b8be04b2505f1269d8",
+      "bytes": 1336,
+      "inlined_bytes": 1336,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A0EC0.c",
+      "member_id": "dungeon/func_800A0EC0",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 25,
+      "offset": 23044,
+      "source_sha256": "209c812ed4a2785fee6d8b42d800edc37f4a0479e3614f8676d32b0541c111c9",
+      "bytes": 2031,
+      "inlined_bytes": 2031,
+      "original_includes": [
+        "dungeon/level/unlink_entity_node_api.h",
+        "dungeon/level/update_map_cell_flags_with_item_limit_api.h",
+        "dungeon/player/familiar_record.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A1020.c",
+      "member_id": "dungeon/func_800A1020",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 26,
+      "offset": 25075,
+      "source_sha256": "5f13ed6dea5ce57561cad0594a8999d5a22bb3c4863bf3d427f2c0e417044c91",
+      "bytes": 692,
+      "inlined_bytes": 692,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A1094.c",
+      "member_id": "dungeon/func_800A1094",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 27,
+      "offset": 25767,
+      "source_sha256": "dc326bf20aca3abd259c539f308ac705866ad235353d098cee76a7b5874dcbfa",
+      "bytes": 677,
+      "inlined_bytes": 677,
+      "original_includes": [
+        "modules/dungeon_engine_dungeon_util_fragment_c1094.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A1110.c",
+      "member_id": "dungeon/func_800A1110",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 28,
+      "offset": 26444,
+      "source_sha256": "7f6b2fc751410d8af25999aa5dbe41017554e74b37558e9897c4a05c1593beae",
+      "bytes": 353,
+      "inlined_bytes": 353,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A1160.c",
+      "member_id": "dungeon/func_800A1160",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 29,
+      "offset": 26797,
+      "source_sha256": "d08b253130e41b3368c763c670beff3b49f1906137443fd49a920b855fbffeb8",
+      "bytes": 264,
+      "inlined_bytes": 264,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A1194.c",
+      "member_id": "dungeon/func_800A1194",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 30,
+      "offset": 27061,
+      "source_sha256": "d766d9c4cca2cdb495f98e27e16f0811aab54634f3f9b6ff40d76702908b32b6",
+      "bytes": 233,
+      "inlined_bytes": 233,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A11C8.c",
+      "member_id": "dungeon/func_800A11C8",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 31,
+      "offset": 27294,
+      "source_sha256": "6b2664891a74060f6f0a6c73e9c6cc9dd8bcc8d4cc24cb941f34a345a4c49fcd",
+      "bytes": 810,
+      "inlined_bytes": 810,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A121C.c",
+      "member_id": "dungeon/func_800A121C",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 32,
+      "offset": 28104,
+      "source_sha256": "6f93e179f4d2bdad393048d0ab761cb224bb79c487625368255938356c862f05",
+      "bytes": 722,
+      "inlined_bytes": 722,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A1284.c",
+      "member_id": "dungeon/func_800A1284",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 33,
+      "offset": 28826,
+      "source_sha256": "95894d38d23b9a51a1eefc7c0f138e2427bde94e3c3cd52fec7a7279affb85d0",
+      "bytes": 769,
+      "inlined_bytes": 769,
+      "original_includes": [
+        "dungeon/system/random_range.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A130C.c",
+      "member_id": "dungeon/func_800A130C",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 34,
+      "offset": 29595,
+      "source_sha256": "9699536d09e53a5b9554f9994bedb7abd47184f67f53f692ea99330264c1d1fd",
+      "bytes": 226,
+      "inlined_bytes": 226,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A133C.c",
+      "member_id": "dungeon/func_800A133C",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 35,
+      "offset": 29821,
+      "source_sha256": "0fec5536b55d9f9c8d6ef388ac1a95a631a22881cdc87fafa5ce363e29def5ed",
+      "bytes": 846,
+      "inlined_bytes": 846,
+      "original_includes": [
+        "dungeon/item/category.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A1410.c",
+      "member_id": "dungeon/func_800A1410",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 36,
+      "offset": 30667,
+      "source_sha256": "a8d109216235618ed0fcfadfb412930fe2e5a58022d35a482a8ee2fbcfd63106",
+      "bytes": 393,
+      "inlined_bytes": 393,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A145C.c",
+      "member_id": "dungeon/func_800A145C",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 37,
+      "offset": 31060,
+      "source_sha256": "9a61a0df05f810d4d5a6d9ad9f445f1d94c1f60293527011975277f68bf9b83a",
+      "bytes": 417,
+      "inlined_bytes": 417,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A14A0.c",
+      "member_id": "dungeon/func_800A14A0",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 38,
+      "offset": 31477,
+      "source_sha256": "5de77afa217c3ce1e6dc5af16554d8aa604737afc83331f4be0601b773c5117c",
+      "bytes": 1581,
+      "inlined_bytes": 1581,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A15D0.c",
+      "member_id": "dungeon/func_800A15D0",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 39,
+      "offset": 33058,
+      "source_sha256": "b5c3bedd4b1d6010c6a10ad51545af2ef46b42fb7b7640c529600979c3d90165",
+      "bytes": 277,
+      "inlined_bytes": 277,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A1600.c",
+      "member_id": "dungeon/func_800A1600",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 40,
+      "offset": 33335,
+      "source_sha256": "640423a56782b05df4ae00b494a4bdd2df26eb373d2cd0a2f7a973ec86b9161a",
+      "bytes": 362,
+      "inlined_bytes": 362,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A1638.c",
+      "member_id": "dungeon/func_800A1638",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 41,
+      "offset": 33697,
+      "source_sha256": "46ea755ea4329f9fe9b1db878b311a5015d6fe0a2c9cf41c0d6771c37ecb188f",
+      "bytes": 168,
+      "inlined_bytes": 168,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A1644.c",
+      "member_id": "dungeon/func_800A1644",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 42,
+      "offset": 33865,
+      "source_sha256": "7d85f634d2214237e9a159b2c48be7cf813e09faa5a46627faf96ed079ac3c17",
+      "bytes": 440,
+      "inlined_bytes": 440,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_dungeon_util.c",
+      "tu_new": "src/dungeon/system/util.c",
+      "member": "src/dungeon/func_800A16B0.c",
+      "member_id": "dungeon/func_800A16B0",
+      "manifest_key": "dungeon_engine_dungeon_util",
+      "order": 43,
+      "offset": 34305,
+      "source_sha256": "0a0b7bcf54599734c0d25583a4112a3e8cffcb0b1117bb81faa7cf327ac1b195",
+      "bytes": 802,
+      "inlined_bytes": 802,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009C4F8.c",
+      "member_id": "dungeon/func_8009C4F8",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 1,
+      "offset": 1362,
+      "source_sha256": "97c4141ee5544e428792322cce1126336c9f3683785344847412db7a6ca25c46",
+      "bytes": 1786,
+      "inlined_bytes": 1786,
+      "original_includes": [
+        "dungeon/monster/tyrant/actions.h",
+        "dungeon/level/movement_limits.h",
+        "shared/audio_commands.h",
+        "shared/spell_ids.h"
+      ]
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009C5EC.c",
+      "member_id": "dungeon/func_8009C5EC",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 2,
+      "offset": 3148,
+      "source_sha256": "e6ef3c7e2189b32af2e533aa65d5333b2cba7edc3444a42b3b87171bf0123bca",
+      "bytes": 14342,
+      "inlined_bytes": 14342,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009CCC4.c",
+      "member_id": "dungeon/func_8009CCC4",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 3,
+      "offset": 17490,
+      "source_sha256": "f418043b784a412edcaefc583a77708b0bb2790f68d26fc12791fc7a9cef9b92",
+      "bytes": 10768,
+      "inlined_bytes": 10768,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009D384.c",
+      "member_id": "dungeon/func_8009D384",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 4,
+      "offset": 28258,
+      "source_sha256": "a196c5c7001cf780fae02ad9e514ce729f594f0370f5151baf328b2ceb823faf",
+      "bytes": 222,
+      "inlined_bytes": 222,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009D3A4.c",
+      "member_id": "dungeon/func_8009D3A4",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 5,
+      "offset": 28480,
+      "source_sha256": "b64dda31ee554c678c3bd54b46a57d75f0141c9018a7e4017e3310f40b371a1c",
+      "bytes": 284,
+      "inlined_bytes": 284,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009D3C8.c",
+      "member_id": "dungeon/func_8009D3C8",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 6,
+      "offset": 28764,
+      "source_sha256": "800d1d70a17256168313d2538dc7b1eda51984913f3c4df38658aa05b192419e",
+      "bytes": 264,
+      "inlined_bytes": 264,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009D3FC.c",
+      "member_id": "dungeon/func_8009D3FC",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 7,
+      "offset": 29028,
+      "source_sha256": "ad0a98cc1b8a3b2fcd7b5b059c0821531f0d1943b132153f7db4e3f792333e9d",
+      "bytes": 765,
+      "inlined_bytes": 765,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009D47C.c",
+      "member_id": "dungeon/func_8009D47C",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 8,
+      "offset": 29793,
+      "source_sha256": "49e2ef8e151a59ee54416c6237d5f2dd27bf88ed7d4d11fad6a66a34edeacc48",
+      "bytes": 415,
+      "inlined_bytes": 415,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009D4D4.c",
+      "member_id": "dungeon/func_8009D4D4",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 9,
+      "offset": 30208,
+      "source_sha256": "7b6116179599404046f87d109624e73d44be693d62e223437578c4264118d8c1",
+      "bytes": 400,
+      "inlined_bytes": 400,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009D518.c",
+      "member_id": "dungeon/func_8009D518",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 10,
+      "offset": 30608,
+      "source_sha256": "eaaf69c8ad6367063b19d4f875e7e06a799d343d371c462244da73bddb150c59",
+      "bytes": 374,
+      "inlined_bytes": 374,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009D54C.c",
+      "member_id": "dungeon/func_8009D54C",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 11,
+      "offset": 30982,
+      "source_sha256": "f205ac9c0cd866300aabaa36aeaff2e76f990e3edccfd9c64dfaf161fd605e7e",
+      "bytes": 143,
+      "inlined_bytes": 143,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009D558.c",
+      "member_id": "dungeon/func_8009D558",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 12,
+      "offset": 31125,
+      "source_sha256": "3328e7798c5d3ead017eb71987e5689f2334c2669d664060e422ec261f3d7111",
+      "bytes": 831,
+      "inlined_bytes": 831,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009D608.c",
+      "member_id": "dungeon/func_8009D608",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 13,
+      "offset": 31956,
+      "source_sha256": "c936df6edf0c16d9598d9a76038415a8bb4c89620efa620329dc2d8a4a7b07cc",
+      "bytes": 835,
+      "inlined_bytes": 835,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009D658.c",
+      "member_id": "dungeon/func_8009D658",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 14,
+      "offset": 32791,
+      "source_sha256": "fc169136cbba352b0f4d1576182b48f82363cb276dd5ef1830705c8a9f48628d",
+      "bytes": 4720,
+      "inlined_bytes": 4720,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009D880.c",
+      "member_id": "dungeon/func_8009D880",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 15,
+      "offset": 37511,
+      "source_sha256": "f605b6c2a7f6c34efefe05ff511daeac8e0d87253925ebbdeb5b1d27d649a0c4",
+      "bytes": 3450,
+      "inlined_bytes": 3450,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009DA70.c",
+      "member_id": "dungeon/func_8009DA70",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 16,
+      "offset": 40961,
+      "source_sha256": "3bbb204a9d94930321550e6072fce83128ad8c9de83890230af13530ec9995f7",
+      "bytes": 1868,
+      "inlined_bytes": 1868,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/modules/dungeon_engine_experience.c",
+      "tu_new": "src/dungeon/player/object/can_entity_gain_level.c",
+      "member": "src/dungeon/func_8009DB44.c",
+      "member_id": "dungeon/func_8009DB44",
+      "manifest_key": "dungeon_engine_experience",
+      "order": 17,
+      "offset": 42829,
+      "source_sha256": "564afae6c6d40c6b87c9e483b91d7aa4e23c20a84c8f3b1a34b18f7b17a95243",
+      "bytes": 2752,
+      "inlined_bytes": 2752,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/entity_spawn_load.c",
+      "tu_new": "src/dungeon/actor/entity_spawn_load.c",
+      "member": "src/dungeon/actor/position/select_dungeon_spawn_tile.c",
+      "member_id": "dungeon/func_8009F6CC",
+      "manifest_key": "dungeon_actor_entity_spawn_load",
+      "order": 1,
+      "offset": 728,
+      "source_sha256": "77efd03c7eb812ddb1c237cf563b7e18e2bfb927e773f3570538419958f25680",
+      "bytes": 1814,
+      "inlined_bytes": 1814,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/entity_spawn_load.c",
+      "tu_new": "src/dungeon/actor/entity_spawn_load.c",
+      "member": "src/dungeon/actor/advance_staged_entity_load.c",
+      "member_id": "dungeon/func_8009F8EC",
+      "manifest_key": "dungeon_actor_entity_spawn_load",
+      "order": 2,
+      "offset": 2543,
+      "source_sha256": "e4bf7e455773ccc77f64b87ad5f9db7d49c8b42798fbda22f7b2d23fd542e231",
+      "bytes": 9990,
+      "inlined_bytes": 9990,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/copy_indexed_entry_data.c",
+      "member_id": "dungeon/func_8009DD5C",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 1,
+      "offset": 908,
+      "source_sha256": "486f3d977b080cdcf2afd731be9942d4edd7aeaed06894acca1e16652c045800",
+      "bytes": 877,
+      "inlined_bytes": 877,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/check_scaled_value_threshold.c",
+      "member_id": "dungeon/func_8009DDB8",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 2,
+      "offset": 1786,
+      "source_sha256": "26d06a0300877305f12fd94661c4649a8d5eb4f3d89c8df08a01f191afa42572",
+      "bytes": 247,
+      "inlined_bytes": 247,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/find_slot_by_definition_kind.c",
+      "member_id": "dungeon/func_8009DDE4",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 3,
+      "offset": 2034,
+      "source_sha256": "7d92276ea793a2fcaa8a8069aaa91850b2e3c4230e598f70c112ea55184f6b8d",
+      "bytes": 542,
+      "inlined_bytes": 542,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/get_definition_field_from_triple.c",
+      "member_id": "dungeon/func_8009DE44",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 4,
+      "offset": 2577,
+      "source_sha256": "4e45099b53aacbd142ccf3d9b83b599de5503e740a954dc14b175b710739dff5",
+      "bytes": 275,
+      "inlined_bytes": 275,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/compare_three_bit_masks_cyclically.c",
+      "member_id": "dungeon/func_8009DE78",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 5,
+      "offset": 2853,
+      "source_sha256": "287ef078c398b67b89c64abeaf867749805da79a764e768035501692239823a7",
+      "bytes": 1168,
+      "inlined_bytes": 1168,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/position/position_delta_abs.c",
+      "member_id": "dungeon/func_8009DEFC",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 6,
+      "offset": 4021,
+      "source_sha256": "1a425b66bef3a1d096fec3b93a6d07815448fd763094930f89112dd7ee273eb1",
+      "bytes": 619,
+      "inlined_bytes": 619,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/position/check_tile_path_clear.c",
+      "member_id": "dungeon/func_8009DF54",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 7,
+      "offset": 4641,
+      "source_sha256": "3d8f978cd01b0e0e4f2bbc5dc8fec6cc262e7aceda86dad7f4c31cece706812b",
+      "bytes": 1813,
+      "inlined_bytes": 1813,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/get_definition_entry_byte.c",
+      "member_id": "dungeon/func_8009E0C0",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 8,
+      "offset": 6455,
+      "source_sha256": "7ae9f31947399b21fd09f877aaeb12f50247ef71264f71057c8f805cc3fd4856",
+      "bytes": 168,
+      "inlined_bytes": 168,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/choose_usable_ability_or_attack.c",
+      "member_id": "dungeon/func_8009E0EC",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 9,
+      "offset": 6624,
+      "source_sha256": "4e0ed6a93d754b60e28da2b8ad9c641bc9051fd1aba298dfe4d89697c2902948",
+      "bytes": 5751,
+      "inlined_bytes": 5751,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/choose_best_eligible_entry.c",
+      "member_id": "dungeon/func_8009E5B8",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 10,
+      "offset": 12376,
+      "source_sha256": "94090461885913735e10abc434824577e3a838c4f41790c4d1e4eb4888de3cb5",
+      "bytes": 3765,
+      "inlined_bytes": 3765,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/find_eligible_nearby_entry.c",
+      "member_id": "dungeon/func_8009E7C8",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 11,
+      "offset": 16142,
+      "source_sha256": "b1234e5e279956d843c58f453f8b9ff2a0ac3b479521410da0236d080f719afb",
+      "bytes": 1555,
+      "inlined_bytes": 1555,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/state/check_active_object_state.c",
+      "member_id": "dungeon/func_8009E8EC",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 12,
+      "offset": 17698,
+      "source_sha256": "8d21a6f17f5b0b9baaa3b6a8fa81be090a1ece2f56a3592a14248ad6d1d98a27",
+      "bytes": 679,
+      "inlined_bytes": 679,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/select_highest_value_item.c",
+      "member_id": "dungeon/func_8009E94C",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 13,
+      "offset": 18378,
+      "source_sha256": "3de92f851fe2f1a6cac9515a2ced7e62b2400cfb73e260cf9366123137d34abb",
+      "bytes": 1516,
+      "inlined_bytes": 1516,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/object/check_entity_eligibility.c",
+      "member_id": "dungeon/func_8009EA90",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 14,
+      "offset": 19895,
+      "source_sha256": "3f5243fab6da09c083a167e99b2c5a39cee0a18d6dfe9b319a1e97b796dc2b9c",
+      "bytes": 942,
+      "inlined_bytes": 942,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/find_type_slot_index.c",
+      "member_id": "dungeon/func_8009EB38",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 15,
+      "offset": 21012,
+      "source_sha256": "7747a8723b304d945b1f83fff1a27cde1272fe3c9872d3814d772ffa47a9d57f",
+      "bytes": 749,
+      "inlined_bytes": 749,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/position/select_position_data_and_update_owner.c",
+      "member_id": "dungeon/func_8009EBA0",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 16,
+      "offset": 21762,
+      "source_sha256": "cb2598ec6d13e07e369685d7c939bdf5ccd1639663bd06490f78cfcd6d7ff5f3",
+      "bytes": 2146,
+      "inlined_bytes": 2146,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/get_stored_or_fallback_data.c",
+      "member_id": "dungeon/func_8009ECCC",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 17,
+      "offset": 23909,
+      "source_sha256": "bebe8064961e3b1e7c4875a487f2dcc458d54088bc581725f11d28da09fac3c2",
+      "bytes": 577,
+      "inlined_bytes": 577,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/lookup_definition_pair_value.c",
+      "member_id": "dungeon/func_8009ED14",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 18,
+      "offset": 24487,
+      "source_sha256": "62fcb803845951bf31754cef73a3a2081fd700a0b7cf5cfb210ba0f5d9b2e75e",
+      "bytes": 702,
+      "inlined_bytes": 702,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/check_layer_offset_height.c",
+      "member_id": "dungeon/func_8009ED80",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 19,
+      "offset": 25190,
+      "source_sha256": "d461270448cc0558a9f57d00261a1fbc7b16865b4ea64cd2dd7e84f8d3b0dee0",
+      "bytes": 1008,
+      "inlined_bytes": 1008,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/position/check_left_tile_and_center_height.c",
+      "member_id": "dungeon/func_8009EE78",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 20,
+      "offset": 26199,
+      "source_sha256": "d741a8277cfd7f872705f1742bbfb475782eef8a38b0b53dd9b56c509e99fa2d",
+      "bytes": 678,
+      "inlined_bytes": 678,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/check_enabled_neighbor_height.c",
+      "member_id": "dungeon/func_8009EF28",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 21,
+      "offset": 26878,
+      "source_sha256": "b76ed3149c504d728606350ce3f6e86ec27f4eea2d72c8cdbd838fbee9d83cf3",
+      "bytes": 1314,
+      "inlined_bytes": 1314,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/position/check_adjacent_tile_height_clearance.c",
+      "member_id": "dungeon/func_8009F018",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 22,
+      "offset": 28193,
+      "source_sha256": "968398fbb4e4996343fdd4b04fbc74244e08ad390e13198a72facdf1e50d4a41",
+      "bytes": 2812,
+      "inlined_bytes": 2812,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/state/set_or_clear_actor_status_slot.c",
+      "member_id": "dungeon/func_8009F190",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 23,
+      "offset": 31006,
+      "source_sha256": "968483fd87450a30f3b6c19550d470a7ece4665bdab54242cb8c0217f9466e24",
+      "bytes": 2063,
+      "inlined_bytes": 2063,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/state/has_empty_status_slot.c",
+      "member_id": "dungeon/func_8009F33C",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 24,
+      "offset": 33070,
+      "source_sha256": "fd7bab8faf921c7de0870bba54af537b59a98bb9093d6dc653d2a0b88421ab47",
+      "bytes": 348,
+      "inlined_bytes": 348,
+      "original_includes": []
+    },
+    {
+      "tu_old": "src/dungeon/actor/ability_eligibility.c",
+      "tu_new": "src/dungeon/actor/ability_eligibility.c",
+      "member": "src/dungeon/actor/state/advance_status_timers.c",
+      "member_id": "dungeon/func_8009F36C",
+      "manifest_key": "dungeon_actor_ability_eligibility",
+      "order": 25,
+      "offset": 33419,
+      "source_sha256": "33125d8150edb011c50977d058888c56181977c3cb193a797bae585147cfdc42",
+      "bytes": 1208,
+      "inlined_bytes": 1208,
+      "original_includes": []
+    }
+  ],
+  "identity": {
+    "module": "dungeon_system_util",
+    "recipe": "2.7.2-cdk-G0",
+    "members": 88,
+    "member_text_bytes": 21044,
+    "switch_tables": [
+      {
+        "id": "dungeon/func_8009F428",
+        "bytes": 112,
+        "payload_bytes": 108,
+        "end_padding": 4
+      }
+    ],
+    "switch_rodata_sha256": "bda30b8ccd5b17a0353a160dcf1106a59eae219b72e81e95c5f1f71a9744f129",
+    "switch_relocations": [
+      [
+        0,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        4,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        8,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        12,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        16,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        20,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        24,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        28,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        32,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        36,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        40,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        44,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        48,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        52,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        56,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        60,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        64,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        68,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        72,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        76,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        80,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        84,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        88,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        92,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        96,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        100,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ],
+      [
+        104,
+        "R_MIPS_32",
+        ".text.func_800A4B88"
+      ]
+    ],
+    "member_cells": [
+      "2.7.2-cdk-G0"
+    ],
+    "member_recipes": [
+      {
+        "id": "dungeon/func_8009C4F8",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009C5EC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009CCC4",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009D384",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009D3A4",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009D3C8",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009D3FC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009D47C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009D4D4",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009D518",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009D54C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009D558",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009D608",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009D658",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009D880",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009DA70",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009DB44",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009DD5C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009DDB8",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009DDE4",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009DE44",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009DE78",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009DEFC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009DF54",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009E0C0",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009E0EC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009E5B8",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009E7C8",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009E8EC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009E94C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009EA90",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009EB38",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009EBA0",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009ECCC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009ED14",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009ED80",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009EE78",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009EF28",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009F018",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009F190",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009F33C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009F36C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009F428",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009F6CC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009F8EC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009FF30",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009FF60",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009FF80",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_8009FFC0",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A0054",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A00C8",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A02B8",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A0390",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A0510",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A05E4",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A05FC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A065C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A069C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A07D8",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A0860",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A09A4",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A09DC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A0A34",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A0AEC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A0BEC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A0C58",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A0D20",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A0DA8",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A0DCC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A0EC0",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A1020",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A1094",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A1110",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A1160",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A1194",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A11C8",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A121C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A1284",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A130C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A133C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A1410",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A145C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A14A0",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A15D0",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A1600",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A1638",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A1644",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800A16B0",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      }
+    ],
+    "merged_text_bytes": 21044,
+    "text_equal": true,
+    "relocations_equal": true,
+    "relocations": 708,
+    "merged_other_sections": {},
+    "member_other_sections": [],
+    "proof_units": [
+      {
+        "id": "dungeon/func_8009C4F8",
+        "members": [
+          "dungeon/func_8009C4F8",
+          "dungeon/func_8009C5EC",
+          "dungeon/func_8009CCC4",
+          "dungeon/func_8009D384",
+          "dungeon/func_8009D3A4",
+          "dungeon/func_8009D3C8",
+          "dungeon/func_8009D3FC",
+          "dungeon/func_8009D47C",
+          "dungeon/func_8009D4D4",
+          "dungeon/func_8009D518",
+          "dungeon/func_8009D54C",
+          "dungeon/func_8009D558",
+          "dungeon/func_8009D608",
+          "dungeon/func_8009D658",
+          "dungeon/func_8009D880",
+          "dungeon/func_8009DA70",
+          "dungeon/func_8009DB44"
+        ],
+        "text": 6244,
+        "source": "src/dungeon/player/object/can_entity_gain_level.c",
+        "other_sections": {}
+      },
+      {
+        "id": "dungeon/func_8009DD5C",
+        "members": [
+          "dungeon/func_8009DD5C",
+          "dungeon/func_8009DDB8",
+          "dungeon/func_8009DDE4",
+          "dungeon/func_8009DE44",
+          "dungeon/func_8009DE78",
+          "dungeon/func_8009DEFC",
+          "dungeon/func_8009DF54",
+          "dungeon/func_8009E0C0",
+          "dungeon/func_8009E0EC",
+          "dungeon/func_8009E5B8",
+          "dungeon/func_8009E7C8",
+          "dungeon/func_8009E8EC",
+          "dungeon/func_8009E94C",
+          "dungeon/func_8009EA90",
+          "dungeon/func_8009EB38",
+          "dungeon/func_8009EBA0",
+          "dungeon/func_8009ECCC",
+          "dungeon/func_8009ED14",
+          "dungeon/func_8009ED80",
+          "dungeon/func_8009EE78",
+          "dungeon/func_8009EF28",
+          "dungeon/func_8009F018",
+          "dungeon/func_8009F190",
+          "dungeon/func_8009F33C",
+          "dungeon/func_8009F36C"
+        ],
+        "text": 5836,
+        "source": "src/dungeon/actor/ability_eligibility.c",
+        "other_sections": {}
+      },
+      {
+        "id": "dungeon/func_8009F428",
+        "members": [
+          "dungeon/func_8009F428"
+        ],
+        "text": 676,
+        "source": "src/dungeon/actor/state/apply_actor_status_effect.c",
+        "other_sections": {}
+      },
+      {
+        "id": "dungeon/func_8009F6CC",
+        "members": [
+          "dungeon/func_8009F6CC",
+          "dungeon/func_8009F8EC"
+        ],
+        "text": 2148,
+        "source": "src/dungeon/actor/entity_spawn_load.c",
+        "other_sections": {}
+      },
+      {
+        "id": "dungeon/func_8009FF30",
+        "members": [
+          "dungeon/func_8009FF30",
+          "dungeon/func_8009FF60",
+          "dungeon/func_8009FF80",
+          "dungeon/func_8009FFC0",
+          "dungeon/func_800A0054",
+          "dungeon/func_800A00C8",
+          "dungeon/func_800A02B8",
+          "dungeon/func_800A0390",
+          "dungeon/func_800A0510",
+          "dungeon/func_800A05E4",
+          "dungeon/func_800A05FC",
+          "dungeon/func_800A065C",
+          "dungeon/func_800A069C",
+          "dungeon/func_800A07D8",
+          "dungeon/func_800A0860",
+          "dungeon/func_800A09A4",
+          "dungeon/func_800A09DC",
+          "dungeon/func_800A0A34",
+          "dungeon/func_800A0AEC",
+          "dungeon/func_800A0BEC",
+          "dungeon/func_800A0C58",
+          "dungeon/func_800A0D20",
+          "dungeon/func_800A0DA8",
+          "dungeon/func_800A0DCC",
+          "dungeon/func_800A0EC0",
+          "dungeon/func_800A1020",
+          "dungeon/func_800A1094",
+          "dungeon/func_800A1110",
+          "dungeon/func_800A1160",
+          "dungeon/func_800A1194",
+          "dungeon/func_800A11C8",
+          "dungeon/func_800A121C",
+          "dungeon/func_800A1284",
+          "dungeon/func_800A130C",
+          "dungeon/func_800A133C",
+          "dungeon/func_800A1410",
+          "dungeon/func_800A145C",
+          "dungeon/func_800A14A0",
+          "dungeon/func_800A15D0",
+          "dungeon/func_800A1600",
+          "dungeon/func_800A1638",
+          "dungeon/func_800A1644",
+          "dungeon/func_800A16B0"
+        ],
+        "text": 6140,
+        "source": "src/dungeon/system/util.c",
+        "other_sections": {}
+      }
+    ],
+    "text_sha256": "e926d1d5eacc522340249ba6b0958cb109d49d836f0fcb414b376ce538af5626",
+    "equal": true
+  },
+  "basis": "Complete old TUs compiled once and compared to the merged TU; old descriptors and their evidence retained as the retirement proof chain."
+}

@@ -38,7 +38,7 @@ The signed C branch begins at 32,768; the guide’s reported crash range starts 
 
 [adrando entry: Off-screen Salamander kill softlock](https://adrando.com/guide/bugs.html).
 
-- **B023**: A final-action off-screen Salamander kill worth at least 8 EXP can block its removal forever by making it the pending level-up actor. Source: [can_entity_gain_level](../src/dungeon/player/object/can_entity_gain_level.c).
+- **B023**: A final-action off-screen Salamander kill worth at least 8 EXP can block its removal forever by making it the pending level-up actor. Source: [can_entity_gain_level](../src/dungeon/system/util.c).
 
 A sufficient code path needs the Salamander’s last action and at least 8 EXP from its kill. The expired actor becomes the pending level-up owner while its removal waits for that owner to clear. The watchdog leaves its EXP intact and the cycle repeats.
 
@@ -88,13 +88,13 @@ The Salamander attacks a monster sharing its tile with distance zero. When facin
 
 [adrando entry: EXP reward overflow](https://adrando.com/guide/bugs.html).
 
-- **B012**: An 81590 EXP award becomes 16054 before accumulation; exactly 65536 would become zero. Source: [distribute_experience_awards](../src/dungeon/player/object/can_entity_gain_level.c).
+- **B012**: An 81590 EXP award becomes 16054 before accumulation; exactly 65536 would become zero. Source: [distribute_experience_awards](../src/dungeon/system/util.c).
 
 ### Stat underflow after evolution
 
 [adrando entry: Stat underflow after evolution](https://adrando.com/guide/bugs.html).
 
-- **B013**: A level-20 Nyuel evolved into Battnel, then lowered to level 7, can turn 1 attack into 255. Source: [lower_entity_level](../src/dungeon/player/object/can_entity_gain_level.c).
+- **B013**: A level-20 Nyuel evolved into Battnel, then lowered to level 7, can turn 1 attack into 255. Source: [lower_entity_level](../src/dungeon/system/util.c).
 
 ### Manoeva/Picket item duplication
 
@@ -212,7 +212,7 @@ Source: [create_actor_value_popup](../src/dungeon/effect/create_actor_value_popu
 
 **Likely.** Every recipient below the defeated creature's level gets double the party share, including a one-level gap; the apparent 50-percent bonus tier never occurs.
 
-Source: [distribute_experience_awards](../src/dungeon/player/object/can_entity_gain_level.c).
+Source: [distribute_experience_awards](../src/dungeon/system/util.c).
 
 ### B008 — positive spell affinity skips division by four
 
@@ -224,19 +224,19 @@ Source: [apply_attack_power_and_element_effects](../src/dungeon/effect/screen/ch
 
 A full-health Naplass can lose all HP on leveling from 53 to 54: its doubled maximum is already 255, and the one-point growth wraps current HP to zero.
 
-Source: [raise_entity_level](../src/dungeon/player/object/can_entity_gain_level.c).
+Source: [raise_entity_level](../src/dungeon/system/util.c).
 
 ### B009A — attack byte wraps on level-up
 
 An Arachne kept unevolved with Leva can lose all attack at level 74 to 75; a naturally evolved Ashra can fall to 1 at 68 to 69.
 
-Source: [raise_entity_level](../src/dungeon/player/object/can_entity_gain_level.c).
+Source: [raise_entity_level](../src/dungeon/system/util.c).
 
 ### B009D — defense byte wraps on level-up
 
 A naturally evolved Metal can drop from 255 defense to 1 on leveling 53 to 54.
 
-Source: [raise_entity_level](../src/dungeon/player/object/can_entity_gain_level.c).
+Source: [raise_entity_level](../src/dungeon/system/util.c).
 
 ### B021 — frog species masks erase native fusion talents
 
@@ -346,7 +346,7 @@ Source: [animate_and_schedule_dungeon_spawn](../src/dungeon/actor/animation/anim
 loading routine never reports that it is done, so that step is not reached. The new monster looks at the camera
 until it acts.
 
-Source: [load_and_replace_actor](../src/dungeon/actor/entity_spawn_load.c).
+Source: [load_and_replace_actor](../src/dungeon/system/util.c).
 
 #### B034: a confused frog leaps one way and hits another
 
@@ -367,7 +367,7 @@ ailments. The rest is then counted on the old body, which is thrown away. An ail
 one count longer. If both would end in the same count, the ailment caught second is ended twice: the message
 that the poison is gone came with the end of the frog form and again one turn later, and that turn cost one more hit point.
 
-Sources: [advance_status_timers](../src/dungeon/actor/ability_eligibility.c),
+Sources: [advance_status_timers](../src/dungeon/system/util.c),
 [end_actor_status_effect](../src/engine/message/end_status_effect_message.c).
 
 #### B036: a sleeping Kid falls asleep again
@@ -590,7 +590,7 @@ Sources: [card_boot_format_occupied_slot_window](../src/frontend/libcard/message
 - **Counted out twice.** A wild monster that turns back from a frog is taken off the number of monsters on the floor,
   though it is still there (**SEEN**: 9 before, 8 after, all monsters alive). For a familiar under an enemy's control
   the end of the frog form is booked on the wrong side of its tile.
-  Sources: [detach_record_and_update_slot_state](../src/dungeon/player/object/can_entity_gain_level.c),
+  Sources: [detach_record_and_update_slot_state](../src/dungeon/system/util.c),
   [end_actor_status_effect](../src/engine/message/end_status_effect_message.c).
 - **The wrong neighbour is asked.** On floor 31, before the scene with Beldo, the game looks for a starting place whose
   neighbours to the north-east, east and south-east are not blocked and at most one step higher or lower. It counts these directions -1, 0 and 1. The question

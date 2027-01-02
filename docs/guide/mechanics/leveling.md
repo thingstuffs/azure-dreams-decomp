@@ -7,7 +7,7 @@
 Verified by reading
 [`build_cubic_cumulative_table`](../../../src/engine/entity/build_cubic_cumulative_table.c),
 [`get_level_experience_threshold`](../../../src/engine/entity/lookup_level_experience_threshold.c)
-and [`can_entity_gain_level`](../../../src/dungeon/player/object/can_entity_gain_level.c).
+and [`can_entity_gain_level`](../../../src/dungeon/system/util.c).
 The threshold array `T = entity_level_thresholds` is generated at runtime:
 
 ```text
@@ -33,7 +33,7 @@ requesting growth after the cap and can hang:
 
 Verified by reading `distribute_experience_awards` and
 `accumulate_experience_award` in
-[`can_entity_gain_level.c`](../../../src/dungeon/player/object/can_entity_gain_level.c).
+[`util.c`](../../../src/dungeon/system/util.c).
 The defeated source has a 16-bit EXP reward at +6 and a credited actor pointer
 at +0x60. A null credit pointer or negative credited species gives no award.
 
@@ -60,7 +60,7 @@ also become its own pending level-up blocker:
 ## Stat growth for player and familiars
 
 Verified by reading `raise_entity_level`, `lower_entity_level` in
-[`can_entity_gain_level.c`](../../../src/dungeon/player/object/can_entity_gain_level.c)
+[`util.c`](../../../src/dungeon/system/util.c)
 and [`init_monster_from_stats`](../../../src/engine/entity/init_monster_from_stats.c).
 Species selects a 24-byte initial-stat record `b` and an eight-byte growth
 record `g`. Offset 0/1 is attack/defense, 2 is the agility byte, 3 luck,

@@ -1,0 +1,445 @@
+{
+  "module": "dungeon_system_util",
+  "runtime_views": {
+    "D_80013714": {
+      "symbol": "D_80013714",
+      "kind": "runtime_data",
+      "vma": 2147563284,
+      "view_bytes": 2,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/shared/sys_flags.h"
+    },
+    "D_80023000": {
+      "symbol": "D_80023000",
+      "kind": "runtime_data",
+      "vma": 2147627008,
+      "view_bytes": 1,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/shared/resource_queue_image_data.h"
+    },
+    "D_8006CCD8": {
+      "symbol": "D_8006CCD8",
+      "kind": "runtime_data",
+      "vma": 2147929304,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/shared/dir_step.h"
+    },
+    "D_8006CCE8": {
+      "symbol": "D_8006CCE8",
+      "kind": "runtime_data",
+      "vma": 2147929320,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/shared/dir_step.h"
+    },
+    "D_8006D168": {
+      "symbol": "D_8006D168",
+      "kind": "runtime_data",
+      "vma": 2147930472,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/dungeon/data.h"
+    },
+    "D_8006DE24": {
+      "symbol": "D_8006DE24",
+      "kind": "runtime_data",
+      "vma": 2147933732,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/shared/def_table.h"
+    },
+    "D_80073414": {
+      "symbol": "D_80073414",
+      "kind": "runtime_data",
+      "vma": 2147955732,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/engine/item.h"
+    },
+    "D_8007359C": {
+      "symbol": "D_8007359C",
+      "kind": "runtime_data",
+      "vma": 2147956124,
+      "view_bytes": 16,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/engine/item.h"
+    },
+    "D_80080A88": {
+      "symbol": "D_80080A88",
+      "kind": "runtime_data",
+      "vma": 2148010632,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/engine/audio/data.h"
+    },
+    "D_80080A90": {
+      "symbol": "D_80080A90",
+      "kind": "runtime_data",
+      "vma": 2148010640,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/engine/texture/sprite_resource_base_data.h"
+    },
+    "D_80081468": {
+      "symbol": "D_80081468",
+      "kind": "runtime_data",
+      "vma": 2148013160,
+      "view_bytes": 6,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/shared/dungeon_floor.h"
+    },
+    "D_80081470": {
+      "symbol": "D_80081470",
+      "kind": "runtime_data",
+      "vma": 2148013168,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/shared/dungeon_item_entries.h"
+    },
+    "D_80081488": {
+      "symbol": "D_80081488",
+      "kind": "runtime_data",
+      "vma": 2148013192,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/dungeon/actor/entity_resource_read_complete.h"
+    },
+    "D_8008149C": {
+      "symbol": "D_8008149C",
+      "kind": "runtime_data",
+      "vma": 2148013212,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/dungeon/actor/sprite_resource_completion_data.h"
+    },
+    "D_800814A0": {
+      "symbol": "D_800814A0",
+      "kind": "runtime_data",
+      "vma": 2148013216,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/shared/object_flags.h"
+    },
+    "D_800814A8": {
+      "symbol": "D_800814A8",
+      "kind": "runtime_data",
+      "vma": 2148013224,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/shared/record_ptrs.h"
+    },
+    "D_80082E80": {
+      "symbol": "D_80082E80",
+      "kind": "runtime_data",
+      "vma": 2148019840,
+      "view_bytes": 1,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/shared/tile_object.h"
+    },
+    "D_80083110": {
+      "symbol": "D_80083110",
+      "kind": "runtime_data",
+      "vma": 2148020496,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/slus/data.h"
+    },
+    "D_80083160": {
+      "symbol": "D_80083160",
+      "kind": "runtime_data",
+      "vma": 2148020576,
+      "view_bytes": 512,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/shared/game_work.h"
+    },
+    "D_80083460": {
+      "symbol": "D_80083460",
+      "kind": "runtime_data",
+      "vma": 2148021344,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/shared/dungeon_status.h"
+    },
+    "D_80083498": {
+      "symbol": "D_80083498",
+      "kind": "runtime_data",
+      "vma": 2148021400,
+      "view_bytes": 32,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/shared/object_node.h"
+    },
+    "D_800835E8": {
+      "symbol": "D_800835E8",
+      "kind": "runtime_data",
+      "vma": 2148021736,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/engine/entity/experience_data.h"
+    },
+    "D_8014A000": {
+      "symbol": "D_8014A000",
+      "kind": "runtime_data",
+      "vma": 2148835328,
+      "view_bytes": 1,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_system_util.imports.json",
+      "declaration": "include/shared/dungeon_image_buffer.h"
+    }
+  },
+  "views": {},
+  "maps": {},
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_80013714": "address_only_runtime_anchor",
+    "D_80023000": "address_only_runtime_anchor",
+    "D_8006CCD8": "address_only_runtime_anchor",
+    "D_8006CCE8": "address_only_runtime_anchor",
+    "D_8006D168": "word_default",
+    "D_8006DE24": "address_only_runtime_anchor",
+    "D_80073414": "word_default",
+    "D_8007359C": "address_only_runtime_anchor",
+    "D_80080A88": "word_default",
+    "D_80080A90": "address_only_runtime_anchor",
+    "D_80081468": "address_only_runtime_anchor",
+    "D_80081470": "address_only_runtime_anchor",
+    "D_80081488": "address_only_runtime_anchor",
+    "D_8008149C": "address_only_runtime_anchor",
+    "D_800814A0": "address_only_runtime_anchor",
+    "D_800814A8": "address_only_runtime_anchor",
+    "D_80082E80": "address_only_runtime_anchor",
+    "D_80083110": "word_default",
+    "D_80083160": "address_only_runtime_anchor",
+    "D_80083460": "address_only_runtime_anchor",
+    "D_80083498": "address_only_runtime_anchor",
+    "D_800835E8": "address_only_runtime_anchor",
+    "D_80089000": "retail_string",
+    "D_80089074": "retail_string",
+    "D_800DCE68": "word_default",
+    "D_800DCF08": "retail_string",
+    "D_800DCF3C": "retail_string",
+    "D_800DCF44": "retail_string",
+    "D_800DCF48": "retail_string",
+    "D_800DCF4F": "word_default",
+    "D_800DCF5C": "word_default",
+    "D_800DCF5E": "word_default",
+    "D_800DCF64": "word_default",
+    "D_800DD274": "retail_string",
+    "D_800DD854": "retail_string",
+    "D_800DD860": "retail_string",
+    "D_800DD878": "word_default",
+    "D_800DD87C": "word_default",
+    "D_800DDCBC": "retail_string",
+    "D_800E0458": "retail_string",
+    "D_800E045C": "retail_string",
+    "D_800E092B": "retail_string",
+    "D_800E0953": "retail_string",
+    "D_800E095F": "retail_string",
+    "D_800E0970": "retail_string",
+    "D_800E0979": "retail_string",
+    "D_800E098B": "retail_string",
+    "D_800E099A": "retail_string",
+    "D_800E09B2": "retail_string",
+    "D_800E09BB": "retail_string",
+    "D_800E09CD": "retail_string",
+    "D_800E09D9": "retail_string",
+    "D_800E09E6": "retail_string",
+    "D_800E09EE": "retail_string",
+    "D_800E09FB": "retail_string",
+    "D_800E0A03": "retail_string",
+    "D_800E0A12": "retail_string",
+    "D_800E0A1B": "retail_string",
+    "D_800E296C": "word_default",
+    "D_800E2970": "word_default",
+    "D_800E3548": "word_default",
+    "D_800E3648": "word_default",
+    "D_800E36C8": "word_default",
+    "D_800E3CCE": "word_default",
+    "D_800E3CD8": "word_default",
+    "D_800E3D20": "word_default",
+    "D_800E3D7C": "word_default",
+    "D_800E3DF0": "word_default",
+    "D_800E3E40": "word_default",
+    "D_800E3E48": "word_default",
+    "D_8014A000": "address_only_runtime_anchor"
+  },
+  "address_only_anchors": {
+    "D_80013714": {
+      "declaration": "include/shared/sys_flags.h",
+      "view_bytes": 2,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_engine_dungeon_util",
+      "review_inputs": [
+        "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+      ]
+    },
+    "D_80023000": {
+      "declaration": "include/dungeon/actor/entity_spawn_load.h",
+      "view_bytes": 1,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_actor_entity_spawn_load",
+      "review_inputs": [
+        "docs/evidence/dungeon_actor_entity_spawn_load.imports.json"
+      ]
+    },
+    "D_8006CCD8": {
+      "declaration": "include/dungeon/actor/ability_eligibility.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_actor_ability_eligibility",
+      "review_inputs": [
+        "docs/evidence/dungeon_actor_ability_eligibility.imports.json"
+      ]
+    },
+    "D_8006CCE8": {
+      "declaration": "include/dungeon/actor/ability_eligibility.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_actor_ability_eligibility",
+      "review_inputs": [
+        "docs/evidence/dungeon_actor_ability_eligibility.imports.json"
+      ]
+    },
+    "D_8006DE24": {
+      "declaration": "include/shared/def_table.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_actor_ability_eligibility",
+      "review_inputs": [
+        "docs/evidence/dungeon_actor_ability_eligibility.imports.json"
+      ]
+    },
+    "D_8007359C": {
+      "declaration": "include/dungeon/actor/ability_eligibility.h",
+      "view_bytes": 16,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_actor_ability_eligibility",
+      "review_inputs": [
+        "docs/evidence/dungeon_actor_ability_eligibility.imports.json"
+      ]
+    },
+    "D_80080A90": {
+      "declaration": "include/dungeon/actor/entity_spawn_load.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_actor_entity_spawn_load",
+      "review_inputs": [
+        "docs/evidence/dungeon_actor_entity_spawn_load.imports.json"
+      ]
+    },
+    "D_80081468": {
+      "declaration": "include/dungeon/actor/entity_spawn_load.h",
+      "view_bytes": 6,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_actor_entity_spawn_load",
+      "review_inputs": [
+        "docs/evidence/dungeon_actor_entity_spawn_load.imports.json"
+      ]
+    },
+    "D_80081470": {
+      "declaration": "include/dungeon/actor/ability_eligibility.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_actor_ability_eligibility",
+      "review_inputs": [
+        "docs/evidence/dungeon_actor_ability_eligibility.imports.json"
+      ]
+    },
+    "D_80081488": {
+      "declaration": "include/dungeon/actor/entity_spawn_load.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_actor_entity_spawn_load",
+      "review_inputs": [
+        "docs/evidence/dungeon_actor_entity_spawn_load.imports.json"
+      ]
+    },
+    "D_8008149C": {
+      "declaration": "include/dungeon/actor/entity_spawn_load.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_actor_entity_spawn_load",
+      "review_inputs": [
+        "docs/evidence/dungeon_actor_entity_spawn_load.imports.json"
+      ]
+    },
+    "D_800814A0": {
+      "declaration": "include/dungeon/actor/entity_spawn_load.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_actor_entity_spawn_load",
+      "review_inputs": [
+        "docs/evidence/dungeon_actor_entity_spawn_load.imports.json"
+      ]
+    },
+    "D_800814A8": {
+      "declaration": "include/shared/record_ptrs.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_engine_experience",
+      "review_inputs": [
+        "docs/evidence/dungeon_engine_experience.imports.json"
+      ]
+    },
+    "D_80082E80": {
+      "declaration": "include/shared/tile_object.h",
+      "view_bytes": 1,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_engine_dungeon_util",
+      "review_inputs": [
+        "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+      ]
+    },
+    "D_80083160": {
+      "declaration": "include/shared/game_work.h",
+      "view_bytes": 512,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_engine_dungeon_util",
+      "review_inputs": [
+        "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+      ]
+    },
+    "D_80083460": {
+      "declaration": "include/shared/dungeon_status.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_engine_dungeon_util",
+      "review_inputs": [
+        "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+      ]
+    },
+    "D_80083498": {
+      "declaration": "include/shared/object_node.h",
+      "view_bytes": 32,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_engine_dungeon_util",
+      "review_inputs": [
+        "docs/evidence/dungeon_engine_dungeon_util.imports.json"
+      ]
+    },
+    "D_800835E8": {
+      "declaration": "include/engine/entity/experience_data.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_engine_experience",
+      "review_inputs": [
+        "docs/evidence/dungeon_engine_experience.imports.json"
+      ]
+    },
+    "D_8014A000": {
+      "declaration": "include/shared/dungeon_image_buffer.h",
+      "view_bytes": 1,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_actor_entity_spawn_load",
+      "review_inputs": [
+        "docs/evidence/dungeon_actor_entity_spawn_load.imports.json"
+      ]
+    }
+  }
+}

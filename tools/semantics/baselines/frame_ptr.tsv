@@ -1,6 +1,6 @@
 # frame_ptr baseline: open sites keyed by file, function, expression; lines are informational
 file	function	expression	verdict	kind	sites	lines
-src/dungeon/actor/ability_eligibility.c	choose_usable_ability_or_attack	( u8 * ) item_action_definitions + offset	unknown	global	1	255
+src/dungeon/system/util.c	choose_usable_ability_or_attack	( u8 * ) item_action_definitions + offset	unknown	global	1	255
 src/dungeon/spell/snow_shoot.c	create_nine_linked_effects	( unsigned long ) linked_homing_part_parent_indices + object_index	unknown	global	1	1228
 src/dungeon/spell/flay_finger.c	spawn_red_player_afterimage	( u8 * ) & rect_table + rect_offset	unknown	local	1	100
 src/dungeon/spell/thunder_finger.c	spawn_green_player_afterimage	( u8 * ) & rect_table + rect_offset	unknown	local	1	101
@@ -56,7 +56,7 @@ src/dungeon/monster/tyrant/choose_tyrant_move_direction.c	choose_tyrant_move	( u
 src/dungeon/player/begin_familiar_command_selection.c	begin_familiar_command_selection	( u8 * ) & player -> actor . unk_AC . address + slot_offset	unknown	member	1	26
 src/engine/audio/sequence/start_effect_tone_on_voice.c	start_effect_tone_on_voice	( u8 * ) bank_data -> programs + program_offset	unknown	member	1	64
 src/engine/node/unlink_node.c	unlink_node	( u8 * ) registered_draw_objects + 0x80	outside	global	1	15
-src/frontend/card/service/card_dev_advance_selected_operation.c	card_dev_advance_selected_operation	( s32 * ) D_800A0000 - 1820	outside	global	1	35
+src/frontend/card/c_server.c	card_dev_advance_selected_operation	( s32 * ) D_800A0000 - 1820	outside	global	1	35
 src/frontend/libcard/state/card_boot_debounce_card_status_events.c	card_boot_debounce_card_status_events	( s8 * ) & card_filtered_status + count_offset	unknown	global	1	50
 src/frontend/libcard/state/card_boot_debounce_card_status_events.c	card_boot_debounce_card_status_events	( s8 * ) & card_last_status + count_offset	unknown	global	1	52
 src/engine/cd/cd_command_queue.c	cancel_or_buffer_cd_queue_entry	& saved_option_draw_mode + 4	outside	global	1	24

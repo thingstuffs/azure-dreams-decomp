@@ -10,14 +10,14 @@ older_dungeon_head_bank	72	0	0	0	0	72
 prior_town_image	0	0	0	0	0	0
 stale_town_copy	20108	0	0	0	0	20108
 c_text	6878224	72268	3628	170140	835096	7959356
-c_data	15192	0	0	2049	4842	22083
+c_data	15300	20	0	2049	4842	22211
 proven_c_copy	0	0	0	0	0	0
 sdk_asm	0	872	72941	58472	376	132661
 hand_asm	0	0	0	112	0	112
 linked_asset	0	0	0	114683	0	114683
 compressed_code_stream	28662	0	0	0	0	28662
 older_menu_stream	29380	0	0	0	0	29380
-verified_asset	1110699	153083	123	2078	1969488	3235471
+verified_asset	1110591	153063	123	2078	1969488	3235343
 verified_zero_padding	1586762	96943	195408	656	6397452	8277221
 slus_executable_trailer	0	0	0	176098	0	176098
 monster_bank_transfer	1793286	0	0	0	0	1793286
@@ -118,5 +118,5 @@ scene_reporter_copy	0	0	0	0	36	36
 early_scene_pages	0	0	0	0	0	0
 directory_remainders	0	0	0	0	21	21
 unclassed	64997	142	0	0	121716	186855
-c_placement_bytes	5354876	4112	0	0	352208	5711196
+c_placement_bytes	5354876	4052	0	0	352208	5711136
 opaque_read_subtotal	71113	289	0	0	23169	94571

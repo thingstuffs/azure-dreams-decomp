@@ -6,7 +6,7 @@
 
 Verified by reading
 [`select_creature_action_and_target`](../../../src/dungeon/actor/select_creature_action_and_target.c),
-[`choose_usable_ability_or_attack`](../../../src/dungeon/actor/ability_eligibility.c)
+[`choose_usable_ability_or_attack`](../../../src/dungeon/system/util.c)
 and [`roll_actor_flag_once`](../../../src/dungeon/actor/state/roll_actor_flag_once.c).
 The shared selector combines MP, statuses, side, behavior byte, nearby actors,
 items and species-specific tests. Species callbacks then execute the returned

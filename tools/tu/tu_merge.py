@@ -1197,11 +1197,32 @@ def rewrite_include_facade(text, facade, old_paths):
     return ''.join(lines)
 
 
-def rewrite_tu_aliases(records, retired):
-    """Keep historical physical-TU aliases pointed at the surviving source."""
+def rewrite_tu_aliases(records, retired, absorbed=(), ended=None):
+    """Keep historical physical-TU aliases pointed at the surviving source.
+
+    One file has one former path (source_layout.tu_moves). When a join brings two together, the record of
+    the file that stays keeps its place, or else the first record. Another one ends only if its file was the
+    source of a module that this install takes in whole (`absorbed`: those sources), and if no build recipe can
+    still spell it: src/<container>/<name>.c is projected, and src/slus/... is looked up. `ended` receives the
+    records that end, for the absorption evidence.
+    """
     out = [dict(r, new=retired.get(r['new'], r['new'])) for r in records]
-    if len({r['new'] for r in out}) != len(out):
-        raise Refused('absorption would combine multiple physical TU aliases; alias consolidation proof required')
+    for target in {r['new'] for r in out}:
+        pairs = [(old, new) for old, new in zip(records, out) if new['new'] == target]
+        if len(pairs) == 1:
+            continue
+        here = [p for p in pairs if p[0]['new'] == target]
+        keep = (here or pairs)[0]
+        for old, new in pairs:
+            if old is keep[0]:
+                continue
+            if (len(here) > 1 or old['new'] not in absorbed or len(Path(old['old']).parts) < 4
+                    or old['old'].startswith('src/slus/')):
+                raise Refused('absorption would combine multiple physical TU aliases; '
+                              'alias consolidation proof required: ' + old['old'])
+            out = [r for r in out if r is not new]
+            if ended is not None:
+                ended.append(dict(old))
     return out
 
 
@@ -1440,6 +1461,12 @@ def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate
         for path in anchor.get('review_inputs', []):
             if Path(path).is_absolute() or '..' in Path(path).parts or not (root / path).is_file():
                 raise Refused('runtime anchor evidence missing: ' + path)
+    # Former module paths: two that lead to one file are settled, or refused, before the first write.
+    retired = {m['path']: next(x['source'] for x in spec['modules'] if x['key'] == m['module']) for m in members}
+    alias_path, ended_aliases = 'ledger/tu_layout.jsonl', []
+    aliases = jl(root / alias_path) if (root / alias_path).exists() else []
+    absorbed_sources = {x['source'] for x in absorbed.values()}
+    rewrite_tu_aliases(aliases, retired, absorbed_sources, ended_aliases)
     fr = Freezer(root, base)
     # 1. header and module sources
     for p in [hdr] + [m['source'] for m in spec['modules']]:
@@ -1570,8 +1597,10 @@ def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate
             evidence_files.append(ev + '.absorption.json')
             evidence_files += [p for old in old_modules for p in old['review_inputs'] if p != old['source']]
             evidence_files = list(dict.fromkeys(evidence_files))
+            ended = [r for r in ended_aliases if retired.get(r['new'], r['new']) == srcp]
             fr.write(ev + '.absorption.json', json.dumps(dict(
                 module=key, retired_modules=old_modules, frozen_inputs=absorption.get('inputs', {}),
+                **(dict(ended_former_paths=ended) if ended else {}),
                 previous_inline=[r for r in previous_inline if r['tu_new'] in {x['source'] for x in old_modules}],
                 identity=results[key], basis='Complete old TUs compiled once and compared to the merged TU; '
                 'old descriptors and their evidence retained as the retirement proof chain.'), indent=2) + '\n')
@@ -1684,12 +1713,9 @@ def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate
     atomic_io.write_text(root / 'ledger/modules.jsonl', ''.join(json.dumps(r) + '\n' for r in assign))
     # Other modules may list a retired member file as review evidence; point them at the merged file (the
     # make build depends on every review input, so a dangling path breaks the build).
-    retired = {m['path']: next(x['source'] for x in spec['modules'] if x['key'] == m['module']) for m in members}
     retired.update(retired_data)
-    alias_path = 'ledger/tu_layout.jsonl'
     if (root / alias_path).exists():
-        aliases = jl(root / alias_path)
-        rewritten = rewrite_tu_aliases(aliases, retired)
+        rewritten = rewrite_tu_aliases(aliases, retired, absorbed_sources)
         if rewritten != aliases:
             fr.write(alias_path, ''.join(json.dumps(r, separators=(',', ':')) + '\n' for r in rewritten))
     for entry in mods_doc['modules']:

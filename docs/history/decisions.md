@@ -534,6 +534,9 @@ and the pickup recommendations and agreed with all of them (2026-10-06).
     (f) A complete file owns its .rdata pool as real C literals instead of retail imports, file by file, proven by the build.
     (g) In-image placement copies become their own home rows (per-file static copies) ONLY where the literal evidence
     proves the copy belongs to that file; otherwise LL4 placements stand.
+    Case (2027-01-02): card_server_card_boot_take_hardware_status in src/frontend/card/c_server.c has a text of its own; the
+    released program has the same instructions in src/frontend/libcard/state/card_boot_take_hardware_status.c, with another
+    compiler, another variable and another callee.
     Tools: tools/tu/{tu_evidence,boundary_map,tu_merge}.py (work items an automated run).
     (h) (delegated 2026-10-20, an automated run) Inferred grouping as built: tools/tu/infer_groups.py cuts on any non-bank image
     that places a neighbour next to a different function, joins on call locality / private data / private rodata /

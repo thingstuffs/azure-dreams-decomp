@@ -18,16 +18,12 @@
     },
     {
       "row": "main/func_8001A53C",
-      "home": "main/func_8000E4FC",
-      "tu": "src/frontend/libcard/state/card_boot_take_hardware_status.c",
+      "home": "main/func_8001A53C",
+      "tu": "src/frontend/card/c_server.c",
       "foff": "0x26A53C",
       "vma": "0x8040153C",
       "size": 60,
-      "evidence": "docs/evidence/r124w_carve1_run7.md",
-      "bindings": {
-        "0x800287E4": "0x80409504",
-        "0x80021538": "0x80401578"
-      }
+      "evidence": "docs/evidence/r124w_carve1_run7.md"
     },
     {
       "row": "main/func_8001B5F8",

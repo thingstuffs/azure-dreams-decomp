@@ -18,7 +18,7 @@ void begin_put_down_if_space(ActorRecord *body, ObjectPosition *position, Sprite
 void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation,
                                  ActorRecord *entity);
 
-/* dungeon/player/object/can_entity_gain_level.c */
+/* dungeon/system/util.c */
 s16 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *other_entity);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 

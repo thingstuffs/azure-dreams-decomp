@@ -1,0 +1,30 @@
+{
+ "schema": "azure-clean.current-source-measurement.v1",
+ "source": "src/frontend/card/service/card_server_take_hardware_status.c",
+ "command": "python3 tools/verify.py --rebaseline-overlay-objects main/func_8001A53C",
+ "measurement": {
+  "exact": true,
+  "subs": 0,
+  "indels": 0,
+  "total": 0,
+  "gen_words": 15,
+  "tgt_words": 15,
+  "class": "match",
+  "status": "ok",
+  "proof": "compiled-object-bytes",
+  "src_sha": "d8bef809376a2f42e61cfc4b0af73625fffa15caa0a0d3c716118a601ae79b81",
+  "bytes": 60,
+  "target_bytes": 60,
+  "link_vram": 2151683388,
+  "placement": "proven",
+  "generated_sha": "694298a20ae445941f6bed4aa98fafa33d8f5fe60024398878d727061d2727ab",
+  "retail_sha": "694298a20ae445941f6bed4aa98fafa33d8f5fe60024398878d727061d2727ab",
+  "object_sha": "f9476063c8d38c141b36928cd3b24f47d79ecb8ee9943b5955248662c4e4c98b",
+  "gate_config": "config/overlays/main_r124w7_26a53c.overlay.yaml",
+  "relocations": "resolved; none masked",
+  "secs": 5.16,
+  "id": "main/func_8001A53C",
+  "at": "2027-01-02T03:08:42Z",
+  "baseline_source": "current-src-current-carve"
+ }
+}

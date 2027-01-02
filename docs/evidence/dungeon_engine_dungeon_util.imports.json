@@ -397,7 +397,7 @@
       "view_bytes": 4,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_engine_dungeon_util.imports.json",
-      "declaration": "src/dungeon/player/object/can_entity_gain_level.c"
+      "declaration": "include/shared/dungeon_status.h"
     },
     "D_80083498": {
       "symbol": "D_80083498",

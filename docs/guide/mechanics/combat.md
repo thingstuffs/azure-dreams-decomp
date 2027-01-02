@@ -147,9 +147,9 @@ cover every special effect's independently supplied damage or HP delta.
 ## Status slots and IDs
 
 Verified by reading
-[`set_or_clear_actor_status_slot` and `advance_status_timers`](../../../src/dungeon/actor/ability_eligibility.c),
+[`set_or_clear_actor_status_slot` and `advance_status_timers`](../../../src/dungeon/system/util.c),
 [`get_entity_effect_value`](../../../src/engine/entity/get_entity_effect_value.c),
-[`apply_actor_status_effect`](../../../src/dungeon/actor/state/apply_actor_status_effect.c)
+[`apply_actor_status_effect`](../../../src/dungeon/system/util.c)
 and [`apply_entity_effects`](../../../src/engine/entity/apply_entity_effects.c).
 Actors have four signed-byte ID/value pairs beginning at +0x2c.
 

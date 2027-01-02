@@ -1,0 +1,144 @@
+{
+  "module": "frontend_card_c_server",
+  "runtime_views": {
+    "D_8009DDD8": {
+      "symbol": "D_8009DDD8",
+      "kind": "runtime_data",
+      "vma": 2148130264,
+      "view_bytes": 1,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/frontend_card_c_server.imports.json",
+      "declaration": "include/frontend/card/save_slot.h"
+    },
+    "D_8009E390": {
+      "symbol": "D_8009E390",
+      "kind": "runtime_data",
+      "vma": 2148131728,
+      "view_bytes": 1,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/frontend_card_c_server.imports.json",
+      "declaration": "include/frontend/card/service/operation_state_data.h"
+    },
+    "D_8009EB58": {
+      "symbol": "D_8009EB58",
+      "kind": "runtime_data",
+      "vma": 2148133720,
+      "view_bytes": 1,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/frontend_card_c_server.imports.json",
+      "declaration": "include/main/data.h"
+    },
+    "D_80136140": {
+      "symbol": "D_80136140",
+      "kind": "runtime_data",
+      "vma": 2148753728,
+      "view_bytes": 1,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/frontend_card_c_server.imports.json",
+      "declaration": "include/main/data.h"
+    },
+    "D_8013BB6C": {
+      "symbol": "D_8013BB6C",
+      "kind": "runtime_data",
+      "vma": 2148776812,
+      "view_bytes": 1,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/frontend_card_c_server.imports.json",
+      "declaration": "include/frontend/card/server_text.h"
+    }
+  },
+  "views": {},
+  "maps": {},
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_8009DDD8": "address_only_runtime_anchor",
+    "D_8009E390": "address_only_runtime_anchor",
+    "D_8009EB58": "address_only_runtime_anchor",
+    "D_80136140": "address_only_runtime_anchor",
+    "D_8013BB6C": "address_only_runtime_anchor",
+    "D_80400004": "retail_string",
+    "D_8040002C": "retail_string",
+    "D_80400038": "retail_string",
+    "D_80400044": "retail_string",
+    "D_80400054": "word_default",
+    "D_80400068": "word_default",
+    "D_80400090": "retail_string",
+    "D_8040009C": "retail_string",
+    "D_804000A4": "retail_string",
+    "D_804000B0": "retail_string",
+    "D_804000BC": "retail_string",
+    "D_804000D0": "retail_string",
+    "D_804000F4": "retail_string",
+    "D_804000F8": "retail_string",
+    "D_80400114": "retail_string",
+    "D_80400120": "retail_string",
+    "D_80400134": "retail_string",
+    "D_80400138": "retail_string",
+    "D_804009C0": "retail_string",
+    "D_804009D4": "retail_string",
+    "D_804009E8": "retail_string",
+    "D_804009FC": "retail_string",
+    "D_80408AA0": "retail_string",
+    "D_80408AA8": "retail_string",
+    "D_80408AB8": "retail_string",
+    "D_80409250": "word_default",
+    "D_80409258": "word_default",
+    "D_80409260": "word_default",
+    "D_80409268": "word_default",
+    "D_80409270": "word_default",
+    "D_80409274": "word_default",
+    "D_80409278": "word_default",
+    "D_8040927C": "word_default",
+    "D_80409280": "word_default",
+    "D_80409284": "word_default",
+    "D_80409288": "word_default",
+    "D_8040928C": "word_default",
+    "D_80409290": "word_default",
+    "D_804094E8": "word_default",
+    "D_804094EC": "word_default",
+    "D_804094F0": "word_default",
+    "D_804094F8": "word_default",
+    "D_80409500": "word_default",
+    "D_80409504": "word_default"
+  },
+  "address_only_anchors": {
+    "D_8009DDD8": {
+      "declaration": "include/frontend/card/save_slot.h",
+      "review_inputs": [
+        "include/frontend/card/save_slot.h"
+      ],
+      "basis": "card_slot_header_cache: working storage of the program outside the image on the disc; no storage is claimed. Loads on the disc: card_dev_init clears it and seven further routines of this file read or write its entries (0x80401E14, 0x80401E2C, 0x80401ED4, 0x80402084, 0x80402154, 0x80402290, 0x804022C8)."
+    },
+    "D_8009E390": {
+      "declaration": "include/frontend/card/service/operation_state_data.h",
+      "review_inputs": [
+        "include/frontend/card/service/operation_state_data.h"
+      ],
+      "basis": "dev_card_channel_completion_flags: working storage of the program outside the image on the disc; no storage is claimed. Loads on the disc: card_dev_init clears it (0x80400E34); poll_selected_card_slot (0x804010F0) and card_dev_advance_selected_operation (0x804012B0) use it."
+    },
+    "D_8009EB58": {
+      "declaration": "include/main/data.h",
+      "review_inputs": [
+        "include/main/data.h"
+      ],
+      "basis": "dev_card_remaining_8k_blocks: working storage of the program outside the image on the disc; no storage is claimed. Loads on the disc: card_dev_cache_slot_summary writes it (0x80402214); card_dev_get_remaining_block_summary (0x80402268) and card_dev_run_slot_operation (0x804022C8) use it."
+    },
+    "D_80136140": {
+      "declaration": "include/main/data.h",
+      "review_inputs": [
+        "include/main/data.h"
+      ],
+      "basis": "dev_card_directory_counts: working storage of the program outside the image on the disc; no storage is claimed. Loads on the disc: card_dev_load_slot_metadata reads it (0x80401E2C) and card_dev_cache_slot_summary writes it (0x80402214)."
+    },
+    "D_8013BB6C": {
+      "declaration": "include/frontend/card/server_text.h",
+      "review_inputs": [
+        "include/frontend/card/server_text.h"
+      ],
+      "basis": "card_first_flg: working storage of the program outside the image on the disc; no storage is claimed. Loads on the disc: card_dev_init tests, sets and prints it (0x80400E34)."
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # clang_semantic baseline: open sites keyed by class, file, function, message; lines are informational
 # compiler: Ubuntu clang version 18.1.3 (1ubuntu1)
 class	file	function	message	sites	lines
--Wcomma	src/dungeon/actor/ability_eligibility.c	has_familiar_with_combined_action	possible misuse of comma operator here	1	467
+-Wcomma	src/dungeon/system/util.c	has_familiar_with_combined_action	possible misuse of comma operator here	1	467
 -Wcomma	src/dungeon/actor/advance_go_up_trap_sequence.c	update_go_up_trap_sequence	possible misuse of comma operator here	1	46
 -Wcomma	src/dungeon/actor/effect/effect.c	update_thrown_or_dropped_item	possible misuse of comma operator here	1	957
 -Wcomma	src/dungeon/fusion/choose_fusion_form_and_element.c	choose_fusion_form_and_element	possible misuse of comma operator here	2	44,45
@@ -64,7 +64,7 @@ class	file	function	message	sites	lines
 -Wcomma	src/dungeon/monster/u_boat/surface_u_boat.c	update_u_boat_surface	possible misuse of comma operator here	1	45
 -Wcomma	src/dungeon/player/check_familiar_deployment_placement.c	check_familiar_deployment_placement	possible misuse of comma operator here	5	46,48,48,50,52
 -Wcomma	src/dungeon/player/input/player_input.c	move_player_forward	possible misuse of comma operator here	2	133,134
--Wcomma	src/dungeon/player/object/can_entity_gain_level.c	distribute_experience_and_report_gains	possible misuse of comma operator here	1	985
+-Wcomma	src/dungeon/system/util.c	distribute_experience_and_report_gains	possible misuse of comma operator here	1	985
 -Wcomma	src/dungeon/player/item/animate_and_display_item_use.c	animate_and_display_item_use	possible misuse of comma operator here	2	161,162
 -Wcomma	src/dungeon/player/player_actions.c	update_player_random_warp	possible misuse of comma operator here	1	1172
 -Wcomma	src/dungeon/system/resource.c	run_town_object_script	possible misuse of comma operator here	1	219
@@ -113,7 +113,7 @@ class	file	function	message	sites	lines
 -Wconditional-uninitialized	src/town/shop/item_menu/item_menu_object_lifecycle.c	create_item_menu_object	variable 'state' may be uninitialized when used here	1	46
 -Wnull-dereference	src/dungeon/level/render_active_sprite_parts_and_shadows.c	draw_active_sprite_parts_and_shadows	indirection of non-volatile null pointer will be deleted, not trap	3	202,309,436
 -Wreturn-type	src/dungeon/player/dispatch_dungeon_category_action.c	dispatch_dungeon_category_action	non-void function 'dispatch_dungeon_category_action' should return a value	1	39
--Wreturn-type	src/dungeon/player/object/can_entity_gain_level.c	raise_entity_level	non-void function does not return a value	1	411
+-Wreturn-type	src/dungeon/system/util.c	raise_entity_level	non-void function does not return a value	1	411
 -Wreturn-type	src/engine/audio/sequence/tick_sequences_and_service_voices.c	tick_sequences_and_service_voices	non-void function does not return a value	1	25
 -Wsometimes-uninitialized	src/dungeon/effect/screen/menu.c	draw_textured_ellipse_segments	variable 'state_slot' is used uninitialized whenever 'if' condition is false	1	156
 -Wtautological-bitwise-compare	src/dungeon/spell/dearock.c	update_dearock_spell	bitwise comparison always evaluates to false	1	526

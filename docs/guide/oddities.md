@@ -149,7 +149,7 @@ Koh's party gets for defeating its holder. A monster that defeats the holder get
 the plain amount. The header
 states that no named species has it.
 [Source](../../include/shared/actor_property_flags.h),
-[use](../../src/dungeon/player/object/can_entity_gain_level.c)
+[use](../../src/dungeon/system/util.c)
 
 **21. Tyrant forgets its friends.** After its two hops, Tyrant attacks anyone in front of
 it for 8 to 15 turns, its own side too. It ends early when its MP runs out.

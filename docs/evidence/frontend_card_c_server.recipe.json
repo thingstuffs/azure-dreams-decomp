@@ -1,0 +1,16 @@
+{
+  "module": "frontend_card_c_server",
+  "scope": "whole_tu",
+  "flags": [
+    "-q",
+    "-G0",
+    "-0"
+  ],
+  "recipe": {
+    "cfg": "2.6.3-G0",
+    "row_asflags": ""
+  },
+  "basis": [
+    "Uniform registered member recipe; merged TU compiles to the in-order concatenation of the member objects (text bytes and relocations identical)."
+  ]
+}

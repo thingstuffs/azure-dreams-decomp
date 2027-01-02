@@ -806,15 +806,12 @@ fit all the layouts. The strings, variable row heights, initial choices and copi
 dimensions are opaque reads.
 
 **`card_file_parameters` (70 bytes checked including 45 opaque, 18 structural only).**
-Under `src/frontend/card/`, `card_dev_build_slot_path.c:11-17` and
-`service/count_dev_card_entries_matching_search_path.c:16-22` select the same two device
+Lines 600-606 and 497-503 of `src/frontend/card/c_server.c` select the same two device
 paths. Check the wildcard, prefix and five numbered suffixes plus temporary slot 5
-(`card_dev_write_save_via_temporary_path.c:12-17`). Match format arguments in
-`service/card_dev_run_selected_operation.c:19-32`, `card_dev_print_status.c:10-13` and
-`card_dev_store_save_xor_checksum.c:21-24`. Require zero alignment up to the next
-independently addressed string. Only the wildcard and numbered suffixes have exact
-string values. Device paths, the prefix, the counter label, the temporary suffix and
-diagnostic formats are opaque reads.
+(lines 751-756 of that file). Match format arguments in its lines 570-583, 474-477 and
+713-716. Require zero alignment up to the next independently addressed string. Only the
+wildcard and numbered suffixes have exact string values. Device paths, the prefix, the
+counter label, the temporary suffix and diagnostic formats are opaque reads.
 
 **`ordered_palette_ramp` (0 bytes checked, 64 structural only).** At 32-byte boundaries
 require a transparent entry and fifteen distinct RGB555 shades. Each channel must

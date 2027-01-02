@@ -1,0 +1,581 @@
+{
+  "module": "frontend_card_c_server",
+  "data_row": "main/D_8001907C",
+  "owner": "main/func_8001A6D0",
+  "identity": {
+    "module": "frontend_card_c_server",
+    "recipe": "2.6.3-G0",
+    "members": 37,
+    "member_text_bytes": 6580,
+    "switch_tables": [
+      {
+        "id": "main/func_8001A6D0",
+        "bytes": 24,
+        "payload_bytes": 20,
+        "end_padding": 4
+      }
+    ],
+    "switch_rodata_sha256": "e01e6c888d2c1104393933c0446c82d199bb574e8d0219ba18e12e74e6d7557d",
+    "switch_relocations": [
+      [
+        0,
+        "R_MIPS_32",
+        ".text.func_804016D0"
+      ],
+      [
+        4,
+        "R_MIPS_32",
+        ".text.func_804016D0"
+      ],
+      [
+        8,
+        "R_MIPS_32",
+        ".text.func_804016D0"
+      ],
+      [
+        12,
+        "R_MIPS_32",
+        ".text.func_804016D0"
+      ],
+      [
+        16,
+        "R_MIPS_32",
+        ".text.func_804016D0"
+      ]
+    ],
+    "member_cells": [
+      "2.6.3-G0"
+    ],
+    "member_recipes": [
+      {
+        "id": "main/func_80019A10",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_80019E34",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_80019EF8",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A0E0",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A0F0",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A22C",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A2B0",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A3A8",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A3D0",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A3F8",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A444",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A4E4",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A53C",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A578",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A5D8",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A6D0",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A7EC",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A8FC",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A9A4",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001A9B4",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001AA50",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001AAA4",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001AB30",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001ABF4",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001AC70",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001AD28",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001AE14",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001AE2C",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001AED4",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001AF98",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001AFEC",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001B084",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001B154",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001B214",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001B268",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001B290",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "main/func_8001B2C8",
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      }
+    ],
+    "merged_text_bytes": 6580,
+    "text_equal": true,
+    "relocations_equal": true,
+    "relocations": 620,
+    "merged_other_sections": {},
+    "member_other_sections": [],
+    "proof_units": [
+      {
+        "id": "main/func_80019A10",
+        "members": [
+          "main/func_80019A10"
+        ],
+        "text": 1060,
+        "source": "src/frontend/card/card_dev_open_events.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_80019E34",
+        "members": [
+          "main/func_80019E34"
+        ],
+        "text": 196,
+        "source": "src/frontend/card/card_dev_init.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_80019EF8",
+        "members": [
+          "main/func_80019EF8"
+        ],
+        "text": 488,
+        "source": "src/frontend/card/card_dev_close_events.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A0E0",
+        "members": [
+          "main/func_8001A0E0"
+        ],
+        "text": 16,
+        "source": "src/frontend/card/card_dev_get_op_state.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A0F0",
+        "members": [
+          "main/func_8001A0F0"
+        ],
+        "text": 316,
+        "source": "src/frontend/card/service/poll_selected_card_slot.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A22C",
+        "members": [
+          "main/func_8001A22C"
+        ],
+        "text": 132,
+        "source": "src/frontend/card/service/card_dev_start_load_after_clear.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A2B0",
+        "members": [
+          "main/func_8001A2B0"
+        ],
+        "text": 248,
+        "source": "src/frontend/card/service/card_dev_advance_selected_operation.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A3A8",
+        "members": [
+          "main/func_8001A3A8"
+        ],
+        "text": 40,
+        "source": "src/frontend/card/service/card_dev_clear_op_no_card.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A3D0",
+        "members": [
+          "main/func_8001A3D0"
+        ],
+        "text": 40,
+        "source": "src/frontend/card/card_dev_clear_op_failed.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A3F8",
+        "members": [
+          "main/func_8001A3F8"
+        ],
+        "text": 76,
+        "source": "src/frontend/card/service/card_dev_start_info_request.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A444",
+        "members": [
+          "main/func_8001A444"
+        ],
+        "text": 160,
+        "source": "src/frontend/card/service/card_devkit_poll_first_software_event.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A4E4",
+        "members": [
+          "main/func_8001A4E4"
+        ],
+        "text": 88,
+        "source": "src/frontend/card/card_dev_drain_software_events.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A53C",
+        "members": [
+          "main/func_8001A53C"
+        ],
+        "text": 60,
+        "source": "src/frontend/card/service/card_server_take_hardware_status.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A578",
+        "members": [
+          "main/func_8001A578"
+        ],
+        "text": 96,
+        "source": "src/frontend/card/service/card_dev_drain_hardware_events.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A5D8",
+        "members": [
+          "main/func_8001A5D8"
+        ],
+        "text": 248,
+        "source": "src/frontend/card/service/card_devkit_dispatch_polled_event.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A6D0",
+        "members": [
+          "main/func_8001A6D0"
+        ],
+        "text": 284,
+        "source": "src/frontend/card/service/card_devkit_poll_and_debounce_slot_state.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A7EC",
+        "members": [
+          "main/func_8001A7EC"
+        ],
+        "text": 272,
+        "source": "src/frontend/card/service/card_devkit_debounce_channel_status.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A8FC",
+        "members": [
+          "main/func_8001A8FC"
+        ],
+        "text": 168,
+        "source": "src/frontend/card/card_dev_print_status.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A9A4",
+        "members": [
+          "main/func_8001A9A4"
+        ],
+        "text": 16,
+        "source": "src/frontend/card/service/card_dev_get_selected_channel_index.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001A9B4",
+        "members": [
+          "main/func_8001A9B4"
+        ],
+        "text": 156,
+        "source": "src/frontend/card/service/count_dev_card_entries_matching_search_path.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001AA50",
+        "members": [
+          "main/func_8001AA50"
+        ],
+        "text": 84,
+        "source": "src/frontend/card/card_dev_calc_remaining_8k_blocks.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001AAA4",
+        "members": [
+          "main/func_8001AAA4"
+        ],
+        "text": 140,
+        "source": "src/frontend/card/service/card_devkit_has_directory_name_prefix.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001AB30",
+        "members": [
+          "main/func_8001AB30"
+        ],
+        "text": 196,
+        "source": "src/frontend/card/service/card_dev_format_card_and_wait.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001ABF4",
+        "members": [
+          "main/func_8001ABF4"
+        ],
+        "text": 124,
+        "source": "src/frontend/card/card_dev_build_slot_path.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001AC70",
+        "members": [
+          "main/func_8001AC70"
+        ],
+        "text": 184,
+        "source": "src/frontend/card/card_dev_read_file_units_128.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001AD28",
+        "members": [
+          "main/func_8001AD28"
+        ],
+        "text": 236,
+        "source": "src/frontend/card/card_dev_write_file_units_128.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001AE14",
+        "members": [
+          "main/func_8001AE14"
+        ],
+        "text": 24,
+        "source": "src/frontend/card/card_dev_get_slot_marker.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001AE2C",
+        "members": [
+          "main/func_8001AE2C"
+        ],
+        "text": 168,
+        "source": "src/frontend/card/card_dev_load_slot_metadata.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001AED4",
+        "members": [
+          "main/func_8001AED4"
+        ],
+        "text": 196,
+        "source": "src/frontend/card/service/card_dev_cache_save_header.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001AF98",
+        "members": [
+          "main/func_8001AF98"
+        ],
+        "text": 84,
+        "source": "src/frontend/card/card_dev_store_save_xor_checksum.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001AFEC",
+        "members": [
+          "main/func_8001AFEC"
+        ],
+        "text": 152,
+        "source": "src/frontend/card/card_dev_verify_save_xor_checksum.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001B084",
+        "members": [
+          "main/func_8001B084"
+        ],
+        "text": 208,
+        "source": "src/frontend/card/card_dev_write_save_via_temporary_path.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001B154",
+        "members": [
+          "main/func_8001B154"
+        ],
+        "text": 192,
+        "source": "src/frontend/card/service/card_dev_read_save_and_rewrite_header.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001B214",
+        "members": [
+          "main/func_8001B214"
+        ],
+        "text": 84,
+        "source": "src/frontend/card/card_dev_cache_slot_summary.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001B268",
+        "members": [
+          "main/func_8001B268"
+        ],
+        "text": 40,
+        "source": "src/frontend/card/card_dev_get_remaining_block_summary.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001B290",
+        "members": [
+          "main/func_8001B290"
+        ],
+        "text": 56,
+        "source": "src/frontend/card/card_dev_count_cached_slots.c",
+        "other_sections": {}
+      },
+      {
+        "id": "main/func_8001B2C8",
+        "members": [
+          "main/func_8001B2C8"
+        ],
+        "text": 252,
+        "source": "src/frontend/card/service/card_dev_run_slot_operation.c",
+        "other_sections": {}
+      }
+    ],
+    "text_sha256": "39e2e8edea3221903e696c6712e880dfcb4f8498be66474af73a415ffeebc0f9",
+    "equal": true
+  },
+  "basis": "Compiler-emitted table bytes and relocations identical to frozen members; evidenced registered table retained with its owner."
+}

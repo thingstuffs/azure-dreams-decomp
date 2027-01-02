@@ -411,7 +411,7 @@ of its places in the table `catalog_entry_flag_indices`.
 * **Byte order.** Only the Ghosh counters and the waiting experience are stored
   high byte first.
 * **Saves of the development tools.** The left-over
-  [development version](../../src/frontend/card/card_dev_store_save_xor_checksum.c)
+  [development version](../../src/frontend/card/c_server.c)
   of the card program takes 6,018 words, four more than the file holds. Its
   checksum is not the one described here.
 

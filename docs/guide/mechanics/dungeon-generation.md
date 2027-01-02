@@ -245,7 +245,7 @@ The second-tower setup has special table construction. Some groups cap
 can request level 100 and leave the capped leveling loop running:
 [B016S](../../BUGS.md#spawning-monsters-past-level-99).
 
-[`select_dungeon_spawn_tile`](../../../src/dungeon/actor/entity_spawn_load.c)
+[`select_dungeon_spawn_tile`](../../../src/dungeon/system/util.c)
 tries up to 256 random room tiles, filtering tile mask `0xf720`, then scans the
 interior coordinates 1..62. If neither path succeeds it can retain valid
 input coordinates or fall back to (1,1). This fallback is another reason not

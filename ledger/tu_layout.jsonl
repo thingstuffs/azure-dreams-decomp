@@ -6,7 +6,6 @@
 {"old":"src/dungeon/modules/dungeon_engine_effect_dispatch.c","new":"src/dungeon/effect/dispatch.c"}
 {"old":"src/dungeon/modules/dungeon_engine_entity_effects.c","new":"src/dungeon/actor/effect/effect.c"}
 {"old":"src/dungeon/modules/dungeon_engine_entity_panel.c","new":"src/dungeon/menu/panel.c"}
-{"old":"src/dungeon/modules/dungeon_engine_experience.c","new":"src/dungeon/player/object/can_entity_gain_level.c"}
 {"old":"src/dungeon/modules/dungeon_engine_menu_effects.c","new":"src/dungeon/effect/screen/menu.c"}
 {"old":"src/dungeon/modules/dungeon_engine_particle_effects.c","new":"src/dungeon/effect/particle/create_two_row_object_group.c"}
 {"old":"src/dungeon/modules/dungeon_engine_screen_effects.c","new":"src/dungeon/effect/screen/transform_shade_and_queue_model_quads.c"}

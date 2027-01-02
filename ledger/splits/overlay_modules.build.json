@@ -1,6 +1,6 @@
 {
   "schema": "overlay-module-native-v4",
-  "logical_rows": 20817,
+  "logical_rows": 20819,
   "edges": [
     {
       "module": "dungeon_cd_control_d79c4",
@@ -762,13 +762,59 @@
       ]
     },
     {
-      "module": "dungeon_engine_dungeon_util",
+      "module": "dungeon_system_util",
       "source": "src/dungeon/system/util.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
       },
       "rows": [
+        "dungeon/D_800838A8",
+        "dungeon/func_8009C4F8",
+        "dungeon/func_8009C5EC",
+        "dungeon/func_8009CCC4",
+        "dungeon/func_8009D384",
+        "dungeon/func_8009D3A4",
+        "dungeon/func_8009D3C8",
+        "dungeon/func_8009D3FC",
+        "dungeon/func_8009D47C",
+        "dungeon/func_8009D4D4",
+        "dungeon/func_8009D518",
+        "dungeon/func_8009D54C",
+        "dungeon/func_8009D558",
+        "dungeon/func_8009D608",
+        "dungeon/func_8009D658",
+        "dungeon/func_8009D880",
+        "dungeon/func_8009DA70",
+        "dungeon/func_8009DB44",
+        "dungeon/func_8009DD5C",
+        "dungeon/func_8009DDB8",
+        "dungeon/func_8009DDE4",
+        "dungeon/func_8009DE44",
+        "dungeon/func_8009DE78",
+        "dungeon/func_8009DEFC",
+        "dungeon/func_8009DF54",
+        "dungeon/func_8009E0C0",
+        "dungeon/func_8009E0EC",
+        "dungeon/func_8009E5B8",
+        "dungeon/func_8009E7C8",
+        "dungeon/func_8009E8EC",
+        "dungeon/func_8009E94C",
+        "dungeon/func_8009EA90",
+        "dungeon/func_8009EB38",
+        "dungeon/func_8009EBA0",
+        "dungeon/func_8009ECCC",
+        "dungeon/func_8009ED14",
+        "dungeon/func_8009ED80",
+        "dungeon/func_8009EE78",
+        "dungeon/func_8009EF28",
+        "dungeon/func_8009F018",
+        "dungeon/func_8009F190",
+        "dungeon/func_8009F33C",
+        "dungeon/func_8009F36C",
+        "dungeon/func_8009F428",
+        "dungeon/func_8009F6CC",
+        "dungeon/func_8009F8EC",
         "dungeon/func_8009FF30",
         "dungeon/func_8009FF60",
         "dungeon/func_8009FF80",
@@ -812,33 +858,6 @@
         "dungeon/func_800A1638",
         "dungeon/func_800A1644",
         "dungeon/func_800A16B0"
-      ]
-    },
-    {
-      "module": "dungeon_engine_experience",
-      "source": "src/dungeon/player/object/can_entity_gain_level.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8009C4F8",
-        "dungeon/func_8009C5EC",
-        "dungeon/func_8009CCC4",
-        "dungeon/func_8009D384",
-        "dungeon/func_8009D3A4",
-        "dungeon/func_8009D3C8",
-        "dungeon/func_8009D3FC",
-        "dungeon/func_8009D47C",
-        "dungeon/func_8009D4D4",
-        "dungeon/func_8009D518",
-        "dungeon/func_8009D54C",
-        "dungeon/func_8009D558",
-        "dungeon/func_8009D608",
-        "dungeon/func_8009D658",
-        "dungeon/func_8009D880",
-        "dungeon/func_8009DA70",
-        "dungeon/func_8009DB44"
       ]
     },
     {
@@ -3336,53 +3355,6 @@
         "town/func_800B8610",
         "town/func_800B86B0",
         "town/func_800B86C8"
-      ]
-    },
-    {
-      "module": "dungeon_actor_entity_spawn_load",
-      "source": "src/dungeon/actor/entity_spawn_load.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8009F6CC",
-        "dungeon/func_8009F8EC"
-      ]
-    },
-    {
-      "module": "dungeon_actor_ability_eligibility",
-      "source": "src/dungeon/actor/ability_eligibility.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8009DD5C",
-        "dungeon/func_8009DDB8",
-        "dungeon/func_8009DDE4",
-        "dungeon/func_8009DE44",
-        "dungeon/func_8009DE78",
-        "dungeon/func_8009DEFC",
-        "dungeon/func_8009DF54",
-        "dungeon/func_8009E0C0",
-        "dungeon/func_8009E0EC",
-        "dungeon/func_8009E5B8",
-        "dungeon/func_8009E7C8",
-        "dungeon/func_8009E8EC",
-        "dungeon/func_8009E94C",
-        "dungeon/func_8009EA90",
-        "dungeon/func_8009EB38",
-        "dungeon/func_8009EBA0",
-        "dungeon/func_8009ECCC",
-        "dungeon/func_8009ED14",
-        "dungeon/func_8009ED80",
-        "dungeon/func_8009EE78",
-        "dungeon/func_8009EF28",
-        "dungeon/func_8009F018",
-        "dungeon/func_8009F190",
-        "dungeon/func_8009F33C",
-        "dungeon/func_8009F36C"
       ]
     },
     {
@@ -6602,6 +6574,54 @@
         "dungeon/D_812A5060",
         "dungeon/func_812A7C08",
         "dungeon/func_812A8130"
+      ]
+    },
+    {
+      "module": "frontend_card_c_server",
+      "source": "src/frontend/card/c_server.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "main/D_8001907C",
+        "main/func_80019A10",
+        "main/func_80019E34",
+        "main/func_80019EF8",
+        "main/func_8001A0E0",
+        "main/func_8001A0F0",
+        "main/func_8001A22C",
+        "main/func_8001A2B0",
+        "main/func_8001A3A8",
+        "main/func_8001A3D0",
+        "main/func_8001A3F8",
+        "main/func_8001A444",
+        "main/func_8001A4E4",
+        "main/func_8001A53C",
+        "main/func_8001A578",
+        "main/func_8001A5D8",
+        "main/func_8001A6D0",
+        "main/func_8001A7EC",
+        "main/func_8001A8FC",
+        "main/func_8001A9A4",
+        "main/func_8001A9B4",
+        "main/func_8001AA50",
+        "main/func_8001AAA4",
+        "main/func_8001AB30",
+        "main/func_8001ABF4",
+        "main/func_8001AC70",
+        "main/func_8001AD28",
+        "main/func_8001AE14",
+        "main/func_8001AE2C",
+        "main/func_8001AED4",
+        "main/func_8001AF98",
+        "main/func_8001AFEC",
+        "main/func_8001B084",
+        "main/func_8001B154",
+        "main/func_8001B214",
+        "main/func_8001B268",
+        "main/func_8001B290",
+        "main/func_8001B2C8"
       ]
     },
     {
@@ -12129,16 +12149,6 @@
       },
       "rows": [
         "dungeon/func_8009C4B4"
-      ]
-    },
-    {
-      "source": "src/dungeon/actor/state/apply_actor_status_effect.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8009F428"
       ]
     },
     {
@@ -130909,376 +130919,6 @@
       },
       "rows": [
         "main/func_800199FC"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_open_events.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_80019A10"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_init.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_80019E34"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_close_events.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_80019EF8"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_get_op_state.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A0E0"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/poll_selected_card_slot.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A0F0"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_dev_start_load_after_clear.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A22C"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_dev_advance_selected_operation.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A2B0"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_dev_clear_op_no_card.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A3A8"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_clear_op_failed.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A3D0"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_dev_start_info_request.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A3F8"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_devkit_poll_first_software_event.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A444"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_drain_software_events.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A4E4"
-      ]
-    },
-    {
-      "source": "src/frontend/libcard/state/card_boot_take_hardware_status.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A53C"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_dev_drain_hardware_events.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A578"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_devkit_dispatch_polled_event.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A5D8"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_devkit_poll_and_debounce_slot_state.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A6D0"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_devkit_debounce_channel_status.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A7EC"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_print_status.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A8FC"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_dev_get_selected_channel_index.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A9A4"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/count_dev_card_entries_matching_search_path.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001A9B4"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_calc_remaining_8k_blocks.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001AA50"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_devkit_has_directory_name_prefix.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001AAA4"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_dev_format_card_and_wait.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001AB30"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_build_slot_path.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001ABF4"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_read_file_units_128.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001AC70"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_write_file_units_128.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001AD28"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_get_slot_marker.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001AE14"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_load_slot_metadata.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001AE2C"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_dev_cache_save_header.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001AED4"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_store_save_xor_checksum.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001AF98"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_verify_save_xor_checksum.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001AFEC"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_write_save_via_temporary_path.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001B084"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_dev_read_save_and_rewrite_header.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001B154"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_cache_slot_summary.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001B214"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_get_remaining_block_summary.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001B268"
-      ]
-    },
-    {
-      "source": "src/frontend/card/card_dev_count_cached_slots.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001B290"
-      ]
-    },
-    {
-      "source": "src/frontend/card/service/card_dev_run_slot_operation.c",
-      "recipe": {
-        "cfg": "2.6.3-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_8001B2C8"
       ]
     },
     {

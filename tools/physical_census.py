@@ -2610,8 +2610,8 @@ class CardStrings:
 def card_file_spans(card, *, opaque=None, structural=None):
     """Bound the device paths, numbered suffixes and diagnostic formats."""
     strings = CardStrings(card)
-    # src/frontend/card/card_dev_build_slot_path.c:12-18 and
-    # src/frontend/card/service/count_dev_card_entries_matching_search_path.c:16-22
+    # src/frontend/card/c_server.c:600-606 and
+    # src/frontend/card/c_server.c:497-503
     build = card.reader('card_dev_build_slot_path', 124,
                         '4db2b1d3e935890b1b2164d79766481646aebf49db0693d23969a8f9bd58e261')
     search = card.reader('count_entries_for_selected_card_path', 156,
@@ -2622,7 +2622,7 @@ def card_file_spans(card, *, opaque=None, structural=None):
         raise ValueError('conflicting card devices')
     devices = [card.offset(v, 6) for v in struct.unpack_from('<2I', card.data, paths)]
     wildcard = card.source(search, 0x40, 2, 'dev_card_directory_wildcard')
-    # src/frontend/card/card_dev_write_save_via_temporary_path.c:13-18 uses index 5.
+    # src/frontend/card/c_server.c:751-756 uses index 5.
     temp = card.reader('card_dev_write_save_via_temporary_path', 208,
                        'fee0afa69b9a69b35b2a4884dd5ea68f4ae486e36f3e7ec37e032a5c18cd52fa')
     count = 1 + struct.unpack_from('<H', temp, 0x38)[0]
@@ -2632,9 +2632,9 @@ def card_file_spans(card, *, opaque=None, structural=None):
         raise ValueError('invalid card path suffix table')
     slots = [card.offset(v, 3) for v in struct.unpack_from('<6I', card.data, table)]
 
-    # src/frontend/card/service/card_dev_format_card_and_wait.c:20-33
-    # src/frontend/card/card_dev_print_status.c:10-13
-    # src/frontend/card/card_dev_store_save_xor_checksum.c:21-24
+    # src/frontend/card/c_server.c:570-583
+    # src/frontend/card/c_server.c:474-477
+    # src/frontend/card/c_server.c:713-716
     operation = card.reader('card_dev_format_card_and_wait', 196,
                             'd2f5b78c83da51bd3bb110399bebca8cfbf6ff4b5e1abc762608a3784b2ce5e7')
     status = card.reader('card_dev_print_status', 168,
@@ -8731,14 +8731,11 @@ RECORD_CHECKS = {
         'of the pointers fit all the layouts. The strings, variable row heights, '
         'initial choices and copied quad dimensions are opaque reads.'),
     CARD_FILES: (
-        'Under `src/frontend/card/`, `card_dev_build_slot_path.c:11-17` '
-        'and `service/count_dev_card_entries_matching_search_path.c:16-22` '
+        'Lines 600-606 and 497-503 of `src/frontend/card/c_server.c` '
         'select the same two device paths. Check the wildcard, prefix and '
-        'five numbered suffixes plus temporary slot 5 '
-        '(`card_dev_write_save_via_temporary_path.c:12-17`). Match format '
-        'arguments in `service/card_dev_run_selected_operation.c:19-32`, '
-        '`card_dev_print_status.c:10-13` and '
-        '`card_dev_store_save_xor_checksum.c:21-24`. Require zero '
+        'five numbered suffixes plus temporary slot 5 (lines 751-756 of '
+        'that file). Match format arguments in its lines 570-583, '
+        '474-477 and 713-716. Require zero '
         'alignment up to the next independently addressed string. Only the wildcard '
         'and numbered suffixes have exact string values. Device paths, the prefix, '
         'the counter label, the temporary suffix and diagnostic formats are opaque reads.'),

@@ -171,7 +171,7 @@ Verified by reading
 [`apply_pending_actor_level_up`](../../../src/dungeon/actor/apply_pending_actor_level_up.c),
 [`Kid's level-up caller`](../../../src/dungeon/monster/kid/update_kid_behavior.c),
 [`update_kid_replacement`](../../../src/dungeon/monster/kid/advance_actor_replacement_sequence.c)
-and [`load_and_replace_actor`](../../../src/dungeon/actor/entity_spawn_load.c).
+and [`load_and_replace_actor`](../../../src/dungeon/system/util.c).
 After a level gain, the processor reports evolution eligibility when no further
 level is ready and all these tests pass:
 

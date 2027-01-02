@@ -247,7 +247,7 @@ dungeon_engine_dungeon_util	src/dungeon/system/util.c	func_8006658C	AddPrim	0x80
 dungeon_engine_dungeon_util	src/dungeon/system/util.c	func_80066640	SetSemiTrans	0x80066640
 dungeon_engine_dungeon_util	src/dungeon/system/util.c	func_800666E0	SetPolyF4	0x800666e0
 dungeon_engine_dungeon_util	src/dungeon/system/util.c	func_80067F20	SetDrawMode	0x80067f20
-dungeon_engine_experience	src/dungeon/player/object/can_entity_gain_level.c	func_800647A0	SquareRoot12	0x800647a0
+dungeon_engine_experience	src/dungeon/system/util.c	func_800647A0	SquareRoot12	0x800647a0
 dungeon_engine_transition_effects	src/dungeon/effect/screen/change.c	func_8006658C	AddPrim	0x8006658c
 dungeon_engine_transition_effects	src/dungeon/effect/screen/change.c	func_800667A8	SetTile	0x800667a8
 dungeon_engine_transition_effects	src/dungeon/effect/screen/change.c	func_800672D8	LoadImage	0x800672d8

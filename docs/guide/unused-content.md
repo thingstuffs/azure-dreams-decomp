@@ -122,7 +122,7 @@ in files with `card_dev` in the name. Sources:
 [notes](../evidence/devkit_card_server1.md).
 
 Its checksum covers four words more than the released one and so reads
-[past the end of the save file](../../src/frontend/card/card_dev_store_save_xor_checksum.c).
+[past the end of the save file](../../src/frontend/card/c_server.c).
 
 ## Draft scenes and test programs
 

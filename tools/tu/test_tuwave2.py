@@ -50,6 +50,35 @@ class AbsorptionTests(unittest.TestCase):
         with self.assertRaisesRegex(M.Refused,'alias consolidation proof'):
             M.rewrite_tu_aliases(aliases,{'src/town/old.c':'src/town/new.c'})
 
+    def test_two_former_paths_of_one_file(self):
+        D='src/dungeon/modules/'; stay=dict(old=D+'util.c',new='src/dungeon/util.c')
+        gone=dict(old=D+'level.c',new='src/dungeon/level.c'); far=dict(old=D+'far.c',new='src/dungeon/far.c')
+        retired={'src/dungeon/util.c':'src/dungeon/util.c','src/dungeon/level.c':'src/dungeon/util.c'}
+        whole={'src/dungeon/util.c','src/dungeon/level.c'}
+        for order in ([gone,stay,far],[far,stay,gone]):
+            ended=[]
+            out=M.rewrite_tu_aliases(order,retired,whole,ended)
+            self.assertEqual(out,[r for r in order if r is not gone])       # the file that stays keeps its own record
+            self.assertEqual(ended,[gone])
+        # into a new file the first record goes on
+        new={k:'src/dungeon/new.c' for k in whole}; ended=[]
+        self.assertEqual(M.rewrite_tu_aliases([gone,stay],new,whole,ended),[dict(gone,new='src/dungeon/new.c')])
+        self.assertEqual(ended,[stay])
+        # nothing ends without a collision
+        ended=[]
+        self.assertEqual(M.rewrite_tu_aliases([gone,far],retired,whole,ended),[dict(gone,new='src/dungeon/util.c'),far])
+        self.assertEqual(ended,[])
+        # planted: no module taken in, only the other one taken in, a flat name that is still projected, a name of the
+        # executable, two records that already stood on the file
+        def refused(records,absorbed,moves=retired):
+            with self.assertRaisesRegex(M.Refused,'alias consolidation proof'):M.rewrite_tu_aliases(records,moves,absorbed)
+        refused([gone,stay],())
+        refused([gone,stay],{'src/dungeon/util.c'})
+        refused([dict(gone,old='src/dungeon/level_old.c'),stay],whole)
+        refused([dict(gone,old='src/slus/modules/level.c'),stay],whole)
+        refused([stay,dict(stay,old=D+'twice.c')],whole)
+        refused([stay,dict(stay,old=D+'twice.c')],whole,{})
+
     def test_physical_graph_uses_its_producer_and_remains_reversible(self):
         from types import SimpleNamespace
         with tempfile.TemporaryDirectory() as td:
