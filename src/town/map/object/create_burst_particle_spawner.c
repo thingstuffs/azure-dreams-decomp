@@ -10,7 +10,6 @@
 /* Clears F_selfy_magic_trg and creates an object that spawns a burst of particles around the origin. Always returns
  * 0. */
 #include "town/map/object.h"
-#include "script_symbols.h"
 
 s32 create_burst_particle_spawner(struct ObjectPosition *origin) {
     ObjectNodeHeader *object;

@@ -31,7 +31,7 @@ def placements(root):
     """Checked placement + a registered physical module with a consumed shared header."""
     root = Path(root)
     proof = checked_receipt(root)
-    generic = {'include/common.h', 'include/game.h', 'include/globals.h', 'include/include_asm.h', 'include/m2c_compat.h'}
+    generic = {'include/common.h', 'include/game.h', 'include/globals.h', 'include/include_asm.h'}
     result = {}
     from gate.overlay_module_gate import closure
     def add(module, members, view=None):

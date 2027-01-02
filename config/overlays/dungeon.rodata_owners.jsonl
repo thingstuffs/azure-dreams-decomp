@@ -145,3 +145,16 @@
 {"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_80E8B0B8","foff":"0xeab0b8","rodata_size":4,"rodata":"numeric","owner":null,"ownership_status":"owner-unresolved"}
 {"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_80E970B8","foff":"0xeb70b8","rodata_size":4,"rodata":"numeric","owner":null,"ownership_status":"owner-unresolved"}
 {"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_80EA90B8","foff":"0xec90b8","rodata_size":4,"rodata":"numeric","owner":null,"ownership_status":"owner-unresolved"}
+{"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_80083B6C","foff":"0xa3b6c","rodata_size":20,"rodata":"jump_table","owner":"dungeon/func_800AEE80","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_80083B84","foff":"0xa3b84","rodata_size":20,"rodata":"jump_table","owner":"dungeon/func_800AF1AC","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_80083248","foff":"0xa3248","rodata_size":20,"rodata":"jump_table","owner":"dungeon/func_8008C504","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_80083260","foff":"0xa3260","rodata_size":80,"rodata":"jump_table","owner":"dungeon/func_8008C8B8","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_80083340","foff":"0xa3340","rodata_size":84,"rodata":"jump_table","owner":"dungeon/func_8008FDD8","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_80083398","foff":"0xa3398","rodata_size":28,"rodata":"jump_table","owner":"dungeon/func_800902B0","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_800833B8","foff":"0xa33b8","rodata_size":52,"rodata":"jump_table","owner":"dungeon/func_80091A48","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_800833F0","foff":"0xa33f0","rodata_size":20,"rodata":"jump_table","owner":"dungeon/func_80091D7C","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_812A5048","foff":"0x12c5048","rodata_size":20,"rodata":"jump_table","owner":"dungeon/func_812A7C08","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_812A5060","foff":"0x12c5060","rodata_size":24,"rodata":"jump_table","owner":"dungeon/func_812A8130","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_800830B0","foff":"0xa30b0","rodata_size":52,"rodata":"jump_table","owner":"dungeon/func_80088B04","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_800830E8","foff":"0xa30e8","rodata_size":52,"rodata":"jump_table","owner":"dungeon/func_8008A7B8","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"dungeon/D_80083120","foff":"0xa3120","rodata_size":48,"rodata":"jump_table","owner":"dungeon/func_8008AFEC","ownership_status":"evidenced","reviewer":"automated review"}

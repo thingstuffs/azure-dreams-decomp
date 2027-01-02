@@ -1,0 +1,145 @@
+{
+  "module": "dungeon_player_player_actions",
+  "runtime_views": {
+    "D_8006CCD8": {
+      "symbol": "D_8006CCD8",
+      "kind": "runtime_data",
+      "vma": 2147929304,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_player_actions.imports.json",
+      "declaration": "include/shared/dir_step.h"
+    },
+    "D_8006CCE8": {
+      "symbol": "D_8006CCE8",
+      "kind": "runtime_data",
+      "vma": 2147929320,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_player_actions.imports.json",
+      "declaration": "include/shared/dir_step.h"
+    },
+    "D_80081484": {
+      "symbol": "D_80081484",
+      "kind": "runtime_data",
+      "vma": 2148013188,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_player_actions.imports.json",
+      "declaration": "include/dungeon/player/held_item_kind_data.h"
+    },
+    "D_80082EB0": {
+      "symbol": "D_80082EB0",
+      "kind": "runtime_data",
+      "vma": 2148019888,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_player_actions.imports.json",
+      "declaration": "include/dungeon/menu/state.h"
+    },
+    "D_80083160": {
+      "symbol": "D_80083160",
+      "kind": "runtime_data",
+      "vma": 2148020576,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_player_actions.imports.json",
+      "declaration": "include/shared/game_work.h"
+    },
+    "D_80083460": {
+      "symbol": "D_80083460",
+      "kind": "runtime_data",
+      "vma": 2148021344,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/dungeon_player_player_actions.imports.json",
+      "declaration": "include/shared/dungeon_status.h"
+    }
+  },
+  "views": {},
+  "maps": {},
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_8006CCD8": "address_only_runtime_anchor",
+    "D_8006CCE8": "address_only_runtime_anchor",
+    "D_80081484": "address_only_runtime_anchor",
+    "D_80082EB0": "address_only_runtime_anchor",
+    "D_80083160": "address_only_runtime_anchor",
+    "D_80083460": "address_only_runtime_anchor",
+    "D_800DCF58": "retail_string",
+    "D_800DCFB0": "retail_string",
+    "D_800DCFD0": "retail_string",
+    "D_800DD040": "retail_string",
+    "D_800DD048": "retail_string",
+    "D_800DD058": "retail_string",
+    "D_800DD060": "retail_string",
+    "D_800DD0B8": "retail_string",
+    "D_800DD0C8": "retail_string",
+    "D_800DD0D0": "retail_string",
+    "D_800DD0E0": "retail_string",
+    "D_800DD0E8": "retail_string",
+    "D_800DD0F0": "retail_string",
+    "D_800DD0F8": "retail_string",
+    "D_800DD25C": "word_default",
+    "D_800DD830": "retail_string",
+    "D_800E0523": "retail_string",
+    "D_800E0683": "retail_string",
+    "D_800E3540": "word_default",
+    "D_800E3544": "word_default",
+    "D_800E3DA8": "word_default",
+    "D_800E4938": "word_default"
+  },
+  "address_only_anchors": {
+    "D_8006CCD8": {
+      "declaration": "include/dungeon/player/object.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_player_carrying",
+      "review_inputs": [
+        "docs/evidence/dungeon_player_carrying.imports.json"
+      ]
+    },
+    "D_8006CCE8": {
+      "declaration": "include/dungeon/player/object.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_player_carrying",
+      "review_inputs": [
+        "docs/evidence/dungeon_player_carrying.imports.json"
+      ]
+    },
+    "D_80081484": {
+      "declaration": "include/dungeon/player/object.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_player_carrying",
+      "review_inputs": [
+        "docs/evidence/dungeon_player_carrying.imports.json"
+      ]
+    },
+    "D_80082EB0": {
+      "declaration": "include/dungeon/player/object.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_player_carrying",
+      "review_inputs": [
+        "docs/evidence/dungeon_player_carrying.imports.json"
+      ]
+    },
+    "D_80083160": {
+      "declaration": "include/dungeon/player/object.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_player_carrying",
+      "review_inputs": [
+        "docs/evidence/dungeon_player_carrying.imports.json"
+      ]
+    },
+    "D_80083460": {
+      "declaration": "include/dungeon/player/object.h",
+      "view_bytes": 4,
+      "basis": "Reviewed runtime view retained from absorbed module dungeon_player_carrying",
+      "review_inputs": [
+        "docs/evidence/dungeon_player_carrying.imports.json"
+      ]
+    }
+  }
+}

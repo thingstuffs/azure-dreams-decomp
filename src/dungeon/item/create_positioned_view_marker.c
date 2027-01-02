@@ -21,7 +21,6 @@
 #include "sdk/rand.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 /* Dungeon tile actions, map boundary updates, actor transitions, and linked particle effects. */
-#include "shared/sprite_frame_state.h"
 #include "slus.h"
 
 #include "shared/actor_action_flags.h"

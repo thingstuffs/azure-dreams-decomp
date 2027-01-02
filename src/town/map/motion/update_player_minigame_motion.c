@@ -29,7 +29,6 @@ struct IntVector3;
 #include "town/scene/collision.h"
 #include "dungeon/actor.h"
 #include "shared/pad_state.h"
-#include "script_symbols.h"
 
 /* Updates movement, jumping, course progress, and sprite orientation from player input. */
 void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {

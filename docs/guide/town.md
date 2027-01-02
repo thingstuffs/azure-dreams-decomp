@@ -5,7 +5,7 @@
 Town behavior is visible in script-facing functions such as
 [`select_next_dialogue_line`](../../src/town/scene/player_home/dialogue/select_next_dialogue_line.c),
 which tests progress flags and state before returning a text pointer, and
-[`CheckBuildBuildingLand`](../../src/town/map/check_build_building_land.c),
+[`CheckBuildBuildingLand`](../../src/town/map/building_animation_and_lots.c),
 which checks building assignments and land attributes. These are useful
 starting points for connecting town interactions to the data they inspect.
 
@@ -13,7 +13,7 @@ starting points for connecting town interactions to the data they inspect.
 
 | Folder under `src/town/` | Feature and implementation to follow |
 | --- | --- |
-| `map/` | Building/map state: [`CheckBuildBuildingLand`](../../src/town/map/check_build_building_land.c) and [`BuildLandBuilding`](../../src/town/map/build_land_building.c), which records the building ordered for a lot |
+| `map/` | Building/map state: [`CheckBuildBuildingLand`](../../src/town/map/building_animation_and_lots.c) and [`BuildLandBuilding`](../../src/town/map/build_land_building.c), which records the building ordered for a lot |
 | `scene/` | Routines of the scene programs, in one folder for each place ([list below](#the-folders-of-the-scenes)): [`select_next_dialogue_line`](../../src/town/scene/player_home/dialogue/select_next_dialogue_line.c), [`has_money_at_least`](../../src/town/scene/pool/has_money_at_least.c) |
 | `person/` | Actor lookup and behavior: [`anyone_now_pos_get`](../../src/town/person/anyone_now_pos_get.c) reads an indexed object's position into script variables |
 | `player/` | Input and interaction: [`update_actor_input_and_interaction`](../../src/town/player/input/update_actor_input_and_interaction.c) combines motion/collision work with action dispatch |

@@ -9,7 +9,6 @@
 #include "dungeon/item_view/name_entry_menu.h"
 #include "dungeon/menu/state.h"
 #include "shared/object_flags.h"
-#include "engine/graphics.h"
 #include "engine/resource.h"
 #include "engine/texture.h"
 #include "engine/util/field_buffer.h"

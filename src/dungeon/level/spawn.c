@@ -18,7 +18,6 @@
 #include "shared/item_ids.h"
 #include "dungeon/level/floor_flags.h"
 #include "dungeon/level/movement_limits.h"
-#include "script_symbols.h"
 #include "shared/actor_property_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level.h"

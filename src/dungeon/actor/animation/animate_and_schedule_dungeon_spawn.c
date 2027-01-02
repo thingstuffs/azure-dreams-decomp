@@ -13,7 +13,6 @@
 #include "dungeon/effect/sprite.h"
 #include "shared/item_ids.h"
 #include "dungeon/level/movement_limits.h"
-#include "script_symbols.h"
 
 typedef struct {
     u8 x;

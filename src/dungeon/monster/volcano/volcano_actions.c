@@ -31,7 +31,6 @@
 #include "dungeon/actor/animation.h"
 
 ActorRecord *(*const volcano_spawn_entry)(s16, s16, s16, s16) = spawn_volcano;
-#include "dungeon/monster/volcano.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
@@ -89,7 +88,6 @@ ActorRecord *spawn_volcano(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     }
     return actor;
 }
-#include "dungeon/monster/volcano.h"
 
 /* Runs actor callbacks and updates facing, animation, movement, and ground contact. */
 void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -218,7 +216,6 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
         actor->creature.ground_height + entity->height_offset.w.i;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
-#include "dungeon/monster/volcano.h"
 
 /* Selects movement, attacks, and spells from actor status, MP, and its position relative to the player. */
 void update_volcano_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -399,7 +396,6 @@ void update_volcano_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
 
     SELECT_VIEW_FRAMES(sprite, idle_frames, actor->creature.facing);
 }
-#include "dungeon/monster/volcano.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/monster/path_choice.h"
 
@@ -525,8 +521,6 @@ void choose_volcano_move(ActorRecord *body, ObjectPosition *position,
         update_path_height(actor, turn_or_height);
     }
 }
-#include "dungeon/monster/volcano.h"
-#include "shared/sprite_frame_state.h"
 
 /* Advances one stored path step, updates occupied tiles and facing, and selects the movement animation and
  * delay. */
@@ -601,8 +595,6 @@ void advance_actor_path_step(ActorRecord *body, ObjectPosition *position, Sprite
         body->action_timer = 8 / step_count;
     }
 }
-#include "dungeon/monster/volcano.h"
-#include "shared/sprite_frame_state.h"
 
 /*
  * Sets ACTOR_STATE_HOP_TO_TILE, clears its phase, and selects a camera-relative eight-way sprite entry
@@ -617,7 +609,6 @@ void begin_volcano_hop_to_tile(ActorRecord *body, ObjectPosition *unused_positio
     directionTable = volcano_hop_start_direction_frames;
     SELECT_VIEW_FRAMES(sprite, directionTable, actor->creature.facing);
 }
-#include "dungeon/monster/volcano.h"
 
 /* Checks target compatibility, height, and action availability; starts an adjacent attack when allowed. */
 s16 try_volcano_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -667,7 +658,6 @@ s16 try_volcano_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     }
     return MONSTER_ATTACK_DEFERRED;
 }
-#include "dungeon/monster/volcano.h"
 
 /* Claims an action slot, starts the directional attack animation, and prepares its target and damage
  * state. */
@@ -687,7 +677,6 @@ void begin_volcano_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         }
     }
 }
-#include "dungeon/monster/volcano.h"
 
 /* If a rock can go on the tile ahead and Volcano may act, starts its rock-making gesture. */
 s32 try_begin_volcano_rock_creation(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *sprite,
@@ -781,7 +770,6 @@ s32 try_begin_volcano_rock_creation(ActorRecord *body, ObjectPosition *source_po
     start_camera_tracking_if_near(node, source_pos, follow_frames, camera_depth);
     return VOLCANO_ROCK_STARTED;
 }
-#include "dungeon/monster/volcano.h"
 
 /* Once it gets the action slot, starts Volcano's failed rock gesture (no rock) and uses up a turn. */
 void begin_volcano_rock_creation_failure(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
@@ -802,7 +790,6 @@ void begin_volcano_rock_creation_failure(ActorRecord *body, ObjectPosition *posi
         }
     }
 }
-#include "dungeon/monster/volcano.h"
 
 /* When the tile movement finishes, spends MP and advances status timers; unless a floor trap goes off, resumes the turn
  * actions and zeroes the height offset.
@@ -817,8 +804,6 @@ void walk_volcano_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFra
         }
     }
 }
-#include "dungeon/monster/volcano.h"
-#include "shared/sprite_frame_state.h"
 
 /* Values of SpriteFrameState.frame_index (Volcano hop). */
 /* Launch on the step into frame two, or bypass the frame check if off screen or animation is done */
@@ -915,7 +900,6 @@ void update_volcano_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
         }
     }
 }
-#include "dungeon/monster/volcano.h"
 
 /* Once a pushed monster's move is over, returns it to its normal behavior unless a floor trap goes off there.
  */
@@ -925,7 +909,6 @@ void update_pushed_volcano(ActorRecord *body, ObjectPosition *position, SpriteFr
         body->action_callback.handler = update_volcano_turn;
     }
 }
-#include "dungeon/monster/volcano.h"
 
 /* Values of SpriteFrameState.frame_index (Volcano attack). */
 enum VolcanoAttackFrame {
@@ -980,7 +963,6 @@ void update_volcano_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         break;
     }
 }
-#include "dungeon/monster/volcano.h"
 #include "dungeon/monster/spell_turn.h"
 #include "shared/spell_ids.h"
 
@@ -1033,8 +1015,6 @@ void update_volcano_spell_cast(ActorRecord *body, ObjectPosition *position,
         return;
     }
 }
-#include "dungeon/monster/volcano.h"
-#include "shared/sprite_frame_state.h"
 
 /* Volcano takes a hit: applies the HP change, makes it slide and returns it to its tile, or starts its defeat at
  * zero HP. */
@@ -1134,27 +1114,22 @@ void update_volcano_recoil(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
     }
 }
-#include "dungeon/monster/volcano.h"
 
 /* Runs the shared actor defeat and removal sequence with the supplied callback arguments. */
 void remove_defeated_volcano(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                              ActorRecord *actor) {
     update_actor_defeat_removal(body, position, sprite, actor);
 }
-#include "dungeon/monster/volcano.h"
 
 /* Runs the shared hop and shrink sequence for the actor with the supplied callback arguments. */
 void update_volcano_recall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     update_actor_hop_and_shrink(body, position, sprite, actor);
 }
-#include "dungeon/monster/volcano.h"
 
 /* Runs the shared actor removal sequence with the supplied callback arguments. */
 void update_volcano_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     advance_actor_removal(body, position, sprite, actor);
 }
-
-#include "dungeon/monster/volcano.h"
 
 /*
  * Runs update_actor_hop_and_grow and installs update_volcano_turn when it
@@ -1164,7 +1139,6 @@ void update_volcano_arrival(ActorRecord *body, ObjectPosition *position, SpriteF
     if (update_actor_hop_and_grow(body, position, sprite, actor) != 0)
         body->action_callback.handler = update_volcano_turn;
 }
-#include "dungeon/monster/volcano.h"
 
 /* Processes actor status while waiting for an effect to clear, then restores the normal animation and
  * movement. */
@@ -1262,7 +1236,6 @@ void update_sleeping_monster_and_resume_at_once(ActorRecord *body, ObjectPositio
         body->action_callback.handler = update_volcano_turn;
     }
 }
-#include "dungeon/monster/volcano.h"
 
 /* Waits for MP recovery while processing actor status, then restores the normal animation and movement. */
 void wait_monster_mp_recovery_and_resume_at_once(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
@@ -1326,7 +1299,6 @@ void wait_monster_mp_recovery_and_resume_at_once(ActorRecord *body, ObjectPositi
         actor->creature.state_flags &= ~ACTOR_ASLEEP;
     }
 }
-#include "dungeon/monster/volcano.h"
 
 /* Follows the carrier while the actor is lifted, swapping its sleep frames back if it is awake and has MP. Once set
  * down, resumes its turn actions if the floor trap check is positive. */
@@ -1338,7 +1310,6 @@ void update_carried_volcano(ActorRecord *body, ObjectPosition *position, SpriteF
         SELECT_VIEW_FRAMES(sprite, volcano_move_direction_frames, actor->creature.facing);
     }
 }
-#include "dungeon/monster/volcano.h"
 
 /* Once a thrown monster's flight is over, returns it to its normal behavior unless a floor trap goes off there.
  */
@@ -1349,7 +1320,6 @@ void update_thrown_actor_and_trap(ActorRecord *body, ObjectPosition *position, S
         body->action_callback.handler = update_volcano_turn;
     }
 }
-#include "dungeon/monster/volcano.h"
 
 /*
  * Runs interpolate_actor_to_terrain_tile and installs update_volcano_turn
@@ -1360,7 +1330,6 @@ void settle_volcano_on_free_tile(ActorRecord *body, ObjectPosition *position, Sp
     if (interpolate_actor_to_terrain_tile(body, position, sprite, actor) != 0)
         body->action_callback.handler = update_volcano_turn;
 }
-#include "dungeon/monster/volcano.h"
 
 /*
  * Runs update_actor_random_warp and installs update_volcano_turn when
@@ -1371,7 +1340,6 @@ void update_volcano_random_warp(ActorRecord *body, ObjectPosition *position, Spr
     if (update_actor_random_warp(body, position, sprite, actor) != 0)
         body->action_callback.handler = update_volcano_turn;
 }
-#include "dungeon/monster/volcano.h"
 
 /*
  * Runs update_actor_fade_in and installs update_volcano_turn when it
@@ -1380,7 +1348,6 @@ void update_volcano_random_warp(ActorRecord *body, ObjectPosition *position, Spr
 void update_volcano_fade_in(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_fade_in(body, position, sprite) != 0) body->action_callback.handler = update_volcano_turn;
 }
-#include "dungeon/monster/volcano.h"
 
 /*
  * Runs resolve_actor_floor_trap_once and installs update_volcano_turn
@@ -1391,7 +1358,6 @@ void update_volcano_floor_trap(ActorRecord *body, ObjectPosition *position, Spri
     if (resolve_actor_floor_trap_once(body, position, sprite, actor) > TRAP_RESULT_PENDING)
         body->action_callback.handler = update_volcano_turn;
 }
-#include "dungeon/monster/volcano.h"
 
 /*
  * Once the monster stands on the floor, gives control back to its turn handler. Does the same as finish_monster_fall
@@ -1402,7 +1368,6 @@ void finish_monster_fall_on_nonzero(ActorRecord *body, ObjectPosition *position,
     if (check_grounded_and_enable_hover(body, position, sprite, actor) != 0)
         body->action_callback.handler = update_volcano_turn;
 }
-#include "dungeon/monster/volcano.h"
 #include "engine/entity.h"
 
 /* Displays directional effects, creates a rock actor on the tile ahead, sets its HP, and spends MP. */
@@ -1500,7 +1465,6 @@ void update_volcano_rock_summon(ActorRecord *body, ObjectPosition *position, Spr
     }
     }
 }
-#include "dungeon/monster/volcano.h"
 
 /* Runs Volcano's summoning gesture without making a rock: shows the message and sprite effects, then spends MP at a
  * base cost of 4. An offscreen start skips the message, sound and sprites. The base MP cost stays the same. */
@@ -1543,7 +1507,6 @@ void update_volcano_summon_without_rock(ActorRecord *body, ObjectPosition *posit
         return;
     }
 }
-#include "dungeon/monster/volcano.h"
 
 /* Chooses a monster's turn: does a wait or a move itself and returns 0; returns 1 when the caller should now carry
  * out the action. */
@@ -1589,7 +1552,6 @@ s16 resolve_volcano_turn_choice(ActorRecord *actor, ObjectPosition *position, Sp
     entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     return result;
 }
-#include "dungeon/monster/volcano.h"
 
 /* Grows and animates the sprite, damps horizontal motion, accelerates vertically, and removes finished
  * effects. */
@@ -1609,8 +1571,6 @@ void update_gray_sprite_burst_effect(void *body, ObjectPosition *position, Sprit
     position->y.v += position->velocity_y.v;
     position->z.v += position->velocity_z.v;
 }
-#include "dungeon/monster/volcano.h"
-#include "shared/sprite_frame_state.h"
 
 /* Creates four gray sprite effects with randomized rotation and motion along the actor's facing. */
 void create_four_gray_sprite_effects(ActorRecord *actor, ObjectPosition *source_position,
@@ -1658,9 +1618,6 @@ void create_four_gray_sprite_effects(ActorRecord *actor, ObjectPosition *source_
     }
 }
 
-#include "dungeon/monster/volcano.h"
-#include "shared/sprite_frame_state.h"
-
 /*
  * Increments the 16-bit counter and, while its signed value is below nine, adds 0x100 to Y scale
  * and copies it to X scale. Advances sprite animation each update.
@@ -1676,8 +1633,6 @@ void update_growing_gray_sprite_effect(GrowingGraySpriteBody *body, ObjectPositi
     }
     advance_sprite_animation_and_textures(sprite);
 }
-#include "dungeon/monster/volcano.h"
-#include "shared/sprite_frame_state.h"
 
 /* Place the growing rock sprite on the tile ahead. Raise it to the floor if it would be below it. */
 ObjectNodeHeader *create_gray_sprite_ahead(ActorRecord *actor, ObjectPosition *initial_position,
@@ -1724,8 +1679,6 @@ ObjectNodeHeader *create_gray_sprite_ahead(ActorRecord *actor, ObjectPosition *i
     return NULL;
 }
 
-#include "dungeon/monster/volcano.h"
-
 /*
  * Appends the entity text and expanded volcano_rock_spawn_suffix_text message to an unused text buffer, terminates it,
  * and displays it with fullwidth adjustment.
@@ -1741,8 +1694,6 @@ void display_formatted_actor_message(ActorRecord *actor) {
     clear_byte_and_advance(cursor);
     display_text_with_fullwidth_adjustment(message);
 }
-
-#include "dungeon/monster/volcano.h"
 
 /*
  * Appends the entity display text to an unused buffer, expands the volcano_action_suffix_text message after it,

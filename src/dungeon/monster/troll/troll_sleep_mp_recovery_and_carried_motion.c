@@ -9,7 +9,6 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/troll/troll_sleep_mp_recovery_and_carried_motion.h"
 #include "dungeon/level.h"
-#include "shared/sprite_frame_state.h"
 #include "dungeon/monster/troll.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/actor/awareness.h"

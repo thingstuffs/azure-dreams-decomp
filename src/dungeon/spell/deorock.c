@@ -8,7 +8,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "shared/monster_ids.h"
-#include "shared/direction.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "shared/object_node_flags.h"

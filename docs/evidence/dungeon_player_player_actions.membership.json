@@ -1,0 +1,38 @@
+{
+  "module": "dungeon_player_player_actions",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "player_actions.c",
+    "module_index": 134276
+  },
+  "members": [
+    "dungeon/D_800830B0",
+    "dungeon/D_800830E8",
+    "dungeon/D_80083120",
+    "dungeon/func_80088B04",
+    "dungeon/func_80088DA4",
+    "dungeon/func_80088FA0",
+    "dungeon/func_800892E0",
+    "dungeon/func_80089368",
+    "dungeon/func_80089CC8",
+    "dungeon/func_80089F8C",
+    "dungeon/func_8008A118",
+    "dungeon/func_8008A2B4",
+    "dungeon/func_8008A31C",
+    "dungeon/func_8008A5F0",
+    "dungeon/func_8008A7B8",
+    "dungeon/func_8008AAA0",
+    "dungeon/func_8008AB38",
+    "dungeon/func_8008ADE8",
+    "dungeon/func_8008AFEC"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Not proven, inferred from the switch tables (13 entries of dungeon/func_80088B04 at 0x80088810; 13 entries of dungeon/func_8008A7B8 at 0x80088848; 12 entries of dungeon/func_8008AFEC at 0x80088880): they lie in the order of the routines, and one zero word stands between each table and the next. The compiler aligns a table to 8 bytes within one file, and the linkers that were tried set the next object on a multiple of 4, so the word points to one file for both tables. The routines from the first switch to the last are then of that file.",
+    "Decision 72: signed (switch tables).",
+    "Members are the contiguous registered home rows 0xA8B04..0xAB240 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

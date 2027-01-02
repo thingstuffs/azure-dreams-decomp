@@ -14,7 +14,6 @@
 
 #include "dungeon/player/item.h"
 #include "dungeon/actor.h"
-#include "shared/object_node.h"
 #include "dungeon/item/message.h"
 #include "dungeon/item/state.h"
 #include "dungeon/system.h"

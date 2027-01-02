@@ -15,7 +15,6 @@
 #include "town/minigame/state.h"
 #include "town/data.h"
 #include "engine/node/registration.h"
-#include "script_symbols.h"
 
 /* Create the slot machine, three reels, lever and five payline indicators, and save the palette and image row used
  * by the animation. */

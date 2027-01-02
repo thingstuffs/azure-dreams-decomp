@@ -11,7 +11,6 @@
 #include "shared/game_state.h"
 #include "town/scene/object/menu_visual_data.h"
 #include "shared/object_node_flags.h"
-#include "script_symbols.h"
 #include "shared/object_flags.h"
 #include "engine/graphics.h"
 #include "engine/text.h"

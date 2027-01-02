@@ -3,7 +3,6 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/monster/unicorn/advance_unicorn_attack.h"
-#include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/level/terrain_surface_height_api.h"

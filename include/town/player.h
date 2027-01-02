@@ -110,7 +110,6 @@ void set_player_sprite_group_callback(s32 index, SpritePartCallback callback);
 void set_town_sprite_group_callback(s32 index, SpritePartCallback callback);
 
 #include "shared/vector.h"
-#include "town/player/record.h"
 void apply_actor_control_offsets(ObjectPosition *position);
 void copy_scene_payload_position(void *output);
 void init_player_motion_bounds(struct TownRectangle **entries);

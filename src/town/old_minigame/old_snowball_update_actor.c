@@ -14,7 +14,6 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "town/scene/object/menu_visual_data.h"
 #include "shared/object_node_flags.h"
-#include "script_symbols.h"
 #include "shared/object_flags.h"
 #include "shared/pad_buttons.h"
 #include "shared/audio_commands.h"

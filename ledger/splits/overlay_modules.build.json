@@ -1,6 +1,6 @@
 {
   "schema": "overlay-module-native-v4",
-  "logical_rows": 20798,
+  "logical_rows": 20817,
   "edges": [
     {
       "module": "dungeon_cd_control_d79c4",
@@ -6337,16 +6337,32 @@
       ]
     },
     {
-      "module": "dungeon_player_carrying",
-      "source": "src/dungeon/player/carrying.c",
+      "module": "dungeon_player_player_actions",
+      "source": "src/dungeon/player/player_actions.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
       },
       "rows": [
+        "dungeon/D_800830B0",
+        "dungeon/D_800830E8",
+        "dungeon/D_80083120",
+        "dungeon/func_80088B04",
+        "dungeon/func_80088DA4",
+        "dungeon/func_80088FA0",
+        "dungeon/func_800892E0",
         "dungeon/func_80089368",
         "dungeon/func_80089CC8",
-        "dungeon/func_80089F8C"
+        "dungeon/func_80089F8C",
+        "dungeon/func_8008A118",
+        "dungeon/func_8008A2B4",
+        "dungeon/func_8008A31C",
+        "dungeon/func_8008A5F0",
+        "dungeon/func_8008A7B8",
+        "dungeon/func_8008AAA0",
+        "dungeon/func_8008AB38",
+        "dungeon/func_8008ADE8",
+        "dungeon/func_8008AFEC"
       ]
     },
     {
@@ -6477,6 +6493,115 @@
       "rows": [
         "town/func_800B9858",
         "town/func_800B998C"
+      ]
+    },
+    {
+      "module": "dungeon_effect_value_popup",
+      "source": "src/dungeon/effect/value_popup.c",
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "dungeon/D_80083B6C",
+        "dungeon/D_80083B84",
+        "dungeon/func_800AEE80",
+        "dungeon/func_800AF1AC"
+      ]
+    },
+    {
+      "module": "dungeon_player_dodge_and_push",
+      "source": "src/dungeon/player/dodge_and_push.c",
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "dungeon/D_80083248",
+        "dungeon/D_80083260",
+        "dungeon/func_8008C504",
+        "dungeon/func_8008C8B8"
+      ]
+    },
+    {
+      "module": "dungeon_player_selected_item_actions",
+      "source": "src/dungeon/player/selected_item_actions.c",
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "dungeon/D_80083340",
+        "dungeon/D_80083398",
+        "dungeon/func_8008FDD8",
+        "dungeon/func_8008FF58",
+        "dungeon/func_800900F4",
+        "dungeon/func_800902B0"
+      ]
+    },
+    {
+      "module": "dungeon_player_frog_frog_hop_and_attack",
+      "source": "src/dungeon/player/frog/frog_hop_and_attack.c",
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "dungeon/D_800833B8",
+        "dungeon/D_800833F0",
+        "dungeon/func_80091A48",
+        "dungeon/func_80091C90",
+        "dungeon/func_80091D7C"
+      ]
+    },
+    {
+      "module": "town_map_yorozu_props",
+      "source": "src/town/map/yorozu_props.c",
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "town/D_8008BF48",
+        "town/D_8008C0D0",
+        "town/func_800C0AB4",
+        "town/func_800C0D74"
+      ]
+    },
+    {
+      "module": "town_map_building_animation_and_lots",
+      "source": "src/town/map/building_animation_and_lots.c",
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "town/D_8008BBE8",
+        "town/D_8008BC40",
+        "town/D_8008BC98",
+        "town/D_8008BCF0",
+        "town/func_800BA42C",
+        "town/func_800BA718",
+        "town/func_800BA82C",
+        "town/func_800BAA10",
+        "town/func_800BAA4C",
+        "town/func_800BAAE8",
+        "town/func_800BABDC",
+        "town/func_800BAC7C"
+      ]
+    },
+    {
+      "module": "dungeon_monster_kewne_uncached_kewne_uncached_air_attacks",
+      "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "dungeon/D_812A5048",
+        "dungeon/D_812A5060",
+        "dungeon/func_812A7C08",
+        "dungeon/func_812A8130"
       ]
     },
     {
@@ -10717,136 +10842,6 @@
       ]
     },
     {
-      "source": "src/dungeon/player/update_player_height_step.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_80088B04"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/update_player_landing_recovery.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_80088DA4"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/update_player_jump.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_80088FA0"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/input/advance_turn_fractions_and_set_input_handler.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_800892E0"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/object/update_put_down_carried_object.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8008A118"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/object/begin_throw_carried_object.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8008A2B4"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/object/update_throw_carried_object.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8008A31C"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/position/advance_alternate_tile_center_motion.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8008A5F0"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/update_carrying_player_step.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8008A7B8"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/begin_player_sleep_action.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8008AAA0"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/update_player_sleep_action.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8008AB38"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/update_player_random_warp.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8008ADE8"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/motion/resolve_player_input_facing.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8008AFEC"
-      ]
-    },
-    {
       "source": "src/dungeon/player/state/play_reset_pose_until_player_input.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -10924,26 +10919,6 @@
       },
       "rows": [
         "dungeon/func_8008C3FC"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/update_actor_hop_and_return.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8008C504"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/update_player_push.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8008C8B8"
       ]
     },
     {
@@ -11197,46 +11172,6 @@
       ]
     },
     {
-      "source": "src/dungeon/player/item/dispatch_selected_item_use.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8008FDD8"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/try_begin_familiar_removal.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_8008FF58"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/begin_familiar_summoning.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_800900F4"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/update_familiar_summoning.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_800902B0"
-      ]
-    },
-    {
       "source": "src/dungeon/player/begin_player_trap_trigger.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -11324,36 +11259,6 @@
       },
       "rows": [
         "dungeon/func_800918EC"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/frog/update_player_hop_to_tile.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_80091A48"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/frog/begin_player_frog_attack.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_80091C90"
-      ]
-    },
-    {
-      "source": "src/dungeon/player/frog/update_player_frog_attack.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_80091D7C"
       ]
     },
     {
@@ -12914,26 +12819,6 @@
       },
       "rows": [
         "dungeon/func_800AEA34"
-      ]
-    },
-    {
-      "source": "src/dungeon/effect/update_value_popup_fading_out.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_800AEE80"
-      ]
-    },
-    {
-      "source": "src/dungeon/effect/update_value_popup_shrinking_out.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_800AF1AC"
       ]
     },
     {
@@ -123017,26 +122902,6 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_trail_attack.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_812A7C08"
-      ]
-    },
-    {
-      "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_ellipse_attack.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "dungeon/func_812A8130"
-      ]
-    },
-    {
       "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_lunge_attack.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -123337,7 +123202,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_trail_attack.c",
+      "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -123347,7 +123212,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_ellipse_attack.c",
+      "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -123637,7 +123502,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_trail_attack.c",
+      "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -123647,7 +123512,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_ellipse_attack.c",
+      "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -123937,7 +123802,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_trail_attack.c",
+      "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -123947,7 +123812,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_ellipse_attack.c",
+      "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -124237,7 +124102,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_trail_attack.c",
+      "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -124247,7 +124112,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_ellipse_attack.c",
+      "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -124537,7 +124402,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_trail_attack.c",
+      "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -124547,7 +124412,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_ellipse_attack.c",
+      "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -124857,7 +124722,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_trail_attack.c",
+      "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -124867,7 +124732,7 @@
       ]
     },
     {
-      "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_ellipse_attack.c",
+      "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
         "row_asflags": ""
@@ -141647,86 +141512,6 @@
       ]
     },
     {
-      "source": "src/town/map/advance_building_texture_and_palette.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "town/func_800BA42C"
-      ]
-    },
-    {
-      "source": "src/town/map/animation/advance_building_animation_frame.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "town/func_800BA718"
-      ]
-    },
-    {
-      "source": "src/town/map/animation/advance_building_texture_frame.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "town/func_800BA82C"
-      ]
-    },
-    {
-      "source": "src/town/map/animation/create_building_texture_animator.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "town/func_800BAA10"
-      ]
-    },
-    {
-      "source": "src/town/map/animation/init_building_animation_for_map_variant.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "town/func_800BAA4C"
-      ]
-    },
-    {
-      "source": "src/town/map/initialize_building_region_resources.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "town/func_800BAAE8"
-      ]
-    },
-    {
-      "source": "src/town/map/mark_populated_building_entities.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "town/func_800BABDC"
-      ]
-    },
-    {
-      "source": "src/town/map/check_build_building_land.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "town/func_800BAC7C"
-      ]
-    },
-    {
       "source": "src/town/map/check_build_building_land_no.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -142294,26 +142079,6 @@
       },
       "rows": [
         "town/func_800C0974"
-      ]
-    },
-    {
-      "source": "src/town/map/animation/advance_actor_animation_pose.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "town/func_800C0AB4"
-      ]
-    },
-    {
-      "source": "src/town/map/town_map_mod_yorozu_item.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "town/func_800C0D74"
       ]
     },
     {

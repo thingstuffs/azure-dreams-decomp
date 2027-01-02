@@ -24,7 +24,6 @@
 #include "dungeon/effect/tracked_sprite.h"
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
-#include "dungeon/effect/screen.h"
 #include "dungeon/level/map_cell_flags.h"
 #include "shared/audio_commands.h"
 

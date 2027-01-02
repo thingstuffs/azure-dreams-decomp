@@ -13,7 +13,6 @@
 #include "town/minigame.h"
 #include "main/data.h"
 #include "town/data.h"
-#include "script_symbols.h"
 #include "engine/text.h"
 
 /* Initializes shared state and three columns of linked display objects. */

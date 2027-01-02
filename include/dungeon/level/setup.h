@@ -38,7 +38,6 @@ struct ObjectPosition;
 #include "sdk/rand.h"
 #include "sdk/memory.h"
 extern FloorMonsterSpawn monster_spawn_records[];
-#include "engine/audio/data.h"
 #include "dungeon/level/generation_cell.h"
 extern s32 deepest_floor_alias;
 struct CdReadCommand;

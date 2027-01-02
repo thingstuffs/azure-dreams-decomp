@@ -1,0 +1,23 @@
+{
+  "module": "town_map_yorozu_props",
+  "ledger_group": {
+    "container": "town",
+    "module": "yorozu_props.c",
+    "module_index": 134273
+  },
+  "members": [
+    "town/D_8008BF48",
+    "town/D_8008C0D0",
+    "town/func_800C0AB4",
+    "town/func_800C0D74"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Not proven, inferred from the switch tables (97 entries of town/func_800C0AB4 at 0x800896A8; 31 entries of town/func_800C0D74 at 0x80089830): they lie in the order of the routines, and one zero word stands between each table and the next. The compiler aligns a table to 8 bytes within one file, and the linkers that were tried set the next object on a multiple of 4, so the word points to one file for both tables. The routines from the first switch to the last are then of that file.",
+    "Decision 72: signed (switch tables).",
+    "Members are the contiguous registered home rows 0x40AB4..0x41320 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

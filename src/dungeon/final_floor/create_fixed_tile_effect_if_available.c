@@ -10,7 +10,6 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite/fixed_tile_resources.h"
 #include "engine/scene.h"
-#include "script_symbols.h"
 
 /* While the ending flag is clear, loads its data and creates an additive sprite at the center of tile (32, 32). */
 void create_fixed_tile_effect_if_available(void) {

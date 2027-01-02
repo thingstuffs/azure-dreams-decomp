@@ -3,7 +3,6 @@
 #include "shared/sprite_part_command.h"
 #include "shared/town_object.h"
 #include "town/scene/collision.h"
-#include "shared/sprite_part_command.h"
 
 struct MenuLineBody;
 struct SpriteFrameState;

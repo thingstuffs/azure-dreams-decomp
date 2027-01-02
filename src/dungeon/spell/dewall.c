@@ -7,7 +7,6 @@
 #include "shared/gpu_packets.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
-#include "common.h"
 #include "sdk/libc.h"
 #include "shared/audio_commands.h"
 #include "shared/actor_property_flags.h"
@@ -18,8 +17,6 @@
 
 struct ObjectPosition;
 #include "dungeon/spell/dewall.h"
-#include "shared/entity.h"
-#include "shared/sprite_frame_state.h"
 #include "engine/graphics.h"
 #include "sdk/libgte.h"
 #include "dungeon/item/message.h"

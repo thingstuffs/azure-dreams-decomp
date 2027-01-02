@@ -19,7 +19,6 @@
 #include "town/minigame/position.h"
 #include "slus/utility_hooks.h"
 #include "shared/pad_state.h"
-#include "script_symbols.h"
 #include "engine/text.h"
 
 /* The betting menu prices each ticket in units of town_money. */

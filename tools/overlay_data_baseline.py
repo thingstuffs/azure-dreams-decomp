@@ -10,6 +10,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -78,7 +79,7 @@ def comparison_digests(container, file, offset, generated, target):
     return fields
 
 
-def _segment(row, source, gate):
+def _segment(row, source, gate, *, context=None, **match_options):
     if row.get('kind') != 'overlay' or not row.get('gate_config'):
         raise ValueError('object baseline requires a registered production window')
     config = gate.cfg_path('config/overlays/' + Path(row['gate_config']).name)
@@ -95,10 +96,12 @@ def _segment(row, source, gate):
                 and r.get('func_vram') == row['func']]
     if len(selected) != 1:
         raise ValueError('row geometry/identity disagrees with the exported split')
-    matches, _ = gate.load_matches(sb, start, end, family=family)
+    matches, _ = gate.load_matches(sb, start, end, family=family, **match_options)
     match = matches.get((row['foff'], row['size']))
     if match is None or match.source_kind != 'c' or match.config != row['cfg']:
         raise ValueError('no production C match at the registered recipe')
+    if context is not None:
+        context.update(split=selected[0], source=match.source.resolve())
     # The production path's stem is the registered row ID used by link-list
     # rebinding. Keep it when measuring that same canonical file: resolving a
     # readable-name symlink would turn the segment ID into the readable name.
@@ -130,9 +133,74 @@ def text_link_base(row, seg, gate, family):
     return seg.vram
 
 
+def bind_entries(module, obj, rows, out, G):
+    """Give each routine of the object the name of its proven place.
+
+    names.tsv still has the synthetic row number of some routines.  The native
+    build renames those entries in the assembly (bind_native_entries); the
+    object here comes from the production recipe of one row.  The same rule:
+    the routines in the order of the members, each under a name of its own row."""
+    entries = [s['name'][len('.text.'):] for s in G.sections(obj) if s['size'] and s['name'].startswith('.text.')]
+    wanted = [a['function'] for a in module['members']]
+    if entries == wanted:
+        return obj
+    if len(entries) != len(wanted) or len(set(entries)) != len(entries) or len(set(wanted)) != len(wanted):
+        raise ValueError('switch function inventory differs')
+    rename = []
+    for name, member in zip(entries, module['members']):
+        row = rows[member['id']]
+        if name == member['function']:
+            continue
+        if name not in {row.get('func'), row.get('true_name'), member['id'].split('/', 1)[-1]} or member['function'] in entries:
+            raise ValueError('switch function order or name differs: ' + member['id'])
+        rename += ['--redefine-sym', name + '=' + member['function'],
+                   '--rename-section', '.text.%s=.text.%s' % (name, member['function'])]
+    bound = out / 'bound.o'
+    subprocess.run(['mipsel-linux-gnu-objcopy', *rename, str(obj), str(bound)], check=True, capture_output=True)
+    return bound
+
+
+def switch_bytes(module, obj, root, out, container, G):
+    """Link the whole TU at both proven addresses before selecting a table."""
+    sys.path.insert(0, str(root / 'tools/fidelity'))
+    import aspsx_diff as A
+
+    cooked, _ = G.Z.prepare(module, bind_entries(module, obj, G.rows(root), out, G).read_bytes(), root)
+    view = A.View(A.read_elf(cooked))
+    expected = {a['function']: ('.text.' + a['function'], 0, a['size']) for a in module['members']}
+    if view.obj.unknown or view.funcs != expected:
+        raise ValueError('switch function inventory differs')
+    native = G.Z.X.native_manifest(module)
+    G.N.validate_relocations(native, view)
+    (out / 'module.o').write_bytes(cooked)
+
+    def run(cmd, name):
+        return G.command(cmd, root, os.environ, out / (name + '.log'))
+
+    _, _, _, packed = G.Z.link_object(module, out, G, run)
+    with container.open('rb') as stream:
+        for a in [*module['members'], *native['owned_data']]:
+            if a.get('kind') == 'switch_table':
+                continue
+            start = G.Z.offset(module, a['foff'], a['size'])
+            stream.seek(a['foff'])
+            if stream.read(a['size']) != packed[start:start + a['size']]:
+                raise ValueError('linked switch code or alignment differs from retail')
+    return bytes(packed)
+
+
 def _measure(row, source, view, out):
     gate = _gate(view)
-    cfg, sb, family, seg = _segment(row, source, gate)
+    options = {}
+    switch = None
+    if row.get('row_kind') == 'data' and row.get('data_kind') == 'jump_table':
+        import overlay_module_gate as G
+        modules = G._load_modules(gate.ROOT, measuring=row['id'])
+        switch = next(((m, a) for m in modules if G.Z.switches(m)
+                       for a in m['data_members'] if a['id'] == row['id']), None)
+        if switch:
+            options.update(measurement_modules=modules, context={})
+    cfg, sb, family, seg = _segment(row, source, gate, **options)
     owner = gate.rodata_owner(family, row['foff'])
     is_data = row.get('row_kind') == 'data'
     if is_data and (owner is None or int(owner['rodata_size']) != row['size']):
@@ -158,7 +226,27 @@ def _measure(row, source, view, out):
         symbol_files.append(gate.cfg_path(cfg['options']['symbol_addrs_path']))
     symbol_files.append(gate.cfg_path(gate.ABS_SYMS_FILE))
     gp = gate.parse_int(cfg['options'].get('gp_value', 0), 'options.gp_value')
-    if owner is not None:
+    extra = {}
+    if switch and any(s['size'] and s['name'].startswith('.text.') for s in G.sections(obj)):
+        module, member = switch
+        base = seg.match.link_vram
+        if (row != G.rows(gate.ROOT)[member['id']] or member['vma'] != base
+                or (gate.ROOT / member['source']).resolve() != source
+                or row['id'] != family + '/' + row['func']):
+            raise ValueError('switch measurement requires its proven owner, address and source')
+        if options['context']['source'] != source:
+            raise ValueError('switch source differs from production match')
+        G.Z.X.data_member(gate.ROOT, family, options['context']['split'], owner, modules=modules)
+        if not container.samefile(gate.ROOT / 'work/disc/containers' / G.CONTAINERS[family]):
+            raise ValueError('switch window uses a different retail container')
+        packed = switch_bytes(module, obj, gate.ROOT, out, container, G)
+        start = G.Z.offset(module, row['foff'], row['size'])
+        generated = packed[start:start + row['size']]
+        extra = dict(switch_owner=row['owner'], foff=row['foff'], switch_context=G.Z.X.switch_context(module, packed, gate.ROOT, G))
+    elif owner is not None:
+        if switch:
+            # A data-only candidate still needs the original, fully eligible module.
+            G.load_modules(gate.ROOT)
         generated = gate.rodata_first_link(obj, seg, owner, gp, symbol_files, out / 'linked')
         base = gate.rodata_link_base(obj, seg, owner)
     else:
@@ -189,12 +277,17 @@ def _measure(row, source, view, out):
         raise ValueError('production source path changed during measurement')
     (out / 'generated.bin').write_bytes(generated)
     (out / 'retail.bin').write_bytes(target)
+    return measurement(row, generated, target, source_sha, obj, container, family, base,
+                       'proven' if seg.match.link_vram is not None else 'unproven', **extra)
+
+
+def measurement(row, generated, target, source_sha, obj, container, family, base, placement, **extra):
     name = family.upper()
     file = f'{name}.BIN' if family == 'ovmovie' else f'{name}/{name}.BIN'
     return dict(word_comparison(generated, target), status='ok',
                 proof='compiled-object-bytes', src_sha=source_sha,
                 bytes=len(generated), target_bytes=len(target), link_vram=base,
-                placement='proven' if seg.match.link_vram is not None else 'unproven',
+                placement=placement, **extra,
                 **comparison_digests(container, file, row['foff'], generated, target),
                 object_sha=hashlib.sha256(obj.read_bytes()).hexdigest(),
                 gate_config=row['gate_config'], relocations='resolved; none masked')
@@ -212,7 +305,7 @@ def verify_object_row(row, cfile, view, out_dir=None):
             out = Path(out_dir).resolve()
             out.mkdir(parents=True, exist_ok=False)
             rec = _measure(row, source, view, out)
-    except (OSError, ValueError, KeyError, TypeError, SystemExit, subprocess.SubprocessError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, IndexError, struct.error, SystemExit, subprocess.SubprocessError) as exc:
         rec = dict(status='failed', exact=False, err=str(exc))
     rec['secs'] = round(time.monotonic() - t0, 2)
     return rec

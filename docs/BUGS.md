@@ -355,9 +355,9 @@ leap. If the first roll keeps the aim on a monster and the second does not, the 
 can still lose hit points. That is 7 of 64 attacks by the code; 4 of 40 were counted. Mostly the first roll already
 turns the aim away, and nothing is hit.
 
-Sources: [begin_player_frog_attack](../src/dungeon/player/frog/begin_player_frog_attack.c),
+Sources: [begin_player_frog_attack](../src/dungeon/player/frog/frog_hop_and_attack.c),
 [prepare_directional_attack](../src/dungeon/effect/screen/change.c),
-[update_player_frog_attack](../src/dungeon/player/frog/update_player_frog_attack.c).
+[update_player_frog_attack](../src/dungeon/player/frog/frog_hop_and_attack.c).
 
 #### B035: a frog's other ailments last one count longer
 
@@ -615,7 +615,7 @@ belongs to its kernel and always holds the same few values. The column "on a con
 | [count_carried_items](../src/dungeon/system/util.c) | 0 | items are counted; once for each empty place in the bag | reads 3, which is no item: nothing wrong |
 | [retire_effect_when_owner_or_value_ends](../src/dungeon/effect/screen/menu.c) | 0 | an item is dropped, thrown, used or held up | reads 3: the shadow of the item stays, as it should. With a 0 there the shadow would vanish at once |
 | [place_at_owner_sprite_offset](../src/town/person/position/place_at_owner_sprite_offset.c) | 3 | in town, the owner of an attached sprite has no picture yet | reads 0: no offset |
-| [town_map_mod_yorozu_item](../src/town/map/town_map_mod_yorozu_item.c) | 0, 2 | Koh's home is set up, and one of the goods is of a kind that has no place of its own there | reads 3 and 0 and takes them for the place |
+| [town_map_mod_yorozu_item](../src/town/map/yorozu_props.c) | 0, 2 | Koh's home is set up, and one of the goods is of a kind that has no place of its own there | reads 3 and 0 and takes them for the place |
 | [emit_particles_then_expire](../src/dungeon/item/effect/emit_particles_then_expire.c) | 0x13 | coloured dust rises after an item for level, attack, defence, luck, speed or genus is used; no creature is noted as its source | not known; it changes only the height at which the dust starts |
 | [select_creature_action_and_target](../src/dungeon/actor/select_creature_action_and_target.c) | 0x13 | a Baloon chooses its action with nobody in front of it | not known; with a 0 it may use its special on nobody |
 | [end_selfi_scene_and_relink_familiars](../src/dungeon/monster/selfi/end_selfi_scene_and_relink_familiars.c) | 0x66 | **write**: the scripted scene with Selfi and Ghosh ends; why the pointer is empty then is not known | clears a bit that is already 0 |

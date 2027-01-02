@@ -14,7 +14,6 @@
 #include "shared/vector.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-#include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/item.h"

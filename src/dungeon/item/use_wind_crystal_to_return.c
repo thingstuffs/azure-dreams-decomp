@@ -23,7 +23,6 @@
 struct DroppedObjectMotionBody;
 #include "dungeon/player/state.h"
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
-#include "script_symbols.h"
 #include "dungeon/player.h"
 
 /* Uses a Wind Crystal: casts return magic (barred on floor 40 of the story dungeon before the ending), or a monster

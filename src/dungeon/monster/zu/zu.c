@@ -46,13 +46,12 @@
 #include "dungeon/level/tile.h"
 #include "engine/scene.h"
 #include "dungeon/monster/turn_handler.h"
-
-ActorRecord *(*const zu_spawn_entry)(s16, s16, s16, s16) = spawn_zu;
-void (*const zu_update_entry)(ActorRecord *, ObjectPosition *, SpriteFrameState *) = update_zu_motion_and_facing;
-#include "common.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/position_views.h"
+
+ActorRecord *(*const zu_spawn_entry)(s16, s16, s16, s16) = spawn_zu;
+void (*const zu_update_entry)(ActorRecord *, ObjectPosition *, SpriteFrameState *) = update_zu_motion_and_facing;
 
 struct SpriteFrameState;
 
@@ -110,10 +109,7 @@ ActorRecord *spawn_zu(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     return actor;
 }
 
-#include "dungeon/monster/zu.h"
-#include "common.h"
 #include "shared/dir_step.h"
-#include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/dungeon_trail_views.h"
 
@@ -306,15 +302,11 @@ void update_zu_motion_and_facing(ActorRecord *entity, ObjectPosition *position, 
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
 
-#include "dungeon/monster/zu.h"
 #include "shared/sprite_frame_state.h"
-#include "common.h"
 #include "shared/dungeon_floor.h"
 #include "shared/tile_object.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
-#include "shared/game_work.h"
-#include "shared/dungeon_status.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
@@ -440,11 +432,7 @@ void update_zu_turn(ActorRecord *body, ObjectPosition *position,
     look_at_nearby_player_when_idle(actor, sprite);
 }
 
-#include "common.h"
-#include "shared/game_work.h"
-#include "shared/dungeon_status.h"
 #include "shared/actor_status.h"
-#include "shared/sprite_frame_state.h"
 
 /* Advance the entity along its stored path and update its movement state. */
 void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -508,15 +496,6 @@ void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     }
 }
 
-#include "dungeon/monster/zu.h"
-#include "common.h"
-#include "shared/dungeon_floor.h"
-#include "shared/tile_object.h"
-#include "shared/entity.h"
-#include "shared/object_node.h"
-#include "shared/record_ptrs.h"
-#include "shared/dungeon_status.h"
-#include "shared/dir_step.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/monster/path_choice.h"
 
@@ -639,13 +618,6 @@ void select_zu_movement(ActorRecord *body, ObjectPosition *position,
     }
 }
 
-#include "common.h"
-#include "shared/game_work.h"
-#include "shared/dungeon_status.h"
-#include "shared/entity.h"
-#include "shared/object_node.h"
-#include "shared/sprite_frame_state.h"
-
 /* Checks the actor on the tile ahead and its height, and starts Zu's attack on it when allowed. */
 s16 try_zu_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *neighbor;
@@ -691,13 +663,6 @@ s16 try_zu_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState 
     return MONSTER_ATTACK_DEFERRED;
 }
 
-#include "common.h"
-#include "shared/game_work.h"
-#include "shared/dungeon_status.h"
-#include "shared/entity.h"
-#include "shared/object_node.h"
-#include "shared/sprite_frame_state.h"
-
 /* Starts the monster's attack in its current frames with gravity off, once it gets the action slot; a pending turn
  * is used up. */
 void begin_zu_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -722,10 +687,6 @@ void begin_zu_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         }
     }
 }
-
-#include "common.h"
-#include "shared/dungeon_status.h"
-#include "shared/entity.h"
 
 #include "dungeon/player/object/action_state.h"
 /* Chooses a monster's turn: does a wait or a move itself and returns 0; returns 1 when the caller should now carry
@@ -772,12 +733,6 @@ s16 resolve_zu_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteF
     return result;
 }
 
-#include "dungeon/monster/zu.h"
-#include "common.h"
-#include "shared/dungeon_status.h"
-#include "shared/entity.h"
-#include "shared/sprite_frame_state.h"
-
 /* Moves a hovering monster to its tile. On arrival it pays the MP of a step and its status timers run on; unless a
  * floor trap goes off, it goes back to its behavior. In fast turns it is put at hover height at once. */
 void walk_zu_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -796,11 +751,6 @@ void walk_zu_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     }
 }
 
-#include "dungeon/monster/zu.h"
-#include "common.h"
-#include "shared/entity.h"
-#include "shared/sprite_frame_state.h"
-
 /* Once a pushed monster's move is over, returns it to its normal behavior unless a floor trap goes off there. */
 void update_pushed_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) &&
@@ -808,16 +758,6 @@ void update_pushed_monster(ActorRecord *body, ObjectPosition *position, SpriteFr
         body->action_callback.handler = update_zu_turn;
     }
 }
-
-#include "dungeon/monster/zu.h"
-#include "shared/sprite_frame_state.h"
-#include "common.h"
-#include "shared/object_node.h"
-#include "shared/record_ptrs.h"
-#include "shared/slus_callbacks.h"
-#include "shared/game_work.h"
-#include "shared/dungeon_status.h"
-#include "shared/dir_step.h"
 
 /* ActorRecord.action_phase of the attack. */
 enum ZuAttackPhase {
@@ -996,12 +936,6 @@ void update_zu_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     }
 }
 
-#include "common.h"
-#include "shared/def_table.h"
-#include "shared/record_ptrs.h"
-#include "shared/game_work.h"
-#include "shared/dungeon_status.h"
-#include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_links.h"
 #include "dungeon/monster/spell_turn.h"
@@ -1077,12 +1011,6 @@ void update_zu_spell_cast(ActorRecord *body, ObjectPosition *position,
         return;
     }
 }
-
-#include "common.h"
-#include "shared/game_work.h"
-#include "shared/dungeon_status.h"
-#include "shared/dir_step.h"
-#include "shared/entity.h"
 
 #define ZU_RECOIL_SETTLE_TICKS 5 /* Ticks to move back toward the tile center. */
 
@@ -1201,11 +1129,6 @@ void update_zu_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     }
 }
 
-#include "common.h"
-#include "shared/object_flags.h"
-#include "shared/dungeon_status.h"
-#include "shared/dir_step.h"
-
 #include "dungeon/level/unlink_entity_node_api.h"
 
 /* Advance the object removal animation, fade its sprite, and release it when finished. */
@@ -1272,18 +1195,10 @@ void update_zu_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     }
 }
 
-#include "common.h"
-#include "shared/entity.h"
-#include "shared/sprite_frame_state.h"
-
 /* Zu hops to the player's place and shrinks: runs the shared routine. */
 void update_zu_recall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     update_actor_hop_and_shrink(body, position, sprite, actor);
 }
-
-#include "common.h"
-#include "shared/entity.h"
-#include "shared/sprite_frame_state.h"
 
 /* Removes the actor from the floor: calls advance_actor_removal with the same arguments. */
 void update_monster_removal_second(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
@@ -1291,25 +1206,12 @@ void update_monster_removal_second(ActorRecord *body, ObjectPosition *position, 
     advance_actor_removal(body, position, sprite, actor);
 }
 
-#include "dungeon/monster/zu.h"
-#include "common.h"
-#include "shared/entity.h"
-#include "shared/sprite_frame_state.h"
-
 /* When the hop-and-grow arrival ends, resumes update_zu_turn. */
 void update_monster_arrival(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_hop_and_grow(body, position, sprite, actor) != 0) {
         body->action_callback.handler = update_zu_turn;
     }
 }
-
-#include "common.h"
-#include "shared/tile_object.h"
-#include "shared/record_ptrs.h"
-#include "shared/game_work.h"
-#include "shared/dungeon_status.h"
-#include "shared/entity.h"
-#include "shared/dungeon_trail_views.h"
 
 /* Updates actor state, animation, and transition counters. */
 void update_sleeping_zu(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -1426,13 +1328,6 @@ void update_sleeping_zu(ActorRecord *body, ObjectPosition *position, SpriteFrame
         body->action_callback.handler = update_zu_turn;
     }
 }
-
-#include "common.h"
-#include "shared/record_ptrs.h"
-#include "shared/game_work.h"
-#include "shared/dungeon_status.h"
-#include "shared/entity.h"
-#include "shared/position_views.h"
 
 /* Show Zu resting while it recovers MP and update the pending action count. Restore hovering when MP returns and
  * resume actions after recovery. */
@@ -1552,12 +1447,6 @@ void wait_zu_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFram
     }
 }
 
-#include "dungeon/monster/zu.h"
-#include "common.h"
-#include "shared/game_work.h"
-#include "shared/entity.h"
-#include "shared/sprite_frame_state.h"
-
 /* Follow the carrier while the actor is lifted, restoring its frames if it is awake and has MP. Once set down,
  * resume its behavior unless a floor trap goes off. */
 void update_carried_zu(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -1572,11 +1461,6 @@ void update_carried_zu(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     }
 }
 
-#include "dungeon/monster/zu.h"
-#include "common.h"
-#include "shared/entity.h"
-#include "shared/sprite_frame_state.h"
-
 /* Once a thrown monster's flight is over, returns it to its normal behavior unless a floor trap goes off there. */
 void update_thrown_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) &&
@@ -1585,11 +1469,6 @@ void update_thrown_monster(ActorRecord *body, ObjectPosition *position, SpriteFr
     }
 }
 
-#include "dungeon/monster/zu.h"
-#include "common.h"
-#include "shared/entity.h"
-#include "shared/sprite_frame_state.h"
-
 /* Interpolate the actor toward its terrain tile; once the move finishes, return control to update_zu_turn. */
 void settle_monster_on_free_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                                  ActorRecord *actor) {
@@ -1597,11 +1476,6 @@ void settle_monster_on_free_tile(ActorRecord *body, ObjectPosition *position, Sp
         body->action_callback.handler = update_zu_turn;
     }
 }
-
-#include "dungeon/monster/zu.h"
-#include "common.h"
-#include "shared/entity.h"
-#include "shared/sprite_frame_state.h"
 
 /* Run Zu's random warp: it spins and rises; an actor outside the party is removed, a party member lands and returns
  * to update_zu_turn. */
@@ -1612,11 +1486,6 @@ void update_monster_random_warp(ActorRecord *body, ObjectPosition *position, Spr
     }
 }
 
-#include "dungeon/monster/zu.h"
-#include "common.h"
-#include "shared/entity.h"
-#include "shared/sprite_frame_state.h"
-
 /* Restore the bank actor callback after the resident state check succeeds. */
 void update_monster_fade_in(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
                             ActorRecord *unused_actor) {
@@ -1624,11 +1493,6 @@ void update_monster_fade_in(ActorRecord *body, ObjectPosition *position, SpriteF
         body->action_callback.handler = update_zu_turn;
     }
 }
-
-#include "common.h"
-#include "shared/sprite_frame_state.h"
-#include "shared/object_flags.h"
-#include "shared/dungeon_moving_views.h"
 
 /* BankEffectFadeBody.phase controls Zu’s attack particles. */
 enum ZuParticlePhase {
@@ -1682,12 +1546,6 @@ void update_zu_effect_fade(BankEffectFadeBody *effect, ObjectPosition *position,
     }
 }
 
-#include "common.h"
-#include "shared/sprite_frame_state.h"
-#include "shared/game_work.h"
-#include "shared/dungeon_status.h"
-#include "shared/entity.h"
-
 /* Starts Zu's bark at the actor ahead once no activity is pending, and shows its message. */
 void begin_zu_bark(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 property_flags;
@@ -1723,12 +1581,6 @@ void begin_zu_bark(ActorRecord *body, ObjectPosition *unused_position, SpriteFra
         display_text_with_fullwidth_adjustment(message_start);
     }
 }
-
-#include "common.h"
-#include "shared/object_node.h"
-#include "shared/game_work.h"
-#include "shared/dungeon_status.h"
-#include "shared/entity.h"
 
 #include "dungeon/actor/timed_visual_scale_steps.h"
 
@@ -1830,9 +1682,6 @@ void update_zu_bark(ActorRecord *body, ObjectPosition *position, SpriteFrameStat
     }
 }
 
-#include "common.h"
-#include "shared/object_flags.h"
-#include "shared/object_links.h"
 struct SpriteFrameState;
 
 /* Special counter values of CylindricalEffectWork.stage in the blinking bark beam. */

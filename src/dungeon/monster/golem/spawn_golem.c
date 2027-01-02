@@ -14,7 +14,6 @@
 #include "dungeon/monster/golem_frames.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
-#include "shared/actor_status_ids.h"
 #include "dungeon/actor/state_ids.h"
 
 /* Creates Golem with default frames at golem_direction_frames, applies spawn flags, and attempts valid tile placement. */

@@ -22,7 +22,6 @@
 #include "dungeon/system.h"
 #include "shared/actor_property_flags.h"
 #include "shared/monster_ids.h"
-#include "script_symbols.h"
 
 /* Uses an Oleem: deferred for the player; a monster of the species Dragon to Maximum starts return magic (barred to
  * party ones on floor 40 of the story dungeon before the ending). */

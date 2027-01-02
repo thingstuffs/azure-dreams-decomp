@@ -6,7 +6,7 @@
 #include "engine/scene/command_words.h"
 #include "town/scene/collision.h"
 
-/* create_building_texture_animator.c */
+/* building_animation_and_lots.c */
 void create_building_texture_animator(void);
 
 /* load_resource_data.c */

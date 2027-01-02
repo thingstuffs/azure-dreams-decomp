@@ -91,6 +91,16 @@ class OneForm(unittest.TestCase):
         self.assertEqual(self.found('void f(void) {\n}\n\nstruct A\n{\n    s32 a;\n};\n'), [])
         self.assertEqual(self.found('s32 a;\n\n\ns32 b;\n\ns32 c;\n'), [('empty', 2)])
 
+    def test_a_header_is_included_once(self):
+        a, b = '#include "a.h"\n', '#include "b.h"\n'
+        for text, want in ((a + b, 0), (a + b + a, 1), (a + a + a, 2), (a + '#include "x/a.h"\n#include <a.h>\n', 0),
+                           ('#ifndef G\n#define G\n' + a + b + a + '#endif\n', 1), (a + '#if X\n' + a + '#endif\n', 1),      # the first holds there too
+                           ('#if X\n' + a + '#else\n' + a + '#endif\n', 0), ('#ifdef X\n' + a + '#endif\n' + a, 0), ('# include "a.h"\n\t#include  "a.h"\n', 1)):
+            with self.subTest(text=text):
+                self.assertEqual(len(O.include_places(text)), want)
+        self.assertEqual([c for c, _ in O.places('src/x.c', a + b + a, O.Pointers([]))], ['include'])
+        self.assertEqual([c for c, _ in O.places('src/sdk/x.c', a + a, O.Pointers([]))], ['include'])
+
     def test_the_library_keeps_its_numbers_and_names(self):
         self.assertEqual(self.found('enum { ONE = 1 };\nvoid f(Node *node) {\n    node->timer = 0x10 << 0x4;\n    node->next = 0;\n}\n', 'src/sdk/a.c'), [('null', 4)])
 

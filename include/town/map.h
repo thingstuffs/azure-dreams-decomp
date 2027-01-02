@@ -45,7 +45,7 @@ struct SpriteQuadScratch;
 /* advance_ring_color_phases.c */
 void update_ring_color_phases(TownObjectRecord *unused, ObjectPosition *position, SpriteFrameState *unused_sprite);
 
-/* advance_building_texture_and_palette.c */
+/* building_animation_and_lots.c */
 void update_building_texture_and_palette(BuildingSelectionHandlerBody *body, ObjectPosition *unused_position,
                                          SpriteFrameState *unused_sprite);
 
@@ -96,7 +96,7 @@ void tcame_lock(void);
 void tcame_return(void);
 void tcame_return_plus(void);
 
-/* check_build_building_land.c */
+/* building_animation_and_lots.c */
 s32 CheckBuildBuildingLand(s32 record_key);
 
 /* check_required_building_slots.c */
@@ -220,13 +220,13 @@ s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body, struct ObjectPo
 /* building_graphics_setup.c */
 void init_building_graphics(void);
 
-/* initialize_building_region_resources.c */
+/* building_animation_and_lots.c */
 void rebuild_building_regions_and_spawns(void);
 
 /* initialize_building_scene_objects.c */
 void place_active_building_and_rebuild_spawns(u16 *grid);
 
-/* init_building_animation_for_map_variant.c */
+/* building_animation_and_lots.c */
 void create_building_animation_for_map_variant(void);
 
 /* init_town_tile_grid_map.c */
@@ -246,7 +246,7 @@ void interpolate_view_components(struct MapSecondaryCallbackState *transition);
 void select_building_and_request_scene(s32 building_index);
 void update_map_cursor_from_input(void);
 
-/* mark_populated_building_entities.c */
+/* building_animation_and_lots.c */
 void mark_populated_building_entities(void);
 
 /* mark_referenced_building_records.c */
@@ -417,7 +417,7 @@ struct SpriteQuadPacket *project_visible_textured_strips(struct MenuAnimationPha
                                                          struct SpriteQuadPacket *prim_buffer, u16 texture_group);
 void create_animated_strip_display(s16 resource_index);
 
-/* town_map_mod_yorozu_item.c */
+/* yorozu_props.c */
 void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_index);
 
 /* townmap.c */

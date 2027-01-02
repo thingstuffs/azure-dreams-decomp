@@ -29,9 +29,7 @@
 ActorRecord *(*const univern_spawn_entry)(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_univern;
 void (*const univern_update_entry)(ActorRecord *actor, ObjectPosition *motion,
                                    SpriteFrameState *object) = update_univern_motion_and_facing;
-#include "dungeon/monster/univern.h"
 #include "shared/sprite_frame_state.h"
-#include "dungeon/level/room_flags.h"
 
 /* Animation attachment shared by BlockSpriteBody.source_id and the Univern draw callback. */
 #define UNIVERN_SPELL_SOURCE_ID 1 /* Attach the spell sprite block to the matching part of Univern’s animation */
@@ -120,7 +118,6 @@ ActorRecord *spawn_univern(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
     }
     return actor;
 }
-#include "dungeon/monster/univern.h"
 
 /* Lower Z raises Univern when it flies too close to the floor. */
 #define ADJUST_UNIVERN_CLEARANCE(height_offset, floor_offset) { \
@@ -337,7 +334,6 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *positi
     position->z.w.i = actor_state->creature.ground_height + actor->height_offset.w.i + bob;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
-#include "dungeon/monster/univern.h"
 #include "dungeon/monster/dragon/transition_effect.h"
 
 /* Selects movement, attacks, and spells from actor status, MP, and its position relative to the player. */
@@ -517,7 +513,6 @@ void update_univern_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
     actor->creature.facing = get_rounded_facing_and_rounding_flag(
         sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
 }
-#include "dungeon/monster/univern.h"
 
 /* Advances one stored path step, updates occupied tiles and facing, and sets the movement delay. */
 void advance_univern_stored_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
@@ -583,7 +578,6 @@ void advance_univern_stored_path(ActorRecord *body, ObjectPosition *unused_posit
         body->action_timer = 8 / step_count;
     }
 }
-#include "dungeon/monster/univern.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/monster/path_choice.h"
 
@@ -705,8 +699,6 @@ void choose_univern_move(ActorRecord *body, ObjectPosition *position,
         update_path_height(actor, turn_or_height);
     }
 }
-#include "dungeon/monster/univern.h"
-#include "dungeon/monster/dragon/transition_effect.h"
 
 /* Checks target compatibility, height, and action availability; starts an adjacent attack when allowed. */
 s16 try_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -752,7 +744,6 @@ s16 try_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     }
     return MONSTER_ATTACK_DEFERRED;
 }
-#include "dungeon/monster/univern.h"
 
 /* Starts the monster's attack in its current frames with gravity off, once it gets the action slot; a pending turn
  * is used up. */
@@ -778,7 +769,6 @@ void begin_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         }
     }
 }
-#include "dungeon/monster/univern.h"
 
 /* Chooses a monster's turn: does a wait or a move itself and returns 0; returns 1 when the caller should now carry
  * out the action. */
@@ -824,7 +814,6 @@ s16 resolve_univern_turn_choice(ActorRecord *actor, ObjectPosition *position, Sp
     entity->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     return result;
 }
-#include "dungeon/monster/univern.h"
 
 /* Moves a hovering monster to its tile. On arrival it pays the MP of a step and its status timers run on; unless a
  * floor trap goes off, it goes back to its behavior. In fast turns it is put at hover height at once.
@@ -845,7 +834,6 @@ void walk_univern_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFra
         body->height_offset.w.i = HOVER_HEIGHT;
     }
 }
-#include "dungeon/monster/univern.h"
 
 /* Once a pushed monster's move is over, returns it to its normal behavior unless a floor trap goes off there.
  */
@@ -855,7 +843,6 @@ void update_pushed_univern(ActorRecord *body, ObjectPosition *position, SpriteFr
         body->action_callback.handler = update_univern_turn;
     }
 }
-#include "dungeon/monster/univern.h"
 
 /* ActorRecord.action_phase of the attack. */
 enum UnivernAttackPhase {
@@ -1008,7 +995,6 @@ void update_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
     }
 }
-#include "dungeon/monster/univern.h"
 #include "shared/spell_ids.h"
 
 #define COPY_UNIVERN_TARGET_TILE(caster, target, tile_sprite) \
@@ -1204,8 +1190,6 @@ void update_univern_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         return;
     }
 }
-#include "dungeon/monster/univern.h"
-#include "shared/sprite_frame_state.h"
 
 /* The monster takes a hit: applies the HP change, makes it slide and returns it to hovering on its tile, or starts
  * its defeat at zero HP. */
@@ -1318,7 +1302,6 @@ void update_univern_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         return;
     }
 }
-#include "dungeon/monster/univern.h"
 
 /* Moves and fades the defeated actor, awards experience, clears tile occupancy, and unlinks the actor. */
 void update_univern_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
@@ -1405,19 +1388,16 @@ void update_univern_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
     } break;
     }
 }
-#include "dungeon/monster/univern.h"
 
 /* Runs the shared hop and shrink sequence for the actor with the supplied callback arguments. */
 void update_univern_recall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     update_actor_hop_and_shrink(body, position, sprite, actor);
 }
-#include "dungeon/monster/univern.h"
 
 /* Runs the shared actor removal sequence with the supplied callback arguments. */
 void update_univern_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     advance_actor_removal(body, position, sprite, actor);
 }
-#include "dungeon/monster/univern.h"
 
 /*
  * Runs update_actor_hop_and_grow and installs update_univern_turn when it
@@ -1428,7 +1408,6 @@ void update_univern_arrival(ActorRecord *body, ObjectPosition *position, SpriteF
         body->action_callback.handler = update_univern_turn;
     }
 }
-#include "dungeon/monster/univern.h"
 
 /* Animates status entry and recovery, updates status timers and activity counts, then restores movement. */
 void update_sleeping_univern(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
@@ -1593,7 +1572,6 @@ void update_sleeping_univern(ActorRecord *body, ObjectPosition *position, Sprite
     actor->creature.state_flags = clear_sleep_mask & entity_flags;
     body->action_callback.handler = update_univern_turn;
 }
-#include "dungeon/monster/univern.h"
 
 /* Waits for MP recovery while processing actor status, then restores the normal animation and movement. */
 void wait_univern_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
@@ -1717,7 +1695,6 @@ void wait_univern_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
         return;
     }
 }
-#include "dungeon/monster/univern.h"
 
 /* Follows the carrier while the actor is lifted, swapping its sleep frames back if it is awake and has MP. Once set
  * down, resumes Univern actions if the floor trap check is positive. */
@@ -1729,7 +1706,6 @@ void update_carried_univern(ActorRecord *body, ObjectPosition *position, SpriteF
         SELECT_VIEW_FRAMES(sprite, univern_direction_frames, actor->creature.facing);
     }
 }
-#include "dungeon/monster/univern.h"
 
 /* Once a thrown monster's flight is over, returns it to its normal behavior unless a floor trap goes off there.
  */
@@ -1739,7 +1715,6 @@ void update_thrown_univern(ActorRecord *body, ObjectPosition *position, SpriteFr
         body->action_callback.handler = update_univern_turn;
     }
 }
-#include "dungeon/monster/univern.h"
 
 /*
  * Runs interpolate_actor_to_terrain_tile and installs update_univern_turn
@@ -1751,7 +1726,6 @@ void settle_univern_on_free_tile(ActorRecord *body, ObjectPosition *position, Sp
         body->action_callback.handler = update_univern_turn;
     }
 }
-#include "dungeon/monster/univern.h"
 
 /*
  * Runs update_actor_random_warp and installs update_univern_turn when it
@@ -1763,7 +1737,6 @@ void update_univern_random_warp(ActorRecord *body, ObjectPosition *position, Spr
         body->action_callback.handler = update_univern_turn;
     }
 }
-#include "dungeon/monster/univern.h"
 
 /*
  * Runs update_actor_fade_in and installs update_univern_turn when it returns
@@ -1774,7 +1747,6 @@ void update_univern_fade_in(ActorRecord *body, ObjectPosition *position, SpriteF
         body->action_callback.handler = update_univern_turn;
     }
 }
-#include "dungeon/monster/univern.h"
 
 /*
  * Runs resolve_actor_floor_trap_once and installs update_univern_turn when it
@@ -1786,7 +1758,6 @@ void update_monster_floor_trap(ActorRecord *body, ObjectPosition *position, Spri
         body->action_callback.handler = update_univern_turn;
     }
 }
-#include "dungeon/monster/univern.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_status.h"
 #include "shared/tile_object.h"

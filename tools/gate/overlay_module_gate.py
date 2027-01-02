@@ -102,18 +102,28 @@ def load_modules(root=ROOT):
  try:return _load_modules(root)
  finally:_LOAD_READS.reset(token)
 
-def _load_modules(root=ROOT):
+def _load_modules(root=ROOT,*,measuring=None):
+ # Only the measurement worker may defer pending first measurements.
+ # Graphs, builds and proofs always enter through load_modules.
  root=Path(root);path=root/'config/overlays/modules.json'
  if (root/'config/overlay_modules_disabled').exists() or not path.exists(): return []
  doc=read_json(path)
  if doc['schema'] not in (SCHEMA,'overlay-module-native-v3','overlay-module-text-v2'):raise ValueError('unsupported manifest')
  reg=rows(root);layout=source_mapping(root);seen=set();keys=set();assignments=None;levels=None;cohort_index=None
+ if measuring is not None and not any(measuring==a['id'] for m in doc['modules'] if Z.switches(m) for a in m['data_members']):
+  measuring=None
  for m in doc['modules']:
   if not re.fullmatch('[a-z][a-z0-9_]*',m['key']) or m['key'] in keys:raise ValueError('duplicate/invalid key')
   keys.add(m['key'])
   if m.get('allocations') and not Z.enabled(m):raise ValueError('unknown allocation model')
   if Z.enabled(m):Z.validate(m,root)
-  if Z.switches(m):Z.X.validate_ownership(m,reg)
+  multi=Z.switches(m) and len(m['data_members'])>1
+  if Z.switches(m):
+   Z.X.validate_ownership(m,reg)
+   if multi:
+    if not m.get('membership_evidence'):raise ValueError('switch tables need strong membership evidence')
+    data=Z.X.rodata(m);ids={a['id'] for a in m['data_members']}
+    if any(r['container']==m['container'] and r['id'] not in ids and r['foff']<data['foff']+data['size'] and data['foff']<r['foff']+r['size'] for r in reg.values()):raise ValueError('another row occupies the switch allocation')
   if Z.symbolic(m):Z.P.validate_ownership(m,reg)
   if m['owned_data']:validate_owned_layout(m)
   if Q.enabled(m):Q.validate(m,reg,root)
@@ -142,6 +152,7 @@ def _load_modules(root=ROOT):
    if a in m.get('data_members',[]):
     expected.pop('function');expected['symbol']=r.get('true_name') or r['func']
     if r.get('row_kind')!='data':raise ValueError('prefix row is not data')
+    if Z.switches(m):cursor+=-(cursor-module_first(m)['foff'])%8
    elif r.get('row_kind')=='data':raise ValueError('function member is data')
    if 'body_offset' in a:expected['body_offset']=a['body_offset']
    if a!=expected or (a['foff']!=cursor and not (Z.symbolic(m) or Z.switches(m) and a is m['members'][0])) or r['container']!=m['container'] or r['cfg']!=m['recipe']['cfg'] or (r.get('row_asflags') or '')!=m['recipe']['row_asflags']:raise ValueError('member identity, contiguity or recipe differs: '+a['id'])
@@ -164,13 +175,27 @@ def _load_modules(root=ROOT):
    else:cohort_ids=[x['id'] for x in assignments if all(x[k]==v for k,v in group.items())]
    cohort=sorted(cohort_ids,key=lambda rid:reg[rid]['foff'])
    if cohort!=[a['id'] for a in (m['members'] if Z.symbolic(m) or Q.enabled(m) else all_members(m))]:raise ValueError('complete ledger cohort differs')
-   if levels is None:levels={x['id']:x for x in read_jsonl(root/'ledger/levels.jsonl')}
+   if levels is None:
+    level_rows=read_jsonl(root/'ledger/levels.jsonl')
+    levels={x['id']:x for x in level_rows}
+   if multi:
+    ids.update(a['id'] for a in m['members'])
+    for records,label in [(assignments,'assignment'),(level_rows,'level')]:
+     selected=[r['id'] for r in records if r['id'] in ids]
+     if len(selected)!=len(set(selected)):
+      raise ValueError('duplicate switch '+label)
    for a in m['members']:
+    if multi and a['id'] not in levels:raise ValueError('missing switch code level: '+a['id'])
     level=levels[a['id']]
     if level['level']<3 or level['pins_left'] or level['tail_jumps'] or set(level['l4_residue'])-{'not_in_module'}:raise ValueError('L3/placement screen failed')
    baseline={x['id']:x for x in read_jsonl(root/'ledger/baseline.jsonl')} if m.get('data_members') else {}
    for a in ([] if Z.symbolic(m) or Q.enabled(m) else m.get('data_members',[])):
+    if Z.switches(m) and a['id'] not in levels:
+     if measuring is None or (a['id'] in baseline and measuring not in {d['id'] for d in m['data_members']}):
+      Z.X.check_baseline(m,a,reg,baseline.get(a['id'],{}),root,sys.modules[__name__])
+     continue
     level=levels[a['id']]
+    if multi and level['level']>=2 and a['id'] not in baseline:raise ValueError('missing switch data baseline: '+a['id'])
     if level['level']<2 or level['pins_left'] or level['tail_jumps'] or set(level['l4_residue'])-{'not_in_module'} or not baseline[a['id']].get('exact'):raise ValueError('data prefix eligibility failed')
    if ev['members']!=[a['id'] for a in (m['members'] if Z.symbolic(m) or Q.enabled(m) else all_members(m))] or ev['confidence']!='strong' or not ev['basis'] or not ev['coverage_complete']:raise ValueError('strong membership screen failed')
   im=m['imports']
@@ -488,7 +513,10 @@ def legacy_fingerprint(m,root=ROOT,windows=True):
   # those outputs. Bind all eligibility inputs without a certificate cycle.
   levels={x['id']:x for x in read_jsonl(root/'ledger/levels.jsonl')}
   screening={a['id']:{'l3':levels[a['id']]['level']>=3,'pins':levels[a['id']]['pins_left'],'tail_jumps':levels[a['id']]['tail_jumps'],'residue':sorted(set(levels[a['id']]['l4_residue'])-{'not_in_module'})} for a in m['members']}
- if m.get('data_members'):
+ if Z.switches(m) and any(a['id'] not in levels for a in m['data_members']):
+  baseline={x['id']:x for x in read_jsonl(root/'ledger/baseline.jsonl')}
+  screening=scoped.screening(m,levels,baseline,sys.modules[__name__])
+ elif m.get('data_members'):
   screening.update({a['id']:{'l2':levels[a['id']]['level']>=2,'pins':levels[a['id']]['pins_left'],'tail_jumps':levels[a['id']]['tail_jumps'],'residue':sorted(set(levels[a['id']]['l4_residue'])-{'not_in_module'}),'baseline_exact':next(x for x in read_jsonl(root/'ledger/baseline.jsonl') if x['id']==a['id']).get('exact') is True} for a in m['data_members']})
  payload={'module':m,'inputs':inp,'tools':tool_inputs,'retail':asset,'screening':screening}
  result={'sha256':hashed(payload),'inputs':inp,'tools':tool_inputs,'retail':asset,'screening':screening}
@@ -712,7 +740,7 @@ def verify_window_modules(receipts,root=ROOT):
    if sha(r['candidate_paths'][name])!=h:raise ValueError('candidate changed during window gate')
 
 def main():
- ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--root',type=Path,default=ROOT);ap.add_argument('--graph',action='store_true');ap.add_argument('--module');ap.add_argument('--out',type=Path);args=ap.parse_args()
+ ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--root',type=lambda p:Path(p).resolve(),default=ROOT);ap.add_argument('--graph',action='store_true');ap.add_argument('--module');ap.add_argument('--out',type=Path);args=ap.parse_args()
  if args.graph:
   p=args.root/'ledger/splits/overlay_modules.build.json';p.parent.mkdir(parents=True,exist_ok=True)
   text=json.dumps(graph(args.root),indent=2)+'\n'

@@ -13,7 +13,6 @@
 #include "shared/entity_height_offsets.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"
-#include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"

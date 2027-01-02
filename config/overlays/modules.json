@@ -15599,7 +15599,6 @@
         "include/modules/dungeon_engine_dungeon_util_fragment_c05e4.h",
         "include/modules/dungeon_engine_dungeon_util_fragment_c1094.h",
         "include/common.h",
-        "include/m2c_compat.h",
         "include/shared/dungeon_floor.h",
         "include/shared/dungeon_item_entries.h",
         "include/shared/dungeon_status.h",
@@ -16528,7 +16527,6 @@
         "include/dungeon/player/object.h",
         "include/dungeon/player/object/can_entity_gain_level.h",
         "include/common.h",
-        "include/m2c_compat.h",
         "include/shared/def_table.h",
         "include/shared/dungeon_floor.h",
         "include/shared/dungeon_status.h",
@@ -17109,7 +17107,6 @@
         "include/dungeon/item/effect/spawn_radial_particle_burst.h",
         "include/dungeon/effect/screen/tile_height_upload_rect.h",
         "include/common.h",
-        "include/m2c_compat.h",
         "include/shared/dir_step.h",
         "include/shared/dungeon_floor.h",
         "include/shared/dungeon_status.h",
@@ -17727,7 +17724,6 @@
         "include/modules/dungeon_engine_entity_effects_abi_views.h",
         "include/modules/dungeon_engine_entity_effects_storage.h",
         "include/common.h",
-        "include/m2c_compat.h",
         "include/shared/dir_step.h",
         "include/shared/dungeon_item_entries.h",
         "include/shared/dungeon_status.h",
@@ -18404,7 +18400,6 @@
         "include/dungeon/level/check_diagonal_side_height.h",
         "include/modules/dungeon_engine_tile_map_fragment_b5d50.h",
         "include/common.h",
-        "include/m2c_compat.h",
         "include/shared/dir_step.h",
         "include/shared/dungeon_floor.h",
         "include/shared/dungeon_item_entries.h",
@@ -18888,7 +18883,6 @@
       "headers": [
         "include/dungeon/menu/panel.h",
         "include/common.h",
-        "include/m2c_compat.h",
         "include/shared/entity.h",
         "include/shared/entity_height_offsets.h",
         "include/shared/game_work.h",
@@ -19323,7 +19317,6 @@
       "headers": [
         "include/dungeon/effect/particle/create_two_row_object_group.h",
         "include/common.h",
-        "include/m2c_compat.h",
         "include/shared/entity.h",
         "include/shared/game_work.h",
         "include/shared/object_flags.h",
@@ -19606,7 +19599,6 @@
       "headers": [
         "include/dungeon/effect/screen/transform_shade_and_queue_model_quads.h",
         "include/common.h",
-        "include/m2c_compat.h",
         "include/shared/game_work.h",
         "include/shared/gpu_packets.h"
       ],
@@ -19779,7 +19771,6 @@
       "headers": [
         "include/dungeon/effect/trap.h",
         "include/common.h",
-        "include/m2c_compat.h",
         "include/dungeon/effect/bomb_trap_quad_source.h",
         "include/shared/dir_step.h",
         "include/shared/dungeon_floor.h",
@@ -20864,7 +20855,6 @@
       "headers": [
         "include/dungeon/effect/screen/menu.h",
         "include/common.h",
-        "include/m2c_compat.h",
         "include/shared/def_table.h",
         "include/shared/dir_step.h",
         "include/shared/dungeon_status.h",
@@ -21709,7 +21699,6 @@
       "headers": [
         "include/dungeon/effect/dispatch.h",
         "include/common.h",
-        "include/m2c_compat.h",
         "include/shared/dungeon_floor.h",
         "include/shared/dungeon_status.h",
         "include/shared/entity.h",
@@ -90803,11 +90792,11 @@
       }
     },
     {
-      "key": "dungeon_player_carrying",
+      "key": "dungeon_player_player_actions",
       "container": "dungeon",
-      "name": "carrying.c",
+      "name": "player_actions.c",
       "region": "xfer_dungeon_A3000",
-      "source": "src/dungeon/player/carrying.c",
+      "source": "src/dungeon/player/player_actions.c",
       "headers": [
         "include/dungeon/player/object.h",
         "include/common.h"
@@ -90818,8 +90807,40 @@
       },
       "members": [
         {
+          "id": "dungeon/func_80088B04",
+          "source": "src/dungeon/player/player_actions.c",
+          "function": "func_8008E264",
+          "foff": 690948,
+          "vma": 2148065892,
+          "size": 672
+        },
+        {
+          "id": "dungeon/func_80088DA4",
+          "source": "src/dungeon/player/player_actions.c",
+          "function": "func_8008E504",
+          "foff": 691620,
+          "vma": 2148066564,
+          "size": 508
+        },
+        {
+          "id": "dungeon/func_80088FA0",
+          "source": "src/dungeon/player/player_actions.c",
+          "function": "func_8008E700",
+          "foff": 692128,
+          "vma": 2148067072,
+          "size": 832
+        },
+        {
+          "id": "dungeon/func_800892E0",
+          "source": "src/dungeon/player/player_actions.c",
+          "function": "func_8008EA40",
+          "foff": 692960,
+          "vma": 2148067904,
+          "size": 136
+        },
+        {
           "id": "dungeon/func_80089368",
-          "source": "src/dungeon/player/carrying.c",
+          "source": "src/dungeon/player/player_actions.c",
           "function": "func_8008EAC8",
           "foff": 693096,
           "vma": 2148068040,
@@ -90827,7 +90848,7 @@
         },
         {
           "id": "dungeon/func_80089CC8",
-          "source": "src/dungeon/player/carrying.c",
+          "source": "src/dungeon/player/player_actions.c",
           "function": "func_8008F428",
           "foff": 695496,
           "vma": 2148070440,
@@ -90835,11 +90856,83 @@
         },
         {
           "id": "dungeon/func_80089F8C",
-          "source": "src/dungeon/player/carrying.c",
+          "source": "src/dungeon/player/player_actions.c",
           "function": "func_8008F6EC",
           "foff": 696204,
           "vma": 2148071148,
           "size": 396
+        },
+        {
+          "id": "dungeon/func_8008A118",
+          "source": "src/dungeon/player/player_actions.c",
+          "function": "func_8008F878",
+          "foff": 696600,
+          "vma": 2148071544,
+          "size": 412
+        },
+        {
+          "id": "dungeon/func_8008A2B4",
+          "source": "src/dungeon/player/player_actions.c",
+          "function": "func_8008FA14",
+          "foff": 697012,
+          "vma": 2148071956,
+          "size": 104
+        },
+        {
+          "id": "dungeon/func_8008A31C",
+          "source": "src/dungeon/player/player_actions.c",
+          "function": "func_8008FA7C",
+          "foff": 697116,
+          "vma": 2148072060,
+          "size": 724
+        },
+        {
+          "id": "dungeon/func_8008A5F0",
+          "source": "src/dungeon/player/player_actions.c",
+          "function": "func_8008FD50",
+          "foff": 697840,
+          "vma": 2148072784,
+          "size": 456
+        },
+        {
+          "id": "dungeon/func_8008A7B8",
+          "source": "src/dungeon/player/player_actions.c",
+          "function": "func_8008FF18",
+          "foff": 698296,
+          "vma": 2148073240,
+          "size": 744
+        },
+        {
+          "id": "dungeon/func_8008AAA0",
+          "source": "src/dungeon/player/player_actions.c",
+          "function": "func_80090200",
+          "foff": 699040,
+          "vma": 2148073984,
+          "size": 152
+        },
+        {
+          "id": "dungeon/func_8008AB38",
+          "source": "src/dungeon/player/player_actions.c",
+          "function": "func_80090298",
+          "foff": 699192,
+          "vma": 2148074136,
+          "size": 688
+        },
+        {
+          "id": "dungeon/func_8008ADE8",
+          "source": "src/dungeon/player/player_actions.c",
+          "function": "func_80090548",
+          "foff": 699880,
+          "vma": 2148074824,
+          "size": 516
+        },
+        {
+          "id": "dungeon/func_8008AFEC",
+          "source": "src/dungeon/player/player_actions.c",
+          "function": "func_8009074C",
+          "foff": 700396,
+          "vma": 2148075340,
+          "size": 596
         }
       ],
       "owned_data": [],
@@ -90850,8 +90943,8 @@
           "vma": 2147929304,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_player_carrying.imports.json",
-          "declaration": "include/dungeon/player/object.h"
+          "evidence": "docs/evidence/dungeon_player_player_actions.imports.json",
+          "declaration": "include/shared/dir_step.h"
         },
         {
           "symbol": "D_8006CCE8",
@@ -90859,8 +90952,8 @@
           "vma": 2147929320,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_player_carrying.imports.json",
-          "declaration": "include/dungeon/player/object.h"
+          "evidence": "docs/evidence/dungeon_player_player_actions.imports.json",
+          "declaration": "include/shared/dir_step.h"
         },
         {
           "symbol": "D_80081484",
@@ -90868,8 +90961,8 @@
           "vma": 2148013188,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_player_carrying.imports.json",
-          "declaration": "include/dungeon/player/object.h"
+          "evidence": "docs/evidence/dungeon_player_player_actions.imports.json",
+          "declaration": "include/dungeon/player/held_item_kind_data.h"
         },
         {
           "symbol": "D_80082EB0",
@@ -90877,8 +90970,8 @@
           "vma": 2148019888,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_player_carrying.imports.json",
-          "declaration": "include/dungeon/player/object.h"
+          "evidence": "docs/evidence/dungeon_player_player_actions.imports.json",
+          "declaration": "include/dungeon/menu/state.h"
         },
         {
           "symbol": "D_80083160",
@@ -90886,8 +90979,8 @@
           "vma": 2148020576,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_player_carrying.imports.json",
-          "declaration": "include/dungeon/player/object.h"
+          "evidence": "docs/evidence/dungeon_player_player_actions.imports.json",
+          "declaration": "include/shared/game_work.h"
         },
         {
           "symbol": "D_80083460",
@@ -90895,8 +90988,16 @@
           "vma": 2148021344,
           "view_bytes": 4,
           "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_player_carrying.imports.json",
-          "declaration": "include/dungeon/player/object.h"
+          "evidence": "docs/evidence/dungeon_player_player_actions.imports.json",
+          "declaration": "include/shared/dungeon_status.h"
+        },
+        {
+          "symbol": "D_800DCF58",
+          "kind": "data",
+          "vma": 2148388696,
+          "foff": 1013752,
+          "view_bytes": 2,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
         },
         {
           "symbol": "D_800DCFB0",
@@ -90907,11 +91008,59 @@
           "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
         },
         {
+          "symbol": "D_800DCFD0",
+          "kind": "data",
+          "vma": 2148388816,
+          "foff": 1013872,
+          "view_bytes": 112,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD040",
+          "kind": "data",
+          "vma": 2148388928,
+          "foff": 1013984,
+          "view_bytes": 8,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD048",
+          "kind": "data",
+          "vma": 2148388936,
+          "foff": 1013992,
+          "view_bytes": 16,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD058",
+          "kind": "data",
+          "vma": 2148388952,
+          "foff": 1014008,
+          "view_bytes": 8,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD060",
+          "kind": "data",
+          "vma": 2148388960,
+          "foff": 1014016,
+          "view_bytes": 88,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
           "symbol": "D_800DD0B8",
           "kind": "data",
           "vma": 2148389048,
           "foff": 1014104,
-          "view_bytes": 24,
+          "view_bytes": 16,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD0C8",
+          "kind": "data",
+          "vma": 2148389064,
+          "foff": 1014120,
+          "view_bytes": 8,
           "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
         },
         {
@@ -90919,7 +91068,47 @@
           "kind": "data",
           "vma": 2148389072,
           "foff": 1014128,
-          "view_bytes": 145,
+          "view_bytes": 16,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD0E0",
+          "kind": "data",
+          "vma": 2148389088,
+          "foff": 1014144,
+          "view_bytes": 8,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD0E8",
+          "kind": "data",
+          "vma": 2148389096,
+          "foff": 1014152,
+          "view_bytes": 8,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD0F0",
+          "kind": "data",
+          "vma": 2148389104,
+          "foff": 1014160,
+          "view_bytes": 8,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD0F8",
+          "kind": "data",
+          "vma": 2148389112,
+          "foff": 1014168,
+          "view_bytes": 105,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD25C",
+          "kind": "data",
+          "vma": 2148389468,
+          "foff": 1014524,
+          "view_bytes": 4,
           "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
         },
         {
@@ -90989,9 +91178,24 @@
           "vma": 2147636044
         },
         {
+          "symbol": "func_800419EC",
+          "kind": "function",
+          "vma": 2147752428
+        },
+        {
+          "symbol": "func_80042900",
+          "kind": "function",
+          "vma": 2147756288
+        },
+        {
           "symbol": "func_80048A44",
           "kind": "function",
           "vma": 2147781188
+        },
+        {
+          "symbol": "func_8004CAE8",
+          "kind": "function",
+          "vma": 2147797736
         },
         {
           "symbol": "func_8004F5F4",
@@ -91007,6 +91211,11 @@
           "symbol": "func_8008ACDC",
           "kind": "function",
           "vma": 2148052188
+        },
+        {
+          "symbol": "func_8008B870",
+          "kind": "function",
+          "vma": 2148055152
         },
         {
           "symbol": "func_8008C13C",
@@ -91054,21 +91263,6 @@
           "vma": 2148063564
         },
         {
-          "symbol": "func_8008FA14",
-          "kind": "function",
-          "vma": 2148071956
-        },
-        {
-          "symbol": "func_80090200",
-          "kind": "function",
-          "vma": 2148073984
-        },
-        {
-          "symbol": "func_8009074C",
-          "kind": "function",
-          "vma": 2148075340
-        },
-        {
           "symbol": "func_80094270",
           "kind": "function",
           "vma": 2148090480
@@ -91094,6 +91288,21 @@
           "vma": 2148091332
         },
         {
+          "symbol": "func_80094E34",
+          "kind": "function",
+          "vma": 2148093492
+        },
+        {
+          "symbol": "func_80094EA4",
+          "kind": "function",
+          "vma": 2148093604
+        },
+        {
+          "symbol": "func_80094F74",
+          "kind": "function",
+          "vma": 2148093812
+        },
+        {
           "symbol": "func_80095538",
           "kind": "function",
           "vma": 2148095288
@@ -91107,6 +91316,11 @@
           "symbol": "func_80095854",
           "kind": "function",
           "vma": 2148096084
+        },
+        {
+          "symbol": "func_80096088",
+          "kind": "function",
+          "vma": 2148098184
         },
         {
           "symbol": "func_80098920",
@@ -91149,9 +91363,24 @@
           "vma": 2148114288
         },
         {
+          "symbol": "func_8009A21C",
+          "kind": "function",
+          "vma": 2148114972
+        },
+        {
+          "symbol": "func_8009A350",
+          "kind": "function",
+          "vma": 2148115280
+        },
+        {
           "symbol": "func_8009A66C",
           "kind": "function",
           "vma": 2148116076
+        },
+        {
+          "symbol": "func_8009AF18",
+          "kind": "function",
+          "vma": 2148118296
         },
         {
           "symbol": "func_8009F644",
@@ -91219,6 +91448,11 @@
           "vma": 2148161312
         },
         {
+          "symbol": "func_800A5C70",
+          "kind": "function",
+          "vma": 2148162672
+        },
+        {
           "symbol": "func_800A6D30",
           "kind": "function",
           "vma": 2148166960
@@ -91234,6 +91468,11 @@
           "vma": 2148168244
         },
         {
+          "symbol": "func_800BCB04",
+          "kind": "function",
+          "vma": 2148256516
+        },
+        {
           "symbol": "rand",
           "kind": "function",
           "vma": 2147917560
@@ -91246,18 +91485,111 @@
         "reviewer": "automated review"
       },
       "review_inputs": [
+        "docs/evidence/dungeon_player_player_actions.md",
+        "docs/evidence/dungeon_player_player_actions.membership.json",
+        "docs/evidence/dungeon_player_player_actions.recipe.json",
+        "docs/evidence/dungeon_player_player_actions.absorption.json",
         "docs/evidence/dungeon_player_carrying.md",
         "docs/evidence/dungeon_player_carrying.membership.json",
         "docs/evidence/dungeon_player_carrying.recipe.json",
-        "docs/evidence/dungeon_player_carrying.imports.json"
+        "docs/evidence/dungeon_player_carrying.imports.json",
+        "docs/evidence/dungeon_player_carrying.imports.json",
+        "docs/evidence/dungeon_player_player_actions.imports.json",
+        "src/dungeon/player/player_actions.c",
+        "docs/evidence/dungeon_player_player_actions.switch.json"
       ],
-      "membership_evidence": "docs/evidence/dungeon_player_carrying.membership.json",
+      "membership_evidence": "docs/evidence/dungeon_player_player_actions.membership.json",
       "genuine_aspsx": {
         "flags": [
           "-0"
         ],
-        "evidence": "docs/evidence/dungeon_player_carrying.recipe.json"
-      }
+        "evidence": "docs/evidence/dungeon_player_player_actions.recipe.json"
+      },
+      "data_members": [
+        {
+          "id": "dungeon/D_800830B0",
+          "source": "src/dungeon/player/player_actions.c",
+          "symbol": "D_80088810",
+          "foff": 667824,
+          "vma": 2148042768,
+          "size": 52
+        },
+        {
+          "id": "dungeon/D_800830E8",
+          "source": "src/dungeon/player/player_actions.c",
+          "symbol": "D_80088848",
+          "foff": 667880,
+          "vma": 2148042824,
+          "size": 52
+        },
+        {
+          "id": "dungeon/D_80083120",
+          "source": "src/dungeon/player/player_actions.c",
+          "symbol": "D_80088880",
+          "foff": 667936,
+          "vma": 2148042880,
+          "size": 48
+        }
+      ],
+      "allocation_model": "separated-switch-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 667824,
+          "vma": 2148042768,
+          "size": 160,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "switch_table",
+              "offset": 0,
+              "size": 52,
+              "owner": "func_8008E264",
+              "source": "src/dungeon/player/player_actions.c"
+            },
+            {
+              "kind": "switch_table",
+              "offset": 56,
+              "size": 52,
+              "owner": "func_8008FF18",
+              "source": "src/dungeon/player/player_actions.c"
+            },
+            {
+              "kind": "switch_table",
+              "offset": 112,
+              "size": 48,
+              "owner": "func_8009074C",
+              "source": "src/dungeon/player/player_actions.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 690948,
+          "vma": 2148065892,
+          "size": 10044,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_8008E264",
+        ".rodata",
+        ".text.func_8008E504",
+        ".text.func_8008E700",
+        ".text.func_8008EA40",
+        ".text.func_8008EAC8",
+        ".text.func_8008F428",
+        ".text.func_8008F6EC",
+        ".text.func_8008F878",
+        ".text.func_8008FA14",
+        ".text.func_8008FA7C",
+        ".text.func_8008FD50",
+        ".text.func_8008FF18",
+        ".text.func_80090200",
+        ".text.func_80090298",
+        ".text.func_80090548",
+        ".text.func_8009074C"
+      ]
     },
     {
       "key": "dungeon_player_tile_trap_and_item",
@@ -93184,6 +93516,2026 @@
         ],
         "evidence": "docs/evidence/town_map_building_graphics_setup.recipe.json"
       }
+    },
+    {
+      "key": "dungeon_effect_value_popup",
+      "container": "dungeon",
+      "name": "value_popup.c",
+      "region": "xfer_dungeon_A3000",
+      "source": "src/dungeon/effect/value_popup.c",
+      "headers": [
+        "include/dungeon/effect.h",
+        "include/common.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "dungeon/func_800AEE80",
+          "source": "src/dungeon/effect/value_popup.c",
+          "function": "func_800B45E0",
+          "foff": 847488,
+          "vma": 2148222432,
+          "size": 812
+        },
+        {
+          "id": "dungeon/func_800AF1AC",
+          "source": "src/dungeon/effect/value_popup.c",
+          "function": "func_800B490C",
+          "foff": 848300,
+          "vma": 2148223244,
+          "size": 880
+        }
+      ],
+      "owned_data": [],
+      "imports": [
+        {
+          "symbol": "D_800814A0",
+          "kind": "runtime_data",
+          "vma": 2148013216,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_effect_value_popup.imports.json",
+          "declaration": "include/shared/object_flags.h"
+        },
+        {
+          "symbol": "func_8004491C",
+          "kind": "function",
+          "vma": 2147764508
+        },
+        {
+          "symbol": "func_80044C54",
+          "kind": "function",
+          "vma": 2147765332
+        }
+      ],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "automated review"
+      },
+      "review_inputs": [
+        "docs/evidence/dungeon_effect_value_popup.md",
+        "docs/evidence/dungeon_effect_value_popup.membership.json",
+        "docs/evidence/dungeon_effect_value_popup.recipe.json",
+        "docs/evidence/dungeon_effect_value_popup.imports.json",
+        "src/dungeon/effect/value_popup.c",
+        "docs/evidence/dungeon_effect_value_popup.switch.json"
+      ],
+      "membership_evidence": "docs/evidence/dungeon_effect_value_popup.membership.json",
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/dungeon_effect_value_popup.recipe.json"
+      },
+      "data_members": [
+        {
+          "id": "dungeon/D_80083B6C",
+          "source": "src/dungeon/effect/value_popup.c",
+          "symbol": "D_800892CC",
+          "foff": 670572,
+          "vma": 2148045516,
+          "size": 20
+        },
+        {
+          "id": "dungeon/D_80083B84",
+          "source": "src/dungeon/effect/value_popup.c",
+          "symbol": "D_800892E4",
+          "foff": 670596,
+          "vma": 2148045540,
+          "size": 20
+        }
+      ],
+      "allocation_model": "separated-switch-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 670572,
+          "vma": 2148045516,
+          "size": 44,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "switch_table",
+              "offset": 0,
+              "size": 20,
+              "owner": "func_800B45E0",
+              "source": "src/dungeon/effect/value_popup.c"
+            },
+            {
+              "kind": "switch_table",
+              "offset": 24,
+              "size": 20,
+              "owner": "func_800B490C",
+              "source": "src/dungeon/effect/value_popup.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 847488,
+          "vma": 2148222432,
+          "size": 1692,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_800B45E0",
+        ".rodata",
+        ".text.func_800B490C"
+      ]
+    },
+    {
+      "key": "dungeon_player_dodge_and_push",
+      "container": "dungeon",
+      "name": "dodge_and_push.c",
+      "region": "xfer_dungeon_A3000",
+      "source": "src/dungeon/player/dodge_and_push.c",
+      "headers": [
+        "include/dungeon/player.h",
+        "include/common.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "dungeon/func_8008C504",
+          "source": "src/dungeon/player/dodge_and_push.c",
+          "function": "func_80091C64",
+          "foff": 705796,
+          "vma": 2148080740,
+          "size": 948
+        },
+        {
+          "id": "dungeon/func_8008C8B8",
+          "source": "src/dungeon/player/dodge_and_push.c",
+          "function": "func_80092018",
+          "foff": 706744,
+          "vma": 2148081688,
+          "size": 1240
+        }
+      ],
+      "owned_data": [],
+      "imports": [
+        {
+          "symbol": "D_8006CCD8",
+          "kind": "runtime_data",
+          "vma": 2147929304,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_player_dodge_and_push.imports.json",
+          "declaration": "include/shared/dir_step.h"
+        },
+        {
+          "symbol": "D_8006CCE8",
+          "kind": "runtime_data",
+          "vma": 2147929320,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_player_dodge_and_push.imports.json",
+          "declaration": "include/shared/dir_step.h"
+        },
+        {
+          "symbol": "D_80083160",
+          "kind": "runtime_data",
+          "vma": 2148020576,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_player_dodge_and_push.imports.json",
+          "declaration": "include/shared/game_work.h"
+        },
+        {
+          "symbol": "D_80083460",
+          "kind": "runtime_data",
+          "vma": 2148021344,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_player_dodge_and_push.imports.json",
+          "declaration": "include/shared/dungeon_status.h"
+        },
+        {
+          "symbol": "D_800DD018",
+          "kind": "data",
+          "vma": 2148388888,
+          "foff": 1013944,
+          "view_bytes": 8,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD020",
+          "kind": "data",
+          "vma": 2148388896,
+          "foff": 1013952,
+          "view_bytes": 8,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD028",
+          "kind": "data",
+          "vma": 2148388904,
+          "foff": 1013960,
+          "view_bytes": 16,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD038",
+          "kind": "data",
+          "vma": 2148388920,
+          "foff": 1013976,
+          "view_bytes": 32,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD058",
+          "kind": "data",
+          "vma": 2148388952,
+          "foff": 1014008,
+          "view_bytes": 265,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "func_80048A44",
+          "kind": "function",
+          "vma": 2147781188
+        },
+        {
+          "symbol": "func_8008ACDC",
+          "kind": "function",
+          "vma": 2148052188
+        },
+        {
+          "symbol": "func_8008EAC8",
+          "kind": "function",
+          "vma": 2148068040
+        },
+        {
+          "symbol": "func_8009074C",
+          "kind": "function",
+          "vma": 2148075340
+        },
+        {
+          "symbol": "func_80094EA4",
+          "kind": "function",
+          "vma": 2148093604
+        },
+        {
+          "symbol": "func_80099F04",
+          "kind": "function",
+          "vma": 2148114180
+        },
+        {
+          "symbol": "func_80099F70",
+          "kind": "function",
+          "vma": 2148114288
+        },
+        {
+          "symbol": "func_800A2B04",
+          "kind": "function",
+          "vma": 2148150020
+        },
+        {
+          "symbol": "func_800A56E0",
+          "kind": "function",
+          "vma": 2148161248
+        },
+        {
+          "symbol": "func_800B653C",
+          "kind": "function",
+          "vma": 2148230460
+        },
+        {
+          "symbol": "rcos",
+          "kind": "function",
+          "vma": 2147894660
+        },
+        {
+          "symbol": "rsin",
+          "kind": "function",
+          "vma": 2147894456
+        }
+      ],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "automated review"
+      },
+      "review_inputs": [
+        "docs/evidence/dungeon_player_dodge_and_push.md",
+        "docs/evidence/dungeon_player_dodge_and_push.membership.json",
+        "docs/evidence/dungeon_player_dodge_and_push.recipe.json",
+        "docs/evidence/dungeon_player_dodge_and_push.imports.json",
+        "src/dungeon/player/dodge_and_push.c",
+        "docs/evidence/dungeon_player_dodge_and_push.switch.json"
+      ],
+      "membership_evidence": "docs/evidence/dungeon_player_dodge_and_push.membership.json",
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/dungeon_player_dodge_and_push.recipe.json"
+      },
+      "data_members": [
+        {
+          "id": "dungeon/D_80083248",
+          "source": "src/dungeon/player/dodge_and_push.c",
+          "symbol": "D_800889A8",
+          "foff": 668232,
+          "vma": 2148043176,
+          "size": 20
+        },
+        {
+          "id": "dungeon/D_80083260",
+          "source": "src/dungeon/player/dodge_and_push.c",
+          "symbol": "D_800889C0",
+          "foff": 668256,
+          "vma": 2148043200,
+          "size": 80
+        }
+      ],
+      "allocation_model": "separated-switch-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 668232,
+          "vma": 2148043176,
+          "size": 104,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "switch_table",
+              "offset": 0,
+              "size": 20,
+              "owner": "func_80091C64",
+              "source": "src/dungeon/player/dodge_and_push.c"
+            },
+            {
+              "kind": "switch_table",
+              "offset": 24,
+              "size": 80,
+              "owner": "func_80092018",
+              "source": "src/dungeon/player/dodge_and_push.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 705796,
+          "vma": 2148080740,
+          "size": 2188,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_80091C64",
+        ".rodata",
+        ".text.func_80092018"
+      ]
+    },
+    {
+      "key": "dungeon_player_selected_item_actions",
+      "container": "dungeon",
+      "name": "selected_item_actions.c",
+      "region": "xfer_dungeon_A3000",
+      "source": "src/dungeon/player/selected_item_actions.c",
+      "headers": [
+        "include/dungeon/player.h",
+        "include/common.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "dungeon/func_8008FDD8",
+          "source": "src/dungeon/player/selected_item_actions.c",
+          "function": "func_80095538",
+          "foff": 720344,
+          "vma": 2148095288,
+          "size": 384
+        },
+        {
+          "id": "dungeon/func_8008FF58",
+          "source": "src/dungeon/player/selected_item_actions.c",
+          "function": "func_800956B8",
+          "foff": 720728,
+          "vma": 2148095672,
+          "size": 412
+        },
+        {
+          "id": "dungeon/func_800900F4",
+          "source": "src/dungeon/player/selected_item_actions.c",
+          "function": "func_80095854",
+          "foff": 721140,
+          "vma": 2148096084,
+          "size": 444
+        },
+        {
+          "id": "dungeon/func_800902B0",
+          "source": "src/dungeon/player/selected_item_actions.c",
+          "function": "func_80095A10",
+          "foff": 721584,
+          "vma": 2148096528,
+          "size": 960
+        }
+      ],
+      "owned_data": [],
+      "imports": [
+        {
+          "symbol": "D_8006CCD8",
+          "kind": "runtime_data",
+          "vma": 2147929304,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_player_selected_item_actions.imports.json",
+          "declaration": "include/shared/dir_step.h"
+        },
+        {
+          "symbol": "D_8006CCE8",
+          "kind": "runtime_data",
+          "vma": 2147929320,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_player_selected_item_actions.imports.json",
+          "declaration": "include/shared/dir_step.h"
+        },
+        {
+          "symbol": "D_80081488",
+          "kind": "runtime_data",
+          "vma": 2148013192,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_player_selected_item_actions.imports.json",
+          "declaration": "include/dungeon/actor/entity_resource_read_complete.h"
+        },
+        {
+          "symbol": "D_80082EB0",
+          "kind": "runtime_data",
+          "vma": 2148019888,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_player_selected_item_actions.imports.json",
+          "declaration": "include/dungeon/menu/state.h"
+        },
+        {
+          "symbol": "D_80083160",
+          "kind": "runtime_data",
+          "vma": 2148020576,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_player_selected_item_actions.imports.json",
+          "declaration": "include/shared/game_work.h"
+        },
+        {
+          "symbol": "D_80083460",
+          "kind": "runtime_data",
+          "vma": 2148021344,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_player_selected_item_actions.imports.json",
+          "declaration": "include/shared/dungeon_status.h"
+        },
+        {
+          "symbol": "D_800DCFB0",
+          "kind": "data",
+          "vma": 2148388784,
+          "foff": 1013840,
+          "view_bytes": 11,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD130",
+          "kind": "data",
+          "vma": 2148389168,
+          "foff": 1014224,
+          "view_bytes": 8,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD138",
+          "kind": "data",
+          "vma": 2148389176,
+          "foff": 1014232,
+          "view_bytes": 8,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD140",
+          "kind": "data",
+          "vma": 2148389184,
+          "foff": 1014240,
+          "view_bytes": 33,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800E05E1",
+          "kind": "data",
+          "vma": 2148402657,
+          "foff": 1027713,
+          "view_bytes": 13,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800E05F0",
+          "kind": "data",
+          "vma": 2148402672,
+          "foff": 1027728,
+          "view_bytes": 14,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800E0B18",
+          "kind": "data",
+          "vma": 2148403992,
+          "foff": 1029048,
+          "view_bytes": 18,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800E0B2B",
+          "kind": "data",
+          "vma": 2148404011,
+          "foff": 1029067,
+          "view_bytes": 5,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800E202D",
+          "kind": "data",
+          "vma": 2148409389,
+          "foff": 1034445,
+          "view_bytes": 32,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800E3DF0",
+          "kind": "data",
+          "vma": 2148417008,
+          "foff": 1042064,
+          "view_bytes": 4,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800E3E40",
+          "kind": "data",
+          "vma": 2148417088,
+          "foff": 1042144,
+          "view_bytes": 4,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "func_8003E140",
+          "kind": "function",
+          "vma": 2147737920
+        },
+        {
+          "symbol": "func_8003E4FC",
+          "kind": "function",
+          "vma": 2147738876
+        },
+        {
+          "symbol": "func_800424E0",
+          "kind": "function",
+          "vma": 2147755232
+        },
+        {
+          "symbol": "func_80042560",
+          "kind": "function",
+          "vma": 2147755360
+        },
+        {
+          "symbol": "func_80042640",
+          "kind": "function",
+          "vma": 2147755584
+        },
+        {
+          "symbol": "func_80042B68",
+          "kind": "function",
+          "vma": 2147756904
+        },
+        {
+          "symbol": "func_80043914",
+          "kind": "function",
+          "vma": 2147760404
+        },
+        {
+          "symbol": "func_80047DB8",
+          "kind": "function",
+          "vma": 2147777976
+        },
+        {
+          "symbol": "func_80047DF0",
+          "kind": "function",
+          "vma": 2147778032
+        },
+        {
+          "symbol": "func_80048A44",
+          "kind": "function",
+          "vma": 2147781188
+        },
+        {
+          "symbol": "func_8008ACDC",
+          "kind": "function",
+          "vma": 2148052188
+        },
+        {
+          "symbol": "func_8008D388",
+          "kind": "function",
+          "vma": 2148062088
+        },
+        {
+          "symbol": "func_80093C70",
+          "kind": "function",
+          "vma": 2148088944
+        },
+        {
+          "symbol": "func_80093D8C",
+          "kind": "function",
+          "vma": 2148089228
+        },
+        {
+          "symbol": "func_80094E34",
+          "kind": "function",
+          "vma": 2148093492
+        },
+        {
+          "symbol": "func_800982A8",
+          "kind": "function",
+          "vma": 2148106920
+        },
+        {
+          "symbol": "func_80098614",
+          "kind": "function",
+          "vma": 2148107796
+        },
+        {
+          "symbol": "func_80098920",
+          "kind": "function",
+          "vma": 2148108576
+        },
+        {
+          "symbol": "func_800990FC",
+          "kind": "function",
+          "vma": 2148110588
+        },
+        {
+          "symbol": "func_80099194",
+          "kind": "function",
+          "vma": 2148110740
+        },
+        {
+          "symbol": "func_80099290",
+          "kind": "function",
+          "vma": 2148110992
+        },
+        {
+          "symbol": "func_80099F04",
+          "kind": "function",
+          "vma": 2148114180
+        },
+        {
+          "symbol": "func_80099F70",
+          "kind": "function",
+          "vma": 2148114288
+        },
+        {
+          "symbol": "func_8009A21C",
+          "kind": "function",
+          "vma": 2148114972
+        },
+        {
+          "symbol": "func_8009A3D0",
+          "kind": "function",
+          "vma": 2148115408
+        },
+        {
+          "symbol": "func_8009B88C",
+          "kind": "function",
+          "vma": 2148120716
+        },
+        {
+          "symbol": "func_8009FADC",
+          "kind": "function",
+          "vma": 2148137692
+        },
+        {
+          "symbol": "func_800A0B94",
+          "kind": "function",
+          "vma": 2148141972
+        },
+        {
+          "symbol": "func_800A1618",
+          "kind": "function",
+          "vma": 2148144664
+        },
+        {
+          "symbol": "func_800A1BD0",
+          "kind": "function",
+          "vma": 2148146128
+        },
+        {
+          "symbol": "func_800A1C14",
+          "kind": "function",
+          "vma": 2148146196
+        },
+        {
+          "symbol": "func_800A56E0",
+          "kind": "function",
+          "vma": 2148161248
+        },
+        {
+          "symbol": "func_800A5720",
+          "kind": "function",
+          "vma": 2148161312
+        },
+        {
+          "symbol": "func_800ACB98",
+          "kind": "function",
+          "vma": 2148191128
+        }
+      ],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "automated review"
+      },
+      "review_inputs": [
+        "docs/evidence/dungeon_player_selected_item_actions.md",
+        "docs/evidence/dungeon_player_selected_item_actions.membership.json",
+        "docs/evidence/dungeon_player_selected_item_actions.recipe.json",
+        "docs/evidence/dungeon_player_selected_item_actions.imports.json",
+        "src/dungeon/player/selected_item_actions.c",
+        "docs/evidence/dungeon_player_selected_item_actions.switch.json"
+      ],
+      "membership_evidence": "docs/evidence/dungeon_player_selected_item_actions.membership.json",
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/dungeon_player_selected_item_actions.recipe.json"
+      },
+      "data_members": [
+        {
+          "id": "dungeon/D_80083340",
+          "source": "src/dungeon/player/selected_item_actions.c",
+          "symbol": "D_80088AA0",
+          "foff": 668480,
+          "vma": 2148043424,
+          "size": 84
+        },
+        {
+          "id": "dungeon/D_80083398",
+          "source": "src/dungeon/player/selected_item_actions.c",
+          "symbol": "D_80088AF8",
+          "foff": 668568,
+          "vma": 2148043512,
+          "size": 28
+        }
+      ],
+      "allocation_model": "separated-switch-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 668480,
+          "vma": 2148043424,
+          "size": 116,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "switch_table",
+              "offset": 0,
+              "size": 84,
+              "owner": "func_80095538",
+              "source": "src/dungeon/player/selected_item_actions.c"
+            },
+            {
+              "kind": "switch_table",
+              "offset": 88,
+              "size": 28,
+              "owner": "func_80095A10",
+              "source": "src/dungeon/player/selected_item_actions.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 720344,
+          "vma": 2148095288,
+          "size": 2200,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_80095538",
+        ".rodata",
+        ".text.func_800956B8",
+        ".text.func_80095854",
+        ".text.func_80095A10"
+      ]
+    },
+    {
+      "key": "dungeon_player_frog_frog_hop_and_attack",
+      "container": "dungeon",
+      "name": "frog_hop_and_attack.c",
+      "region": "xfer_dungeon_A3000",
+      "source": "src/dungeon/player/frog/frog_hop_and_attack.c",
+      "headers": [
+        "include/dungeon/player.h",
+        "include/common.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "dungeon/func_80091A48",
+          "source": "src/dungeon/player/frog/frog_hop_and_attack.c",
+          "function": "func_800971A8",
+          "foff": 727624,
+          "vma": 2148102568,
+          "size": 584
+        },
+        {
+          "id": "dungeon/func_80091C90",
+          "source": "src/dungeon/player/frog/frog_hop_and_attack.c",
+          "function": "func_800973F0",
+          "foff": 728208,
+          "vma": 2148103152,
+          "size": 236
+        },
+        {
+          "id": "dungeon/func_80091D7C",
+          "source": "src/dungeon/player/frog/frog_hop_and_attack.c",
+          "function": "func_800974DC",
+          "foff": 728444,
+          "vma": 2148103388,
+          "size": 956
+        }
+      ],
+      "owned_data": [],
+      "imports": [
+        {
+          "symbol": "D_8006CCD8",
+          "kind": "runtime_data",
+          "vma": 2147929304,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_player_frog_frog_hop_and_attack.imports.json",
+          "declaration": "include/shared/dir_step.h"
+        },
+        {
+          "symbol": "D_8006CCE8",
+          "kind": "runtime_data",
+          "vma": 2147929320,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_player_frog_frog_hop_and_attack.imports.json",
+          "declaration": "include/shared/dir_step.h"
+        },
+        {
+          "symbol": "D_80083160",
+          "kind": "runtime_data",
+          "vma": 2148020576,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_player_frog_frog_hop_and_attack.imports.json",
+          "declaration": "include/shared/game_work.h"
+        },
+        {
+          "symbol": "D_80083460",
+          "kind": "runtime_data",
+          "vma": 2148021344,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_player_frog_frog_hop_and_attack.imports.json",
+          "declaration": "include/shared/dungeon_status.h"
+        },
+        {
+          "symbol": "D_800DD274",
+          "kind": "data",
+          "vma": 2148389492,
+          "foff": 1014548,
+          "view_bytes": 32,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "D_800DD294",
+          "kind": "data",
+          "vma": 2148389524,
+          "foff": 1014580,
+          "view_bytes": 33,
+          "owner": "retail_asset:dungeon:xfer_dungeon_A3000"
+        },
+        {
+          "symbol": "func_8003DB94",
+          "kind": "function",
+          "vma": 2147736468
+        },
+        {
+          "symbol": "func_80095DD0",
+          "kind": "function",
+          "vma": 2148097488
+        },
+        {
+          "symbol": "func_80096384",
+          "kind": "function",
+          "vma": 2148098948
+        },
+        {
+          "symbol": "func_80099F04",
+          "kind": "function",
+          "vma": 2148114180
+        },
+        {
+          "symbol": "func_80099F70",
+          "kind": "function",
+          "vma": 2148114288
+        },
+        {
+          "symbol": "func_8009C12C",
+          "kind": "function",
+          "vma": 2148122924
+        },
+        {
+          "symbol": "func_8009C93C",
+          "kind": "function",
+          "vma": 2148124988
+        },
+        {
+          "symbol": "func_8009F644",
+          "kind": "function",
+          "vma": 2148136516
+        },
+        {
+          "symbol": "func_800A2B04",
+          "kind": "function",
+          "vma": 2148150020
+        },
+        {
+          "symbol": "func_800A56E0",
+          "kind": "function",
+          "vma": 2148161248
+        },
+        {
+          "symbol": "func_800A5C70",
+          "kind": "function",
+          "vma": 2148162672
+        },
+        {
+          "symbol": "func_800A6D30",
+          "kind": "function",
+          "vma": 2148166960
+        },
+        {
+          "symbol": "func_800C77D0",
+          "kind": "function",
+          "vma": 2148300752
+        }
+      ],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "automated review"
+      },
+      "review_inputs": [
+        "docs/evidence/dungeon_player_frog_frog_hop_and_attack.md",
+        "docs/evidence/dungeon_player_frog_frog_hop_and_attack.membership.json",
+        "docs/evidence/dungeon_player_frog_frog_hop_and_attack.recipe.json",
+        "docs/evidence/dungeon_player_frog_frog_hop_and_attack.imports.json",
+        "src/dungeon/player/frog/frog_hop_and_attack.c",
+        "docs/evidence/dungeon_player_frog_frog_hop_and_attack.switch.json"
+      ],
+      "membership_evidence": "docs/evidence/dungeon_player_frog_frog_hop_and_attack.membership.json",
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/dungeon_player_frog_frog_hop_and_attack.recipe.json"
+      },
+      "data_members": [
+        {
+          "id": "dungeon/D_800833B8",
+          "source": "src/dungeon/player/frog/frog_hop_and_attack.c",
+          "symbol": "D_80088B18",
+          "foff": 668600,
+          "vma": 2148043544,
+          "size": 52
+        },
+        {
+          "id": "dungeon/D_800833F0",
+          "source": "src/dungeon/player/frog/frog_hop_and_attack.c",
+          "symbol": "D_80088B50",
+          "foff": 668656,
+          "vma": 2148043600,
+          "size": 20
+        }
+      ],
+      "allocation_model": "separated-switch-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 668600,
+          "vma": 2148043544,
+          "size": 76,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "switch_table",
+              "offset": 0,
+              "size": 52,
+              "owner": "func_800971A8",
+              "source": "src/dungeon/player/frog/frog_hop_and_attack.c"
+            },
+            {
+              "kind": "switch_table",
+              "offset": 56,
+              "size": 20,
+              "owner": "func_800974DC",
+              "source": "src/dungeon/player/frog/frog_hop_and_attack.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 727624,
+          "vma": 2148102568,
+          "size": 1776,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_800971A8",
+        ".rodata",
+        ".text.func_800973F0",
+        ".text.func_800974DC"
+      ]
+    },
+    {
+      "key": "town_map_yorozu_props",
+      "container": "town",
+      "name": "yorozu_props.c",
+      "region": "xfer_town_B000",
+      "source": "src/town/map/yorozu_props.c",
+      "headers": [
+        "include/town/map.h",
+        "include/common.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "town/func_800C0AB4",
+          "source": "src/town/map/yorozu_props.c",
+          "function": "func_800BE214",
+          "foff": 264884,
+          "vma": 2148262420,
+          "size": 704
+        },
+        {
+          "id": "town/func_800C0D74",
+          "source": "src/town/map/yorozu_props.c",
+          "function": "func_800BE4D4",
+          "foff": 265588,
+          "vma": 2148263124,
+          "size": 1452
+        }
+      ],
+      "owned_data": [],
+      "imports": [
+        {
+          "symbol": "D_8006CCD8",
+          "kind": "runtime_data",
+          "vma": 2147929304,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/town_map_yorozu_props.imports.json",
+          "declaration": "include/shared/dir_step.h"
+        },
+        {
+          "symbol": "D_8006CCE8",
+          "kind": "runtime_data",
+          "vma": 2147929320,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/town_map_yorozu_props.imports.json",
+          "declaration": "include/shared/dir_step.h"
+        },
+        {
+          "symbol": "D_80073600",
+          "kind": "runtime_data",
+          "vma": 2147956224,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/town_map_yorozu_props.imports.json",
+          "declaration": "include/town/map/resource.h"
+        },
+        {
+          "symbol": "D_80089684",
+          "kind": "data",
+          "vma": 2148046468,
+          "foff": 48932,
+          "view_bytes": 293,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800D2134",
+          "kind": "data",
+          "vma": 2148344116,
+          "foff": 346580,
+          "view_bytes": 2,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800D214C",
+          "kind": "data",
+          "vma": 2148344140,
+          "foff": 346604,
+          "view_bytes": 2,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800D215C",
+          "kind": "data",
+          "vma": 2148344156,
+          "foff": 346620,
+          "view_bytes": 2,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800D216C",
+          "kind": "data",
+          "vma": 2148344172,
+          "foff": 346636,
+          "view_bytes": 41,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800D219C",
+          "kind": "data",
+          "vma": 2148344220,
+          "foff": 346684,
+          "view_bytes": 24,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800D21B4",
+          "kind": "data",
+          "vma": 2148344244,
+          "foff": 346708,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800D2238",
+          "kind": "data",
+          "vma": 2148344376,
+          "foff": 346840,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800D225C",
+          "kind": "data",
+          "vma": 2148344412,
+          "foff": 346876,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800F9D80",
+          "kind": "data",
+          "vma": 2148507008,
+          "foff": 509472,
+          "view_bytes": 2,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80112070",
+          "kind": "data",
+          "vma": 2148606064,
+          "foff": 608528,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "func_800352FC",
+          "kind": "function",
+          "vma": 2147701500
+        },
+        {
+          "symbol": "func_8003DB94",
+          "kind": "function",
+          "vma": 2147736468
+        },
+        {
+          "symbol": "func_800478B8",
+          "kind": "function",
+          "vma": 2147776696
+        },
+        {
+          "symbol": "func_8008F074",
+          "kind": "function",
+          "vma": 2148069492
+        },
+        {
+          "symbol": "func_800BDB20",
+          "kind": "function",
+          "vma": 2148260640
+        },
+        {
+          "symbol": "func_800BDBD0",
+          "kind": "function",
+          "vma": 2148260816
+        },
+        {
+          "symbol": "func_800BDC98",
+          "kind": "function",
+          "vma": 2148261016
+        },
+        {
+          "symbol": "func_800BDDD0",
+          "kind": "function",
+          "vma": 2148261328
+        },
+        {
+          "symbol": "func_800BDE7C",
+          "kind": "function",
+          "vma": 2148261500
+        },
+        {
+          "symbol": "func_800BDF98",
+          "kind": "function",
+          "vma": 2148261784
+        },
+        {
+          "symbol": "func_800BDFA0",
+          "kind": "function",
+          "vma": 2148261792
+        },
+        {
+          "symbol": "func_800BE0D4",
+          "kind": "function",
+          "vma": 2148262100
+        },
+        {
+          "symbol": "func_800C2AB4",
+          "kind": "function",
+          "vma": 2148281012
+        },
+        {
+          "symbol": "func_800C2AE8",
+          "kind": "function",
+          "vma": 2148281064
+        },
+        {
+          "symbol": "rand",
+          "kind": "function",
+          "vma": 2147917560
+        },
+        {
+          "symbol": "rcos",
+          "kind": "function",
+          "vma": 2147894660
+        },
+        {
+          "symbol": "strcpy",
+          "kind": "function",
+          "vma": 2147917432
+        },
+        {
+          "symbol": "strlen",
+          "kind": "function",
+          "vma": 2147917464
+        }
+      ],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "automated review"
+      },
+      "review_inputs": [
+        "docs/evidence/town_map_yorozu_props.md",
+        "docs/evidence/town_map_yorozu_props.membership.json",
+        "docs/evidence/town_map_yorozu_props.recipe.json",
+        "docs/evidence/town_map_yorozu_props.imports.json",
+        "src/town/map/yorozu_props.c",
+        "docs/evidence/town_map_yorozu_props.switch.json"
+      ],
+      "membership_evidence": "docs/evidence/town_map_yorozu_props.membership.json",
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/town_map_yorozu_props.recipe.json"
+      },
+      "data_members": [
+        {
+          "id": "town/D_8008BF48",
+          "source": "src/town/map/yorozu_props.c",
+          "symbol": "D_800896A8",
+          "foff": 48968,
+          "vma": 2148046504,
+          "size": 388
+        },
+        {
+          "id": "town/D_8008C0D0",
+          "source": "src/town/map/yorozu_props.c",
+          "symbol": "D_80089830",
+          "foff": 49360,
+          "vma": 2148046896,
+          "size": 124
+        }
+      ],
+      "allocation_model": "separated-switch-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 48968,
+          "vma": 2148046504,
+          "size": 516,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "switch_table",
+              "offset": 0,
+              "size": 388,
+              "owner": "func_800BE214",
+              "source": "src/town/map/yorozu_props.c"
+            },
+            {
+              "kind": "switch_table",
+              "offset": 392,
+              "size": 124,
+              "owner": "func_800BE4D4",
+              "source": "src/town/map/yorozu_props.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 264884,
+          "vma": 2148262420,
+          "size": 2156,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_800BE214",
+        ".rodata",
+        ".text.func_800BE4D4"
+      ]
+    },
+    {
+      "key": "town_map_building_animation_and_lots",
+      "container": "town",
+      "name": "building_animation_and_lots.c",
+      "region": "xfer_town_B000",
+      "source": "src/town/map/building_animation_and_lots.c",
+      "headers": [
+        "include/town/map.h",
+        "include/common.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "town/func_800BA42C",
+          "source": "src/town/map/building_animation_and_lots.c",
+          "function": "func_800B7B8C",
+          "foff": 238636,
+          "vma": 2148236172,
+          "size": 748
+        },
+        {
+          "id": "town/func_800BA718",
+          "source": "src/town/map/building_animation_and_lots.c",
+          "function": "func_800B7E78",
+          "foff": 239384,
+          "vma": 2148236920,
+          "size": 276
+        },
+        {
+          "id": "town/func_800BA82C",
+          "source": "src/town/map/building_animation_and_lots.c",
+          "function": "func_800B7F8C",
+          "foff": 239660,
+          "vma": 2148237196,
+          "size": 484
+        },
+        {
+          "id": "town/func_800BAA10",
+          "source": "src/town/map/building_animation_and_lots.c",
+          "function": "func_800B8170",
+          "foff": 240144,
+          "vma": 2148237680,
+          "size": 60
+        },
+        {
+          "id": "town/func_800BAA4C",
+          "source": "src/town/map/building_animation_and_lots.c",
+          "function": "func_800B81AC",
+          "foff": 240204,
+          "vma": 2148237740,
+          "size": 156
+        },
+        {
+          "id": "town/func_800BAAE8",
+          "source": "src/town/map/building_animation_and_lots.c",
+          "function": "func_800B8248",
+          "foff": 240360,
+          "vma": 2148237896,
+          "size": 244
+        },
+        {
+          "id": "town/func_800BABDC",
+          "source": "src/town/map/building_animation_and_lots.c",
+          "function": "func_800B833C",
+          "foff": 240604,
+          "vma": 2148238140,
+          "size": 160
+        },
+        {
+          "id": "town/func_800BAC7C",
+          "source": "src/town/map/building_animation_and_lots.c",
+          "function": "func_800B83DC",
+          "foff": 240764,
+          "vma": 2148238300,
+          "size": 524
+        }
+      ],
+      "owned_data": [],
+      "imports": [
+        {
+          "symbol": "D_800D2644",
+          "kind": "data",
+          "vma": 2148345412,
+          "foff": 347876,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800D2EA4",
+          "kind": "data",
+          "vma": 2148347556,
+          "foff": 350020,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800D2FB4",
+          "kind": "data",
+          "vma": 2148347828,
+          "foff": 350292,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800D381A",
+          "kind": "data",
+          "vma": 2148349978,
+          "foff": 352442,
+          "view_bytes": 2,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_800D43F0",
+          "kind": "data",
+          "vma": 2148353008,
+          "foff": 355472,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80110EC8",
+          "kind": "data",
+          "vma": 2148601544,
+          "foff": 604008,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_801110C8",
+          "kind": "data",
+          "vma": 2148602056,
+          "foff": 604520,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_801112C8",
+          "kind": "data",
+          "vma": 2148602568,
+          "foff": 605032,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_801114C8",
+          "kind": "data",
+          "vma": 2148603080,
+          "foff": 605544,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_801116C8",
+          "kind": "data",
+          "vma": 2148603592,
+          "foff": 606056,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_801118C8",
+          "kind": "data",
+          "vma": 2148604104,
+          "foff": 606568,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80111AC8",
+          "kind": "data",
+          "vma": 2148604616,
+          "foff": 607080,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80111CC8",
+          "kind": "data",
+          "vma": 2148605128,
+          "foff": 607592,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80111EC8",
+          "kind": "data",
+          "vma": 2148605640,
+          "foff": 608104,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80111EE8",
+          "kind": "data",
+          "vma": 2148605672,
+          "foff": 608136,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80111F08",
+          "kind": "data",
+          "vma": 2148605704,
+          "foff": 608168,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80111F28",
+          "kind": "data",
+          "vma": 2148605736,
+          "foff": 608200,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80111F48",
+          "kind": "data",
+          "vma": 2148605768,
+          "foff": 608232,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80111F68",
+          "kind": "data",
+          "vma": 2148605800,
+          "foff": 608264,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80111F88",
+          "kind": "data",
+          "vma": 2148605832,
+          "foff": 608296,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "D_80111FA8",
+          "kind": "data",
+          "vma": 2148605864,
+          "foff": 608328,
+          "view_bytes": 4,
+          "owner": "retail_asset:town:xfer_town_B000"
+        },
+        {
+          "symbol": "LoadImage",
+          "kind": "function",
+          "vma": 2147906264
+        },
+        {
+          "symbol": "func_80033B2C",
+          "kind": "function",
+          "vma": 2147695404
+        },
+        {
+          "symbol": "func_8003FC64",
+          "kind": "function",
+          "vma": 2147744868
+        },
+        {
+          "symbol": "func_8009CDB4",
+          "kind": "function",
+          "vma": 2148126132
+        },
+        {
+          "symbol": "func_8009CDCC",
+          "kind": "function",
+          "vma": 2148126156
+        },
+        {
+          "symbol": "func_8009CE34",
+          "kind": "function",
+          "vma": 2148126260
+        },
+        {
+          "symbol": "func_800B7B48",
+          "kind": "function",
+          "vma": 2148236104
+        }
+      ],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "automated review"
+      },
+      "review_inputs": [
+        "docs/evidence/town_map_building_animation_and_lots.md",
+        "docs/evidence/town_map_building_animation_and_lots.membership.json",
+        "docs/evidence/town_map_building_animation_and_lots.recipe.json",
+        "src/town/map/building_animation_and_lots.c",
+        "docs/evidence/town_map_building_animation_and_lots.switch.json"
+      ],
+      "membership_evidence": "docs/evidence/town_map_building_animation_and_lots.membership.json",
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/town_map_building_animation_and_lots.recipe.json"
+      },
+      "data_members": [
+        {
+          "id": "town/D_8008BBE8",
+          "source": "src/town/map/building_animation_and_lots.c",
+          "symbol": "D_80089348",
+          "foff": 48104,
+          "vma": 2148045640,
+          "size": 84
+        },
+        {
+          "id": "town/D_8008BC40",
+          "source": "src/town/map/building_animation_and_lots.c",
+          "symbol": "D_800893A0",
+          "foff": 48192,
+          "vma": 2148045728,
+          "size": 84
+        },
+        {
+          "id": "town/D_8008BC98",
+          "source": "src/town/map/building_animation_and_lots.c",
+          "symbol": "D_800893F8",
+          "foff": 48280,
+          "vma": 2148045816,
+          "size": 84
+        },
+        {
+          "id": "town/D_8008BCF0",
+          "source": "src/town/map/building_animation_and_lots.c",
+          "symbol": "D_80089450",
+          "foff": 48368,
+          "vma": 2148045904,
+          "size": 64
+        }
+      ],
+      "allocation_model": "separated-switch-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 48104,
+          "vma": 2148045640,
+          "size": 328,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "switch_table",
+              "offset": 0,
+              "size": 84,
+              "owner": "func_800B7B8C",
+              "source": "src/town/map/building_animation_and_lots.c"
+            },
+            {
+              "kind": "switch_table",
+              "offset": 88,
+              "size": 84,
+              "owner": "func_800B7E78",
+              "source": "src/town/map/building_animation_and_lots.c"
+            },
+            {
+              "kind": "switch_table",
+              "offset": 176,
+              "size": 84,
+              "owner": "func_800B7F8C",
+              "source": "src/town/map/building_animation_and_lots.c"
+            },
+            {
+              "kind": "switch_table",
+              "offset": 264,
+              "size": 64,
+              "owner": "func_800B83DC",
+              "source": "src/town/map/building_animation_and_lots.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 238636,
+          "vma": 2148236172,
+          "size": 2652,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_800B7B8C",
+        ".rodata",
+        ".text.func_800B7E78",
+        ".text.func_800B7F8C",
+        ".text.func_800B8170",
+        ".text.func_800B81AC",
+        ".text.func_800B8248",
+        ".text.func_800B833C",
+        ".text.func_800B83DC"
+      ]
+    },
+    {
+      "key": "dungeon_monster_kewne_uncached_kewne_uncached_air_attacks",
+      "container": "dungeon",
+      "name": "kewne_uncached_air_attacks.c",
+      "region": "w4d1_12c5000_bank",
+      "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
+      "headers": [
+        "include/dungeon/monster/kewne_uncached.h",
+        "include/common.h"
+      ],
+      "recipe": {
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      "members": [
+        {
+          "id": "dungeon/func_812A7C08",
+          "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
+          "function": "func_80173408",
+          "foff": 19692552,
+          "vma": 2149004296,
+          "size": 1320
+        },
+        {
+          "id": "dungeon/func_812A8130",
+          "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
+          "function": "func_80173930",
+          "foff": 19693872,
+          "vma": 2149005616,
+          "size": 1188
+        }
+      ],
+      "owned_data": [],
+      "imports": [
+        {
+          "symbol": "D_8006CCD8",
+          "kind": "runtime_data",
+          "vma": 2147929304,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_monster_kewne_uncached_kewne_uncached_air_attacks.imports.json",
+          "declaration": "include/shared/dir_step.h"
+        },
+        {
+          "symbol": "D_8006CCE8",
+          "kind": "runtime_data",
+          "vma": 2147929320,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_monster_kewne_uncached_kewne_uncached_air_attacks.imports.json",
+          "declaration": "include/shared/dir_step.h"
+        },
+        {
+          "symbol": "D_80083160",
+          "kind": "runtime_data",
+          "vma": 2148020576,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_monster_kewne_uncached_kewne_uncached_air_attacks.imports.json",
+          "declaration": "include/shared/game_work.h"
+        },
+        {
+          "symbol": "D_80083460",
+          "kind": "runtime_data",
+          "vma": 2148021344,
+          "view_bytes": 4,
+          "owner": "resident_runtime:slus",
+          "evidence": "docs/evidence/dungeon_monster_kewne_uncached_kewne_uncached_air_attacks.imports.json",
+          "declaration": "include/shared/dungeon_status.h"
+        },
+        {
+          "symbol": "D_80175C48",
+          "kind": "data",
+          "vma": 2149014600,
+          "foff": 19702856,
+          "view_bytes": 8,
+          "owner": "retail_asset:dungeon:w4d1_12c5000_bank"
+        },
+        {
+          "symbol": "D_80175C50",
+          "kind": "data",
+          "vma": 2149014608,
+          "foff": 19702864,
+          "view_bytes": 8,
+          "owner": "retail_asset:dungeon:w4d1_12c5000_bank"
+        },
+        {
+          "symbol": "D_80175C58",
+          "kind": "data",
+          "vma": 2149014616,
+          "foff": 19702872,
+          "view_bytes": 16,
+          "owner": "retail_asset:dungeon:w4d1_12c5000_bank"
+        },
+        {
+          "symbol": "D_80175C68",
+          "kind": "data",
+          "vma": 2149014632,
+          "foff": 19702888,
+          "view_bytes": 8,
+          "owner": "retail_asset:dungeon:w4d1_12c5000_bank"
+        },
+        {
+          "symbol": "D_80175C70",
+          "kind": "data",
+          "vma": 2149014640,
+          "foff": 19702896,
+          "view_bytes": 113,
+          "owner": "retail_asset:dungeon:w4d1_12c5000_bank"
+        },
+        {
+          "symbol": "func_80047784",
+          "kind": "function",
+          "vma": 2147776388
+        },
+        {
+          "symbol": "func_8009C12C",
+          "kind": "function",
+          "vma": 2148122924
+        },
+        {
+          "symbol": "func_800A2B04",
+          "kind": "function",
+          "vma": 2148150020
+        },
+        {
+          "symbol": "func_800A4ACC",
+          "kind": "function",
+          "vma": 2148158156
+        },
+        {
+          "symbol": "func_800A56E0",
+          "kind": "function",
+          "vma": 2148161248
+        },
+        {
+          "symbol": "func_800AD594",
+          "kind": "function",
+          "vma": 2148193684
+        },
+        {
+          "symbol": "func_80171FA4",
+          "kind": "function",
+          "vma": 2148999076
+        },
+        {
+          "symbol": "func_80174910",
+          "kind": "function",
+          "vma": 2149012444,
+          "basis": "same-image copy of create_three_trail_objects: home func_80174910, original import func_801753DC at 0x801753dc; recorded for dungeon/func_812A7C08 in config/link/copy_links.json"
+        },
+        {
+          "symbol": "func_8017586C",
+          "kind": "function",
+          "vma": 2149013612
+        },
+        {
+          "symbol": "rsin",
+          "kind": "function",
+          "vma": 2147894456
+        }
+      ],
+      "review": {
+        "membership": "reviewed",
+        "types": "reviewed",
+        "ownership": "reviewed",
+        "reviewer": "automated review"
+      },
+      "review_inputs": [
+        "docs/evidence/dungeon_monster_kewne_uncached_kewne_uncached_air_attacks.md",
+        "docs/evidence/dungeon_monster_kewne_uncached_kewne_uncached_air_attacks.membership.json",
+        "docs/evidence/dungeon_monster_kewne_uncached_kewne_uncached_air_attacks.recipe.json",
+        "docs/evidence/dungeon_monster_kewne_uncached_kewne_uncached_air_attacks.imports.json",
+        "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
+        "docs/evidence/dungeon_monster_kewne_uncached_kewne_uncached_air_attacks.switch.json"
+      ],
+      "membership_evidence": "docs/evidence/dungeon_monster_kewne_uncached_kewne_uncached_air_attacks.membership.json",
+      "genuine_aspsx": {
+        "flags": [
+          "-0"
+        ],
+        "evidence": "docs/evidence/dungeon_monster_kewne_uncached_kewne_uncached_air_attacks.recipe.json"
+      },
+      "data_members": [
+        {
+          "id": "dungeon/D_812A5048",
+          "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
+          "symbol": "D_80170848",
+          "foff": 19681352,
+          "vma": 2148993096,
+          "size": 20
+        },
+        {
+          "id": "dungeon/D_812A5060",
+          "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
+          "symbol": "D_80170860",
+          "foff": 19681376,
+          "vma": 2148993120,
+          "size": 24
+        }
+      ],
+      "allocation_model": "separated-switch-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 19681352,
+          "vma": 2148993096,
+          "size": 48,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "switch_table",
+              "offset": 0,
+              "size": 20,
+              "owner": "func_80173408",
+              "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c"
+            },
+            {
+              "kind": "switch_table",
+              "offset": 24,
+              "size": 24,
+              "owner": "func_80173930",
+              "source": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 19692552,
+          "vma": 2149004296,
+          "size": 2508,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_80173408",
+        ".rodata",
+        ".text.func_80173930"
+      ]
     }
   ]
 }

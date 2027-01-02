@@ -10,7 +10,6 @@
 #include "engine/runtime.h"
 #include "sdk/libc.h"
 #include "town/map.h"
-#include "script_symbols.h"
 
 struct ObjectNodeHeader;
 

@@ -26,7 +26,6 @@
 
 #include "town/menu/indexed_effect_vectors_g00583.h"
 #include "shared/pad_state.h"
-#include "script_symbols.h"
 #include "shared/disc_layout.h"
 
 /* Updates actor movement, animation, scoring, and departure through its state sequence. */

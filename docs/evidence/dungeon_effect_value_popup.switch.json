@@ -1,0 +1,128 @@
+{
+  "module": "dungeon_effect_value_popup",
+  "tables": [
+    {
+      "data_row": "dungeon/D_80083B6C",
+      "owner": "dungeon/func_800AEE80"
+    },
+    {
+      "data_row": "dungeon/D_80083B84",
+      "owner": "dungeon/func_800AF1AC"
+    }
+  ],
+  "identity": {
+    "module": "dungeon_effect_value_popup",
+    "recipe": "2.7.2-cdk-G0",
+    "members": 2,
+    "member_text_bytes": 1692,
+    "switch_tables": [
+      {
+        "id": "dungeon/func_800AEE80",
+        "offset": 0,
+        "bytes": 20
+      },
+      {
+        "id": "dungeon/func_800AF1AC",
+        "offset": 24,
+        "bytes": 20
+      }
+    ],
+    "switch_rodata_sha256": "c5c442cf1c5e96700432b35bb177d7f1cb216cd2e33e2397cd84a959453ab7d9",
+    "switch_relocations": [
+      [
+        0,
+        "R_MIPS_32",
+        ".text.func_800B45E0"
+      ],
+      [
+        4,
+        "R_MIPS_32",
+        ".text.func_800B45E0"
+      ],
+      [
+        8,
+        "R_MIPS_32",
+        ".text.func_800B45E0"
+      ],
+      [
+        12,
+        "R_MIPS_32",
+        ".text.func_800B45E0"
+      ],
+      [
+        16,
+        "R_MIPS_32",
+        ".text.func_800B45E0"
+      ],
+      [
+        24,
+        "R_MIPS_32",
+        ".text.func_800B490C"
+      ],
+      [
+        28,
+        "R_MIPS_32",
+        ".text.func_800B490C"
+      ],
+      [
+        32,
+        "R_MIPS_32",
+        ".text.func_800B490C"
+      ],
+      [
+        36,
+        "R_MIPS_32",
+        ".text.func_800B490C"
+      ],
+      [
+        40,
+        "R_MIPS_32",
+        ".text.func_800B490C"
+      ]
+    ],
+    "member_cells": [
+      "2.7.2-cdk-G0"
+    ],
+    "member_recipes": [
+      {
+        "id": "dungeon/func_800AEE80",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_800AF1AC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      }
+    ],
+    "merged_text_bytes": 1692,
+    "text_equal": true,
+    "relocations_equal": true,
+    "relocations": 25,
+    "merged_other_sections": {},
+    "member_other_sections": [],
+    "proof_units": [
+      {
+        "id": "dungeon/func_800AEE80",
+        "members": [
+          "dungeon/func_800AEE80"
+        ],
+        "text": 812,
+        "source": "src/dungeon/effect/update_value_popup_fading_out.c",
+        "other_sections": {}
+      },
+      {
+        "id": "dungeon/func_800AF1AC",
+        "members": [
+          "dungeon/func_800AF1AC"
+        ],
+        "text": 880,
+        "source": "src/dungeon/effect/update_value_popup_shrinking_out.c",
+        "other_sections": {}
+      }
+    ],
+    "text_sha256": "3b97ee1ad060987201b74169ffd8bc36f7562b15304281fd09f71b387f5622cc",
+    "equal": true
+  },
+  "basis": "Compiler-emitted table bytes and relocations identical to frozen members; evidenced registered table retained with its owner."
+}

@@ -122,11 +122,12 @@ def proof(m,ma,ge):
  return [dict(symbol=s['symbol'],entries=len(s['records']) if s['kind']=='typed_records' else len(s['targets']),targets=function_targets(s),relocations='exact R_MIPS_32, zero addends',maspsx_genuine_equal=check_view(m,a,ma)==check_view(m,a,ge)) for a,s in slots(m)]
 
 
-def data_member(root,family,row):
+def data_member(root,family,row,*,modules=None):
  """Match selection may expose data only through its complete native owner."""
  import overlay_module_gate as G
  rid=family+'/'+row['func_vram'] if family else None
- found=[(m,a) for m in G.load_modules(root) if enabled(m) for a in m.get('data_members',[]) if a['id']==rid]
+ if modules is None:modules=G.load_modules(root)
+ found=[(m,a) for m in modules if enabled(m) for a in m.get('data_members',[]) if a['id']==rid]
  if len(found)!=1:raise ValueError('symbolic data row lacks one complete native owner')
  m,a=found[0]
  if (a['foff'],a['size'],a['symbol'])!=(row['foff'],row['size'],row.get('true_name')):raise ValueError('symbolic data match extent/identity differs')

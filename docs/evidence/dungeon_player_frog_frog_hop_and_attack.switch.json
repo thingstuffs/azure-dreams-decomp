@@ -1,0 +1,182 @@
+{
+  "module": "dungeon_player_frog_frog_hop_and_attack",
+  "tables": [
+    {
+      "data_row": "dungeon/D_800833B8",
+      "owner": "dungeon/func_80091A48"
+    },
+    {
+      "data_row": "dungeon/D_800833F0",
+      "owner": "dungeon/func_80091D7C"
+    }
+  ],
+  "identity": {
+    "module": "dungeon_player_frog_frog_hop_and_attack",
+    "recipe": "2.7.2-cdk-G0",
+    "members": 3,
+    "member_text_bytes": 1776,
+    "switch_tables": [
+      {
+        "id": "dungeon/func_80091A48",
+        "offset": 0,
+        "bytes": 52
+      },
+      {
+        "id": "dungeon/func_80091D7C",
+        "offset": 56,
+        "bytes": 20
+      }
+    ],
+    "switch_rodata_sha256": "8392b0d5999424543b57eb2a861330aa5a2f9350678becaa893b41b2796064cb",
+    "switch_relocations": [
+      [
+        0,
+        "R_MIPS_32",
+        ".text.func_800971A8"
+      ],
+      [
+        4,
+        "R_MIPS_32",
+        ".text.func_800971A8"
+      ],
+      [
+        8,
+        "R_MIPS_32",
+        ".text.func_800971A8"
+      ],
+      [
+        12,
+        "R_MIPS_32",
+        ".text.func_800971A8"
+      ],
+      [
+        16,
+        "R_MIPS_32",
+        ".text.func_800971A8"
+      ],
+      [
+        20,
+        "R_MIPS_32",
+        ".text.func_800971A8"
+      ],
+      [
+        24,
+        "R_MIPS_32",
+        ".text.func_800971A8"
+      ],
+      [
+        28,
+        "R_MIPS_32",
+        ".text.func_800971A8"
+      ],
+      [
+        32,
+        "R_MIPS_32",
+        ".text.func_800971A8"
+      ],
+      [
+        36,
+        "R_MIPS_32",
+        ".text.func_800971A8"
+      ],
+      [
+        40,
+        "R_MIPS_32",
+        ".text.func_800971A8"
+      ],
+      [
+        44,
+        "R_MIPS_32",
+        ".text.func_800971A8"
+      ],
+      [
+        48,
+        "R_MIPS_32",
+        ".text.func_800971A8"
+      ],
+      [
+        56,
+        "R_MIPS_32",
+        ".text.func_800974DC"
+      ],
+      [
+        60,
+        "R_MIPS_32",
+        ".text.func_800974DC"
+      ],
+      [
+        64,
+        "R_MIPS_32",
+        ".text.func_800974DC"
+      ],
+      [
+        68,
+        "R_MIPS_32",
+        ".text.func_800974DC"
+      ],
+      [
+        72,
+        "R_MIPS_32",
+        ".text.func_800974DC"
+      ]
+    ],
+    "member_cells": [
+      "2.7.2-cdk-G0"
+    ],
+    "member_recipes": [
+      {
+        "id": "dungeon/func_80091A48",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_80091C90",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_80091D7C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      }
+    ],
+    "merged_text_bytes": 1776,
+    "text_equal": true,
+    "relocations_equal": true,
+    "relocations": 61,
+    "merged_other_sections": {},
+    "member_other_sections": [],
+    "proof_units": [
+      {
+        "id": "dungeon/func_80091A48",
+        "members": [
+          "dungeon/func_80091A48"
+        ],
+        "text": 584,
+        "source": "src/dungeon/player/frog/update_player_hop_to_tile.c",
+        "other_sections": {}
+      },
+      {
+        "id": "dungeon/func_80091C90",
+        "members": [
+          "dungeon/func_80091C90"
+        ],
+        "text": 236,
+        "source": "src/dungeon/player/frog/begin_player_frog_attack.c",
+        "other_sections": {}
+      },
+      {
+        "id": "dungeon/func_80091D7C",
+        "members": [
+          "dungeon/func_80091D7C"
+        ],
+        "text": 956,
+        "source": "src/dungeon/player/frog/update_player_frog_attack.c",
+        "other_sections": {}
+      }
+    ],
+    "text_sha256": "b496b95abfec94be42f05dec9207c7dba42383d790a378e834c4272e00a00df4",
+    "equal": true
+  },
+  "basis": "Compiler-emitted table bytes and relocations identical to frozen members; evidenced registered table retained with its owner."
+}

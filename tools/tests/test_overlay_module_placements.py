@@ -278,7 +278,7 @@ class PlacementContract(unittest.TestCase):
             path=self.root/name;path.parent.mkdir(parents=True,exist_ok=True)
             path.write_text('/* shared context '+name+' */')
         def closure(root,starts):
-            return {'include/common.h'} if starts==['include/common.h','include/m2c_compat.h'] else names
+            return {'include/common.h'} if starts==['include/common.h'] else names
         with patch.object(E,'load_modules',return_value=[self.m]),patch.object(E,'closure',side_effect=closure):
             contexts=E.source_contexts(self.root)
         shared={self.m['source'],*self.m['headers']}

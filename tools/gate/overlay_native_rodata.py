@@ -491,10 +491,16 @@ def validate_switch_assembly(m, assembly):
         elif d['kind'] == 'switch_table':
             table_labels = [n for n, loc in labels.items()
                             if loc == (start, d['owner']) and re.fullmatch(r'\$L\d+', n)]
+            if m.get('allocations') and any(start < loc[0] < start + d['size'] for loc in labels.values()):
+                raise ValueError('a second table begins inside the switch table')
             body = '\n'.join(bodies.get(d['owner'], []))
+            # gcc 2.6.3 leaves the load to the assembler: lw $2,$L8($2), then j $2.  The HI16 and LO16
+            # that this makes are checked in both objects, as for the other form (validate_relocations).
+            macro = bool(m.get('allocations') and len(table_labels) == 1 and re.search(
+                r'^lw\s+(\$\d+),' + re.escape(table_labels[0]) + r'\(\1\)\nj\s+\1$', body, re.M))
             if (len(table_labels) != 1
-                    or '%hi(' + table_labels[0] + ')' not in body
-                    or '%lo(' + table_labels[0] + ')' not in body
+                    or not macro and ('%hi(' + table_labels[0] + ')' not in body
+                                      or '%lo(' + table_labels[0] + ')' not in body)
                     or not re.search(r'\bj(?:r)?\s+\$\d+\b', body)):
                 raise ValueError('table lacks its own switch dispatch')
             for pos in range(start, start + d['size'], 4):
@@ -579,6 +585,14 @@ def validate_relocations(m, view):
         elif d['kind'] == 'alignment':
             if any(data[start:start + d['size']]):
                 raise ValueError('native alignment is not zero')
+            if m.get('allocations') and any(target[:2] == ('sec', '.rodata')
+                                            and start <= target[2] < start + d['size']
+                                            for kind, target in view.rel.values() if kind != 'LO16'):
+                raise ValueError('relocation targets switch alignment')
+            if m.get('allocations') and any(s[0] == sec and s[1] < start + d['size']
+                                            and s[1] + (s[3] or 1) > start
+                                            for s in view.obj.symbols.values()):
+                raise ValueError('symbol in switch alignment')
         elif d['kind'] == 'switch_table':
             for pos in range(start, start + d['size'], 4):
                 kind, target = actual.get(pos, (None, (None, None, None)))
@@ -590,10 +604,21 @@ def validate_relocations(m, view):
             # Both objects must contain address relocations from this function
             # to the start of its own table; imports cannot supply that table.
             fsec, begin, end = view.funcs[d['owner']]
+            # ELF REL stores a signed low half. HI16 still has to carry
+            # the full paired addend, including the carry at 0x8000.
+            low = ((start & 0xffff) - (0x10000 if start & 0x8000 else 0)) & 0xffffffff
             refs = {kind for (s, off), (kind, target) in view.rel.items()
-                    if s == fsec and begin <= off < end and target == ('sec', '.rodata', start)}
+                    if s == fsec and begin <= off < end and
+                    (target == ('sec', '.rodata', start) or
+                     (m.get('allocations') and kind == 'LO16' and start != low and view.obj.fmt == 'elf'
+                      and target == ('sec', '.rodata', low)))}
             if not {'HI16', 'LO16'} <= refs:
                 raise ValueError('switch owner does not address its table')
+            # The extent is one table: no code may address a word inside it.
+            if m.get('allocations') and any(
+                    kind != 'LO16' and target[:2] == ('sec', '.rodata')
+                    and start < target[2] < start + d['size'] for kind, target in view.rel.values()):
+                raise ValueError('a second table begins inside the switch table')
         inventory.append({'offset': start, 'size': d['size'], 'kind': d['kind']})
     if actual != expected:
         raise ValueError('native head relocation inventory differs')

@@ -66,7 +66,7 @@ class	file	function	message	sites	lines
 -Wcomma	src/dungeon/player/input/player_input.c	move_player_forward	possible misuse of comma operator here	2	133,134
 -Wcomma	src/dungeon/player/object/can_entity_gain_level.c	distribute_experience_and_report_gains	possible misuse of comma operator here	1	985
 -Wcomma	src/dungeon/player/item/animate_and_display_item_use.c	animate_and_display_item_use	possible misuse of comma operator here	2	161,162
--Wcomma	src/dungeon/player/update_player_random_warp.c	update_player_random_warp	possible misuse of comma operator here	1	61
+-Wcomma	src/dungeon/player/player_actions.c	update_player_random_warp	possible misuse of comma operator here	1	1172
 -Wcomma	src/dungeon/system/resource.c	run_town_object_script	possible misuse of comma operator here	1	219
 -Wcomma	src/dungeon/system/util.c	set_music_hold_for_floor_change	possible misuse of comma operator here	1	717
 -Wcomma	src/engine/graphics/sprite_projection.c	project_sprite_commands	possible misuse of comma operator here	3	123,237,242

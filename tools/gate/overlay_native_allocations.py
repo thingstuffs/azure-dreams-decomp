@@ -197,6 +197,30 @@ def check_views(m,ma,ge,addresses):
     if symbol is None and view is ge and ma.obj.symbols[slot['symbol']][2]=='local':continue
     if not symbol or tuple(symbol[:2])!=(section,slot['offset']):raise ValueError('owned symbol placement differs')
    addresses[slot['symbol']]=a['vma']+slot['offset']
+def link_object(m,out,G,run):
+ """Link the guarded object at its allocation addresses, including every text member."""
+ payload=[s for s in G.sections(out/'module.o') if s['flags']&2 and s['size'] and s['name'] not in G.META]
+ if [(s['name'],s['size']) for s in payload]!=expected_payload(m):raise ValueError('unaccounted or reordered GNU allocated payload')
+ nm=run(['mipsel-linux-gnu-nm','-S',out/'module.o'],'object_symbols').decode();lines=[l.split() for l in nm.splitlines()]
+ if any(len(p)>=2 and p[-2].upper()=='C' for p in lines):raise ValueError('GNU COMMON')
+ imports={d['symbol']:d['vma'] for d in m['imports']};undefined={p[-1] for p in lines if len(p)==2 and p[0]=='U'}
+ if undefined!=set(imports):raise ValueError('exact import inventory differs')
+ addresses=dict(imports,**{a['function']:a['vma'] for a in m['members']});anchors={a['section']:a['vma'] for a in m['allocations'] if a['section']!='.text.*'}
+ linker='OUTPUT_FORMAT("elf32-tradlittlemips")\nOUTPUT_ARCH(mips)\n_gp = 0x80080994;\n'+''.join(f'{n} = 0x{v:X};\n' for n,v in imports.items())+'SECTIONS {\n'
+ for i,a in enumerate(sorted(m['allocations'],key=lambda a:a['foff'])):linker+=f' .allocation_{i} 0x{a["vma"]:X} : SUBALIGN(4) {{ "{out/"module.o"}"({a["section"]}) }}\n ASSERT(SIZEOF(.allocation_{i}) == {a["size"]}, "allocation extent")\n'
+ linker+=' /DISCARD/ : { *(.text) *(.reginfo) *(.MIPS.abiflags) *(.pdr) *(.comment) *(.note*) *(.mdebug*) *(.gnu.attributes) }\n}\n';(out/'module.ld').write_text(linker)
+ run(['mipsel-linux-gnu-ld','-EL','-T',out/'module.ld','-Map',out/'module.map','-o',out/'module.elf',out/'module.o'],'link')
+ placed={p[-1]:int(p[0],16) for l in run(['mipsel-linux-gnu-nm','-n','-S',out/'module.elf'],'linked_symbols').decode().splitlines() if len(p:=l.split())>=3}
+ packed=bytearray()
+ for i,a in enumerate(sorted(m['allocations'],key=lambda a:a['foff'])):
+  run(['mipsel-linux-gnu-objcopy','-O','binary','-j',f'.allocation_{i}',out/'module.elf',out/f'allocation_{i}.bin'],'allocation_'+str(i));data=(out/f'allocation_{i}.bin').read_bytes()
+  if len(data)!=a['size']:raise ValueError('linked allocation extent differs')
+  packed.extend(data)
+  for slot in a.get('slots',[]):
+   if 'symbol' in slot and placed.get(slot['symbol'])!=a['vma']+slot['offset']:raise ValueError('natural linked storage address differs')
+ if any(placed.get(a['function'])!=a['vma'] for a in m['members']):raise ValueError('natural linked code address differs')
+ return payload,addresses,anchors,packed
+
 def build(m,out,root,G,substitutions=None,*,artifact_only=False):
  validate(m,root);out.mkdir(parents=True,exist_ok=True);before=G.fingerprint(m,root,windows=not artifact_only);env=dict(os.environ,TMPDIR=str(out),PYTHONDONTWRITEBYTECODE='1')
  source=root/m['source'];candidate_hashes={}
@@ -230,26 +254,7 @@ def build(m,out,root,G,substitutions=None,*,artifact_only=False):
  processed=run([sys.executable,G.gate_tool(root,'ccproc.py'),'--names-tsv',root/'config/names.tsv'],'ccproc',raw);(out/'sectioned.s').write_bytes(processed)
  run([root/'.venv/bin/python',root/'tools/maspsx/maspsx.py','--aspsx-version=2.79','--dont-force-G0','--run-assembler','--gnu-as-path=mipsel-linux-gnu-as','-I'+str(root),'-I'+str(root/'include'),'-EL','-march=r3000','-G8','-o',out/'module.o'],'assemble',processed)
  original=(out/'module.o').read_bytes();(out/'module.untrimmed.o').write_bytes(original);cooked,padding=prepare(m,original,root);(out/'module.o').write_bytes(cooked)
- payload=[s for s in G.sections(out/'module.o') if s['flags']&2 and s['size'] and s['name'] not in G.META]
- if [(s['name'],s['size']) for s in payload]!=expected_payload(m):raise ValueError('unaccounted or reordered GNU allocated payload')
- nm=run(['mipsel-linux-gnu-nm','-S',out/'module.o'],'object_symbols').decode();lines=[l.split() for l in nm.splitlines()]
- if any(len(p)>=2 and p[-2].upper()=='C' for p in lines):raise ValueError('GNU COMMON')
- imports={d['symbol']:d['vma'] for d in m['imports']};undefined={p[-1] for p in lines if len(p)==2 and p[0]=='U'}
- if undefined!=set(imports):raise ValueError('exact import inventory differs')
- addresses=dict(imports,**{a['function']:a['vma'] for a in m['members']});anchors={a['section']:a['vma'] for a in m['allocations'] if a['section']!='.text.*'}
- linker='OUTPUT_FORMAT("elf32-tradlittlemips")\nOUTPUT_ARCH(mips)\n_gp = 0x80080994;\n'+''.join(f'{n} = 0x{v:X};\n' for n,v in imports.items())+'SECTIONS {\n'
- for i,a in enumerate(sorted(m['allocations'],key=lambda a:a['foff'])):linker+=f' .allocation_{i} 0x{a["vma"]:X} : SUBALIGN(4) {{ "{out/"module.o"}"({a["section"]}) }}\n ASSERT(SIZEOF(.allocation_{i}) == {a["size"]}, "allocation extent")\n'
- linker+=' /DISCARD/ : { *(.text) *(.reginfo) *(.MIPS.abiflags) *(.pdr) *(.comment) *(.note*) *(.mdebug*) *(.gnu.attributes) }\n}\n';(out/'module.ld').write_text(linker)
- run(['mipsel-linux-gnu-ld','-EL','-T',out/'module.ld','-Map',out/'module.map','-o',out/'module.elf',out/'module.o'],'link')
- placed={p[-1]:int(p[0],16) for l in run(['mipsel-linux-gnu-nm','-n','-S',out/'module.elf'],'linked_symbols').decode().splitlines() if len(p:=l.split())>=3}
- packed=bytearray()
- for i,a in enumerate(sorted(m['allocations'],key=lambda a:a['foff'])):
-  run(['mipsel-linux-gnu-objcopy','-O','binary','-j',f'.allocation_{i}',out/'module.elf',out/f'allocation_{i}.bin'],'allocation_'+str(i));data=(out/f'allocation_{i}.bin').read_bytes()
-  if len(data)!=a['size']:raise ValueError('linked allocation extent differs')
-  packed.extend(data)
-  for slot in a.get('slots',[]):
-   if 'symbol' in slot and placed.get(slot['symbol'])!=a['vma']+slot['offset']:raise ValueError('natural linked storage address differs')
- if any(placed.get(a['function'])!=a['vma'] for a in m['members']):raise ValueError('natural linked code address differs')
+ payload,addresses,anchors,packed=link_object(m,out,G,run)
  retail=retail_bytes(m,root,G);(out/'module.bin').write_bytes(packed);(out/'retail.bin').write_bytes(retail)
  if packed!=retail:raise ValueError('complete allocation retail mismatch')
  canonical=run([sys.executable,G.gate_tool(root,'ccproc.py'),'--names-only','--names-tsv',root/'config/names.tsv'],'names',raw)
@@ -291,19 +296,29 @@ def project_storage(m,segments,blob,out,root=None):
  projected=expected_storage_projection(m,start,end)
  for piece in projected:
   lo=piece['foff'];hi=lo+piece['size'];overlaps=[(i,s) for i,s in enumerate(segments) if s.start<hi and lo<s.end]
-  if len(overlaps)!=1 or not overlaps[0][1].start<=lo<hi<=overlaps[0][1].end:raise ValueError('owned storage is not one complete raw projection source')
-  index,original=overlaps[0];chunks=[]
-  if original.kind!='raw':
-   row=next((r for r in m.get('data_members',[]) if r['foff']==lo and r['size']==hi-lo),None) if switches(m) or symbolic(m) else None
-   if not row or root is None or original.kind!='c' or (original.start,original.end)!=(row['foff'],row['foff']+row['size']) or (lo,hi)!=(original.start,original.end) or not original.match or original.match.config not in [m['recipe']['cfg'],m['recipe']['cfg'].replace('-G0',' -G0')] or Path(original.match.source).resolve()!=(Path(root)/row['source']).resolve():raise ValueError('owned storage is not the complete canonical switch-data context row')
+  multi=switches(m) and len(m['data_members'])>1
+  if not overlaps or len(overlaps)!=1 and not multi:raise ValueError('owned storage is not one complete raw projection source')
+  index,original=overlaps[0];last,tail=overlaps[-1];chunks=[]
+  cursor=lo
+  for expected,(i,s) in enumerate(overlaps,index):
+   start=max(lo,s.start);end=min(hi,s.end)
+   if start!=cursor or start>=end or multi and (s.vram-s.start!=original.vram-original.start or i!=expected):raise ValueError('incomplete or overlapping storage projection')
+   cursor=end
+   if s.kind=='raw':continue
+   row=next((r for r in m.get('data_members',[]) if r['foff']==start and r['size']==end-start),None) if switches(m) or symbolic(m) else None
+   if not row or root is None or s.kind!='c' or (start,end)!=(s.start,s.end) or not s.match or s.match.config not in [m['recipe']['cfg'],m['recipe']['cfg'].replace('-G0',' -G0')] or Path(s.match.source).resolve()!=(Path(root)/row['source']).resolve():raise ValueError('owned storage is not the complete canonical switch-data context row')
+   if multi and (s.match.start,s.match.size,s.match.func)!=(start,end-start,row['symbol']):
+    raise ValueError('switch projection match identity differs: '+row['id'])
+  if cursor!=hi:raise ValueError('owned storage is not one complete raw projection source')
   if original.start<lo:chunks.append(dataclasses.replace(original,end=lo))
-  allocation=next(a for a in m['allocations'] if a['section']==piece['section'])
-  target=out/('owned_'+piece['section'].lstrip('.')+'_'+format(lo,'x')+'.bin');position=offset(m,lo,hi-lo);target.write_bytes(blob[position:position+hi-lo])
+  position=offset(m,lo,hi-lo)
+  if multi and position+hi-lo>len(blob):raise ValueError('short linked switch projection')
+  target=out/('owned_'+piece['section'].lstrip('.')+'_'+format(lo,'x')+'.bin');target.write_bytes(blob[position:position+hi-lo])
   # These are already linked bytes. Window assembly keeps its own dashboard
   # coordinates; the runtime addresses are proven by the whole-object link.
   chunks.append(dataclasses.replace(original,kind='rowbase',start=lo,end=hi,vram=original.vram+lo-original.start,bytes_path=target,name='owned_'+piece['section'].lstrip('.'),match=None,module_key=m['key']))
-  if hi<original.end:chunks.append(dataclasses.replace(original,start=hi,vram=original.vram+hi-original.start,name=f'L_raw_{hi:06X}'))
-  segments[index:index+1]=chunks
+  if hi<tail.end:chunks.append(dataclasses.replace(tail,start=hi,vram=tail.vram+hi-tail.start,name=f'L_raw_{hi:06X}'))
+  segments[index:last+1]=chunks
  for i,s in enumerate(segments):segments[i]=dataclasses.replace(s,index=i,section=f'.ovlseg_{i:04d}')
  return projected
 def receipt_reason(m,r,root,out,G):

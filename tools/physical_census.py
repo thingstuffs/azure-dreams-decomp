@@ -3356,7 +3356,7 @@ def template_building_slots(records, plots):
     """Possible current and pending IDs for each of the 34 building slots.
 
     src/town/map/load_building_slot_states.c:15-19 copies the two initial IDs.
-    check_build_building_land.c:41-70,77-101 tests partners or dimensions.
+    building_animation_and_lots.c:423-447,448-470 tests partners or dimensions.
     apply_building_pending_updates.c:21-26 promotes the pending ID.
     """
     if len(records) != 67 * 32 or len(plots) != 34 * 8:
@@ -8389,7 +8389,7 @@ RECORD_CHECKS = {
         'Each of 34 pairs at +0x33A4 must be an initial pair from the Town slot table '
         '(`src/town/map/load_building_slot_states.c:15-19`), a reciprocal upgrade or a '
         'dimension-compatible replacement on an eligible plot '
-        '(`src/town/map/check_build_building_land.c`, `CheckBuildBuildingLand`). The pending ID can become '
+        '(`src/town/map/building_animation_and_lots.c`, `CheckBuildBuildingLand`). The pending ID can become '
         'the current one (`src/town/map/apply_building_pending_updates.c`). '
         '`--check` shuffles the 34 pairs 512 times per image. The word at +0x22C predicts '
         'both pairs of empty indices inside the cleared carry area. Both Town layouts '

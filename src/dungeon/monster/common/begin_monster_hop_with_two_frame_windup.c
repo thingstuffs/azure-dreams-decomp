@@ -3,7 +3,6 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/common/begin_monster_hop_with_two_frame_windup.h"
-#include "shared/sprite_frame_state.h"
 
 /*
  * Sets ACTOR_STATE_HOP_TO_TILE, clears its phase, sets action_count to two, and selects a camera-relative

@@ -1,0 +1,575 @@
+{
+  "module": "town_map_building_animation_and_lots",
+  "tables": [
+    {
+      "data_row": "town/D_8008BBE8",
+      "owner": "town/func_800BA42C"
+    },
+    {
+      "data_row": "town/D_8008BC40",
+      "owner": "town/func_800BA718"
+    },
+    {
+      "data_row": "town/D_8008BC98",
+      "owner": "town/func_800BA82C"
+    },
+    {
+      "data_row": "town/D_8008BCF0",
+      "owner": "town/func_800BAC7C"
+    }
+  ],
+  "identity": {
+    "module": "town_map_building_animation_and_lots",
+    "recipe": "2.7.2-cdk-G0",
+    "members": 8,
+    "member_text_bytes": 2652,
+    "switch_tables": [
+      {
+        "id": "town/func_800BA42C",
+        "offset": 0,
+        "bytes": 84
+      },
+      {
+        "id": "town/func_800BA718",
+        "offset": 88,
+        "bytes": 84
+      },
+      {
+        "id": "town/func_800BA82C",
+        "offset": 176,
+        "bytes": 84
+      },
+      {
+        "id": "town/func_800BAC7C",
+        "offset": 264,
+        "bytes": 64
+      }
+    ],
+    "switch_rodata_sha256": "1118619a3ac7e37875aaec3fa27e78792311e6ab14c6cf43a1c7eb96d99c8d57",
+    "switch_relocations": [
+      [
+        0,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        4,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        8,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        12,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        16,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        20,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        24,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        28,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        32,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        36,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        40,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        44,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        48,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        52,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        56,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        60,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        64,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        68,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        72,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        76,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        80,
+        "R_MIPS_32",
+        ".text.func_800B7B8C"
+      ],
+      [
+        88,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        92,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        96,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        100,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        104,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        108,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        112,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        116,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        120,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        124,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        128,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        132,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        136,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        140,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        144,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        148,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        152,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        156,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        160,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        164,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        168,
+        "R_MIPS_32",
+        ".text.func_800B7E78"
+      ],
+      [
+        176,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        180,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        184,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        188,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        192,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        196,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        200,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        204,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        208,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        212,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        216,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        220,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        224,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        228,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        232,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        236,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        240,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        244,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        248,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        252,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        256,
+        "R_MIPS_32",
+        ".text.func_800B7F8C"
+      ],
+      [
+        264,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        268,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        272,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        276,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        280,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        284,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        288,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        292,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        296,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        300,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        304,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        308,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        312,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        316,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        320,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ],
+      [
+        324,
+        "R_MIPS_32",
+        ".text.func_800B83DC"
+      ]
+    ],
+    "member_cells": [
+      "2.7.2-cdk-G0"
+    ],
+    "member_recipes": [
+      {
+        "id": "town/func_800BA42C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800BA718",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800BA82C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800BAA10",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800BAA4C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800BAAE8",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800BABDC",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "town/func_800BAC7C",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      }
+    ],
+    "merged_text_bytes": 2652,
+    "text_equal": true,
+    "relocations_equal": true,
+    "relocations": 183,
+    "merged_other_sections": {},
+    "member_other_sections": [],
+    "proof_units": [
+      {
+        "id": "town/func_800BA42C",
+        "members": [
+          "town/func_800BA42C"
+        ],
+        "text": 748,
+        "source": "src/town/map/advance_building_texture_and_palette.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_800BA718",
+        "members": [
+          "town/func_800BA718"
+        ],
+        "text": 276,
+        "source": "src/town/map/animation/advance_building_animation_frame.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_800BA82C",
+        "members": [
+          "town/func_800BA82C"
+        ],
+        "text": 484,
+        "source": "src/town/map/animation/advance_building_texture_frame.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_800BAA10",
+        "members": [
+          "town/func_800BAA10"
+        ],
+        "text": 60,
+        "source": "src/town/map/animation/create_building_texture_animator.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_800BAA4C",
+        "members": [
+          "town/func_800BAA4C"
+        ],
+        "text": 156,
+        "source": "src/town/map/animation/init_building_animation_for_map_variant.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_800BAAE8",
+        "members": [
+          "town/func_800BAAE8"
+        ],
+        "text": 244,
+        "source": "src/town/map/initialize_building_region_resources.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_800BABDC",
+        "members": [
+          "town/func_800BABDC"
+        ],
+        "text": 160,
+        "source": "src/town/map/mark_populated_building_entities.c",
+        "other_sections": {}
+      },
+      {
+        "id": "town/func_800BAC7C",
+        "members": [
+          "town/func_800BAC7C"
+        ],
+        "text": 524,
+        "source": "src/town/map/check_build_building_land.c",
+        "other_sections": {}
+      }
+    ],
+    "text_sha256": "8ff9b6166c419ec4993e1148576c002abebf6a5a3f8e54725058191f96000ce2",
+    "equal": true
+  },
+  "basis": "Compiler-emitted table bytes and relocations identical to frozen members; evidenced registered table retained with its owner."
+}

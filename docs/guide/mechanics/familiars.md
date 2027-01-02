@@ -43,8 +43,8 @@ and calls the MP feeding helper. It does not hatch an egg inside the target.
 ## Deployment and storage
 
 Verified by reading
-[`begin_familiar_summoning`](../../../src/dungeon/player/begin_familiar_summoning.c),
-[`update_familiar_summoning`](../../../src/dungeon/player/update_familiar_summoning.c)
+[`begin_familiar_summoning`](../../../src/dungeon/player/selected_item_actions.c),
+[`update_familiar_summoning`](../../../src/dungeon/player/selected_item_actions.c)
 and [`store_recalled_familiar`](../../../src/dungeon/player/store_recalled_familiar.c).
 Summoning searches nearby valid placement tiles, loads the selected species,
 spawns the actor and restores its saved record. If carrying another creature,

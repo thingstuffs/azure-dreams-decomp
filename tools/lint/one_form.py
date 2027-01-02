@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One written form for one thing: pointers beside 0, decimal and hex numbers, enums of one, names of callback parameters, braces.
+"""One written form for one thing: pointers beside 0, decimal and hex numbers, enums of one, names of callback parameters, braces, includes.
 
     python3 tools/lint/one_form.py [--root DIR] [--summary] [--write-known] [--base REV]
 
@@ -15,8 +15,9 @@ A place is found when
   callback  the parameters (ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *) are not called body, position, sprite,
             actor, or the last two of (any, ObjectPosition *, SpriteFrameState *) not position, sprite; `unused_` may stand before each;
   brace     the opening brace of a routine stands on a line of its own;
-  empty     two or more empty lines follow each other.
-src/sdk/ is read for null, brace and empty only, as its numbers and names are those of the library.
+  empty     two or more empty lines follow each other;
+  include   a header is named again that the same file has included already, in the same #if or outside it.
+src/sdk/ is read for null, brace, empty and include only, as its numbers and names are those of the library.
 
 The program reads text and knows no types.  It is a guard for new code and no count of the tree: what clang finds is more (of 3,622
 zeros that a compiler takes for pointers it saw about 2,900).  It does not see
@@ -27,7 +28,8 @@ zeros that a compiler takes for pointers it saw about 2,900).  It does not see
             that one quantity stands in two forms;
   enum      typedef enum { A = 1 } T; and an enum with a blank before it;
   callback  a routine with a fifth parameter, a pointer to a routine, (*f)(...), and a type that the prototype leaves without a name;
-  brace     a brace with a blank before it or behind a comment.
+  brace     a brace with a blank before it or behind a comment;
+  include   a header that comes again through another header.
 Files that are not .c or .h are not read (include/ has three .inc files of the assembler).
 
 tools/lint/one_form_known.tsv lists the places that stay: class, file, name (the routine, the enum or its enumerator, the macro, or `-`),
@@ -49,7 +51,7 @@ from bare_ids import grown, list_faults, renamed, split_arguments, strip, text_a
 
 KNOWN = 'tools/lint/one_form_known.tsv'
 # what is checked: a rule that is taken back leaves by its name here
-CLASSES = ('null', 'shift', 'quantity', 'enum', 'callback', 'brace', 'empty')
+CLASSES = ('null', 'shift', 'quantity', 'enum', 'callback', 'brace', 'empty', 'include')
 TYPE = r'(?:(?:const|volatile|static|extern|register|struct|union|enum|unsigned|signed)\s+)*[A-Za-z_]\w*'
 NOT_TYPE = {'return', 'else', 'case', 'goto', 'sizeof', 'do', 'typedef', 'define', 'include', 'if', 'while', 'for', 'switch'}
 IS_TYPE = re.compile(r'^(?:const\s+)?(?:struct|union|enum)\b|(?:[A-Z]\w*|[su](?:8|16|32|64)|void|char|short|int|long|signed|unsigned|_t)$')
@@ -192,6 +194,25 @@ def names_of(text):
     return out
 
 
+def include_places(raw):
+    """The #include lines whose header the file has included before, where that earlier line holds as well"""
+    found, branch, seen, at, number = [], [], {}, 0, 0
+    for line in raw.splitlines(True):
+        m = re.match(r'[ \t]*#[ \t]*(if|elif|else|endif|include)(?:n?def)?\b[ \t]*(["<][^">]+[">])?', line)
+        if m and m[1] == 'include' and m[2]:
+            if any(tuple(branch[:len(b)]) == b for b in seen.get(m[2], ())):
+                found.append(at)
+            seen.setdefault(m[2], []).append(tuple(branch))
+        elif m:
+            number += 1
+            if m[1] != 'if' and branch:
+                branch.pop()
+            if m[1] != 'endif':
+                branch.append(number)
+        at += len(line)
+    return found
+
+
 def places(name, raw, known):
     """[(class, offset)] of one file"""
     text = strip(raw)
@@ -203,6 +224,7 @@ def places(name, raw, known):
         found += [('enum', m.start()) for m in ONE.finditer(text)]
     found += [('brace', m.start() + 1) for m in re.finditer(r'(?<=\))[ \t]*\n\s*\{', text) if text[m.end() - 2] == '\n']
     found += [('empty', m.start()) for m in re.finditer(r'(?<=\n)(?:[ \t]*\n){2,}', raw)]
+    found += [('include', p) for p in include_places(raw)]
     return sorted({x for x in found if x[0] in CLASSES}, key=lambda x: x[1])
 
 
@@ -218,7 +240,7 @@ def scan(root):
         spans = names_of(strip(t)) if found else ()
         for cls, at in found:
             line = t.count('\n', 0, at) + 1
-            inside = [(a, who) for a, b, who in spans if a <= at < b] if cls != 'empty' else ()
+            inside = [(a, who) for a, b, who in spans if a <= at < b] if cls not in ('empty', 'include') else ()
             out.append((cls, name, max(inside)[1] if inside else '-', line, ' '.join(t.split('\n')[line - 1].split())[:120]))
     return out
 

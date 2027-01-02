@@ -25,7 +25,6 @@
 #include "town/data.h"
 #include "main/data.h"
 #include "shared/direction.h"
-#include "script_symbols.h"
 #include "engine/text.h"
 
 #define INIT_GYM_SCORE(node, body, image) { \

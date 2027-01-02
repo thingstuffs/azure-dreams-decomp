@@ -1,0 +1,23 @@
+{
+  "module": "dungeon_player_dodge_and_push",
+  "ledger_group": {
+    "container": "dungeon",
+    "module": "dodge_and_push.c",
+    "module_index": 134270
+  },
+  "members": [
+    "dungeon/D_80083248",
+    "dungeon/D_80083260",
+    "dungeon/func_8008C504",
+    "dungeon/func_8008C8B8"
+  ],
+  "confidence": "strong",
+  "coverage_complete": true,
+  "basis": [
+    "Not proven, inferred from the switch tables (5 entries of dungeon/func_8008C504 at 0x800889A8; 20 entries of dungeon/func_8008C8B8 at 0x800889C0): they lie in the order of the routines, and one zero word stands between each table and the next. The compiler aligns a table to 8 bytes within one file, and the linkers that were tried set the next object on a multiple of 4, so the word points to one file for both tables. The routines from the first switch to the last are then of that file.",
+    "Decision 72: signed (switch tables).",
+    "Members are the contiguous registered home rows 0xAC504..0xACD90 at one uniform recipe; tools/tu/tu_merge.py proved the module object equal to the in-order concatenation of the members compiled one by one (code bytes and relocations)."
+  ],
+  "private_functions": [],
+  "source_facades": "Members are inlined; no standalone member files remain."
+}

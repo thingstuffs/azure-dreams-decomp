@@ -123,7 +123,7 @@
     },
     {
       "row": "dungeon/func_812C5C08",
-      "tu": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_trail_attack.c",
+      "tu": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "home": "dungeon/func_812A7C08",
       "foff": "0x12e5c08",
       "vma": "0x80155408",
@@ -151,7 +151,7 @@
     },
     {
       "row": "dungeon/func_812C6130",
-      "tu": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_ellipse_attack.c",
+      "tu": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "home": "dungeon/func_812A8130",
       "foff": "0x12e6130",
       "vma": "0x80155930",

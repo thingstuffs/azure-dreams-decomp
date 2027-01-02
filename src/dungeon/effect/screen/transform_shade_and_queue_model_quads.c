@@ -8,7 +8,6 @@
 #include "dungeon/effect/screen.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
-#include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgpu_packets.h"

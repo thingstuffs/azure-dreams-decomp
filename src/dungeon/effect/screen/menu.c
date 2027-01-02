@@ -7,7 +7,6 @@
 #include "shared/vec3s.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/screen/actor_linked_particle.h"
-#include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
 #include "shared/object_node.h"
 #include "engine/graphics/sprite_scratch.h"

@@ -1,0 +1,55 @@
+{
+  "module": "town_map_yorozu_props",
+  "runtime_views": {
+    "D_8006CCD8": {
+      "symbol": "D_8006CCD8",
+      "kind": "runtime_data",
+      "vma": 2147929304,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_map_yorozu_props.imports.json",
+      "declaration": "include/shared/dir_step.h"
+    },
+    "D_8006CCE8": {
+      "symbol": "D_8006CCE8",
+      "kind": "runtime_data",
+      "vma": 2147929320,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_map_yorozu_props.imports.json",
+      "declaration": "include/shared/dir_step.h"
+    },
+    "D_80073600": {
+      "symbol": "D_80073600",
+      "kind": "runtime_data",
+      "vma": 2147956224,
+      "view_bytes": 4,
+      "owner": "resident_runtime:slus",
+      "evidence": "docs/evidence/town_map_yorozu_props.imports.json",
+      "declaration": "include/town/map/resource.h"
+    }
+  },
+  "views": {},
+  "maps": {},
+  "basis": [
+    "Existing runtime objects and explicitly reviewed address anchors referenced by this TU; external runtime views, no allocation claim.",
+    "Views of other proven resident load regions (engine) of this container; no ownership claim."
+  ],
+  "view_bytes_method": {
+    "D_8006CCD8": "word_default",
+    "D_8006CCE8": "word_default",
+    "D_80073600": "word_default",
+    "D_80089684": "retail_string",
+    "D_800D2134": "retail_string",
+    "D_800D214C": "retail_string",
+    "D_800D215C": "retail_string",
+    "D_800D216C": "retail_string",
+    "D_800D219C": "retail_string",
+    "D_800D21B4": "word_default",
+    "D_800D2238": "retail_string",
+    "D_800D225C": "word_default",
+    "D_800F9D80": "retail_string",
+    "D_80112070": "word_default"
+  },
+  "address_only_anchors": {}
+}

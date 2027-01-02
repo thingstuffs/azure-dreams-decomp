@@ -11,7 +11,6 @@
 #include "slus.h"
 #include "sdk/libgpu.h"
 #include "town/data.h"
-#include "script_symbols.h"
 
 /* Builds the wheel of fortune: its controller, the wheel and the three fields to bet on, then backs up a palette
  * row. Returns 0. */

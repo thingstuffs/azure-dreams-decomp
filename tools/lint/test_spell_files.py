@@ -79,6 +79,14 @@ class Tree(unittest.TestCase):
         self.assertNotIn('has %s and had not' % glow, out)
         renamed('ring\n', glow); self.put(ring, 'ring\n'); self.refused('has %s and had not' % glow, '--base', 'HEAD')          # a copy: the old file is still there
 
+    def test_what_only_looks_renamed_is_refused(self):
+        ring, other = 'src/dungeon/spell/fire/ring.c', 'src/dungeon/effect/common.c'
+        def start(new): self.setUp(); self.apart(); self.put(ring, 'ring\n'); self.put(other, 'ring\n'); self.known(self.ROW); self.commit(); (self.R/ring).unlink(); self.rows['a3'] = A + 0x200, new; self.known((*self.ROW[:2], 'src/dungeon/spell/fire.c ' + new, self.ROW[3]))
+        start(other); self.write(); self.put(other, 'ring\n'); self.refused('has %s and had not' % other, '--base', 'HEAD')                     # it stood there before
+        glow = 'src/dungeon/spell/fire/glow.c'; start(glow); self.write(); (self.R/glow).unlink(); (self.R/glow).symlink_to(self.R/other); self.refused('has %s and had not' % glow, '--base', 'HEAD')      # a link
+        start(glow); self.write(); self.put(glow, 'ring\n'); self.assertEqual(self.go('--base', 'HEAD')[0], 0)
+        (self.R/ring).symlink_to('nowhere'); self.refused('has %s and had not' % glow, '--base', 'HEAD')                                      # the old name is a link to nothing
+
     def test_another_reason_is_shown(self):
         self.apart(); self.known(self.ROW); self.commit(); self.known((*self.ROW[:3], 'other')); rc, out = self.go('--base', 'HEAD'); self.assertEqual(rc, 0); self.assertIn('another reason, read it: other', out)
 

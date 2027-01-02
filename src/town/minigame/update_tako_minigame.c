@@ -17,7 +17,6 @@
 #include "town/player/object.h"
 #include "town/data.h"
 #include "shared/pad_state.h"
-#include "script_symbols.h"
 #include "shared/disc_layout.h"
 
 /* Runs the Tako game: ten timed volleys with the targets' throws shuffled, then sends the targets away and records a

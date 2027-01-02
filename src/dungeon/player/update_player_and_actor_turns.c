@@ -46,7 +46,6 @@ struct ObjectPosition;
 #include "dungeon/item.h"
 #include "slus.h"
 #include "engine/graphics.h"
-#include "dungeon/data.h"
 
 #include "dungeon/player/button_latch_data.h"
 #include "dungeon/effect/camera_follow.h"

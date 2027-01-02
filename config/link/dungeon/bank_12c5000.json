@@ -113,7 +113,7 @@
     },
     {
       "row": "dungeon/func_812A7C08",
-      "tu": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_trail_attack.c",
+      "tu": "src/dungeon/monster/kewne_uncached/kewne_uncached_air_attacks.c",
       "home": "dungeon/func_812A7C08",
       "foff": "0x12c7c08",
       "vma": "0x80173408",

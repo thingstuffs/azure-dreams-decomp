@@ -11,7 +11,6 @@
 #include "sdk/libc.h"
 #include "town/map.h"
 #include "town/map/motion.h"
-#include "script_symbols.h"
 
 /* Values of BurstParticleSpawnerObject.state. */
 enum TownBurstState {

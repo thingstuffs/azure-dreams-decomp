@@ -16,7 +16,6 @@
 #include "engine/node.h"
 #include "slus.h"
 #include "town/minigame.h"
-#include "script_symbols.h"
 #include "shared/monster_ids.h"
 #include "engine/text.h"
 

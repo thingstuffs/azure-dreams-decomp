@@ -208,7 +208,7 @@ crystal is still in the air. While another one lies on the floor or is in the
 bag, a throw brings nothing. That it is floor 40 is read from the tables on the
 disc; the rest was watched in a PC build made from this source.
 [Count](../../src/dungeon/actor/animation/animate_and_schedule_dungeon_spawn.c),
-[throw](../../src/dungeon/player/object/update_throw_carried_object.c),
+[throw](../../src/dungeon/player/player_actions.c),
 [known bug](../BUGS.md#b032-two-wind-crystals-replace-one-on-floor-40)
 
 **27. One giant room is a special case, and also a fallback.** Two different

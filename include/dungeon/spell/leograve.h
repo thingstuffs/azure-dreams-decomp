@@ -104,7 +104,6 @@ extern u8 camera_z_ease_pending_flag[16];
 extern SpritePartCommand orbit_projectile_trail_commands;
 #include "dungeon/effect/sprite/rising_entries.h"
 extern SpritePartCommand orbit_projectile_sprite_source[];
-#include "dungeon/effect/sprite/shared_entries.h"
 #include "shared/entity_height_offsets.h"
 struct ViewSlotWork;
 void interpolate_view_parameters(struct ViewSlotWork *tracker);

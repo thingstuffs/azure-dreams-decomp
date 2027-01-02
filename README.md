@@ -17,12 +17,12 @@ own code is C. The rest is Sony's library and a few bytes of hand-written assemb
 and casts.
 
 <!-- generated:status -->
-As of landing 305, from [STATUS.md](STATUS.md):
+As of landing 306, from [STATUS.md](STATUS.md):
 
 | Measurement | Result |
 | --- | --- |
 | Registered functions and data rows | 21,649, together 8,268,412 bytes; `make check` compares all of them with the disc |
-| Code | 8,006,148 bytes, of which 7,947,272 (99.3%) are C and 58,868 are Sony library code kept as assembler |
+| Code | 8,018,232 bytes, of which 7,959,356 (99.3%) are C and 58,868 are Sony library code kept as assembler |
 | The executable alone | 225,000 bytes of code, 170,140 of them C and 54,852 library code |
 | Compressed menu program | 58,088 bytes built from C and compared after unpacking |
 | [Quality level](docs/PLAN.md#quality-levels) L3 or better | 87.9% of the registered bytes |
@@ -34,7 +34,7 @@ they are counted apart: every byte of the five game files has a class or is list
 
 | Where the bytes belong | Bytes |
 | --- | --- |
-| Disc census, 50,952,192 bytes | **7,980,047** with C, **42,627,385** in checked classes, including **94,571** in bounded reads with opaque contents, **157,905** in declared classes, **186,855** unclassed |
+| Disc census, 50,952,192 bytes | **7,981,439** with C, **42,625,993** in checked classes, including **94,571** in bounded reads with opaque contents, **157,905** in declared classes, **186,855** unclassed |
 
 [What the check proves](docs/BUILD.md#what-the-check-proves), [the quality levels](docs/PLAN.md) and the
 [disc census](docs/evidence/physical_coverage.md) explain these figures.
@@ -102,7 +102,7 @@ to the adrando randomizer guide and the Azure Dreams community.
 ## Remaining work
 
 <!-- generated:remaining-work -->
-As of landing 305, from [its account](docs/landings/accuracy_305.md):
+As of landing 306, from [its account](docs/landings/accuracy_306.md):
 
 | What is open | Count |
 | --- | ---: |

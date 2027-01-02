@@ -8,7 +8,6 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_height_query.h"
-#include "shared/gpu_packets.h"
 #include "shared/dungeon_effect_status.h"
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"

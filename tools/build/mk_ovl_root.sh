@@ -74,5 +74,8 @@ mkdir -p "$B/work/disc"
 link_if_changed "$ROOT/work/disc/containers" "$B/work/disc/containers"
 # Fidelity helpers and native review inputs are synchronized with the base tools.
 rm -f "$B/config/overlay_modules_disabled"
-PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/tools/gate/overlay_module_gate.py" --root "$ROOT" --graph
+# The first switch measurement consumes the view before the graph can admit the row.
+if [ "${1:-}" != "--for-switch-measurement" ]; then
+  PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/tools/gate/overlay_module_gate.py" --root "$ROOT" --graph
+fi
 echo "gate root: $B"

@@ -34,7 +34,7 @@ TYPE_ALWAYS = {'include/common.h'}
 # Interface headers may include only shared-concept type headers (decision 61(f)); these are pure
 # (typedefs, struct definitions, extern declarations, macros -- no code, data or asm).
 TYPE_HEADER_DIRS = ('include/shared/', 'include/records/')
-TYPE_HEADER_FILES = {'include/common.h', 'include/m2c_compat.h', 'include/game.h', 'include/globals.h'}
+TYPE_HEADER_FILES = {'include/common.h', 'include/game.h', 'include/globals.h'}
 
 
 def type_header_ok(path):

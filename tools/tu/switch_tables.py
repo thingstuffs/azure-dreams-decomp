@@ -16,6 +16,7 @@ import argparse
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -68,6 +69,57 @@ def parse(text):
             raise ValueError('a table points into no routine or into two')
         order.setdefault(owners.pop(), []).append([p[1] for p in at])
     return order
+
+
+def aligned(end):
+    """gcc issues .align 3 before each switch, relative to the section start."""
+    return end + (-end % 8)
+
+
+def dispatches(unit, text, relocs):
+    """Per member, in the order of its code: [(place of HI16, place of LO16, offset in .rodata)].
+
+    The assembler expands the load of a table into a HI16 and the LO16 that follows it; anything else is refused."""
+    found, at = {}, 0
+    for m in unit:
+        mine = [(pos - at, kind) for pos, kind, symbol in relocs if at <= pos < at + m['size'] and symbol == '.rodata']
+        if len(mine) % 2 or any(kind != ('R_MIPS_LO16' if i % 2 else 'R_MIPS_HI16') or pos % 4
+                                for i, (pos, kind) in enumerate(mine)):
+            raise ValueError('unexpected switch address relocation: ' + m['id'])
+        found[m['id']] = [(at + hi, at + lo, (struct.unpack_from('<H', text, at + hi)[0] << 16)
+                           + struct.unpack_from('<h', text, at + lo)[0]) for (hi, _), (lo, _) in zip(mine[::2], mine[1::2])]
+        at += m['size']
+    if at != len(text):
+        raise ValueError('the text is not that of its members')
+    return found
+
+
+def object_tables(unit, data, relocs, loads):
+    """The tables of one object in member order: [{id, offset, size}].
+
+    The words of a table point into the routine that holds the switch, and a table begins where that routine loads one
+    (loads: see dispatches).  So two tables of one routine are two, also when no word of alignment stands between them."""
+    tables = []
+    cursor = 0
+    if any(kind != 'R_MIPS_32' for _, kind, _ in relocs):
+        raise ValueError('unexpected relocation in the switch tables')
+    for m in unit:
+        words = [off for off, _, sym in relocs if sym == '.text.' + m['function']]
+        starts = sorted({offset for _, _, offset in loads[m['id']]})
+        if not words and not starts:
+            continue
+        for start, stop in zip(starts, starts[1:] + [len(data)]):
+            own = [off for off in words if start <= off < stop]
+            end = start + len(own) * 4
+            if (not own or start != aligned(cursor) or own != list(range(start, end, 4)) or any(data[cursor:start])
+                    or any(int.from_bytes(data[i:i+4], 'little') not in range(0, m['size'], 4) for i in own)):
+                raise ValueError('switch extent, owner or alignment differs: ' + m['id'])
+            tables.append(dict(id=m['id'], offset=start, size=end-start))
+            cursor = end
+    if (not tables or sum(t['size'] for t in tables) != 4 * len(relocs)
+            or len(data) not in (cursor, aligned(cursor), cursor + (-cursor % 16)) or any(data[cursor:])):
+        raise ValueError('incomplete switch relocations or nonzero padding')
+    return tables
 
 
 def names(root):

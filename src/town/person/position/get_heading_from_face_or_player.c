@@ -7,7 +7,6 @@
 #include "town/person/position.h"
 
 #include "town/person/object_setup.h"
-#include "town/person/position.h"
 
 /* For the selected collider and matching slot object, return the heading for the selected face. Otherwise calculate
  * the heading toward the player. */

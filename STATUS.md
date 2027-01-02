@@ -2,15 +2,15 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; the counts are computed, none is typed in.
 
-Generated 2027-01-02T02:16:53Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2027-01-02T06:29:11Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
 
 | | |
 |---|---|
-| **Matched** | 21,649 functions and data rows, 8,268,412 bytes, in 5 containers (`slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town` = TOWN overlays, `dungeon` = DUNGEON overlays, `ovmovie` = OVMOVIE overlay) |
-| **Compared with retail** | every row: `make check` compares the whole images and stops when an overlay row lies outside the images. 21,014 rows also have a first score of their own; 635 were registered later without one |
+| **Matched** | 21,668 functions and data rows, 8,269,760 bytes, in 5 containers (`slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town` = TOWN overlays, `dungeon` = DUNGEON overlays, `ovmovie` = OVMOVIE overlay) |
+| **Compared with retail** | every row: `make check` compares the whole images and stops when an overlay row lies outside the images. 21,033 rows also have a first score of their own; 635 were registered later without one |
 | **Code that is C** | 99.9% as C; 99.9% counting byte-identical copies of C functions proven elsewhere (of 7,793,232 bytes of classified or estimated code in `dungeon`, `main`, `ovmovie`, `town`; `slus` is accounted by its own rows; breakdown under Not yet C) |
 | **Assembler scaffolding left** | 0 pin sites in 0 rows (from 25,850 at the first pass) |
 | **Readability** | L3 87.9% of bytes (levels below) |
@@ -52,15 +52,15 @@ Older DUNGEON head banks: 72 bytes without C, outside the game-code totals; thei
 |---|---:|---:|---:|---:|---:|
 | slus | 851 | 455,984 | 850 | 455,780 | 1 |
 | main | 511 | 72,268 | 458 | 65,952 | 53 |
-| town | 6,110 | 838,872 | 5,859 | 812,068 | 251 |
-| dungeon | 14,166 | 6,897,660 | 13,836 | 6,673,524 | 330 |
+| town | 6,116 | 839,700 | 5,865 | 812,896 | 251 |
+| dungeon | 14,179 | 6,898,180 | 13,849 | 6,674,044 | 330 |
 | ovmovie | 11 | 3,628 | 11 | 3,628 | 0 |
-| ALL | 21,649 | 8,268,412 | 21,014 | 8,010,952 | 635 |
+| ALL | 21,668 | 8,269,760 | 21,033 | 8,012,300 | 635 |
 
 The last three columns come from `ledger/baseline.jsonl`, the score a row got by itself when it was first registered. A row registered later has none; that says nothing about its bytes. `make check` compares the whole images that hold the rows.
 
 
-Data rows: 152 (6,048 B); stale-image residue DATA: 0 (0 B).
+Data rows: 171 (7,396 B); stale-image residue DATA: 0 (0 B).
 
 Placement unproven (excluded from L4 module placement): 6 rows (1,316 B): town/D_802F100C, town/D_802F1074, town/D_802F11AC, dungeon/D_808CB000, dungeon/D_80921000, dungeon/func_80921000
 
@@ -72,18 +72,18 @@ Baseline NOT exact: 0 rows
 
 | level | bytes | % |
 |---|---:|---:|
-| L0 | 8,010,952 | 96.9% |
-| L1 | 8,010,952 | 96.9% |
-| L2 | 8,010,952 | 96.9% |
+| L0 | 8,012,300 | 96.9% |
+| L1 | 8,012,300 | 96.9% |
+| L2 | 8,012,300 | 96.9% |
 | L3 | 7,268,260 | 87.9% |
-| L4 | 1,311,032 | 15.9% |
-| L5 | 884,544 | 10.7% |
+| L4 | 1,332,744 | 16.1% |
+| L5 | 894,012 | 10.8% |
 
 L0 byte-exact, L1 no fidelity blockers, L2 typed field access, L3 readable body landed in `src/`, L4 zero pins and placed in a registered module (a modern grouping, so L4 and L5 do not measure readability) with a shared header and current make image proof, L5 nothing left (no fidelity site, goto table, inline asm or `NON_MATCHING`). Full definitions: docs/PLAN.md.
 
 On shared record headers (T7, `include/records/`): 0 rows, 0 bytes (0.0%); records used: 0.
 
-L4 residue (rows below L4, by blocker; a row can carry more than one; parked containers excluded): pins 0 rows (0 B), tail_jump 0 rows (0 B), not_in_module 18,004 rows (6,688,376 B).
+L4 residue (rows below L4, by blocker; a row can carry more than one; parked containers excluded): pins 0 rows (0 B), tail_jump 0 rows (0 B), not_in_module 17,968 rows (6,666,664 B).
 
 ## Code shape: what is left to clean in the C
 
@@ -97,7 +97,7 @@ Defects still present in the current tree (files = source texts, one for each ro
 | any live audit site, unnarrowed | 1,486 | 2,673,616 | 32.3% |
 | do{}while(0) scheduling barrier | 2 | 232 | 0.0% |
 | local address-named struct | 4 | 10,092 | 0.1% |
-| clean shape | 7,373 | 8,150,432 | 98.6% |
+| clean shape | 7,392 | 8,151,780 | 98.6% |
 
 <details><summary>pinned first-pass text vs current tree, every defect</summary>
 
@@ -117,7 +117,7 @@ Defects still present in the current tree (files = source texts, one for each ro
 | do{}while(0) scheduling barrier (scaffolding, pure C) | 226 | 155,656 | 1.9% | 2 | 232 | 0.0% |
 | fake dependency x=(e)+a;x-=a / arg+v-v (scaffolding, pure C) | 1 | 408 | 0.0% | 0 | 0 | 0.0% |
 | local address-named struct | 617 | 336,268 | 4.1% | 4 | 10,092 | 0.1% |
-| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 610 | 144,940 | 1.8% | 7373 | 8,150,432 | 98.6% |
+| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 610 | 144,940 | 1.8% | 7392 | 8,151,780 | 98.6% |
 
 </details>
 
@@ -126,7 +126,7 @@ Pin sites now: 0 in 0 rows; none left.  At the pin: 25,850; REG 12,778, KEEP 6,9
 
 ## Image proof
 
-`make check`: 1423/1423 images exact; 9651 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
+`make check`: 1423/1423 images exact; 9634 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
 
 
 

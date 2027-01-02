@@ -21,7 +21,6 @@ struct SpriteFrameState;
 struct ObjectPosition;
 #include "common.h"
 #include "sdk/libgte.h"
-#include "dungeon/effect/particle/vertex_transform.h"
 #include "dungeon/actor.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
@@ -110,7 +109,6 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/particle.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 
-#include "sdk/libgte.h"
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"

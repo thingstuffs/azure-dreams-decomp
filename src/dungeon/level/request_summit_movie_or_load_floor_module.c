@@ -5,7 +5,6 @@
 #include "dungeon/actor.h"
 #include "engine/resource.h"
 #include "engine/cd_commands.h"
-#include "script_symbols.h"
 #include "shared/game_state.h"
 
 /* On floor 40 of the story dungeon, while the ending flag is clear, asks once for the last floor movie; otherwise reads

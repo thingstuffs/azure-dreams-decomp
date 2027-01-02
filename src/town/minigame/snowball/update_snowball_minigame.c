@@ -23,7 +23,6 @@
 #include "town/player/state.h"
 #include "slus/utility_hooks.h"
 #include "shared/direction.h"
-#include "script_symbols.h"
 #include "engine/text.h"
 
 /* Runs the snowball game: brings the player into place, shows the aim, counts the targets hit in each of eight rounds

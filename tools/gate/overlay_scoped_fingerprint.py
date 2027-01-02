@@ -429,6 +429,10 @@ def screening(m, levels, baseline, G):
         if data and G.Z.symbolic(m):
             out[a['id']] = {'ownership': 'registered_symbolic_table', 'owner': next(s['owner'] for _,s in G.Z.P.slots(m) if s['symbol']==a['symbol'])}
             continue
+        if data and G.Z.switches(m) and a['id'] not in levels:
+            # Absence is distinct from a negative level. Bind the actual measurement.
+            out[a['id']] = {'level': None, 'baseline': baseline[a['id']]}
+            continue
         level = levels[a['id']]
         out[a['id']] = eligibility(level, data)
         if data: out[a['id']]['baseline_exact'] = baseline[a['id']].get('exact') is True
@@ -443,17 +447,26 @@ def fingerprint(m, root, G, windows=True):
     root=Path(root).absolute()
     return memo(('fingerprint',str(root),json.dumps(m,sort_keys=True),bool(windows),G.__name__),lambda:_fingerprint(m,root,G,windows))
 
+def main_payload(m):
+    """A MAIN module has text only, or text and the jump tables that the compiler makes for its switches."""
+    if m.get('owned_data'): return False
+    if not (m.get('data_members') or m.get('allocations') or m.get('allocation_model')): return True
+    import overlay_switch_allocations as X
+    if not X.enabled(m): return False
+    X.validate(m)
+    return True
+
 def _fingerprint(m, root, G, windows):
     if m.get('container') not in {'main','town','dungeon','ovmovie'}:
         raise ValueError('scoped fingerprint does not model this container evidence')
     # tu7 MAIN owner model: a MAIN module may import retail views of its own proven load region
     # (owner retail_asset:main:<region>, bound below by retail bytes) and SLUS runtime objects;
-    # owned payload and allocation models stay text-only.
-    if m.get('container') == 'main' and (m.get('owned_data') or m.get('data_members') or m.get('allocations')
+    # an owned payload stays refused; of the allocation models only the tables of the module's own switches are bound.
+    if m.get('container') == 'main' and (not main_payload(m)
             or any(d.get('kind') not in ('function', 'data', 'runtime_data') or 'asset' in d
                    or (d.get('kind') == 'data' and d.get('owner') != 'retail_asset:main:' + m['region'])
                    for d in m.get('imports', []))):
-        raise ValueError('MAIN scoped modules currently require text-only payload and function-only imports')
+        raise ValueError('MAIN scoped modules currently require text-only payload (or switch tables of their own) and function-only imports')
     reg,assign,splits,regions,owners,mods,physical,wins=validate(root,G)
     current=next((v for v in mods if v['key']==m['key']),None)
     if current!=m:raise ValueError('stale supplied manifest entry')

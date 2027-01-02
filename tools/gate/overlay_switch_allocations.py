@@ -1,47 +1,107 @@
-"""One compiler-generated switch table and one natural contiguous text allocation.
+"""Compiler-generated switch tables and one natural contiguous text allocation.
 
-The table has its own existing logical data row. It is never copied from retail
+Each table has its own existing logical data row. It is never copied from retail
 or supplied by C literals; native rodata emission and relocation checks own it.
 """
 import json,re,struct
 import overlay_native_rodata as N
+from gate_read_cache import digest
 MODEL='separated-switch-allocations-v1'
 def enabled(m):return m.get('allocation_model')==MODEL
 
+def rodata(m):
+ return next(a for a in m['allocations'] if a['section']=='.rodata')
+
 def validate_ownership(m,rows):
  validate(m)
- data=m['data_members'][0];slot=next(a for a in m['allocations'] if a['section']=='.rodata')['slots'][0]
- owner=next(a for a in m['members'] if a['function']==slot['owner'])
- r=rows[data['id']]
- if (r.get('row_kind'),r.get('data_kind'),r.get('ownership_status'),r.get('owner'))!=('data','jump_table','evidenced',owner['id']):raise ValueError('switch row ownership is not evidenced by the registry')
+ owners={a['function']:a['id'] for a in m['members']}
+ for data,slot in zip(m['data_members'],rodata(m)['slots']):
+  if data['id'] not in rows:raise ValueError('missing switch registry row: '+data['id'])
+  r=rows[data['id']]
+  if len(m['data_members'])>1 and r.get('true_name')!='D_%08X'%data['vma']:
+   raise ValueError('switch true name differs from proven address: '+data['id'])
+  if len(m['data_members'])>1 and (r.get('source_row') or rows.get(owners[slot['owner']],{}).get('source_row')):
+   raise ValueError('placed copy cannot own a home switch allocation: '+data['id'])
+  if (r.get('row_kind'),r.get('data_kind'),r.get('ownership_status'),r.get('owner'))!=('data','jump_table','evidenced',owners[slot['owner']]):raise ValueError('switch row ownership is not evidenced by the registry')
+
+def switch_context(m,packed,root,G):
+ # Bind the code, placement and alignment checked with each table. Another
+ # table is measured independently and cannot supply this row's result.
+ data=rodata(m);body=bytearray(packed)
+ for slot in data['slots']:
+  start=slot['offset'];body[start:start+slot['size']]=bytes(slot['size'])
+ includes={n:digest(root/n) for n in G.closure(root,[m['source']]) if n!=m['source']}
+ return N.digest(json.dumps([m['recipe'],m['members'],m['allocations'],m['imports'],includes],sort_keys=True).encode()+body)
+
+def check_baseline(m,a,rows,record,root,G):
+ row=rows[a['id']]
+ # Only a table measured in its owning TU can enter without a levels record.
+ expected=dict(status='ok',proof='compiled-object-bytes',switch_owner=row['owner'],foff=a['foff'],
+               bytes=a['size'],target_bytes=a['size'],link_vram=a['vma'],placement='proven',
+               relocations='resolved; none masked',src_sha=digest(root/a['source']),
+               gate_config=row.get('gate_config'),subs=0,indels=0,total=0,gen_words=a['size']//4,tgt_words=a['size']//4)
+ expected['class']='match'
+ owner=next(b for b in m['members'] if b['id']==row['owner'])
+ mismatch=[k for k,v in expected.items() if record.get(k)!=v]
+ if not re.fullmatch('[0-9a-f]{64}',str(record.get('object_sha'))):mismatch.append('object_sha')
+ if record.get('exact') is not True:mismatch.append('exact')
+ if (mismatch or not row.get('gate_config') or rows[owner['id']].get('source_row') or row.get('source_row')
+     or a['source']!=owner['source'] or a['source']!=m['source']):
+  raise ValueError('missing exact switch baseline with its code: '+a['id']+' '+','.join(mismatch))
+ packed=G.Z.retail_bytes(m,root,G)
+ if record.get('switch_context')!=switch_context(m,packed,root,G):
+  raise ValueError('stale switch code, includes, alignment or recipe: '+a['id'])
+ off,size=a['foff'],a['size']
+ if size>=16:
+  start=off-rodata(m)['foff'];h=N.digest(packed[start:start+size])
+  valid=record.get('generated_sha')==record.get('retail_sha')==h
+ else:
+  start=off-off%16;length=off+size+(-(off+size)%16)-start
+  family=m['container'];name=family.upper()
+  with (root/'work/disc/containers'/G.CONTAINERS[family]).open('rb') as f:
+   f.seek(start);block=f.read(length)
+  valid=len(block)==length and record.get('retail_window')==dict(file=name+'.BIN' if family=='ovmovie' else name+'/'+name+'.BIN',offset=start,length=length,sha256=N.digest(block))
+ if not valid:raise ValueError('stale switch table comparison: '+a['id'])
 
 def validate(m,root=None,region=None):
- if not enabled(m) or m.get('owned_data') or len(m.get('data_members',[]))!=1 or not m.get('members') or any(a.get('body_offset') for a in m['members']):raise ValueError('unsupported separated switch cohort')
+ if not enabled(m) or m.get('owned_data') or not m.get('data_members') or not m.get('members') or any(a.get('body_offset') for a in m['members']):raise ValueError('unsupported separated switch cohort')
  allocations=m.get('allocations',[])
- if len(allocations)!=2 or {a['section'] for a in allocations}!={'.rodata','.text.*'}:raise ValueError('one switch and one text allocation required')
- data=next(a for a in allocations if a['section']=='.rodata');code=next(a for a in allocations if a['section']=='.text.*');row=m['data_members'][0];members=m['members']
+ if len(allocations)!=2 or {a['section'] for a in allocations}!={'.rodata','.text.*'}:raise ValueError('one rodata and one text allocation required')
+ data=rodata(m);code=next(a for a in allocations if a['section']=='.text.*');rows=m['data_members'];members=m['members']
  if any(type(a[k]) is not int for a in allocations for k in ['foff','vma','size','link_alignment']) or any(a['size']<=0 or a['size']%4 or a['foff']%4 or a['vma']%4 or a['link_alignment']!=4 for a in allocations):raise ValueError('unaligned/empty switch allocation')
  if data['foff']+data['size']>code['foff'] or data['vma']-data['foff']!=code['vma']-code['foff']:raise ValueError('overlapping/inconsistent switch allocations')
- if tuple(row[k] for k in ['foff','vma','size'])!=tuple(data[k] for k in ['foff','vma','size']):raise ValueError('logical data row does not cover switch allocation')
  if any(a['foff']!=code['foff']+sum(b['size'] for b in members[:i]) or a['vma']!=code['vma']+a['foff']-code['foff'] for i,a in enumerate(members)) or code['size']!=sum(a['size'] for a in members):raise ValueError('text allocation is not the complete natural cohort')
  slots=data.get('slots',[])
- if len(slots)!=1:raise ValueError('one complete compiler switch required')
- slot=slots[0];owners={a['function']:a for a in members}
- if set(slot)!={'kind','offset','size','owner','source'} or slot['kind']!='switch_table' or slot['offset']!=0 or slot['size']!=data['size'] or slot['owner'] not in owners or slot['source']!=owners[slot['owner']]['source'] or slot['source'] not in m['review_inputs']:raise ValueError('switch ownership/source differs')
+ if len(slots)!=len(rows) or len({r['id'] for r in rows})!=len(rows):raise ValueError('one distinct data row per switch required')
+ owners={a['function']:i for i,a in enumerate(members)}
+ if len(rows)>1 and (len(owners)!=len(members) or len({a['id'] for a in members})!=len(members)):raise ValueError('duplicate switch function')
+ cursor=0;previous=-1
+ for row,slot in zip(rows,slots):
+  if set(slot)!={'kind','offset','size','owner','source'} or slot['kind']!='switch_table' or slot['owner'] not in owners or slot['source']!=members[owners[slot['owner']]]['source'] or slot['source'] not in m['review_inputs']:raise ValueError('switch ownership/source differs')
+  # A routine may hold several switches: its tables follow each other. Each one needs its own row and its own dispatch.
+  if owners[slot['owner']]<previous:raise ValueError('switch owners out of order')
+  previous=owners[slot['owner']]
+  # gcc emits .align 3 inside the section. Only GNU section-end padding is trimmed.
+  cursor+=-cursor%8
+  if type(slot['offset']) is not int or slot['offset']!=cursor or type(slot['size']) is not int or slot['size']<=0 or slot['size']%4:raise ValueError('switch offset or size differs')
+  if (row['foff'],row['vma'],row['size'])!=(data['foff']+cursor,data['vma']+cursor,slot['size']):raise ValueError('logical data row does not cover switch table')
+  if len(rows)>1 and (row['source']!=slot['source'] or row['source']!=m.get('source',row['source'])):raise ValueError('jump table source differs from its switch')
+  cursor+=slot['size']
+ if cursor!=data['size']:raise ValueError('incomplete switch allocation')
  if code.get('slots'):raise ValueError('text does not contain literal storage slots')
- names=['.text.'+a['function'] for a in members];cut=next(i+1 for i,a in enumerate(members) if a['function']==slot['owner'])
+ names=['.text.'+a['function'] for a in members];cut=owners[slots[0]['owner']]+1
  if m['section_order']!=names[:cut]+['.rodata']+names[cut:]:raise ValueError('switch section creation order differs')
  if region and any(not int(region['foff_start'],0)<=a['foff']<a['foff']+a['size']<=int(region['foff_end'],0) for a in allocations):raise ValueError('switch allocation outside proven region')
 
 def tables(m):
  """The switch tables that the compiler makes for this module: [(foff, size, function that holds the switch)].
 
- The allocation record of the module is validated first: the one separate table of this model, or the typed list of
+ The allocation record of the module is validated first: the separate tables of this model, or the typed list of
  everything that stands before the code.  A module without a record, or with one of another model, makes none."""
  if m.get('allocation_model') is not None or m.get('allocations'):
   if not enabled(m):raise ValueError('no switch allocation of the module: '+str(m.get('key')))
   validate(m)
-  data=next(a for a in m['allocations'] if a['section']=='.rodata');found=[(data['foff']+s['offset'],s['size'],s) for s in data['slots']]
+  data=rodata(m);found=[(data['foff']+s['offset'],s['size'],s) for s in data['slots']]
  elif m.get('owned_data'):N.validate_layout(m);found=[(d['foff'],d['size'],d) for d in m['owned_data']]
  else:found=[]
  return [(foff,size,d['owner']) for foff,size,d in found if d['kind']=='switch_table']
@@ -140,12 +200,13 @@ def layout_sources(root,rows,rids):
    except (OSError,ValueError,LookupError,TypeError,AttributeError) as e:raise ValueError('link list of the placed jump table %s cannot be read: %s, %s %s'%(asked[0],p['image'],type(e).__name__,e)) from e
  return {i:jump_table(modules,placements,records[rows[i]['container']],rows,i)[1]['source'] for i in rids}
 
-def data_member(root,family,row,record):
+def data_member(root,family,row,record,*,modules=None):
  """The module and the data member of a jump_table match.  The match has to be the row of the ledger in every field that both have."""
  import overlay_module_gate as G
  import overlay_module_placements as P
  import source_layout as L
- rid='%s/%s'%(family,row['func_vram']);rows=L.registry(root);r=rows.get(rid);modules=G.load_modules(root)
+ rid='%s/%s'%(family,row['func_vram']);rows=L.registry(root);r=rows.get(rid)
+ if modules is None:modules=G.load_modules(root)
  if r is None:raise ValueError('jump table match has no ledger row: '+rid)
  fields=['row_kind','data_kind','ownership_status','owner','foff','size','true_name']+[k for k in row if k in r or k=='source_row']
  differ=sorted({k for k in fields if row.get(k)!=r.get(k)}|({'config'} if row.get('config',r.get('cfg'))!=r.get('cfg') else set()))
@@ -155,8 +216,13 @@ def data_member(root,family,row,record):
  return m,a
 
 def native_manifest(m):
- validate(m);data=next(a for a in m['allocations'] if a['section']=='.rodata');slot=data['slots'][0]
- return dict(m,owned_data=[dict(kind='switch_table',section='.rodata',foff=data['foff'],vma=data['vma'],size=data['size'],owner=slot['owner'])])
+ validate(m);data=rodata(m);owned=[];cursor=0
+ for slot in data['slots']:
+  if cursor<slot['offset']:
+   owned.append(dict(kind='alignment',section='.rodata',foff=data['foff']+cursor,vma=data['vma']+cursor,size=slot['offset']-cursor,alignment=8))
+  owned.append(dict(kind='switch_table',section='.rodata',foff=data['foff']+slot['offset'],vma=data['vma']+slot['offset'],size=slot['size'],owner=slot['owner']))
+  cursor=slot['offset']+slot['size']
+ return dict(m,owned_data=owned)
 
 def prepare(m,blob,root):
  validate(m,root);cooked,padding=N.prepare_object(native_manifest(m),blob,root/'tools/build/slus_rodata_trim.py')

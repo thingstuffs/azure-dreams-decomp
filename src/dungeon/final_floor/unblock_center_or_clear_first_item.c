@@ -6,7 +6,6 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/level/generation_cell.h"
 #include "dungeon/level/map_cell_flags.h"
-#include "script_symbols.h"
 #include "shared/item_ids.h"
 
 /* If F_end_ending is set, unblock the 3 x 3 tiles in the middle of the map and return 1; else empty the first ground

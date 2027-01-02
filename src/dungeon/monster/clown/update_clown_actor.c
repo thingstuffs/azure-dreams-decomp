@@ -14,7 +14,6 @@
 #include "shared/monster_ids.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
-#include "dungeon/monster/clown.h"
 #include "engine/cd.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"

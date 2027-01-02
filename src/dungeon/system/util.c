@@ -23,7 +23,6 @@ struct PulsingEffectWork;
 #include "dungeon/system/util.h"
 #include "dungeon/system/restore_actor_script_data.h"
 #include "dungeon/menu.h"
-#include "dungeon/system.h"
 #include "engine/node/allocation.h"
 #include "dungeon/player/state.h"
 #include "engine/object.h"
@@ -39,7 +38,6 @@ struct PulsingEffectWork;
 #include "slus.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/effect.h"
-#include "dungeon/data.h"
 #include "dungeon/player/object.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/item_ids.h"
@@ -805,7 +803,6 @@ void clear_fixed_item_mark_flag(void) {
 }
 
 #include "dungeon/item/category.h"
-#include "engine/text.h"
 
 /* Restores item flag 0x400 across the item category table from the RAM bitmap, then calls clear_fixed_item_mark_flag. */
 void restore_marked_item_flags(void) {

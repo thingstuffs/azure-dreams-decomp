@@ -4,7 +4,6 @@
 #include "shared/game_state.h"
 #include "engine/entity.h"
 #include "shared/item_ids.h"
-#include "shared/monster_ids.h"
 
 /* The guide of the first visit is an ordinary Kewne again: in the hut, among the items and in what the player carries. */
 void convert_first_visit_kewne_to_kewne(void) {

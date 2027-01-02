@@ -17,10 +17,7 @@
 #include "dungeon/spell/deawall.h"
 #include "dungeon/effect/sprite/unaligned_direction_steps.h"
 #include "common.h"
-#include "shared/entity.h"
-#include "shared/gpu_packets.h"
 #include "shared/game_work.h"
-#include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "shared/entity_height_offsets.h"
 #include "shared/dungeon_status.h"
@@ -41,7 +38,6 @@ void (*const deawall_entry)(MovingColorWork *, ObjectPosition *, SpriteFrameStat
 const EffectDirectionOffsets transition_direction_offsets = { SPELL_HALF_TILE_STEPS };
 
 #include "dungeon/effect/screen.h"
-#include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 
 #include "dungeon/effect/particle.h"

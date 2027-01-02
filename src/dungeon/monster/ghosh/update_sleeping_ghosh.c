@@ -23,8 +23,6 @@
 #include "dungeon/actor/state.h"
 
 #include "dungeon/monster/ghosh.h"
-#include "dungeon/monster/ghosh.h"
-#include "dungeon/monster/ghosh.h"
 #include "dungeon/actor.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"

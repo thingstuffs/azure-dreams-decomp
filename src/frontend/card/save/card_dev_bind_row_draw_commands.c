@@ -2,8 +2,6 @@
 #include "common.h"
 #include "frontend/card.h"
 #include "frontend/libcard/save_heading.h"
-#include "frontend/libcard/save_heading.h"
-#include "frontend/libcard/save_heading.h"
 #include "main/data.h"
 
 /* Gives the card panel's four entries their draw commands: the left and right row sprites, the first payload and the

@@ -124,7 +124,6 @@ void fade_staged_rectangle_sprite(StagedRectangleSpriteBody *effect, s32 unused,
 void fade_sprite_toward_blue(TimedRectangleChildBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 color, s32 brightness, s16 x_offset,
                                 s16 y_offset, s16 z_offset);
-#include "dungeon/effect/particle.h"
 void create_randomized_paletted_sprite(void *unused_owner, ObjectPosition *unused_position,
                                        struct SpriteFrameState *unused_sprite, s16 x, s16 y, s16 z);
 

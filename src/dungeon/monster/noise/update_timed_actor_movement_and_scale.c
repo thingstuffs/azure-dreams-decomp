@@ -7,7 +7,6 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/monster/noise/update_timed_actor_movement_and_scale.h"
-#include "shared/sprite_frame_state.h"
 #include "dungeon/item.h"
 #include "dungeon/player/object.h"
 #include "dungeon/level/terrain_surface_height_api.h"

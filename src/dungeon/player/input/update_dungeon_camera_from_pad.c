@@ -18,7 +18,6 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/floor_flags.h"
 #include "shared/action_log_codes.h"
-#include "script_symbols.h"
 /* Return 0 during camera lock, scripts, demos, playback, menus or pending activity. Otherwise read camera input and
  * return 1, skipping rotation and pitch while view slot 2 is busy. */
 s32 update_dungeon_camera_from_pad(ActorRecord *body, ObjectPosition *unused_position,

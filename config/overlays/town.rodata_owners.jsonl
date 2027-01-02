@@ -8,3 +8,9 @@
 {"schema": "azure-clean.rodata_owner.v1", "id": "town/D_80950CC0", "foff": "0x8d0cc0", "rodata_size": 832, "rodata": "prior_image_tail", "owner": null, "ownership_status": "owner-unresolved", "reviewer": "orchestrator-r117"}
 {"schema": "azure-clean.rodata_owner.v1", "id": "town/D_80951000", "foff": "0x8d1000", "rodata_size": 4, "rodata": "entry_root", "owner": null, "ownership_status": "owner-unresolved", "reviewer": "orchestrator-r117"}
 {"schema": "azure-clean.rodata_owner.v1", "id": "town/D_80951004", "foff": "0x8d1004", "rodata_size": 24, "rodata": "image_header", "owner": null, "ownership_status": "owner-unresolved", "reviewer": "orchestrator-r117"}
+{"schema":"azure-clean.rodata_owner.v1","id":"town/D_8008BF48","foff":"0xbf48","rodata_size":388,"rodata":"jump_table","owner":"town/func_800C0AB4","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"town/D_8008C0D0","foff":"0xc0d0","rodata_size":124,"rodata":"jump_table","owner":"town/func_800C0D74","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"town/D_8008BBE8","foff":"0xbbe8","rodata_size":84,"rodata":"jump_table","owner":"town/func_800BA42C","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"town/D_8008BC40","foff":"0xbc40","rodata_size":84,"rodata":"jump_table","owner":"town/func_800BA718","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"town/D_8008BC98","foff":"0xbc98","rodata_size":84,"rodata":"jump_table","owner":"town/func_800BA82C","ownership_status":"evidenced","reviewer":"automated review"}
+{"schema":"azure-clean.rodata_owner.v1","id":"town/D_8008BCF0","foff":"0xbcf0","rodata_size":64,"rodata":"jump_table","owner":"town/func_800BAC7C","ownership_status":"evidenced","reviewer":"automated review"}

@@ -24,7 +24,6 @@
 #include "shared/sprite_source.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
-#include "shared/sprite_source.h"
 #include "shared/object_node.h"
 
 struct DungeonParameters;

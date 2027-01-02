@@ -32,10 +32,11 @@ def validate(m,rows,root):
   if (row.get('row_kind'),row.get('data_kind'),row.get('ownership_status'),row.get('owner'))!=('data','native_prefix','evidenced',owner):
    raise ValueError('native prefix registry owner differs')
 
-def data_member(root,family,row):
+def data_member(root,family,row,*,modules=None):
  import overlay_module_gate as G
  rid=family+'/'+row['func_vram'] if family else None
- found=[(m,a) for m in G.load_modules(root) if enabled(m) for a in m['data_members'] if a['id']==rid]
+ if modules is None:modules=G.load_modules(root)
+ found=[(m,a) for m in modules if enabled(m) for a in m['data_members'] if a['id']==rid]
  if len(found)!=1:raise ValueError('native prefix row lacks one complete native owner')
  m,a=found[0]
  if (a['foff'],a['size'],a['symbol'])!=(row['foff'],row['size'],row.get('true_name')):raise ValueError('native prefix match extent/identity differs')

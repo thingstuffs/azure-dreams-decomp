@@ -84,11 +84,11 @@ def git(root, *argv):
 
 
 def moved(root, tree, gone, new):
-    """The files of new that are one of gone under another name: the same bytes, the old file no longer there. Each file of gone stands for one."""
-    left = collections.Counter(git(root, 'rev-parse', '%s:%s' % (tree, f)).strip() for f in gone if not (root/f).exists())
+    """The files of new that are one of gone under another name: the same bytes in a plain file whose name was not there at tree, the old name no longer there, not even as a link. Each file of gone stands for one."""
+    left = collections.Counter(git(root, 'rev-parse', '%s:%s' % (tree, f)).strip() for f in gone if not os.path.lexists(root/f))
     same = set()
     for f in sorted(new):
-        blob = git(root, 'hash-object', '--no-filters', '--', f).strip() if (root/f).is_file() else ''
+        blob = git(root, 'hash-object', '--no-filters', '--', f).strip() if (root/f).is_file() and not (root/f).is_symlink() and not git(root, 'ls-tree', tree, '--', f).strip() else ''
         if left[blob] > 0: left[blob] -= 1; same.add(f)
     return same
 

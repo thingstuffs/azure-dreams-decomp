@@ -1,0 +1,133 @@
+{
+  "module": "dungeon_monster_kewne_uncached_kewne_uncached_air_attacks",
+  "tables": [
+    {
+      "data_row": "dungeon/D_812A5048",
+      "owner": "dungeon/func_812A7C08"
+    },
+    {
+      "data_row": "dungeon/D_812A5060",
+      "owner": "dungeon/func_812A8130"
+    }
+  ],
+  "identity": {
+    "module": "dungeon_monster_kewne_uncached_kewne_uncached_air_attacks",
+    "recipe": "2.7.2-cdk-G0",
+    "members": 2,
+    "member_text_bytes": 2508,
+    "switch_tables": [
+      {
+        "id": "dungeon/func_812A7C08",
+        "offset": 0,
+        "bytes": 20
+      },
+      {
+        "id": "dungeon/func_812A8130",
+        "offset": 24,
+        "bytes": 24
+      }
+    ],
+    "switch_rodata_sha256": "ee052edffcc1dc1067645f1ef545274729a2c41f4413427cf1f5c5f9270d47e1",
+    "switch_relocations": [
+      [
+        0,
+        "R_MIPS_32",
+        ".text.func_80173408"
+      ],
+      [
+        4,
+        "R_MIPS_32",
+        ".text.func_80173408"
+      ],
+      [
+        8,
+        "R_MIPS_32",
+        ".text.func_80173408"
+      ],
+      [
+        12,
+        "R_MIPS_32",
+        ".text.func_80173408"
+      ],
+      [
+        16,
+        "R_MIPS_32",
+        ".text.func_80173408"
+      ],
+      [
+        24,
+        "R_MIPS_32",
+        ".text.func_80173930"
+      ],
+      [
+        28,
+        "R_MIPS_32",
+        ".text.func_80173930"
+      ],
+      [
+        32,
+        "R_MIPS_32",
+        ".text.func_80173930"
+      ],
+      [
+        36,
+        "R_MIPS_32",
+        ".text.func_80173930"
+      ],
+      [
+        40,
+        "R_MIPS_32",
+        ".text.func_80173930"
+      ],
+      [
+        44,
+        "R_MIPS_32",
+        ".text.func_80173930"
+      ]
+    ],
+    "member_cells": [
+      "2.7.2-cdk-G0"
+    ],
+    "member_recipes": [
+      {
+        "id": "dungeon/func_812A7C08",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      },
+      {
+        "id": "dungeon/func_812A8130",
+        "cfg": "2.7.2-cdk-G0",
+        "row_asflags": ""
+      }
+    ],
+    "merged_text_bytes": 2508,
+    "text_equal": true,
+    "relocations_equal": true,
+    "relocations": 84,
+    "merged_other_sections": {},
+    "member_other_sections": [],
+    "proof_units": [
+      {
+        "id": "dungeon/func_812A7C08",
+        "members": [
+          "dungeon/func_812A7C08"
+        ],
+        "text": 1320,
+        "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_trail_attack.c",
+        "other_sections": {}
+      },
+      {
+        "id": "dungeon/func_812A8130",
+        "members": [
+          "dungeon/func_812A8130"
+        ],
+        "text": 1188,
+        "source": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_ellipse_attack.c",
+        "other_sections": {}
+      }
+    ],
+    "text_sha256": "5ba2cca025234312808aebc33008f9139b81a2b893b68f2044d757cd96002520",
+    "equal": true
+  },
+  "basis": "Compiler-emitted table bytes and relocations identical to frozen members; evidenced registered table retained with its owner."
+}

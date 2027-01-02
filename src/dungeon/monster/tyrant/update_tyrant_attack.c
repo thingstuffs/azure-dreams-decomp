@@ -5,7 +5,6 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/tyrant/update_tyrant_attack.h"
-#include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/system.h"

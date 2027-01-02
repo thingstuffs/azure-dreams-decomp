@@ -17,7 +17,6 @@
 #include "shared/gpu_packets.h"
 #include "shared/object_flags.h"
 #include "shared/slus_callbacks.h"
-#include "shared/object_node.h"
 #include "shared/sprite_part_command.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"

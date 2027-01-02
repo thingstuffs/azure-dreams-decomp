@@ -51,7 +51,7 @@ WORDS = [(k, re.compile(p)) for k, p in [
 SOFT = [('address', re.compile(r'\b(?:0x)?80[01][0-9A-Fa-f]{5}\b')), ('placeholder', re.compile(r'\b(?:func|D)_[0-9A-F]{8}')),
         ('wording', re.compile(r'(?i)\bretail\b|\bABI\b|\bcompiler\b|\blink(?:-map)? symbols?\b'))]
 # The coprocessor's command names, and the support headers for assembly and drafts: instructions are their subject.
-EXEMPT = re.compile(r'(?:^|/)(?:gte_macros\.inc|include_asm\.h|m2c_compat\.h)$')
+EXEMPT = re.compile(r'(?:^|/)(?:gte_macros\.inc|include_asm\.h)$')
 LEX = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
 
 

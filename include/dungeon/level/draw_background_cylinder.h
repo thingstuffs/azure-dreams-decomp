@@ -11,7 +11,6 @@ struct ObjectPosition;
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect/projected_quad_scratch.h"
-#include "sdk/libgte.h"
 #include "sdk/libgpu_types.h"
 #include "sdk/libgpu_packets.h"
 

@@ -6,7 +6,6 @@
 #include "town/scene/object.h"
 #include "town/scene/object/menu_visual_data.h"
 #include "town/devkit/old_minigame_imports.h"
-#include "script_symbols.h"
 #include "engine/text.h"
 #include "engine/util.h"
 

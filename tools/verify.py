@@ -177,7 +177,7 @@ def verify_data(row, cfile, include_root=None):
     from overlay_data_baseline import measure_object_row
     if include_root is not None and Path(include_root).resolve() != ROOT / "include":
         return {"status": "failed", "exact": False, "err": "data baseline requires production headers"}
-    return measure_object_row(row, cfile, gate_root(False))
+    return measure_object_row(row, cfile, gate_root(False, measure_switch=row.get('data_kind') == 'jump_table'))
 
 # ---------------------------------------------------------------- window-gate fallback
 # The per-row scorer compiles one function in isolation and slices the row's extent; a few row
@@ -187,7 +187,7 @@ def verify_data(row, cfile, include_root=None):
 # directly through a view root over that tree.
 _ROOTS = {}
 _GATE_CACHE = {}
-def gate_root(raw: bool) -> Path:
+def gate_root(raw: bool, *, measure_switch=False) -> Path:
     """build_ovl/ (over src/) or build_ovl_raw/ (over raw/).  Created when missing; never rebuilt
     here, because verify runs concurrently (campaign workers, gates) and mk_ovl_root.sh replaces
     the tools copy.  Rebuild explicitly: `bash tools/build/mk_ovl_root.sh` / `RAW=1 bash ...`."""
@@ -197,7 +197,10 @@ def gate_root(raw: bool) -> Path:
     if raw not in _ROOTS:
         if not (b / "tools/aligned_score.py").exists() or not (b / "overlays/dungeon/overlay_first_pass_results.json").exists():
             env = dict(os.environ); env["RAW"] = "1" if raw else "0"
-            subprocess.run(["bash", str(ROOT / "tools/build/mk_ovl_root.sh")], env=env, capture_output=True, text=True, check=True)
+            cmd = ["bash", str(ROOT / "tools/build/mk_ovl_root.sh")]
+            if measure_switch:
+                cmd.append("--for-switch-measurement")
+            subprocess.run(cmd, env=env, capture_output=True, text=True, check=True)
         _ROOTS[raw] = b
     return b
 
@@ -786,7 +789,7 @@ def rebaseline_overlay_objects(ids, dry_run=False):
             out.append({"id": rid, "outcome": "refused", "err": "raw source cannot be examined: %s" % error})
             continue
         source = raw_path(row) if pinned else clean_path(row)
-        rec = measure_object_row(row, source, gate_root(False))
+        rec = measure_object_row(row, source, gate_root(False, measure_switch=row.get('data_kind') == 'jump_table'))
         rec.update(id=rid, at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                    baseline_source="pinned-raw" if pinned else "current-src-current-carve")
         if rec.get("exact") is True and not dry_run:

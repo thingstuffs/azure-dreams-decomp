@@ -5,7 +5,6 @@
 #include "town/map.h"
 
 #include "shared/entity.h"
-#include "town/map.h"
 #include "town/scene/object.h"
 #include "engine/script.h"
 #include "shared/object_node.h"/* Updates randomized movement, animation, and landing states for a town actor. */

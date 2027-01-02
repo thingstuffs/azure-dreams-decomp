@@ -504,7 +504,7 @@ and the map rectangle. Every occupied building ID must be unique. Each of 34 pai
 +0x33A4 must be an initial pair from the Town slot table
 (`src/town/map/load_building_slot_states.c:15-19`), a reciprocal upgrade or a
 dimension-compatible replacement on an eligible plot
-(`src/town/map/check_build_building_land.c`, `CheckBuildBuildingLand`). The pending ID
+(`src/town/map/building_animation_and_lots.c`, `CheckBuildBuildingLand`). The pending ID
 can become the current one (`src/town/map/apply_building_pending_updates.c`). `--check`
 shuffles the 34 pairs 512 times per image. The word at +0x22C predicts both pairs of
 empty indices inside the cleared carry area. Both Town layouts compare the 80 bytes

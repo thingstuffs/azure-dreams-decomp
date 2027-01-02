@@ -12,7 +12,6 @@
 #include "town/scene/object.h"
 #include "shared/object_node_flags.h"
 #include "shared/direction.h"
-#include "script_symbols.h"
 #include "shared/object_flags.h"
 #include "shared/pad_state.h"
 #include "engine/graphics.h"

@@ -140,7 +140,7 @@
   "src/dungeon/monster/mandara/draw_layered_wavy_object_strips.c::PackedScreenPoint.PackedScreenPoint",
   "src/dungeon/monster/saber/update_fading_sprite_effect.c::Effect.out",
   "src/engine/entity/copy_entity_record.c::Grp48_80042710.Grp48_80042710",
-  "src/town/map/town_map_mod_yorozu_item.c::SpBuf.SpBuf",
+  "src/town/map/yorozu_props.c::SpBuf.SpBuf",
   "src/town/old_minigame/old_slots_initialize.c::rgb.rgb",
   "src/town/old_minigame/old_slots_initialize.c::state.state"
  ],

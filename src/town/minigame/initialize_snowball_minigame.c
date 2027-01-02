@@ -14,7 +14,6 @@
 #include "town/minigame/state.h"
 
 #include "slus.h"
-#include "script_symbols.h"
 #include "engine/text.h"
 
 /* Sets up the snowball minigame: its controller, actor, score panel and text, with the round scores cleared. */

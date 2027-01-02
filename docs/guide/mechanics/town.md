@@ -43,7 +43,7 @@ matching check before charging. Another helper and dialogue selector read
 ## Building eligibility
 
 Verified by reading
-[`CheckBuildBuildingLand`](../../../src/town/map/check_build_building_land.c)
+[`CheckBuildBuildingLand`](../../../src/town/map/building_animation_and_lots.c)
 and [`CheckBuildBuildingLandNo`](../../../src/town/map/check_build_building_land_no.c).
 These functions first require the resident progress bit named by the
 building record's +8 halfword. They then test the building's kind:

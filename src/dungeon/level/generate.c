@@ -22,7 +22,6 @@
 #include "engine/cd_commands.h"
 #include "shared/action_log_codes.h"
 #include "shared/disc_layout.h"
-#include "script_symbols.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/effect.h"

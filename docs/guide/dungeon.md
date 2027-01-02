@@ -18,7 +18,7 @@ filename is itself a runtime entry point.
 | --- | --- |
 | `level/` | [`init_map_and_build_dungeon_floor`, `init_dungeon_floor_state`](../../src/dungeon/level/setup.c); [`clear_generation_cell_grid`, `mask_generation_cell_rect`, `load_floor_spawn_tables`](../../src/dungeon/level/generate.c) |
 | `actor/` | Shared actor actions and status: [`spend_actor_mp`](../../src/dungeon/actor/spend_actor_mp.c) |
-| `player/` | Player/familiar commands: [`begin_familiar_summoning`](../../src/dungeon/player/begin_familiar_summoning.c) sets action state and searches for a valid nearby position |
+| `player/` | Player/familiar commands: [`begin_familiar_summoning`](../../src/dungeon/player/selected_item_actions.c) sets action state and searches for a valid nearby position |
 | `monster/<name>/` | Monster-specific action callbacks; [`begin_kewne_attack`](../../src/dungeon/monster/kewne/start_kewne_attack_action.c) selects animation and prepares a directional attack |
 | `item/` | Item-action dispatch, e.g. [`use_wind_crystal_to_return`](../../src/dungeon/item/use_wind_crystal_to_return.c), whose branches distinguish target kinds and actor state |
 | `spell/` | The spells, a file or a folder for a spell or a group of spells, e.g. [`transform_and_queue_mesh_primitives`](../../src/dungeon/spell/deowall.c) |

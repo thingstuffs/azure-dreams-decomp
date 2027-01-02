@@ -108,12 +108,12 @@ def valid_placements(root=ROOT):
 def source_contexts(root=ROOT):
  """Expose shared source to the existing preprocessor-free ladder scans.
 
- Generic common/m2c macro headers were already present before grouping. New
+ The generic macro header was already present before grouping. New
  module headers, glue and local includes must not hide pins or tail declarations.
  Sibling bodies retain their own logical row checks.
  """
  root=Path(root).absolute();out={}
- base=closure(root,['include/common.h','include/m2c_compat.h'])
+ base=closure(root,['include/common.h'])
  mods=load_modules(root)
  for m in mods:
   member_sources={a['source'] for a in all_members(m)}

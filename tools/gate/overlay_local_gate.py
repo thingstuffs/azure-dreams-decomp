@@ -325,7 +325,7 @@ def _match_mod():
 
 
 def load_matches(sb: dict[str, Any], window_start: int, window_end: int,
-                 family: str | None = None) -> tuple[dict[tuple[int, int], MatchEntry], dict[str, int]]:
+                 family: str | None = None, *, measurement_modules=None) -> tuple[dict[tuple[int, int], MatchEntry], dict[str, int]]:
     matches: dict[tuple[int, int], MatchEntry] = {}
     counts: dict[str, int] = {}
     for group in sb.get("matched_sources", []):
@@ -360,17 +360,17 @@ def load_matches(sb: dict[str, Any], window_start: int, window_end: int,
             if row.get("row_kind") == "data":
                 if row.get("data_kind") in ("function_table", "descriptor_table"):
                     import overlay_symbolic_allocations
-                    overlay_symbolic_allocations.data_member(ROOT, family, row)
+                    overlay_symbolic_allocations.data_member(ROOT, family, row, modules=measurement_modules)
                 elif row.get("data_kind") == "native_prefix":
                     import overlay_prefix_ownership
-                    overlay_prefix_ownership.data_member(ROOT, family, row)
+                    overlay_prefix_ownership.data_member(ROOT, family, row, modules=measurement_modules)
                 else:
                     owner = rodata_owner(family, int(row["foff"])) if family else None
                     if owner is None or int(owner["rodata_size"]) != int(row["size"]):
                         raise SystemExit(f"data row {func}: missing exact rodata ownership span")
                     if row.get("data_kind") == "jump_table":
                         import overlay_switch_allocations
-                        overlay_switch_allocations.data_member(ROOT, family, row, owner)
+                        overlay_switch_allocations.data_member(ROOT, family, row, owner, modules=measurement_modules)
             # Rowbase (docs/rowbase_lane_phase2.md): a landed in-region source
             # defines its TRUE-space name and is pre-linked at the true base.
             section_func, link_vram = func, None

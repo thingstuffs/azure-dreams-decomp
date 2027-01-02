@@ -70,12 +70,14 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 _tools = str(Path(__file__).resolve().parents[1])
 if _tools not in sys.path:
     sys.path.append(_tools)
 import atomic_io  # noqa: E402
+from tu import switch_tables  # noqa: E402
 from lint.ledger_public import names_model  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -907,6 +909,74 @@ def switch_payload_bytes(data, relocations):
     return len(data)
 
 
+def guard_switch_object(unit, blob, tables):
+    from build.slus_rodata_trim import trim
+    from fidelity.objread import read_elf
+    end = tables[-1]['offset'] + tables[-1]['size']
+    # The identity proof discards member tails. Apply the same ELF guard as
+    # the native build, including symbol extents and actual section alignment.
+    if trim(bytearray(blob), end)['trimmed'] not in (0, 4):
+        raise ValueError('unexpected switch section tail')
+    obj = read_elf(blob)
+    names = ['.text.' + m['function'] for m in unit]
+    cut = next(i for i,m in enumerate(unit, 1) if m['id'] == tables[0]['id'])
+    order = [s for s,b in obj.sections.items() if b and (s.startswith('.text') or s == '.rodata')]
+    if order != names[:cut] + ['.rodata'] + names[cut:]:
+        raise ValueError('switch section creation order differs')
+    for prev, cur in zip(tables, tables[1:]):
+        lo, hi = prev['offset'] + prev['size'], cur['offset']
+        if lo < hi and any(sec == '.rodata' and off < hi and off + (size or 1) > lo
+                           for sec, off, _, size in obj.symbols.values()):
+            raise ValueError('symbol in switch alignment')
+
+
+def several_tables(parts):
+    """More than one table in the member objects; one table in all keeps the plain comparison."""
+    if len(parts) != 1:
+        return len(parts) > 1
+    unit, raw, rr, _, text, relocs = parts[0]
+    try:
+        return len(switch_tables.object_tables(unit, raw, rr, switch_tables.dispatches(unit, text, relocs))) > 1
+    except (ValueError, KeyError):      # no such inventory: the plain comparison decides
+        return False
+
+
+def join_switches(parts, members, text, relocs, joined, merged_text, merged):
+    """The member objects at their new offsets in the one .rodata section.
+
+    parts holds (members, section, its relocations, object, text, text relocations) of each member object.  MIPS REL keeps
+    the offset of a table in the two instructions that load it: only those fields change in the expected text, and never
+    the joined object.  Returns the expected text, section and relocations, and the tables."""
+    expected = bytearray(text)
+    data, records, tables = bytearray(), [], []
+    starts, at = {}, 0
+    for m in members:
+        starts[m['id']] = at
+        at += m['size']
+    if at != len(text):
+        raise ValueError('the text is not that of its members')
+    for unit, raw, rr, path, own_text, own_relocs in parts:
+        base = switch_tables.aligned(len(data))
+        data.extend(bytes(base - len(data)))
+        loads = switch_tables.dispatches(unit, own_text, own_relocs)
+        local = switch_tables.object_tables(unit, raw, rr, loads)
+        guard_switch_object(unit, path.read_bytes(), local)
+        origin = starts[unit[0]['id']]
+        for hi, lo, offset in (x for found in loads.values() for x in found):
+            struct.pack_into('<H', expected, origin + hi, (base + offset + 0x8000) >> 16)
+            struct.pack_into('<H', expected, origin + lo, base + offset & 0xffff)
+        tables += [dict(id=t['id'], offset=base + t['offset'], bytes=t['size']) for t in local]
+        data.extend(raw[:local[-1]['offset'] + local[-1]['size']])
+        records.extend((base + off, typ, sym) for off, typ, sym in rr)
+    # The final GNU tail belongs only to the object, never to a ledger row.
+    inventory = switch_tables.object_tables(members, *merged, switch_tables.dispatches(members, merged_text, relocs))
+    guard_switch_object(members, joined, inventory)
+    if inventory != [dict(id=t['id'], offset=t['offset'], size=t['bytes']) for t in tables]:
+        raise ValueError('joined switch inventory differs')
+    data.extend(bytes(len(merged[0]) - len(data)))
+    return bytes(expected), bytes(data), records, tables
+
+
 def prove(root, work):
     spec = json.loads((work / 'spec.json').read_text())
     members = json.loads((work / 'members.json').read_text())
@@ -918,7 +988,7 @@ def prove(root, work):
             ms = [m for m in members if m['module'] == mod['key']]
             cfg = spec.get('recipe') or ms[0]['cfg']
             concat, crel, per = b'', [], []
-            rodata, rodata_rel, switches = b'', [], []
+            rodata, rodata_rel, switches, parts = b'', [], [], []
             compiled_paths = set()
             for i, m in enumerate(ms):
                 if m['path'] in compiled_paths:
@@ -941,6 +1011,7 @@ def prove(root, work):
                 if set(sec) == {'.rodata'}:
                     # a compiler switch table: compared byte- and relocation-exact below (tu7)
                     rb, rr = section_data(o, '.rodata')
+                    parts.append((unit, rb, rr, o, t, r))
                     rodata_rel += [(off + len(rodata), typ, sym) for off, typ, sym in rr]
                     rodata += rb
                     payload = switch_payload_bytes(rb, rr)
@@ -954,9 +1025,18 @@ def prove(root, work):
             if o is None:
                 raise Refused('module %s does not compile: %s' % (mod['key'], err[-600:]))
             t, r, sec = text_and_relocs(o)
+            multi = several_tables(parts)
+            if multi and '.rodata' not in sec:
+                sec = dict(sec, rodata_differs=True)
             if switches and set(sec) == {'.rodata'}:
                 mb, mr = section_data(o, '.rodata')
-                if mb == rodata and mr == rodata_rel:
+                if multi:
+                    try:
+                        concat, rodata, rodata_rel, switches = join_switches(
+                            parts, ms, concat, r, o.read_bytes(), t, (mb, mr))
+                    except ValueError as error:
+                        sec = dict(sec, switch_error=str(error))
+                if 'switch_error' not in sec and mb == rodata and mr == rodata_rel:
                     sec = {}
                 else:
                     sec = dict(sec, rodata_differs=True)
@@ -1208,6 +1288,60 @@ def install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate_
         raise
 
 
+def first_switch_baselines(root, fr, entry, rows, pending, obj, source_sha):
+    """The graph already requires measurements. Use the just-compiled
+    installed object before graph regeneration, under the install rollback."""
+    import overlay_data_baseline as D
+    import overlay_module_gate as G
+    family = entry['container']
+    container = root / 'work/disc/containers' / G.CONTAINERS[family]
+    owners = jl(root / ('config/overlays/%s.rodata_owners.jsonl' % family))
+    G.Z.X.validate_ownership(entry, rows)
+    with tempfile.TemporaryDirectory(prefix='tu-baseline-') as td:
+        path = Path(td) / 'installed.o'
+        path.write_bytes(obj)
+        packed = D.switch_bytes(entry, path, root, Path(td), container, G)
+        if source_sha != sha256((root / entry['source']).read_bytes()):
+            raise Refused('switch source changed during measurement')
+        records = []
+        for d in pending:
+            rid = d['id']
+            _, a = G.Z.X.jump_table([entry], [], owners, rows, rid)
+            if not d.get('stock') or d['cfg'] != entry['recipe']['cfg'] or not d.get('gate_config'):
+                raise Refused('unregistered switch recipe or window: ' + rid)
+            import overlay_scoped_fingerprint as F
+            window_path = G.local(root, d['gate_config'])
+            if not window_path.is_file():
+                raise Refused('missing switch production window: ' + rid)
+            cfg = F.yaml_input(window_path.read_text())
+            window = cfg['standalone_build']['window']
+            if (cfg['name'].split('_')[0] != family or not F.num(window['file_start']) <= a['foff']
+                    < a['foff'] + a['size'] <= F.num(window['file_end'])):
+                raise Refused('switch outside its production window: ' + rid)
+            split = [r for r in G.read_jsonl(root/'ledger/splits'/(family+'.jsonl'))
+                     if r.get('func_vram') == d['func'] and not r.get('rerun')]
+            if (len(split)!=1 or split[0].get('result')!='MATCH' or split[0].get('config')!=d['cfg']
+                    or split[0].get('source_kind','c')!='c'
+                    or any(split[0].get(k)!=d.get(k) for k in ('row_kind','data_kind','owner','ownership_status',
+                                                               'true_name','foff','size','c_path'))):
+                raise Refused('missing or stale switch split row: ' + rid)
+            start = G.Z.offset(entry, a['foff'], a['size'])
+            with container.open('rb') as stream:
+                stream.seek(a['foff'])
+                target = stream.read(a['size'])
+            rec = D.measurement(d, packed[start:start + a['size']], target, source_sha, path, container,
+                                family, a['vma'], 'proven', switch_owner=d['owner'], foff=a['foff'],
+                                switch_context=G.Z.X.switch_context(entry, packed, root, G))
+            if not rec['exact']:
+                raise Refused('installed switch differs from retail: ' + rid)
+            records.append(dict(rec, id=rid, at=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+                                baseline_source='current-src-current-carve'))
+    fr.freeze('ledger/baseline.jsonl')
+    with (root / 'ledger/baseline.jsonl').open('a') as ledger:
+        for rec in records:
+            ledger.write(json.dumps(rec) + '\n')
+
+
 def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate_out=None):
     spec = json.loads((work / 'spec.json').read_text())
     members = json.loads((work / 'members.json').read_text())
@@ -1219,7 +1353,7 @@ def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate
     if not ok:
         raise Refused('identity differs: ' + json.dumps({k: v['equal'] for k, v in results.items()}))
     rows, layout = load_repo(root)
-    switch_rows = {key: switch_row(root, work, spec, members, key, res, rows)
+    switch_rows = {key: switch_data_rows(root, work, spec, members, key, res, rows)
                    for key, res in results.items() if res.get('switch_tables')}
     absorbed = absorption_plan(root, spec)
     absorption = json.loads((work / 'absorption.json').read_text()) if (work / 'absorption.json').exists() else {}
@@ -1242,7 +1376,16 @@ def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate
     taken = {a['id'] for x in mods_doc['modules'] for a in x['members'] + x.get('data_members', [])}
     if taken & {m['id'] for m in members}:
         raise Refused('a member already belongs to a module')
-    if taken & {r['id'] for r in switch_rows.values()}:
+    table_ids = [r['id'] for tables in switch_rows.values() for r in tables]
+    if table_ids:
+        # Check sparse/default collisions before retiring any switch files.
+        from source_layout import mapping
+        try:
+            mapping(root)
+        except ValueError as error:
+            raise Refused(str(error)) from error
+    measured = {r['id'] for r in jl(root / 'ledger/baseline.jsonl')} if set(table_ids) - levels.keys() else set()
+    if len(set(table_ids)) != len(table_ids) or taken.intersection(table_ids):
         raise Refused('a switch data row already belongs to a module')
     regions = [r for r in jl(root / ('config/overlays/%s.rowbase.jsonl' % container)) if r['base_confidence'] == 'proven']
     lo, hi = members[0]['foff'], members[-1]['foff'] + members[-1]['size']
@@ -1307,6 +1450,10 @@ def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate
     elif (root / hdr).read_text() != (work / 'tree' / hdr).read_text():
         raise Refused('header exists with different content: ' + hdr)
     assign = jl(root / 'ledger/modules.jsonl')
+    switch_ids = set(table_ids) | {m['id'] for m in members if m['module'] in switch_rows}
+    assigned = [r['id'] for r in assign if r['id'] in switch_ids]
+    if len(assigned) != len(set(assigned)):
+        raise Refused('duplicate switch assignment')
     inline = jl(root / 'ledger/layout_inline.jsonl')
     previous_inline = [r for r in inline if r['tu_new'] in {m['source'] for m in absorbed.values()}]
     inline = [r for r in inline if r not in previous_inline]
@@ -1347,11 +1494,14 @@ def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate
                 r['path'] = srcp
         for path in dict.fromkeys(m['path'] for m in ms):
             fr.remove(path)
+        pending = [r for r in switch_rows.get(key, []) if r['id'] not in levels and r['id'] not in measured]
         # 4. imports from the module object
         with tempfile.TemporaryDirectory(prefix='tu-imports-') as td:
             o, err = compile_obj(root, root / srcp, cfg, Path(td), key)
             if o is None:
                 raise Refused('installed module does not compile: ' + err[-400:])
+            if pending:
+                installed_object = o.read_bytes()
             nm = subprocess.run(['mipsel-linux-gnu-nm', str(o)], check=True, capture_output=True, text=True).stdout
         undefined = sorted(l.split()[1] for l in nm.splitlines() if l.split()[0] == 'U')
         imports, runtime, sizes = [], {}, {}
@@ -1450,21 +1600,37 @@ def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate
             review_inputs=evidence_files, membership_evidence=ev + '.membership.json',
             genuine_aspsx=dict(flags=['-0'], evidence=ev + '.recipe.json'))
         if key in switch_rows:
-            data = switch_rows[key]
-            dpath = layout.get(data['id']) or data['c_path']
-            entry.update(switch_allocation(data, ms, srcp, delta))
+            tables = switch_rows[key]
+            entry.update(switch_allocation(tables, ms, srcp, delta))
             entry['review_inputs'].append(srcp)
-            for row in lay:
-                if row['id'] == data['id']:
-                    row['path'] = srcp
-            if dpath != srcp:
-                fr.remove(dpath)
-                retired_data[dpath] = srcp
-            assign = [r for r in assign if r['id'] != data['id']] + [dict(id=data['id'], **group, confidence=confidence)]
-            if not rlo <= data['foff'] < data['foff'] + data['size'] <= rhi:
-                raise Refused('switch allocation outside the module load region: ' + data['id'])
+            for data in tables:
+                if not rlo <= data['foff'] < data['foff'] + data['size'] <= rhi:
+                    raise Refused('switch allocation outside the module load region: ' + data['id'])
+                dpath = layout.get(data['id'])
+                if dpath is None:
+                    from source_layout import flat_relative
+                    dpath = flat_relative(data)
+                    lay.append(dict(id=data['id'], path=srcp))
+                else:
+                    for row in lay:
+                        if row['id'] == data['id']:
+                            row['path'] = srcp
+                if dpath in {m['path'] for m in ms}:
+                    if not any(m['path'] == dpath and m['id'] == data['owner'] for m in ms):
+                        raise Refused('switch shares another member file: ' + data['id'])
+                elif dpath != srcp and dpath not in retired_data:
+                    fr.remove(dpath)
+                    retired_data[dpath] = srcp
+                assign = [r for r in assign if r['id'] != data['id']] + [dict(id=data['id'], **group, confidence=confidence)]
+            if pending:
+                try:
+                    first_switch_baselines(root, fr, entry, rows, pending, installed_object, sha256(text))
+                except (OSError, ValueError, KeyError) as error:
+                    raise Refused('cannot measure installed switches: %s' % error) from error
             evidence_files.append(ev + '.switch.json')
-            fr.write(ev + '.switch.json', json.dumps(dict(module=key, data_row=data['id'], owner=data['owner'],
+            held = [dict(data_row=d['id'], owner=d['owner']) for d in tables]
+            evidence = held[0] if len(held) == 1 else dict(tables=held)
+            fr.write(ev + '.switch.json', json.dumps(dict(module=key, **evidence,
                 identity=results[key], basis='Compiler-emitted table bytes and relocations identical to '
                 'frozen members; evidenced registered table retained with its owner.'), indent=2) + '\n')
         if (work / 'literals.json').exists():
@@ -1495,7 +1661,7 @@ def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate
                                                                                      ms[-1]['foff'] + ms[-1]['size']))
         fr.write(ev + '.membership.json', json.dumps(dict(
             module=key, ledger_group=group,
-            members=([switch_rows[key]['id']] if key in switch_rows else []) + [m['id'] for m in ms], confidence='strong',
+            members=[d['id'] for d in switch_rows.get(key, [])] + [m['id'] for m in ms], confidence='strong',
             coverage_complete=True, basis=basis, private_functions=[],
             source_facades='Members are inlined; no standalone member files remain.'), indent=2) + '\n')
         fr.write(ev + '.recipe.json', json.dumps(dict(module=key, scope='whole_tu', flags=['-q', '-G0', '-0'],
@@ -1584,10 +1750,7 @@ def _install(root, work, base, gate=True, reviewer=None, evidence_dir=None, gate
 
 
 def switch_proposal(root, work, spec, members, key, res, rows):
-    """Switch tables are proven (prove: .rodata bytes and relocations equal).  The module gate's
-    separated-switch-allocations-v1 model needs ONE compiler switch per module and an evidenced
-    registered jump_table data row owned by its member; write the allocation fragment a lane
-    would install and return the refusal reason."""
+    """Write the table inventory and candidate rows when the join has no unique allocation."""
     ms = [m for m in members if m['module'] == key]
     tables = []
     for sw in res['switch_tables']:
@@ -1602,46 +1765,70 @@ def switch_proposal(root, work, spec, members, key, res, rows):
                 section_order_hint='.text.<members up to the switch owner>, .rodata, .text.<rest>')
     (work / ('switch_%s.json' % key)).write_text(json.dumps(frag, indent=1) + '\n')
     why = []
-    if len(tables) != 1:
-        why.append('%d switch tables (the gate model owns exactly one per module)' % len(tables))
     for t in tables:
         if not any(r['status'] == 'evidenced' and r['size'] == t['bytes'] for r in t['rows']):
             why.append('no evidenced registered jump_table row of %d bytes owned by %s (found %s)'
                        % (t['bytes'], t['owner'], t['rows'] or 'none'))
     return ('switch tables proven identical; install needs the separated switch allocation: ' +
-            ('; '.join(why) or 'eligible - descriptor fragment written, install by a lane (tu7 did not automate it)')
+            ('; '.join(why) or 'ambiguous or misplaced switch rows')
             + ' [%s]' % (work / ('switch_%s.json' % key)))
 
 
 
 def switch_allocation(data, members, source, delta):
-    """Descriptor for the existing single compiler-switch allocation model."""
-    owner = next(m for m in members if m['id'] == data['owner'])
-    cut = members.index(owner) + 1
+    """One section opened inside the first switch owner, one slot per data row."""
+    tables = [data] if isinstance(data, dict) else data
+    start = tables[0]['foff']
+    owners = {m['id']: m for m in members}
+    cut = members.index(owners[tables[0]['owner']]) + 1
     sections = ['.text.' + m['function'] for m in members]
     return dict(
-        data_members=[dict(id=data['id'], source=source, symbol=data.get('true_name') or data['func'],
-                           foff=data['foff'], vma=data['foff'] + delta, size=data['size'])],
+        data_members=[dict(id=d['id'], source=source, symbol=d.get('true_name') or d['func'],
+                           foff=d['foff'], vma=d['foff'] + delta, size=d['size']) for d in tables],
         allocation_model='separated-switch-allocations-v1',
         allocations=[
-            dict(section='.rodata', foff=data['foff'], vma=data['foff'] + delta, size=data['size'],
-                 link_alignment=4, slots=[dict(kind='switch_table', offset=0, size=data['size'],
-                                              owner=owner['function'], source=source)]),
+            dict(section='.rodata', foff=start, vma=start + delta, size=tables[-1]['foff'] + tables[-1]['size'] - start,
+                 link_alignment=4, slots=[dict(kind='switch_table', offset=d['foff'] - start, size=d['size'],
+                                              owner=owners[d['owner']]['function'], source=source) for d in tables]),
             dict(section='.text.*', foff=members[0]['foff'], vma=members[0]['foff'] + delta,
                  size=sum(m['size'] for m in members), link_alignment=4)],
         section_order=sections[:cut] + ['.rodata'] + sections[cut:])
 
 
 def switch_row(root, work, spec, members, key, res, rows):
-    """Only the existing, evidenced single-table model is admitted automatically."""
-    switches = res['switch_tables']
-    candidates = [r for r in rows.values() if len(switches) == 1 and r.get('row_kind') == 'data'
-                  and r.get('data_kind') == 'jump_table' and r.get('ownership_status') == 'evidenced'
-                  and r.get('owner') == switches[0]['id']
-                  and r['size'] == switches[0].get('payload_bytes', switches[0]['bytes'])]
+    """The evidenced row of the only table."""
+    sw, = res['switch_tables']
+    candidates = switch_candidates(sw, rows)
     if len(candidates) != 1:
         raise Refused(switch_proposal(root, work, spec, members, key, res, rows))
     return candidates[0]
+
+
+def switch_candidates(sw, rows):
+    return [r for r in rows.values() if r.get('row_kind') == 'data'
+            and r.get('data_kind') == 'jump_table' and r.get('ownership_status') == 'evidenced'
+            and r.get('owner') == sw['id'] and r['size'] == sw.get('payload_bytes', sw['bytes'])]
+
+
+def switch_data_rows(root, work, spec, members, key, res, rows):
+    """One evidenced row for each table, at the distances that the compiler gave them."""
+    switches = res['switch_tables']
+    if len(switches) == 1:
+        tables = [switch_row(root, work, spec, members, key, res, rows)]
+    else:
+        found = [[(r['foff'] - sw['offset'], r) for r in switch_candidates(sw, rows)] for sw in switches]
+        at = set.intersection(*({base for base, _ in f} for f in found))
+        tables = [r for f in found for base, r in f if base in at]
+        if len(at) != 1 or len(tables) != len(switches):        # none, or two rows for one place
+            raise Refused(switch_proposal(root, work, spec, members, key, res, rows))
+    order = [m['id'] for m in members if m['module'] == key]
+    places = [order.index(d['owner']) for d in tables]
+    if places != sorted(places) or len({d['id'] for d in tables}) != len(tables):
+        raise Refused('repeated switch row or owners out of order')
+    for d in tables:
+        if d.get('container', spec.get('container')) != spec.get('container') or d.get('source_row'):
+            raise Refused('switch row is of another container or a placed copy: ' + d['id'])
+    return tables
 
 
 def reattribute(root, fr, container, members, recipe, why):
