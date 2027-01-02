@@ -46,7 +46,7 @@
     },
     {
       "row": "dungeon/func_80B1373C",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AEF73C",
       "foff": "0xB3373C",
       "vma": "0x8014CF3C",
@@ -58,7 +58,7 @@
     },
     {
       "row": "dungeon/func_80B13904",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AEF904",
       "foff": "0xB33904",
       "vma": "0x8014D104",
@@ -70,7 +70,7 @@
     },
     {
       "row": "dungeon/func_80B13FF4",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AEFFF4",
       "foff": "0xB33FF4",
       "vma": "0x8014D7F4",
@@ -96,7 +96,7 @@
     },
     {
       "row": "dungeon/func_80B147E8",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AF07E8",
       "foff": "0xb347e8",
       "vma": "0x8014dfe8",
@@ -194,7 +194,7 @@
     },
     {
       "row": "dungeon/func_80B15454",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AF1454",
       "foff": "0xB35454",
       "vma": "0x8014EC54",
@@ -203,7 +203,7 @@
     },
     {
       "row": "dungeon/func_80B1581C",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F88C30",
       "foff": "0xB3581C",
       "vma": "0x8014F01C",
@@ -215,7 +215,7 @@
     },
     {
       "row": "dungeon/func_80B15880",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AF1880",
       "foff": "0xB35880",
       "vma": "0x8014F080",
@@ -227,7 +227,7 @@
     },
     {
       "row": "dungeon/func_80B15A80",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AF1A80",
       "foff": "0xB35A80",
       "vma": "0x8014F280",
@@ -235,7 +235,7 @@
     },
     {
       "row": "dungeon/func_80B1600C",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AF200C",
       "foff": "0xB3600C",
       "vma": "0x8014F80C",
@@ -292,7 +292,7 @@
     },
     {
       "row": "dungeon/func_80B16384",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F89D44",
       "foff": "0xB36384",
       "vma": "0x8014FB84",
@@ -364,7 +364,7 @@
     },
     {
       "row": "dungeon/func_80B16B20",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A600",
       "foff": "0xB36B20",
       "vma": "0x80150320",
@@ -376,7 +376,7 @@
     },
     {
       "row": "dungeon/func_80B16B84",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A664",
       "foff": "0xB36B84",
       "vma": "0x80150384",
@@ -385,7 +385,7 @@
     },
     {
       "row": "dungeon/func_80B16BBC",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A69C",
       "foff": "0xB36BBC",
       "vma": "0x801503BC",
@@ -394,7 +394,7 @@
     },
     {
       "row": "dungeon/func_80B16BF4",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A6D4",
       "foff": "0xB36BF4",
       "vma": "0x801503F4",
@@ -445,7 +445,7 @@
     },
     {
       "row": "dungeon/func_80B17098",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AF3098",
       "foff": "0xB37098",
       "vma": "0x80150898",
@@ -469,7 +469,7 @@
     },
     {
       "row": "dungeon/func_80B17470",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AF3470",
       "foff": "0xb37470",
       "vma": "0x80150c70",
@@ -484,7 +484,7 @@
     },
     {
       "row": "dungeon/func_80B17724",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AF3724",
       "foff": "0xb37724",
       "vma": "0x80150f24",
@@ -502,7 +502,7 @@
     },
     {
       "row": "dungeon/func_80B179C0",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AF39C0",
       "foff": "0xB379C0",
       "vma": "0x801511C0",
@@ -526,7 +526,7 @@
     },
     {
       "row": "dungeon/func_80B17B98",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AF3B98",
       "foff": "0xb37b98",
       "vma": "0x80151398",

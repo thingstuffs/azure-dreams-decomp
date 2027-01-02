@@ -136,7 +136,7 @@
     {
       "row": "town/func_805D34EC",
       "home": "town/func_805D34EC",
-      "tu": "src/town/scene/restaurant/event/find_lookable_person_six.c",
+      "tu": "src/town/scene/restaurant/event/find_lookable_ghosh.c",
       "foff": "0x5534ec",
       "vma": "0x800174ec",
       "size": 56,
@@ -283,7 +283,7 @@
     },
     {
       "row": "town/func_805D3E58",
-      "tu": "src/town/scene/common/service/invoke_system_callback_11.c",
+      "tu": "src/town/scene/common/service/load_indoor_sound_sequence_b.c",
       "home": "town/func_804717E8",
       "foff": "0x553E58",
       "vma": "0x80017e58",
@@ -392,7 +392,7 @@
     },
     {
       "row": "town/func_805D4308",
-      "tu": "src/town/scene/library_of_scenes/set_indexed_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/set_indexed_choice_flag.c",
       "home": "town/func_8032F158",
       "foff": "0x554308",
       "vma": "0x80018308",
@@ -405,7 +405,7 @@
     },
     {
       "row": "town/func_805D4338",
-      "tu": "src/town/scene/library_of_scenes/replace_record_flag_with_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/replace_entry_flag_with_choice_flag.c",
       "home": "town/func_8032F188",
       "foff": "0x554338",
       "vma": "0x80018338",
@@ -909,7 +909,7 @@
     {
       "row": "town/func_805D5364",
       "home": "town/func_8033046C",
-      "tu": "src/town/player/points_within_squared_threshold.c",
+      "tu": "src/town/player/points_within_distance.c",
       "foff": "0x555364",
       "vma": "0x80019364",
       "size": 52,

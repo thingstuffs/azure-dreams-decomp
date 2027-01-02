@@ -143,7 +143,7 @@
     },
     {
       "row": "dungeon/func_809C0F10",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AF4148",
       "foff": "0x9e0f10",
       "vma": "0x80156710",

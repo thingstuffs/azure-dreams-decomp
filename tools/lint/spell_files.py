@@ -10,7 +10,7 @@ spells follow in the same steps).  Refused is
 A bank that has to stay apart is a row of tools/lint/spell_files_known.tsv: bank, rows without a source of their own, its sources, reason. The row has to fit what stands there
 now. The list only gets shorter: a row that no longer fits is refused (--write-known takes out the row of a bank that is one file now, and lowers the others; it never adds
 anything, leaves the row of a bank that has no rows, and changes nothing while a row stands in a bank of NO_SPELL), and with --base a bank or a source that the list of that
-revision did not have, or more rows without a source than it had there. A revision without the list decides nothing, but for one that has no spell_files.py either: there the
+revision did not have, or more rows without a source than it had there; a source that is only renamed, with the same bytes, counts as the one it was. A revision without the list decides nothing, but for one that has no spell_files.py either: there the
 check is new, and every row has to be read.
 What a routine of a bank does is not asked: a source outside src/dungeon/spell may be the one file of a bank.  A prototype that left a header while a caller needs it is
 not looked for either: the two compiler checks refuse a new implicit declaration.
@@ -83,6 +83,16 @@ def git(root, *argv):
     return r.stdout
 
 
+def moved(root, tree, gone, new):
+    """The files of new that are one of gone under another name: the same bytes, the old file no longer there. Each file of gone stands for one."""
+    left = collections.Counter(git(root, 'rev-parse', '%s:%s' % (tree, f)).strip() for f in gone if not (root/f).exists())
+    same = set()
+    for f in sorted(new):
+        blob = git(root, 'hash-object', '--no-filters', '--', f).strip() if (root/f).is_file() else ''
+        if left[blob] > 0: left[blob] -= 1; same.add(f)
+    return same
+
+
 def grown(root, base, listed):
     """(what the list has that the list at base had not, what is only shown)"""
     tree = git(root, 'rev-parse', '--verify', base + '^{tree}').strip()
@@ -94,7 +104,7 @@ def grown(root, base, listed):
     for b, (n, files, reason) in sorted(listed.items()):
         if b not in old: out.append('%s: %s is a new row, the list only gets shorter' % (KNOWN, b)); continue
         if n > old[b][0]: out.append('%s: %s has %d rows without a source and had %d, the list only gets shorter' % (KNOWN, b, n, old[b][0]))
-        out += ['%s: %s has %s and had not, the list only gets shorter' % (KNOWN, b, f) for f in sorted(files - old[b][1])]
+        out += ['%s: %s has %s and had not, the list only gets shorter' % (KNOWN, b, f) for f in sorted(files - old[b][1] - moved(root, tree, old[b][1] - files, files - old[b][1]))]
         if reason != old[b][2]: shown.append('%s: %s has another reason, read it: %s (was: %s)' % (KNOWN, b, reason, old[b][2]))
     return out, shown
 

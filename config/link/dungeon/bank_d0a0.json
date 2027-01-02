@@ -434,7 +434,7 @@
     },
     {
       "row": "dungeon/func_7FFF6B08",
-      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "tu": "src/dungeon/actor/object/begin_town_player_actions.c",
       "home": "dungeon/func_7FFF6B08",
       "foff": "0x16B08",
       "vma": "0x80094268",
@@ -442,7 +442,7 @@
     },
     {
       "row": "dungeon/func_7FFF6B50",
-      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "tu": "src/dungeon/actor/object/begin_town_player_actions.c",
       "home": "dungeon/func_7FFF6B50",
       "foff": "0x16B50",
       "vma": "0x800942B0",
@@ -450,7 +450,7 @@
     },
     {
       "row": "dungeon/func_7FFF6CB4",
-      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "tu": "src/dungeon/actor/object/begin_town_player_actions.c",
       "home": "dungeon/func_7FFF6CB4",
       "foff": "0x16CB4",
       "vma": "0x80094414",
@@ -458,7 +458,7 @@
     },
     {
       "row": "dungeon/func_7FFF6D5C",
-      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "tu": "src/dungeon/actor/object/begin_town_player_actions.c",
       "home": "dungeon/func_7FFF6D5C",
       "foff": "0x16D5C",
       "vma": "0x800944BC",
@@ -466,7 +466,7 @@
     },
     {
       "row": "dungeon/func_7FFF6DFC",
-      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "tu": "src/dungeon/actor/object/begin_town_player_actions.c",
       "home": "dungeon/func_7FFF6DFC",
       "foff": "0x16DFC",
       "vma": "0x8009455C",
@@ -474,7 +474,7 @@
     },
     {
       "row": "dungeon/func_7FFF6E58",
-      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "tu": "src/dungeon/actor/object/begin_town_player_actions.c",
       "home": "dungeon/func_7FFF6E58",
       "foff": "0x16E58",
       "vma": "0x800945B8",
@@ -482,7 +482,7 @@
     },
     {
       "row": "dungeon/func_7FFF6F9C",
-      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "tu": "src/dungeon/actor/object/begin_town_player_actions.c",
       "home": "dungeon/func_7FFF6F9C",
       "foff": "0x16F9C",
       "vma": "0x800946FC",
@@ -564,7 +564,7 @@
     },
     {
       "row": "dungeon/func_8002DD14",
-      "tu": "src/town/person/scene/apply_setup_on_timeout_variant_3.c",
+      "tu": "src/town/person/scene/run_setup_on_timer_expiry_g.c",
       "home": "town/func_800CDD14",
       "foff": "0x4DD14",
       "vma": "0x800CB474",

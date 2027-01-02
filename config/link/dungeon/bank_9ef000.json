@@ -125,7 +125,7 @@
     },
     {
       "row": "dungeon/func_809D0DBC",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F88C30",
       "foff": "0x9F0DBC",
       "vma": "0x8016C5BC",
@@ -249,7 +249,7 @@
     },
     {
       "row": "dungeon/func_809D22F8",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A600",
       "foff": "0x9F22F8",
       "vma": "0x8016DAF8",

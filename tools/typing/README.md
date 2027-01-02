@@ -81,7 +81,7 @@ reaches a copy of the routine in the caller's own image, `apply` also writes a
 equal to the disc. The opcode then shows the width and, for bytes and halfwords, the sign.
 
 ```sh
-python3 tools/typing/access_census.py --out runs/access --source src/dungeon/effect/advance_effect_fade_and_remove.c
+python3 tools/typing/access_census.py --out runs/access --source src/dungeon/effect/update_directed_or_scattered_particle.c
 ```
 
 A match needs the same source line, register, offset, width and direction, and only one candidate on each side.

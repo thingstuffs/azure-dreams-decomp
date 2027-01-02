@@ -79,7 +79,7 @@ void prepend_owner_list_node(struct ScriptController *controller, struct Runtime
 /* draw_sprites_with_dimmed_copies.c */
 s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* runtime_set_record_byte_three.c */
+/* set_script_controller_text_speed.c */
 void set_script_controller_text_speed(struct ScriptController *controller, s32 text_speed);
 
 /* set_script_text_pointer.c */

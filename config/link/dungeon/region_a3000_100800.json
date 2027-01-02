@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_800AD508",
       "home": "dungeon/func_800AD508",
-      "tu": "src/dungeon/effect/state/advance_linked_actor_motion.c",
+      "tu": "src/dungeon/effect/state/update_pushed_manoeva_item_disguise.c",
       "foff": "0xcd508",
       "vma": "0x800b2c68",
       "size": 56
@@ -90,7 +90,7 @@
     },
     {
       "row": "dungeon/func_800CCA6C",
-      "tu": "src/dungeon/actor/position/decelerate_actor_to_tile.c",
+      "tu": "src/dungeon/actor/position/update_wall_or_rock_recoil.c",
       "home": "dungeon/func_800CCA6C",
       "foff": "0xECA6C",
       "vma": "0x800d21cc",
@@ -98,7 +98,7 @@
     },
     {
       "row": "dungeon/func_800CCD04",
-      "tu": "src/dungeon/actor/fade_counted_actor_to_removal.c",
+      "tu": "src/dungeon/actor/update_wall_defeat.c",
       "home": "dungeon/func_800CCD04",
       "foff": "0xECD04",
       "vma": "0x800d2464",
@@ -114,7 +114,7 @@
     },
     {
       "row": "dungeon/func_800CD278",
-      "tu": "src/dungeon/actor/position/decelerate_actor_to_tile.c",
+      "tu": "src/dungeon/actor/position/update_wall_or_rock_recoil.c",
       "home": "dungeon/func_800CCA6C",
       "foff": "0xED278",
       "vma": "0x800d29d8",
@@ -133,7 +133,7 @@
     },
     {
       "row": "dungeon/func_800CD510",
-      "tu": "src/dungeon/actor/fade_counted_actor_to_removal.c",
+      "tu": "src/dungeon/actor/update_wall_defeat.c",
       "home": "dungeon/func_800CCD04",
       "foff": "0xED510",
       "vma": "0x800d2c70",
@@ -161,7 +161,7 @@
     },
     {
       "row": "dungeon/func_800CDAD4",
-      "tu": "src/dungeon/actor/position/decelerate_actor_to_tile.c",
+      "tu": "src/dungeon/actor/position/update_wall_or_rock_recoil.c",
       "home": "dungeon/func_800CCA6C",
       "foff": "0xEDAD4",
       "vma": "0x800d3234",
@@ -180,7 +180,7 @@
     },
     {
       "row": "dungeon/func_800CEED4",
-      "tu": "src/dungeon/actor/position/decelerate_actor_to_tile.c",
+      "tu": "src/dungeon/actor/position/update_wall_or_rock_recoil.c",
       "home": "dungeon/func_800CCA6C",
       "foff": "0xEEED4",
       "vma": "0x800d4634",
@@ -245,7 +245,7 @@
     },
     {
       "row": "dungeon/func_800D487C",
-      "tu": "src/dungeon/effect/advance_actor_hop_and_dispatch.c",
+      "tu": "src/dungeon/effect/update_manoeva_item_disguise_arrival.c",
       "home": "dungeon/func_800AD94C",
       "foff": "0xF487C",
       "vma": "0x800D9FDC",
@@ -259,7 +259,7 @@
     },
     {
       "row": "dungeon/func_800D4F64",
-      "tu": "src/dungeon/actor/finish_actor_parent_motion.c",
+      "tu": "src/dungeon/actor/update_carried_actor_until_set_down.c",
       "home": "dungeon/func_800D4F00",
       "foff": "0xF4F64",
       "vma": "0x800da6c4",

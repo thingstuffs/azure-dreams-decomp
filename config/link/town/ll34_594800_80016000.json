@@ -184,7 +184,7 @@
     },
     {
       "row": "town/func_80615818",
-      "tu": "src/town/scene/common/sum_flagged_terminated_entries.c",
+      "tu": "src/town/scene/common/sum_selected_item_prices.c",
       "home": "town/func_8032E44C",
       "foff": "0x595818",
       "vma": "0x80017018",
@@ -456,7 +456,7 @@
     },
     {
       "row": "town/func_80616524",
-      "tu": "src/town/scene/library_of_scenes/set_indexed_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/set_indexed_choice_flag.c",
       "home": "town/func_8032F158",
       "foff": "0x596524",
       "vma": "0x80017D24",
@@ -469,7 +469,7 @@
     },
     {
       "row": "town/func_80616554",
-      "tu": "src/town/scene/library_of_scenes/replace_record_flag_with_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/replace_entry_flag_with_choice_flag.c",
       "home": "town/func_8032F188",
       "foff": "0x596554",
       "vma": "0x80017D54",

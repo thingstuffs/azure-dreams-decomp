@@ -179,7 +179,7 @@
     {
       "row": "town/func_8046C010",
       "home": "town/func_8046C010",
-      "tu": "src/town/scene/player_home/service/call_service_2cc_with_zero.c",
+      "tu": "src/town/scene/player_home/service/call_koya_into_exe_with_zero.c",
       "foff": "0x3ec010",
       "vma": "0x8001d010",
       "size": 56,

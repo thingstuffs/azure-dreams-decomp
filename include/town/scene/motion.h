@@ -75,7 +75,7 @@ void scale_scene_position(void);
 /* install_birth_step_and_default_script.c */
 void install_birth_step_and_default_script(void);
 
-/* set_player_position_record.c */
+/* aim_camera_at_script_xy.c */
 void aim_camera_at_script_xy(void);
 
 /* shift_scene_position.c */
@@ -87,7 +87,7 @@ void save_position_and_reset_camera_chase(void);
 /* reset_camera_chase_with_repeated_x.c */
 void reset_camera_chase_with_repeated_x(void);
 
-/* old_tako_update_tinted_particle.c */
+/* old_tako_update_tinted_animated_particle.c */
 struct SpriteFrameState;
 void old_tako_update_tinted_animated_particle(void *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 

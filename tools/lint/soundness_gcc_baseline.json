@@ -149,7 +149,7 @@
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32,  s32)' {aka 'void (*)(int,  int)'}"
     ],
     [
-      "src/town/scene/restaurant/motion/set_player_position_record.c",
+      "src/town/scene/restaurant/motion/aim_camera_at_script_xy.c",
       "aim_camera_at_script_xy",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32)' {aka 'void (*)(int)'}"
@@ -312,7 +312,7 @@
       1
     ],
     [
-      "src/town/scene/restaurant/motion/set_player_position_record.c",
+      "src/town/scene/restaurant/motion/aim_camera_at_script_xy.c",
       "aim_camera_at_script_xy",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32)' {aka 'void (*)(int)'}",

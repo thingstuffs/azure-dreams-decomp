@@ -237,7 +237,7 @@ src/town/person/angel/flight_and_camera.c	inferred (adjacency/recipe/locality), 
 src/town/person/init/init_grandpa_and_dr_hal.c	inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D5AC8, PD:town/engine:800D5AD0, PD:town/engine:800D5AF8, PD:town/engine:800D5AFC.
 src/town/person/person_object_lifecycle.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800C5ABC, CL:town/func_800C6064, PD:town/engine:800D5028.
 src/town/person/kewne/player_position_history.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AD79C, CL:town/func_800AD7FC, PD:town/engine:80100E40.
-src/town/person/scene_slot_pair_offsets_g00693.c	inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D75E0, PD:town/engine:800D75E8, PD:town/engine:800D7610, PD:town/engine:800D7614.
+src/town/person/init_pop_and_big_brother_with_clut_row_one.c	inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D75E0, PD:town/engine:800D75E8, PD:town/engine:800D7610, PD:town/engine:800D7614.
 src/town/person/init/init_pool_girls.c	inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D7484, PD:town/engine:800D748C, PD:town/engine:800D74B4, PD:town/engine:800D74B8.
 src/town/person/mia/mia_stalker_motion.c	inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D6268.
 src/town/person/reversed_collider_setup_and_bounds.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800C520C.
@@ -289,7 +289,7 @@ src/town/scene/general_store/octopus_dumplings_interaction.c	inferred (adjacency
 src/town/scene/general_store/select_object_sets_by_progress.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80470C64, CL:town/func_80470D04.
 src/town/person/init/init_km_brothers.c	inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D5EF4, PD:town/engine:800D5EFC, PD:town/engine:800D5F24, PD:town/engine:800D5F28.
 src/town/person/init/init_hunters_52_54_56.c	inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D5E0C, PD:town/engine:800D5E14, PD:town/engine:800D5E3C, PD:town/engine:800D5E40.
-src/town/person/scene_slot_pair_initialization_g00694.c	inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D784C, PD:town/engine:800D7854, PD:town/engine:800D787C, PD:town/engine:800D7880.
+src/town/person/init_km_brothers_with_clut_row_one.c	inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D784C, PD:town/engine:800D7854, PD:town/engine:800D787C, PD:town/engine:800D7880.
 src/town/system/collision/motion_list_colliders.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80092594.
 src/town/scene/common/price_and_give_medicinal_herb.c	inferred (adjacency/recipe/locality), inferred-strong - PD:town/ll34_581000_80016000:80017FB8, PD:town/ll34_594800_80016000:80019268.
 src/town/scene/carpenter/saved_values.c	inferred (adjacency/recipe/locality), inferred-strong - PD:town/ll34_5db800_80016000:800183C8, PD:town/ll34_5db800_80016000:800183D0.

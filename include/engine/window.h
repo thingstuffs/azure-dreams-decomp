@@ -60,7 +60,7 @@ void draw_window_rects(DRAW_DESC *desc);
 /* select_menu_initializer_from_message_handler.c */
 void select_menu_initializer_from_message_handler(struct WindowOverlayBody *overlay);
 
-/* create_window_cursor_and_install_reset.c */
+/* create_advance_cursor_and_wait_for_input.c */
 void create_advance_cursor_and_wait_for_input(struct WindowOverlayBody *overlay);
 
 /* handle_wrapping_menu_cursor_input.c */

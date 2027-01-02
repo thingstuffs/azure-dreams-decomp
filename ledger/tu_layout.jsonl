@@ -21,7 +21,7 @@
 {"old":"src/dungeon/modules/object_setup_links.c","new":"src/dungeon/menu/node_layout.c"}
 {"old":"src/dungeon/modules/ovl_12c50ac.c","new":"src/dungeon/monster/kewne_uncached/kewne_tutorial_actor.c"}
 {"old":"src/dungeon/modules/ovl_16b08_f6a8.c","new":"src/dungeon/system/quad_turn.c"}
-{"old":"src/dungeon/modules/ovl_16b08_local.c","new":"src/dungeon/actor/object/initialize_action_object_type_three.c"}
+{"old":"src/dungeon/modules/ovl_16b08_local.c","new":"src/dungeon/actor/object/begin_town_player_actions.c"}
 {"old":"src/dungeon/modules/ovl_1829800.c","new":"src/dungeon/menu/familiar_formation_menu.c"}
 {"old":"src/dungeon/modules/ovl_1830850.c","new":"src/dungeon/item_view/name_editor_window.c"}
 {"old":"src/dungeon/modules/ovl_1831370.c","new":"src/dungeon/item_view/name_text_editor.c"}
@@ -95,7 +95,7 @@
 {"old":"src/dungeon/modules/ovl_7f0f7800_p04.c","new":"src/dungeon/monster/tyrant/try_begin_tyrant_attack.c"}
 {"old":"src/dungeon/modules/ovl_7f0f7800_p05.c","new":"src/dungeon/monster/tyrant/update_tyrant_attack.c"}
 {"old":"src/dungeon/modules/ovl_7f0f7800_p07.c","new":"src/dungeon/monster/tyrant/begin_tyrant_go_wild.c"}
-{"old":"src/dungeon/modules/ovl_7f1c9800.c","new":"src/dungeon/monster/zu/update_zu_movement.c"}
+{"old":"src/dungeon/modules/ovl_7f1c9800.c","new":"src/dungeon/monster/zu/zu.c"}
 {"old":"src/dungeon/modules/ovl_7f43f800_p01.c","new":"src/dungeon/monster/noise/update_effect_visuals_and_lifetime.c"}
 {"old":"src/dungeon/modules/ovl_7f43f800_p02.c","new":"src/dungeon/monster/noise/move_fade_and_accelerate_effect.c"}
 {"old":"src/dungeon/modules/ovl_7f43f800_p04.c","new":"src/dungeon/monster/common/begin_monster_hop_with_two_frame_windup.c"}
@@ -122,9 +122,9 @@
 {"old":"src/dungeon/modules/ovl_f7d070_p01.c","new":"src/dungeon/monster/naplass/spawn_naplass.c"}
 {"old":"src/dungeon/modules/resource03_slot0.c","new":"src/dungeon/monster/dragon/spawn_mode_dependent_object.c"}
 {"old":"src/dungeon/modules/resource06_slot0.c","new":"src/dungeon/monster/flame/flame_actions.c"}
-{"old":"src/dungeon/modules/resource07_slot0.c","new":"src/dungeon/monster/grineut/spawn_mode_dependent_object.c"}
+{"old":"src/dungeon/modules/resource07_slot0.c","new":"src/dungeon/monster/grineut/grineut.c"}
 {"old":"src/dungeon/modules/resource08_slot0.c","new":"src/dungeon/monster/griffon/update_griffon_actor_behavior.c"}
-{"old":"src/dungeon/modules/resource10_slot0.c","new":"src/dungeon/monster/snowman/move_and_shrink_fading_effect.c"}
+{"old":"src/dungeon/modules/resource10_slot0.c","new":"src/dungeon/monster/snowman/snowman.c"}
 {"old":"src/dungeon/modules/resource12_slot0.c","new":"src/dungeon/monster/arachne/arachne.c"}
 {"old":"src/dungeon/modules/resource16_slot0.c","new":"src/dungeon/monster/clown/update_clown_actor.c"}
 {"old":"src/dungeon/modules/resource17_slot0.c","new":"src/dungeon/monster/univern/create_anchored_directional_object.c"}
@@ -132,7 +132,7 @@
 {"old":"src/dungeon/modules/town_map.c","new":"src/dungeon/level/townmap.c"}
 {"old":"src/main/modules/card_choice_state.c","new":"src/frontend/card/card_choice_state.c"}
 {"old":"src/main/modules/card_save_request.c","new":"src/frontend/card/card_save_request.c"}
-{"old":"src/main/modules/card_slot_menu_request.c","new":"src/frontend/libcard/slot_menu_request.c"}
+{"old":"src/main/modules/card_slot_menu_request.c","new":"src/frontend/libcard/card_boot_forward_load_and_manage_screen_request.c"}
 {"old":"src/main/modules/card_slot_records.c","new":"src/frontend/libcard/save_menu_completion.c"}
 {"old":"src/main/modules/card_slot_refresh.c","new":"src/frontend/card/slot_window_refresh.c"}
 {"old":"src/slus/gp_d92c_owned.c","new":"src/engine/scene/reset_to_title_on_select_start_hold.c"}
@@ -205,7 +205,7 @@
 {"old":"src/town/modules/ovl_71a1ec.c","new":"src/town/scene/player_home/init_home_bath_scene.c"}
 {"old":"src/town/modules/ovl_79dd70.c","new":"src/town/minigame/create_bouncing_pickup.c"}
 {"old":"src/town/modules/ovl_8d2114.c","new":"src/town/scene/draft/get_scene_event_data.c"}
-{"old":"src/town/modules/paged_entry_brightness.c","new":"src/town/system/paged_entry_brightness.c"}
+{"old":"src/town/modules/paged_entry_brightness.c","new":"src/town/system/populate_carried_item_page_names.c"}
 {"old":"src/town/modules/paired_entry_update.c","new":"src/town/menu/storage/highlights.c"}
 {"old":"src/town/modules/person_idle_dispatch.c","new":"src/town/system/sprite_animation_hold_and_frame_selection.c"}
 {"old":"src/town/modules/person_timers.c","new":"src/town/person/countdown_expiry_handlers.c"}
@@ -232,7 +232,7 @@
 {"old":"src/slus/audio_dispatch_stream_request_owned.c","new":"src/engine/audio/audio_dispatch_stream_request.c"}
 {"old":"src/slus/decode_audio_selector_owned.c","new":"src/engine/audio/effect_voice_commands.c"}
 {"old":"src/slus/drain_ready_sound_voice_flags_owned.c","new":"src/engine/audio/finished_voice_cleanup.c"}
-{"old":"src/slus/process_first_pending_sound_channel_owned.c","new":"src/engine/audio/process_first_pending_sound_channel.c"}
+{"old":"src/slus/process_first_pending_sound_channel_owned.c","new":"src/engine/audio/pending_sound_banks.c"}
 {"old":"src/slus/reset_audio_status_owned.c","new":"src/engine/audio/reset_audio_status.c"}
 {"old":"src/slus/audio_initialize_resident_sequence_owned.c","new":"src/engine/audio/sequence/audio_initialize_resident_sequence.c"}
 {"old":"src/slus/audio_reset_and_release_sequence_banks_owned.c","new":"src/engine/audio/sequence/audio_reset_and_release_sequence_banks.c"}
@@ -241,7 +241,7 @@
 {"old":"src/slus/read_sequence_data_owned.c","new":"src/engine/audio/sequence/read_sequence_data.c"}
 {"old":"src/slus/sequence_hooks_owned.c","new":"src/engine/audio/sequence/sequence_hooks.c"}
 {"old":"src/slus/sequence_tempo_owned.c","new":"src/engine/audio/sequence/sequence_tempo.c"}
-{"old":"src/slus/set_channel_control_and_notify_owned.c","new":"src/engine/audio/sequence/set_channel_control_and_notify.c"}
+{"old":"src/slus/set_channel_control_and_notify_owned.c","new":"src/engine/audio/sequence/channel_event_handlers.c"}
 {"old":"src/slus/sound_tick_guarded_periodic_update_owned.c","new":"src/engine/audio/sequence/tick_sequences_and_service_voices.c"}
 {"old":"src/slus/service_audio_timer_owned.c","new":"src/engine/audio/sequence/sequence_timer_control.c"}
 {"old":"src/slus/set_cd_audio_mix_mode_owned.c","new":"src/engine/audio/set_cd_audio_mix_mode.c"}
@@ -275,7 +275,7 @@
 {"old":"src/slus/select_item_data_owned.c","new":"src/engine/item/select_item_data.c"}
 {"old":"src/slus/actor_selection_menu_owned.c","new":"src/engine/menu/actor_selection_menu.c"}
 {"old":"src/slus/advance_index_with_directional_clamp_owned.c","new":"src/engine/menu/advance_index_with_directional_clamp.c"}
-{"old":"src/slus/count_tagged_records_owned.c","new":"src/engine/menu/count_tagged_records.c"}
+{"old":"src/slus/count_tagged_records_owned.c","new":"src/engine/menu/sprite_part_list.c"}
 {"old":"src/slus/display_icons_owned.c","new":"src/engine/menu/display_icons.c"}
 {"old":"src/slus/gauge_selection_menu_owned.c","new":"src/engine/menu/gauge_selection_menu.c"}
 {"old":"src/slus/init_paired_packet_records_owned.c","new":"src/engine/menu/init_paired_packet_records.c"}

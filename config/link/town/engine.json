@@ -438,7 +438,7 @@
     },
     {
       "row": "town/func_80096B08",
-      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "tu": "src/dungeon/actor/object/begin_town_player_actions.c",
       "home": "dungeon/func_7FFF6B08",
       "foff": "0x16B08",
       "vma": "0x80094268",
@@ -447,7 +447,7 @@
     },
     {
       "row": "town/func_80096B50",
-      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "tu": "src/dungeon/actor/object/begin_town_player_actions.c",
       "home": "dungeon/func_7FFF6B50",
       "foff": "0x16B50",
       "vma": "0x800942B0",
@@ -456,7 +456,7 @@
     },
     {
       "row": "town/func_80096CB4",
-      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "tu": "src/dungeon/actor/object/begin_town_player_actions.c",
       "home": "dungeon/func_7FFF6CB4",
       "foff": "0x16CB4",
       "vma": "0x80094414",
@@ -465,7 +465,7 @@
     },
     {
       "row": "town/func_80096D5C",
-      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "tu": "src/dungeon/actor/object/begin_town_player_actions.c",
       "home": "dungeon/func_7FFF6D5C",
       "foff": "0x16D5C",
       "vma": "0x800944BC",
@@ -474,7 +474,7 @@
     },
     {
       "row": "town/func_80096DFC",
-      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "tu": "src/dungeon/actor/object/begin_town_player_actions.c",
       "home": "dungeon/func_7FFF6DFC",
       "foff": "0x16DFC",
       "vma": "0x8009455C",
@@ -483,7 +483,7 @@
     },
     {
       "row": "town/func_80096E58",
-      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "tu": "src/dungeon/actor/object/begin_town_player_actions.c",
       "home": "dungeon/func_7FFF6E58",
       "foff": "0x16E58",
       "vma": "0x800945B8",
@@ -492,7 +492,7 @@
     },
     {
       "row": "town/func_80096F9C",
-      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "tu": "src/dungeon/actor/object/begin_town_player_actions.c",
       "home": "dungeon/func_7FFF6F9C",
       "foff": "0x16F9C",
       "vma": "0x800946FC",
@@ -739,7 +739,7 @@
     {
       "row": "town/func_800B6E28",
       "home": "town/func_800B6E28",
-      "tu": "src/town/shop/storage/create_storage_item_menu.c",
+      "tu": "src/town/shop/storage/create_storage_command_menu.c",
       "foff": "0x36E28",
       "vma": "0x800B4588",
       "size": 192,
@@ -774,7 +774,7 @@
     {
       "row": "town/func_800B72B8",
       "home": "town/func_800B72B8",
-      "tu": "src/town/shop/storage/refresh_storage_page.c",
+      "tu": "src/town/shop/storage/clear_stored_item_page_text_and_fill_names.c",
       "foff": "0x372B8",
       "vma": "0x800B4A18",
       "size": 72,
@@ -791,7 +791,7 @@
     {
       "row": "town/func_800B741C",
       "home": "town/func_800B741C",
-      "tu": "src/town/shop/storage/update_storage_display.c",
+      "tu": "src/town/shop/storage/refresh_stored_item_page.c",
       "foff": "0x3741C",
       "vma": "0x800B4B7C",
       "size": 72,
@@ -869,7 +869,7 @@
     {
       "row": "town/func_800B9230",
       "home": "town/func_800B9230",
-      "tu": "src/town/shop/monster_status/allocate_monster_status_parts.c",
+      "tu": "src/town/shop/monster_status/try_alloc_monster_status_parts.c",
       "foff": "0x39230",
       "vma": "0x800B6990",
       "size": 124,
@@ -1963,7 +1963,7 @@
     },
     {
       "row": "town/func_800CDD14",
-      "tu": "src/town/person/scene/apply_setup_on_timeout_variant_3.c",
+      "tu": "src/town/person/scene/run_setup_on_timer_expiry_g.c",
       "home": "town/func_800CDD14",
       "foff": "0x4DD14",
       "vma": "0x800CB474",

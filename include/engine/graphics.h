@@ -125,7 +125,7 @@ SpriteColor *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, SpriteColor 
 void update_blinking_cursor_with_bright_idle(struct WindowCursorBody *cursor, struct ObjectPosition *unused_position,
                                              struct SpriteFrameState *sprite);
 
-/* copy_processed_vram_tile_backward.c */
+/* copy_palette_with_stp_bits.c */
 s32 copy_palette_with_stp_bits(s32 clut_id);
 
 /* decompress_lz.c */
@@ -168,7 +168,7 @@ void *fill_primitive_pair(struct ColorCommand *line, const struct RECT *rect);
 /* fill_vram_rect.c */
 void fill_vram_rect(s16 x, s16 y, s16 width, s16 height, u8 red, u8 green, u8 blue);
 
-/* find_flagged_record_by_id.c */
+/* find_first_sprite_attachment_by_id.c */
 struct SpritePartCommand *find_first_sprite_attachment_by_id(struct SpritePartCommand *entry, u32 target_id);
 
 /* move_glyph_to_grid_position.c */

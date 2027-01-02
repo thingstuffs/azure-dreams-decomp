@@ -312,7 +312,7 @@ s32 find_containing_range_group(s32 value, s16 **range_groups);
 s32 find_shared_range_group(s32 value);
 s32 get_cell_height_limit_group(u16 map_cell);
 
-/* replace_active_table_callbacks.c */
+/* init_map_sequence_triggers.c */
 void init_map_sequence_triggers(TownObjectRecord *object, struct ObjectPosition *unused_position,
                                 struct SpriteFrameState *unused_sprite);
 
@@ -322,7 +322,7 @@ void request_event_with_toggled_map_bit(void);
 /* request_town_run_with_toggled_flag.c */
 void request_town_run_with_toggled_flag(void);
 
-/* retry_sound_sequence_when_ready.c */
+/* restore_map_music.c */
 void restore_map_music(void);
 
 /* run_map_triggers_or_retire.c */

@@ -65,7 +65,7 @@ void card_boot_set_slot_details_owner(ObjectNodeHeader **dest, ObjectNodeHeader 
 /* start_title_menu_after_transition.c */
 void start_title_menu_after_transition(void *body);
 
-/* card_boot_configure_slot_details_pieces.c */
+/* card_boot_init_slot_details_frame.c */
 void card_boot_init_slot_details_frame(struct CardBootSlotDetails *panel);
 
 /* card_boot_handle_slot_selection_input.c */
@@ -77,7 +77,7 @@ void card_boot_animate_command_panel_selection(CardCommandPanelBody *panel);
 /* card_boot_apply_slot_deletion_response.c */
 void card_boot_apply_slot_deletion_response(CardSlotMenuState *menu);
 
-/* card_boot_begin_selected_value_transition.c */
+/* card_boot_start_command_selection_transition.c */
 void card_boot_start_command_selection_transition(ObjectNodeHeader *panel, s32 selected_entry);
 
 /* card_boot_bind_command_panel_resources.c */
@@ -170,7 +170,7 @@ void card_boot_initialize_save_heading_layout(struct CardHeadingDrawState *headi
 /* card_boot_init_command_panel.c */
 void card_boot_init_command_panel(CardCommandPanelBody *panel, ObjectNodeHeader *owner);
 
-/* card_boot_layout_five_entry_list.c */
+/* card_boot_position_dialog_text.c */
 void card_boot_position_dialog_text(struct CardMessageDialogBody *dialog);
 
 /* card_boot_layout_left_right_labels.c */
@@ -341,19 +341,19 @@ CardChooser *card_boot_open_request_at_screen_center(struct ObjectNodeHeader *re
 
 CardChooser *card_boot_open_request_mode_two(struct ObjectNodeHeader *request);
 
-/* card_boot_clear_slot_words.c */
+/* card_boot_clear_slot_detail_draw_commands.c */
 void card_boot_clear_slot_detail_draw_commands(struct CardBootSlotDetails *panel);
 
 /* card_boot_init_channel_record.c */
 void card_boot_init_channel_record(CardChooserBody *chooser, ObjectNodeHeader *request, s32 mode);
 
-/* init_card_boot_request_object.c */
+/* card_boot_create_or_reset_chooser.c */
 struct CardChooser *card_boot_create_or_reset_chooser(ObjectNodeHeader *request, s32 mode);
 
 /* card_dev_render_panel_hierarchy.c */
 s16 card_dev_render_panel_hierarchy(void *body, struct ObjectPosition *position, struct MenuDisplayNode *node);
 
-/* link_save_heading_draw_nodes.c */
+/* link_menu_parts_by_index.c */
 struct ItemMenuPart *link_menu_parts_by_index(struct ItemMenuPart **input);
 
 /* message_dialog_lifecycle.c */

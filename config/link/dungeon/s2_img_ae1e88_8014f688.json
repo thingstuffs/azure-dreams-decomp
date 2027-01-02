@@ -18,7 +18,7 @@
     },
     {
       "row": "dungeon/func_80AC1F20",
-      "tu": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+      "tu": "src/dungeon/monster/grineut/grineut.c",
       "home": "dungeon/func_80A73EF4",
       "foff": "0xAE1F20",
       "vma": "0x8014F720",

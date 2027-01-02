@@ -76,10 +76,10 @@ The ending at home looked the same both times.
 
 Taking Kewne along does not get round the choice. When the scene on floor 40 begins,
 before any answer, its script calls
-[a routine](../../../src/dungeon/effect/sprite/apply_special_item_slot_action.c) that
+[a routine](../../../src/dungeon/effect/sprite/release_carried_kewne_familiars.c) that
 goes through the 20 carried items and sends a Kewne it finds back to the hut, also a
 Kewne that walks beside Koh. The unforgiving answer calls
-[another](../../../src/dungeon/effect/sprite/clear_matching_special_item_markers.c),
+[another](../../../src/dungeon/effect/sprite/remove_town_kewne_familiars.c),
 which goes through the 64 places of the hut and deletes every Kewne. This was watched
 too: Kewne had walked beside Koh in the tower, was gone from the floor and from the
 bag when the scene began, and after the unforgiving answer was gone from the hut.

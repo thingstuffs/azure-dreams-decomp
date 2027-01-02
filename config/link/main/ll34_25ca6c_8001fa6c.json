@@ -142,7 +142,7 @@
     },
     {
       "row": "main/func_80014254",
-      "tu": "src/frontend/libcard/link_save_heading_draw_nodes.c",
+      "tu": "src/frontend/libcard/link_menu_parts_by_index.c",
       "home": "main/func_80014254",
       "foff": "0x264254",
       "vma": "0x80027254",

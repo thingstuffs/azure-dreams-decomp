@@ -26,7 +26,7 @@
     {
       "row": "dungeon/func_80A20A28",
       "home": "dungeon/func_80A20A28",
-      "tu": "src/dungeon/monster/ifrit/divide_tex.c",
+      "tu": "src/dungeon/monster/ifrit/draw_linked_textured_strips.c",
       "foff": "0x00A40A28",
       "vma": "0x80174228",
       "size": 1408

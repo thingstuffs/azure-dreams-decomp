@@ -24,7 +24,7 @@ import textwrap
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 from tools import coverage as C
-from tools import decoded_images, diagnostic_code, library_signatures, scene_read_spans, sprite_read_spans
+from tools import code_without_c, decoded_images, diagnostic_code, library_signatures, scene_read_spans, sprite_read_spans
 from tools.build import name_inputs
 from tools.build.retail_spans import hash_extent
 from tools.byte_map import RETAIL, load_maps
@@ -2697,7 +2697,7 @@ def card_layout_rows(rows, values):
 
 def card_dialogue_spans(card, *, control=False, opaque=None, structural=None):
     """Relate the dialog layouts to the parallel table of four strings per row."""
-    # src/frontend/card/message/card_boot_build_four_layout_command_groups.c
+    # src/frontend/card/message/card_dev_build_message_window_packets.c
     draw = card.reader('card_dev_build_message_window_packets', 412,
                        'c0b321fd0eee2f548dc0e03a09657fdc0a300065d5c8fb606bf0486c874b9ff1')
     ids = card.source(draw, 8, 4, 'card_dialog_frame_flags')
@@ -2705,11 +2705,11 @@ def card_dialogue_spans(card, *, control=False, opaque=None, structural=None):
     layout = indexed_card_load(card, draw, 0x40, 36, 4)
     if layout != card.named('card_dev_dialog_layouts') or indexed_card_load(card, draw, 0x68, 36, 1) != layout+1:
         raise ValueError('displaced card layout dimensions')
-    # src/frontend/card/message/card_boot_position_four_display_items.c
+    # src/frontend/card/message/card_dev_position_dialog_text.c
     display = card.reader('card_dev_position_dialog_text', 244,
                           'a32cbbffdb099f85262445da71c601a9eeb85b1c7c7ed0277b6e58b8af1cb30c')
     items = card.source(display, 0x18, 16, 'card_layout_text_items')
-    # src/frontend/card/layout_last_row_item.c:12-17 and src/frontend/card/message/initialize_card_dialog_layout_and_input.c:16-20
+    # src/frontend/card/card_dev_update_message_choice_highlight.c:12-17 and src/frontend/card/message/initialize_card_dialog_layout_and_input.c:16-20
     last = card.reader('card_dev_update_message_choice_highlight', 172, '8e3663024c790b00df0a4ea275213241b14d7c480c7479e93347a9bab6d8b613')
     init = card.reader('func_80402F04', 128, '5b0363195901c77cff29b4b6188a1fdd5b09f92c5dac0352c99f4235079ba105')
     if (card.source(last, 0x50, 16) != items or indexed_card_load(card, last, 0x20, 36, 1) != layout+1
@@ -2788,7 +2788,7 @@ def card_label_spans(card, *, control=False, structural=None, opaque=None):
 
     _, commands = strings(labels, 4, [], 'card_options_assert_format')
     # Under src/frontend/card/, card_dev_layout_title_entries.c:13-15,
-    # card_dev_layout_selected_slot_entries.c:23-24 and card_dev_layout_option_entries.c:17-18.
+    # card_dev_layout_selected_slot_entries.c:23-24 and card_dev_layout_dungeon_save_badge.c:17-18.
     title = card.reader('card_dev_layout_title_entries', 200,
                         'bcd413cbe9967f5f966186314279f3604adc0bc9605af0ab542d0414a6ba50bf')
     titles = indexed_card_load(card, title, 0x30, 35, 8)
@@ -2970,7 +2970,7 @@ def card_cursor_spans(card, *, control=False):
     if low != 0x404040 or high != 2*low or still != int(card.names['card_dev_choice_cursor_data'][2:], 16):
         raise ValueError('bad choice display settings')
     # src/frontend/card/menu/card_dev_init_slot_pair.c:10-13 passes these two pairs to
-    # src/frontend/card/card_boot_update_slot_outputs.c:14-28. Both slots test selected then enabled.
+    # src/frontend/card/card_dev_set_paired_choice_animations.c:14-28. Both slots test selected then enabled.
     setup = card.reader('card_dev_init_slot_pair', 80,
                         '9312f6245154c81231964e6594fb70c746c459f0c04d2e31654e225eafd33f5a')
     card.reader('card_dev_set_paired_choice_animations', 228,
@@ -7759,7 +7759,8 @@ def opaque_read_counts(container, owned, partial_reads):
     return counts
 
 
-def census(root, slus_map, slus_image, disc_root=None, derive=None, control=False):
+def census(root, slus_map, slus_image, disc_root=None, derive=None, control=False, owners=None):
+    """The report of every container.  owners, a dict, takes (bytes of the file, {class: extents}) of each."""
     root = Path(root)
     disc_root = root if disc_root is None else Path(disc_root)
     _, _, problems = check_text_imports(root, disc_root=disc_root)
@@ -7883,6 +7884,8 @@ def census(root, slus_map, slus_image, disc_root=None, derive=None, control=Fals
             if C.intersection(classes[diagnostic_code.CLASS], text + data + alignment):
                 raise ValueError(f'{container}: diagnostic code overlaps a compiled allocation')
             classes['c_text'], classes['c_data'] = text, data
+            for category in C.RESIDUE_WITH_C & classes.keys():
+                classes[category] = C.subtract(classes[category], text)
             for start, end in alignment:
                 if any(retail[start:end]):
                     raise ValueError(f'{container} +0x{start:X}: native alignment was not zero-filled')
@@ -8120,6 +8123,8 @@ def census(root, slus_map, slus_image, disc_root=None, derive=None, control=Fals
                 unknown_reasons[reason] = count
         if sum(unknown_reasons.values()) != C.size(unknown):
             raise ValueError(f'{container}: incomplete unknown byte accounting')
+        if owners is not None:
+            owners[container] = retail, owned
         counts = {label: C.size(spans) for label, spans in owned.items()}
         counts['unclassed'] = C.size(unknown)
         c_bytes = owned['c_text'] + owned['c_data']
@@ -8702,7 +8707,7 @@ RECORD_CHECKS = {
         '`card_dev_bind_row_labels.c:13-19`, '
         '`card_dev_layout_title_entries.c:13-15`, '
         '`card_dev_layout_selected_slot_entries.c:23-24` and '
-        '`card_dev_layout_option_entries.c:17-18`. For '
+        '`card_dev_layout_dungeon_save_badge.c:17-18`. For '
         '`card_build_selected_slot_details.c:44-64,83-88,108-115` and '
         '`build_memory_task_text.c:25-40`, check the 42-, three- and '
         'five-byte copies, glyph boundaries, controls and numeric fields. '
@@ -8714,9 +8719,9 @@ RECORD_CHECKS = {
         'shuffles of the detail and prefix group parsed.'),
     CARD_LAYOUT: (
         'The compiled functions in `src/frontend/card/` address all '
-        'four layout fields. See `message/card_boot_build_four_layout_command_groups.c:33-48,58-78`, '
-        '`message/card_boot_position_four_display_items.c:15-33`, '
-        '`layout_last_row_item.c:12-17` and `init_menu_object.c:15-19`. '
+        'four layout fields. See `message/card_dev_build_message_window_packets.c:33-48,58-78`, '
+        '`message/card_dev_position_dialog_text.c:15-33`, '
+        '`card_dev_update_message_choice_highlight.c:12-17` and `init_menu_object.c:15-19`. '
         'The two table lengths agree on 20 rows. Check ordered command '
         'IDs, the copied quad template and all 80 text pointers. The '
         'longest line exactly fills each width. Unused entries point '
@@ -8756,7 +8761,7 @@ RECORD_CHECKS = {
         'texture rectangles. The stationary cursor uses the first part. '
         'Both slots start selected but disabled '
         '(`src/frontend/card/menu/card_dev_init_slot_pair.c:10-13`, '
-        '`src/frontend/card/card_boot_update_slot_outputs.c:14-28`). '
+        '`src/frontend/card/card_dev_set_paired_choice_animations.c:14-28`). '
         'None of 512 shuffles of the eight rows kept that order.'),
     CARD_HEADER: (
         '`src/frontend/card/save/init_save_header_buffer.c:11-21` copies '
@@ -9075,7 +9080,10 @@ def main():
             (args.root / COPY_MANIFEST).write_text(dump_copies(records))
             print(f'{len(records)} copy records, {sum(r["size"] for r in records):,} bytes')
             return
-        report = census(args.root.resolve(), args.slus_map, args.slus_image, args.disc_root, control=args.check)
+        owners = {}
+        report = census(args.root.resolve(), args.slus_map, args.slus_image, args.disc_root, control=args.check, owners=owners)
+        if args.write_docs or args.check:
+            rest = code_without_c.check(args.root.resolve(), owners)
         if args.write_docs:
             guide = args.root / COVERAGE_DOC
             readme = args.root / README
@@ -9105,6 +9113,7 @@ def main():
             first = sum(container.get('unclassed_first_instance_bytes', 0) for container in report.values())
             print(f'NOTE\tfirst_instances\t{first:,} unclassed physical bytes are first instances of repeated blocks.')
             print(stream_floor_note(report))
+            print('NOTE\tcode_without_c\t' + '; '.join(f'{name}: {len(rows)} routines, {sum(n for _, n in rows):,} bytes' for name, rows in sorted(rest.items())) + f' ({code_without_c.KNOWN})')
             print(name_record_id_control_note(report))
             return
     except (OSError, ValueError, KeyError, TypeError) as error:

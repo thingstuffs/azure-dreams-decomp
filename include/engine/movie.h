@@ -14,7 +14,7 @@ void reset_callback_list(MovieListNode *list);
 /* play_movie_with_fixed_display_flag.c */
 void play_movie_with_fixed_display_flag(s32 file, s32 last_frame);
 
-/* reverse_buffer_bytes.c */
+/* reverse_bytes_b.c */
 u8 *reverse_bytes_b(u8 *buffer, u16 length);
 
 /* town_movie_exe.c */

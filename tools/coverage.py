@@ -53,6 +53,18 @@ def retail_residue_regions(regions):
             raise ValueError('overlapping retail residue classifications')
     return active
 
+# An older build of this program is a program of the disc like any other: what has C in it is C.  The other classes hold copies
+# and remains of bytes that belong elsewhere, where a routine with C only says what the bytes are a copy of.
+RESIDUE_WITH_C = {'older_dungeon_head_bank'}
+
+def residue_spans(residue, container, code):
+    """{category: extents} of the residue of a container; the C rows `code` are taken out of the classes of RESIDUE_WITH_C."""
+    spans = {}
+    for row in residue:
+        if row['container'] == container:
+            spans.setdefault(row['category'], []).append(extent(row))
+    return {category: subtract(ivs, code) if category in RESIDUE_WITH_C else ivs for category, ivs in spans.items()}
+
 def decoded_stream_coverage(root, regions, containers):
     """Require matching physical coverage rows for every regenerated stream."""
     source_containers = {meta['file']: name for name, meta in containers.items() if 'file' in meta}
@@ -170,15 +182,12 @@ def coverage(root):
         code_rows,data_rows,alignment=overlay_c_ranges(rows,c,native)
         for iv in code_rows+data_rows+[extent(r) for r in proven if r['container']==c]:
             if not 0<=iv[0]<iv[1]<=n: raise ValueError('row or instance outside '+c)
-        residue_by_class = {}
-        for row in residue:
-            if row['container'] == c:
-                residue_by_class.setdefault(row['category'], []).append(extent(row))
+        residue_by_class = residue_spans(residue, c, code_rows)
         excluded = [iv for spans in residue_by_class.values() for iv in spans]
         code_rows=subtract(code_rows,excluded)
         inst=subtract([extent(r) for r in proven if r['container']==c],
                       excluded+code_rows+data_rows+alignment+cats.get('data_excluded',[]))
-        # Verified residue takes precedence over diagnostic C reproductions.
+        # Verified residue takes precedence over diagnostic C reproductions, except in RESIDUE_WITH_C.
         partitions={'retail_residue':excluded,'c_rows':code_rows,'proven_instances':inst}
         occupied=merge(excluded+code_rows+inst)
         # sdk_data: the tables and strings of a library object, data like any other in this count.

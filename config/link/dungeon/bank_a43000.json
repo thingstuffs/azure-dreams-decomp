@@ -153,7 +153,7 @@
     },
     {
       "row": "dungeon/func_80A24E70",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F88C30",
       "foff": "0xA44E70",
       "vma": "0x8016C670",
@@ -256,7 +256,7 @@
     },
     {
       "row": "dungeon/func_80A26054",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F89D44",
       "foff": "0xA46054",
       "vma": "0x8016D854",
@@ -293,7 +293,7 @@
     },
     {
       "row": "dungeon/func_80A267F0",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A600",
       "foff": "0xA467F0",
       "vma": "0x8016DFF0",
@@ -301,7 +301,7 @@
     },
     {
       "row": "dungeon/func_80A26854",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A664",
       "foff": "0xA46854",
       "vma": "0x8016E054",
@@ -310,7 +310,7 @@
     },
     {
       "row": "dungeon/func_80A2688C",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A69C",
       "foff": "0xA4688C",
       "vma": "0x8016E08C",
@@ -319,7 +319,7 @@
     },
     {
       "row": "dungeon/func_80A268C4",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A6D4",
       "foff": "0xA468C4",
       "vma": "0x8016E0C4",
@@ -328,7 +328,7 @@
     },
     {
       "row": "dungeon/func_80A268FC",
-      "tu": "src/dungeon/monster/ifrit/tick_object_motion_and_expire.c",
+      "tu": "src/dungeon/monster/ifrit/update_ifrit_particle.c",
       "home": "dungeon/func_80A208FC",
       "foff": "0xA468FC",
       "vma": "0x8016E0FC",
@@ -345,7 +345,7 @@
     {
       "row": "dungeon/func_80A26A28",
       "home": "dungeon/func_80A20A28",
-      "tu": "src/dungeon/monster/ifrit/divide_tex.c",
+      "tu": "src/dungeon/monster/ifrit/draw_linked_textured_strips.c",
       "foff": "0x00A46A28",
       "vma": "0x8016E228",
       "size": 1408,

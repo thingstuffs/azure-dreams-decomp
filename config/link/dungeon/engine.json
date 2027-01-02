@@ -25,7 +25,7 @@
     },
     {
       "row": "dungeon/func_800AD94C",
-      "tu": "src/dungeon/effect/advance_actor_hop_and_dispatch.c",
+      "tu": "src/dungeon/effect/update_manoeva_item_disguise_arrival.c",
       "home": "dungeon/func_800AD94C",
       "foff": "0xCD94C",
       "vma": "0x800B30AC",
@@ -33,7 +33,7 @@
     },
     {
       "row": "dungeon/func_800ADA4C",
-      "tu": "src/dungeon/effect/advance_actor_hop_and_dispatch.c",
+      "tu": "src/dungeon/effect/update_manoeva_item_disguise_arrival.c",
       "home": "dungeon/func_800AD94C",
       "foff": "0xCDA4C",
       "vma": "0x800b31ac",
@@ -46,7 +46,7 @@
     },
     {
       "row": "dungeon/func_800ADA84",
-      "tu": "src/dungeon/effect/advance_actor_hop_and_dispatch.c",
+      "tu": "src/dungeon/effect/update_manoeva_item_disguise_arrival.c",
       "home": "dungeon/func_800AD94C",
       "foff": "0xCDA84",
       "vma": "0x800b31e4",
@@ -59,7 +59,7 @@
     },
     {
       "row": "dungeon/func_800ADABC",
-      "tu": "src/dungeon/effect/advance_actor_hop_and_dispatch.c",
+      "tu": "src/dungeon/effect/update_manoeva_item_disguise_arrival.c",
       "home": "dungeon/func_800AD94C",
       "foff": "0xCDABC",
       "vma": "0x800b321c",
@@ -72,7 +72,7 @@
     },
     {
       "row": "dungeon/func_800ADAF4",
-      "tu": "src/dungeon/effect/advance_actor_hop_and_dispatch.c",
+      "tu": "src/dungeon/effect/update_manoeva_item_disguise_arrival.c",
       "home": "dungeon/func_800AD94C",
       "foff": "0xCDAF4",
       "vma": "0x800b3254",
@@ -101,7 +101,7 @@
     },
     {
       "row": "dungeon/func_800CEE70",
-      "tu": "src/dungeon/actor/install_actor_action_handler.c",
+      "tu": "src/dungeon/actor/update_pushed_volcano_rock.c",
       "home": "dungeon/func_800CEE70",
       "foff": "0xEEE70",
       "vma": "0x800D45D0",
@@ -149,7 +149,7 @@
     },
     {
       "row": "dungeon/func_800D4F00",
-      "tu": "src/dungeon/actor/finish_actor_parent_motion.c",
+      "tu": "src/dungeon/actor/update_carried_actor_until_set_down.c",
       "home": "dungeon/func_800D4F00",
       "foff": "0xF4F00",
       "vma": "0x800DA660",

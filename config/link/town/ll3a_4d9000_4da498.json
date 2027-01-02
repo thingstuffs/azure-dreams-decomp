@@ -134,7 +134,7 @@
     {
       "row": "town/func_805595B8",
       "home": "town/func_8032F158",
-      "tu": "src/town/scene/library_of_scenes/set_indexed_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/set_indexed_choice_flag.c",
       "foff": "0x004D95B8",
       "vma": "0x800165B8",
       "size": 48,
@@ -147,7 +147,7 @@
     {
       "row": "town/func_805595E8",
       "home": "town/func_8032F188",
-      "tu": "src/town/scene/library_of_scenes/replace_record_flag_with_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/replace_entry_flag_with_choice_flag.c",
       "foff": "0x004D95E8",
       "vma": "0x800165E8",
       "size": 84,

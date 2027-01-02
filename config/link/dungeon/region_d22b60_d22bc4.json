@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_80D02B60",
       "home": "dungeon/func_80F88C30",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "foff": "0xd22b60",
       "vma": "0x8015c360",
       "size": 100,

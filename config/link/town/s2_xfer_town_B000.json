@@ -1294,7 +1294,7 @@
     {
       "row": "town/func_800B3CD4",
       "home": "town/func_800B3CD4",
-      "tu": "src/town/shop/item/allocate_shop_window_widgets.c",
+      "tu": "src/town/shop/item/try_alloc_shop_window_widgets.c",
       "foff": "0x33CD4",
       "vma": "0x800B1434",
       "size": 124,
@@ -1302,7 +1302,7 @@
     },
     {
       "row": "town/func_800B41D8",
-      "tu": "src/frontend/libcard/link_save_heading_draw_nodes.c",
+      "tu": "src/frontend/libcard/link_menu_parts_by_index.c",
       "home": "main/func_80014254",
       "foff": "0x341D8",
       "vma": "0x800b1938",

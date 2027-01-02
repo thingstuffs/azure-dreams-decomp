@@ -6,10 +6,10 @@ formatter_build_string	216	0	0	0	0	216
 formatter_remnant	3584	0	0	0	0	3584
 imported_retail_text	1840	0	0	0	60	1900
 linked_diagnostic_code	0	0	0	0	0	0
-older_dungeon_head_bank	12156	0	0	0	0	12156
+older_dungeon_head_bank	72	0	0	0	0	72
 prior_town_image	0	0	0	0	0	0
 stale_town_copy	20108	0	0	0	0	20108
-c_text	6866140	72268	3628	170140	835096	7947272
+c_text	6878224	72268	3628	170140	835096	7959356
 c_data	14644	0	0	2049	3998	20691
 proven_c_copy	0	0	0	0	0	0
 sdk_asm	0	872	72941	58472	376	132661
@@ -118,5 +118,5 @@ scene_reporter_copy	0	0	0	0	36	36
 early_scene_pages	0	0	0	0	0	0
 directory_remainders	0	0	0	0	21	21
 unclassed	64997	142	0	0	121716	186855
-c_placement_bytes	5352724	4112	0	0	352208	5709044
+c_placement_bytes	5354876	4112	0	0	352208	5711196
 opaque_read_subtotal	71113	289	0	0	23169	94571

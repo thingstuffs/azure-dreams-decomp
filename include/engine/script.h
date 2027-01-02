@@ -28,7 +28,7 @@ struct ScriptController;
 /* is_list_nonempty.c */
 s32 is_list_nonempty(struct ScriptController *controller);
 
-/* is_script_list_nonempty.c */
+/* check_runtime_window_list.c */
 void check_runtime_window_list(void);
 
 /* script_end_message.c */
@@ -118,7 +118,7 @@ void set_script_address(u8 *script);
 /* set_script_record_buffer.c */
 void set_script_record_buffer(u8 *commands);
 
-/* set_script_record_byte.c */
+/* set_runtime_script_text_speed.c */
 void set_runtime_script_text_speed(s32 value);
 
 /* start_script.c */

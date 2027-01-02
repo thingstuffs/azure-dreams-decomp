@@ -67,6 +67,18 @@ class Tree(unittest.TestCase):
         self.rows['x'] = A + 0x400, None; self.write(); self.known((self.ROW[0], '2', *self.ROW[2:])); self.refused('has 2 rows without a source and had 1', '--base', 'HEAD')
         self.rows['x'] = A + 0x400, 'src/dungeon/spell/more.c'; self.write(); self.known((*self.ROW[:2], self.ROW[2] + ' src/dungeon/spell/more.c', 'x')); self.refused('has src/dungeon/spell/more.c and had not', '--base', 'HEAD')
 
+    def test_a_source_that_is_only_renamed_is_the_same(self):
+        ring, glow, more = ('src/dungeon/spell/fire/%s.c' % n for n in ('ring', 'glow', 'more'))
+        def renamed(text, *new):      # ring.c goes; the list and the bank name the new files
+            self.setUp(); self.apart(); self.put(ring, 'ring\n'); self.known(self.ROW); self.commit(); (self.R/ring).unlink()
+            del self.rows['a3']; self.rows.update({'n%d' % i: (A + 0x400 + 16 * i, f) for i, f in enumerate(new)}); self.write(); [self.put(f, text) for f in new]
+            self.known((*self.ROW[:2], ' '.join(('src/dungeon/spell/fire.c', *new)), self.ROW[3])); return self.go('--base', 'HEAD')
+        self.assertEqual(renamed('ring\n', glow), (0, mock.ANY))
+        rc, out = renamed('other\n', glow); self.assertEqual(rc, 1); self.assertIn('has %s and had not' % glow, out)          # other bytes
+        rc, out = renamed('ring\n', glow, more); self.assertEqual(rc, 1); self.assertIn('has %s and had not' % more, out)       # one file stands for one
+        self.assertNotIn('has %s and had not' % glow, out)
+        renamed('ring\n', glow); self.put(ring, 'ring\n'); self.refused('has %s and had not' % glow, '--base', 'HEAD')          # a copy: the old file is still there
+
     def test_another_reason_is_shown(self):
         self.apart(); self.known(self.ROW); self.commit(); self.known((*self.ROW[:3], 'other')); rc, out = self.go('--base', 'HEAD'); self.assertEqual(rc, 0); self.assertIn('another reason, read it: other', out)
 

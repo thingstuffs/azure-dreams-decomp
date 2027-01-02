@@ -104,7 +104,7 @@
     {
       "row": "town/func_8087514C",
       "home": "town/func_8087514C",
-      "tu": "src/town/devkit/rounded_bit_index.c",
+      "tu": "src/town/devkit/clear_six_devkit_bitmap_bits.c",
       "foff": "0x7F514C",
       "vma": "0x8070114C",
       "size": 184,

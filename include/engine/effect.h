@@ -169,7 +169,7 @@ s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count);
 /* intersect_view_ray_with_depth_plane.c */
 s16 intersect_view_ray_with_depth_plane(SVECTOR *start, SVECTOR *end, SVECTOR *intersection, s16 target_z);
 
-/* relocate_resource_type_lists.c */
+/* relocate_map_geometry.c */
 void relocate_map_geometry(u8 *data_base, s16 type_index);
 
 /* sync_saved_view_vectors.c */

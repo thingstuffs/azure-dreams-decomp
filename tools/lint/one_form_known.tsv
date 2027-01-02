@@ -92,7 +92,7 @@ callback	src/dungeon/effect/particle/update_interpolated_ribbon.c	update_interpo
 callback	src/dungeon/effect/screen/transform_shade_and_queue_model_quads.c	queue_linked_visible_rectangle_copies	1	the routine has another position
 callback	src/dungeon/effect/sprite/create_radial_effect_segments.c	create_radial_effect_segments	1	the routine has another position and another sprite
 callback	src/dungeon/spell/deamirror.c	update_deamirror_spell	1	the routine has another position
-callback	src/dungeon/fusion/advance_effect_positions_and_fade.c	update_effect_positions_and_fade	1	the name says that it points at the first of several
+callback	src/dungeon/fusion/update_effect_positions_and_fade.c	update_effect_positions_and_fade	1	the name says that it points at the first of several
 callback	src/dungeon/menu/familiar_formation_menu.c	update_preview_monster_fade	1	the routine has another position and another sprite
 callback	src/dungeon/menu/panel.c	update_hud_label_fade	1	the routine has another sprite
 callback	src/dungeon/menu/textured_quad_batches.c	transform_linked_quad_batches	1	the routine has another position
@@ -141,7 +141,7 @@ callback	src/dungeon/monster/picket/update_picket_spell_leap.c	update_picket_spe
 callback	src/dungeon/monster/picket/update_sleeping_picket.c	update_sleeping_picket	1	the routine has another actor
 callback	src/dungeon/monster/salaman/target_pursuit_and_same_tile_attack.c	try_attack_target_tile	1	the routine has another actor
 callback	src/dungeon/monster/selfi/install_selfi_action_handler.c	install_selfi_action_handler	1	a helper that is only called; the name says more than the role
-callback	src/dungeon/monster/snowman/move_and_shrink_fading_effect.c	spawn_randomized_oscillating_effect	1	a helper that is only called; the name says more than the role
+callback	src/dungeon/monster/snowman/snowman.c	spawn_randomized_oscillating_effect	1	a helper that is only called; the name says more than the role
 callback	src/dungeon/monster/troll/troll_flash_effects.c	create_tracked_attachment_sprite	1	the routine has another position
 callback	src/dungeon/monster/troll/troll_flash_effects.c	create_troll_ranged_target_effect	1	a helper that is only called; the name says more than the role
 callback	src/dungeon/monster/troll/troll_sleep_mp_recovery_and_carried_motion.c	update_sleeping_troll	1	the routine has another actor

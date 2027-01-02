@@ -388,7 +388,7 @@
     },
     {
       "row": "town/func_8047C324",
-      "tu": "src/town/scene/common/set_flag_from_indexed_entry.c",
+      "tu": "src/town/scene/common/set_indexed_choice_flag_b.c",
       "home": "town/func_8046C8C4",
       "foff": "0x3FC324",
       "vma": "0x80018b24",
@@ -402,7 +402,7 @@
     {
       "row": "town/func_8047C354",
       "home": "town/func_8032F188",
-      "tu": "src/town/scene/library_of_scenes/replace_record_flag_with_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/replace_entry_flag_with_choice_flag.c",
       "foff": "0x003FC354",
       "vma": "0x80018B54",
       "size": 84,

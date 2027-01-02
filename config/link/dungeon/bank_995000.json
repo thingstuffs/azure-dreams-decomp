@@ -106,7 +106,7 @@
     },
     {
       "row": "dungeon/func_80977000",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F88C30",
       "foff": "0x997000",
       "vma": "0x80172800",
@@ -162,7 +162,7 @@
     },
     {
       "row": "dungeon/func_80977DD4",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F89D44",
       "foff": "0x997DD4",
       "vma": "0x801735D4",
@@ -186,7 +186,7 @@
     },
     {
       "row": "dungeon/func_80978600",
-      "tu": "src/dungeon/monster/hikewne/update_hikewne_parent_motion.c",
+      "tu": "src/dungeon/monster/hikewne/update_carried_hikewne.c",
       "home": "dungeon/func_80978600",
       "foff": "0x998600",
       "vma": "0x80173E00",
@@ -194,7 +194,7 @@
     },
     {
       "row": "dungeon/func_80978764",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A600",
       "foff": "0x998764",
       "vma": "0x80173F64",
@@ -202,7 +202,7 @@
     },
     {
       "row": "dungeon/func_809787C8",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A664",
       "foff": "0x9987C8",
       "vma": "0x80173FC8",
@@ -211,7 +211,7 @@
     },
     {
       "row": "dungeon/func_80978800",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A69C",
       "foff": "0x998800",
       "vma": "0x80174000",
@@ -220,7 +220,7 @@
     },
     {
       "row": "dungeon/func_80978838",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A6D4",
       "foff": "0x998838",
       "vma": "0x80174038",
@@ -241,7 +241,7 @@
     },
     {
       "row": "dungeon/func_809788A8",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AF4148",
       "foff": "0x9988A8",
       "vma": "0x801740A8",

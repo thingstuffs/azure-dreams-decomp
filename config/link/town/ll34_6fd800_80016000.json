@@ -140,7 +140,7 @@
     },
     {
       "row": "town/func_8077E144",
-      "tu": "src/town/scene/library_of_scenes/set_indexed_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/set_indexed_choice_flag.c",
       "home": "town/func_8032F158",
       "foff": "0x6FE144",
       "vma": "0x80016944",
@@ -153,7 +153,7 @@
     },
     {
       "row": "town/func_8077E174",
-      "tu": "src/town/scene/library_of_scenes/replace_record_flag_with_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/replace_entry_flag_with_choice_flag.c",
       "home": "town/func_8032F188",
       "foff": "0x6FE174",
       "vma": "0x80016974",

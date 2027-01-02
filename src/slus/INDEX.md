@@ -50,7 +50,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/script/is_list_nonempty.c | konami_runtime_w_80034FD0 | 20 | 2.7.2-cdk | 3 | object_display.c | 0 |
 | ../engine/object/has_active_script_handler.c | konami_runtime_w_80034FE4 | 24 | 2.7.2-cdk | 3 | object_display.c | 0 |
 | ../engine/script/is_script_or_map_change_pending.c | konami_runtime_w_80034FFC | 124 | 2.7.2-cdk | 3 | object_display.c | 0 |
-| ../engine/object/runtime_set_record_byte_three.c | konami_runtime_w_80035060 | 8 | 2.7.2-cdk | 3 | object_display.c | 0 |
+| ../engine/object/set_script_controller_text_speed.c | konami_runtime_w_80035060 | 8 | 2.7.2-cdk | 3 | object_display.c | 0 |
 | ../engine/object/prepend_owner_list_node.c | konami_runtime_w_80035068 | 40 | 2.7.2-cdk | 3 | object_display.c | 0 |
 | ../engine/object/unlink_owner_list_node.c | konami_runtime_w_80035090 | 32 | 2.7.2-cdk | 3 | object_display.c | 0 |
 | ../engine/window/prepend_embedded_object_node.c | konami_runtime_w_800350B0 | 76 | 2.7.2-cdk | 3 | object_display.c | 0 |
@@ -61,9 +61,9 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/script/set_script_address.c | konami_runtime_w_80035260 | 208 | 2.7.2-cdk | 3 | object_display.c | 0 |
 | ../engine/script/set_script_record_buffer.c | konami_runtime_w_8003528C | 60 | 2.7.2-cdk | 3 | object_display.c | 0 |
 | ../engine/script/request_script_reset_if_objects_present.c | konami_runtime_w_800352B4 | 88 | 2.7.2-cdk | 3 | object_display.c | 0 |
-| ../engine/script/is_script_list_nonempty.c | konami_runtime_w_800352D8 | 56 | 2.7.2-cdk | 3 | object_display.c | 0 |
+| ../engine/script/check_runtime_window_list.c | konami_runtime_w_800352D8 | 56 | 2.7.2-cdk | 3 | object_display.c | 0 |
 | ../engine/script/is_runtime_script_or_map_change_pending.c | konami_runtime_w_800352FC | 136 | 2.7.2-cdk | 3 | object_display.c | 0 |
-| ../engine/script/set_script_record_byte.c | konami_runtime_w_80035320 | 48 | 2.7.2-cdk | 3 | object_display.c | 0 |
+| ../engine/script/set_runtime_script_text_speed.c | konami_runtime_w_80035320 | 48 | 2.7.2-cdk | 3 | object_display.c | 0 |
 | ../engine/object/clear_script_pending_values.c | konami_runtime_w_80035348 | 48 | 2.7.2-cdk | 3 | object_display.c | 0 |
 | ../engine/object/push_script_slot_value.c | konami_runtime_w_80035378 | 124 | 2.7.2-cdk | 3 | object_display.c | 0 |
 | ../engine/script/queue_pool_service_script.c | konami_runtime_w_800353F4 | 348 | 2.7.2-cdk | 3 | object_display.c | 0 |
@@ -92,7 +92,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/window/update_window_overlay.c | konami_runtime_w_8003605C | 524 | 2.7.2-cdk | 3 | object_display.c | 0 |
 | ../engine/window/rotate_overlay_y_toward_zero.c | konami_runtime_w_80036110 | 68 | 2.7.2-cdk | 3 | object_window.c | 0 |
 | ../engine/window/select_menu_initializer_from_message_handler.c | konami_runtime_w_80036154 | 252 | 2.7.2-cdk | 3 | object_window.c | 0 |
-| ../engine/window/create_window_cursor_and_install_reset.c | konami_runtime_w_80036210 | 400 | 2.7.2-cdk | 3 | object_window.c | 0 |
+| ../engine/window/create_advance_cursor_and_wait_for_input.c | konami_runtime_w_80036210 | 400 | 2.7.2-cdk | 3 | object_window.c | 0 |
 | ../engine/window/dismiss_advance_cursor_on_button_press.c | konami_runtime_w_8003626C | 52 | 2.7.2-cdk | 3 | object_window.c | 0 |
 | ../engine/window/advance_message_after_cursor_removal.c | konami_runtime_w_800362A0 | 48 | 2.7.2-cdk | 3 | object_window.c | 0 |
 | ../engine/window/init_menu_choice_object.c | konami_runtime_w_800362D0 | 436 | 2.7.2-cdk | 3 | object_window.c | 0 |
@@ -137,7 +137,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/message/select_message_wait_handler.c | konami_runtime_w_800381D0 | 352 | 2.7.2-cdk | 3 | message_script.c | 0 |
 | ../engine/message/fade_or_stop_cd_by_message_mode.c | konami_runtime_w_80038240 | 108 | 2.7.2-cdk | 3 | message_script.c | 0 |
 | ../engine/message/choose_message_wait_handler.c | konami_runtime_w_80038288 | 344 | 2.7.2-cdk | 3 | message_script.c | 0 |
-| ../engine/message/finish_message_when_idle.c | konami_runtime_w_800382F0 | 288 | 2.7.2-cdk | 3 | message_script.c | 0 |
+| ../engine/message/start_message_countdown_when_stream_idle.c | konami_runtime_w_800382F0 | 288 | 2.7.2-cdk | 3 | message_script.c | 0 |
 | ../engine/message/start_message_countdown.c | konami_runtime_w_8003832C | 116 | 2.7.2-cdk | 3 | message_script.c | 0 |
 | ../engine/message/decrement_countdown_and_switch_b.c | konami_runtime_w_80038368 | 44 | 2.7.2-cdk | 3 | message_script.c | 0 |
 | ../engine/message/wait_message_resident_bit.c | konami_runtime_w_80038394 | 140 | 2.7.2-cdk | 3 | object_display.c | 0 |
@@ -148,13 +148,13 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/message/wait_message_voice_start.c | konami_runtime_w_800384A8 | 304 | 2.7.2-cdk | 3 | message_script.c | 0 |
 | ../engine/message/fade_message_stream_once_started.c | konami_runtime_w_800384F8 | 288 | 2.7.2-cdk | 3 | message_script.c | 0 |
 | ../engine/message/fade_cd_and_resume_message.c | konami_runtime_w_80038538 | 92 | 2.7.2-cdk | 3 | message_script.c | 0 |
-| ../engine/message/state/wait_for_message_confirm_flag.c | konami_runtime_w_80038570 | 24 | 2.7.2-cdk | 3 | message_script.c | 0 |
-| ../engine/message/advance_message_on_confirm_flag.c | konami_runtime_w_80038588 | 108 | 2.7.2-cdk | 3 | message_script.c | 0 |
-| ../engine/message/state/wait_for_message_input_flag.c | konami_runtime_w_800385D0 | 24 | 2.7.2-cdk | 3 | message_script.c | 0 |
-| ../engine/message/advance_message_on_input_flag.c | konami_runtime_w_800385E8 | 108 | 2.7.2-cdk | 3 | message_script.c | 0 |
-| ../engine/message/state/wait_for_message_ready_flag.c | konami_runtime_w_80038630 | 24 | 2.7.2-cdk | 3 | message_script.c | 0 |
-| ../engine/message/advance_message_on_ready_flag.c | konami_runtime_w_80038648 | 108 | 2.7.2-cdk | 3 | message_script.c | 0 |
-| ../engine/message/run_message_opcode_handler.c | konami_runtime_w_80038690 | 288 | 2.7.2-cdk | 3 | message_script.c | 0 |
+| ../engine/message/state/start_single_column_choice_wait.c | konami_runtime_w_80038570 | 24 | 2.7.2-cdk | 3 | message_script.c | 0 |
+| ../engine/message/update_single_column_choice_wait.c | konami_runtime_w_80038588 | 108 | 2.7.2-cdk | 3 | message_script.c | 0 |
+| ../engine/message/state/start_timed_choice_wait.c | konami_runtime_w_800385D0 | 24 | 2.7.2-cdk | 3 | message_script.c | 0 |
+| ../engine/message/update_timed_choice_wait.c | konami_runtime_w_800385E8 | 108 | 2.7.2-cdk | 3 | message_script.c | 0 |
+| ../engine/message/state/start_two_column_choice_wait.c | konami_runtime_w_80038630 | 24 | 2.7.2-cdk | 3 | message_script.c | 0 |
+| ../engine/message/update_two_column_choice_wait.c | konami_runtime_w_80038648 | 108 | 2.7.2-cdk | 3 | message_script.c | 0 |
+| ../engine/message/poll_message_service.c | konami_runtime_w_80038690 | 288 | 2.7.2-cdk | 3 | message_script.c | 0 |
 | ../engine/message/run_script_callback_and_resume_message.c | konami_runtime_w_80038708 | 84 | 2.7.2-cdk | 3 | message_script.c | 0 |
 | ../engine/message/run_message_table_handler.c | konami_runtime_w_8003875C | 284 | 2.7.2-cdk | 3 | message_script.c | 0 |
 | ../engine/message/scroll_message_rows.c | konami_runtime_w_800387D0 | 780 | 2.7.2-cdk | 3 | message_script.c | 0 |
@@ -245,9 +245,9 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/message/copy_window_rect.c | konami_runtime_w_8003AB14 | 48 | 2.7.2-cdk | 3 | event_commands.c | 0 |
 | ../engine/text/move_glyph_to_grid_position.c | konami_runtime_w_8003AB44 | 440 | 2.7.2-cdk | 3 | town_movie.c | 0 |
 | ../engine/graphics/draw_glyph_row.c | konami_runtime_w_8003AC1C | 380 | 2.7.2-cdk | 3 | town_movie.c | 0 |
-| ../engine/util/reverse_buffer_bytes.c | konami_runtime_w_8003ACC0 | 72 | 2.7.2-cdk | 3 | town_movie.c | 0 |
+| ../engine/util/reverse_bytes_b.c | konami_runtime_w_8003ACC0 | 72 | 2.7.2-cdk | 3 | town_movie.c | 0 |
 | ../engine/text/format_fullwidth_decimal.c | konami_runtime_w_8003AD08 | 244 | 2.7.2-cdk | 3 | town_movie.c | 0 |
-| ../engine/audio/dispatch_sound_word_unless_disabled.c | konami_runtime_w_8003ADB4 | 100 | 2.7.2-cdk | 3 | town_movie.c | 0 |
+| ../engine/audio/enqueue_audio_command_unless_dungeon_mode.c | konami_runtime_w_8003ADB4 | 100 | 2.7.2-cdk | 3 | town_movie.c | 0 |
 | ../engine/graphics/upload_pixel_rectangle.c | konami_runtime_w_8003ADF4 | 52 | 2.7.2-cdk | 3 | town_movie.c | 0 |
 | ../engine/graphics/move_vram_rect.c | konami_runtime_w_8003AE28 | 56 | 2.7.2-cdk | 3 | town_movie.c | 0 |
 | ../engine/graphics/fill_vram_rect.c | konami_runtime_w_8003AE60 | 72 | 2.7.2-cdk | 3 | town_movie.c | 0 |
@@ -331,7 +331,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/scene/reset_to_title_on_select_start_hold.c | w_8003D92C | 4316 | 2.7.2-cdk | 5 | scene_runtime.c | 0 |
 | ../engine/graphics/transform_sprite_attachment_point.c | w_8003DBD0 | 648 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
 | ../engine/sprite/get_sprite_attachment_offset.c | w_8003DE58 | 896 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
-| ../engine/scene/find_last_flagged_record_by_id.c | w_8003DF0C | 104 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
+| ../engine/scene/find_last_sprite_attachment_by_id.c | w_8003DF0C | 104 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
 | ../engine/graphics/get_sprite_attachment_vector.c | w_8003DF74 | 936 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
 | ../engine/camera/project_vector_by_view_angle.c | w_8003E02C | 152 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
 | ../engine/scene/transform_vector_with_saved_matrix.c | w_8003E0C4 | 104 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
@@ -363,7 +363,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/node/evict_node_and_allocate.c | w_8003FB98 | 940 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
 | ../engine/node/allocate_flagged_object_node.c | w_8003FC64 | 492 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
 | ../engine/node/allocate_list_node.c | w_8003FD64 | 512 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
-| ../engine/scene/inline_fn.c | w_8003FE78 | 212 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
+| ../engine/scene/scene_object_init.c | w_8003FE78 | 212 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
 | ../engine/node/initialize_runtime_node_storage.c | w_8003FF2C | 228 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
 | ../engine/node/active_and_free_lists.c | w_8003FFF0 | 84 | 2.7.2-cdk | 5 | scene_runtime.c | 0 |
 | ../engine/node/insert_active_node_after.c | w_80040060 | 88 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
@@ -463,7 +463,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/graphics/world_to_local_position.c | w_80046A5C | 160 | 2.7.2-cdk | 3 | scene_effects.c | 0 |
 | ../engine/graphics/intersect_view_ray_with_depth_plane.c | w_80046AFC | 292 | 2.7.2-cdk | 3 | scene_effects.c | 0 |
 | ../engine/effect/init_polygon_edges.c | w_80046C20 | 324 | 2.7.2-cdk | 3 | scene_effects.c | 0 |
-| ../engine/effect/relocate_resource_type_lists.c | w_80046D64 | 212 | 2.7.2-cdk | 3 | scene_effects.c | 0 |
+| ../engine/effect/relocate_map_geometry.c | w_80046D64 | 212 | 2.7.2-cdk | 3 | scene_effects.c | 0 |
 | ../engine/scene/runtime_load_packed_resource_chunks.c | w_80046E38 | 1488 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
 | ../engine/texture/relocate_sprite_metadata_pointers.c | w_80046F88 | 204 | 2.7.2-cdk | 3 | texture_atlas.c | 0 |
 | ../engine/texture/offset_sprite_part_chains.c | w_80047054 | 232 | 2.7.2-cdk | 3 | texture_atlas.c | 0 |
@@ -501,7 +501,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/texture/retain_sprite_resource_in_cache.c | w_80048224 | 152 | 2.7.2-cdk | 3 | texture_atlas.c | 0 |
 | ../engine/graphics/pack_sprite_textures_for_scene.c | w_800482C8 | 792 | 2.7.2-cdk | 3 | texture_atlas.c | 0 |
 | ../engine/graphics/clear_alternate_texture_regions.c | w_800483AC | 544 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
-| ../engine/graphics/copy_processed_vram_tile_backward.c | w_8004846C | 496 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
+| ../engine/graphics/copy_palette_with_stp_bits.c | w_8004846C | 496 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
 | ../engine/scene/load_resource_and_mirror_palette.c | w_80048500 | 516 | 2.7.2-cdk | 5 | scene_runtime.c | 0 |
 | ../engine/texture/init_slot_end_record.c | w_800485E0 | 128 | 2.7.2-cdk | 3 | texture_scroll.c | 0 |
 | ../engine/sprite/assign_sprite_pack_position.c | w_80048660 | 212 | 2.7.2-cdk | 5 | texture_scroll.c | 0 |
@@ -510,10 +510,10 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/graphics/upload_tile_texture.c | w_80048870 | 356 | 2.7.2-cdk | 3 | texture_scroll.c | 0 |
 | ../engine/sprite/assign_and_upload_sprite_tiles.c | w_800488F0 | 508 | 2.7.2-cdk | 3 | texture_scroll.c | 0 |
 | ../engine/graphics/register_sprite_slot.c | w_80048998 | 260 | 2.7.2-cdk | 3 | texture_scroll.c | 0 |
-| ../engine/texture/texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags.c | w_800489F4 | 80 | 2.7.2-cdk | 3 | texture_scroll.c | 0 |
+| ../engine/texture/set_sprite_frame_and_request_upload.c | w_800489F4 | 80 | 2.7.2-cdk | 3 | texture_scroll.c | 0 |
 | ../engine/graphics/set_sprite_animation_frame.c | w_80048A44 | 304 | 2.7.2-cdk | 3 | texture_scroll.c | 0 |
 | ../engine/graphics/step_actor_animation.c | w_80048AC8 | 384 | 2.7.2-cdk | 3 | texture_atlas.c | 0 |
-| ../engine/texture/flush_sprite_resource_slots.c | w_80048B28 | 268 | 2.7.2-cdk | 3 | texture_scroll.c | 0 |
+| ../engine/texture/flush_pending_sprite_uploads.c | w_80048B28 | 268 | 2.7.2-cdk | 3 | texture_scroll.c | 0 |
 | ../engine/texture/set_sprite_parts_texture_page.c | w_80048B8C | 176 | 2.7.2-cdk | 3 | texture_scroll.c | 0 |
 | ../engine/graphics/load_indexed_sprite_bundle.c | w_80048C3C | 1524 | 2.7.2-cdk | 5 | scene_runtime.c | 0 |
 | ../engine/graphics/refresh_vram_blocks_on_flag.c | w_80048D60 | 268 | 2.7.2-cdk | 3 | texture_scroll.c | 0 |
@@ -540,11 +540,11 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/menu/init_animated_panel_elements.c | w_80049F68 | 200 | 2.7.2-cdk | 5 | menu_draw.c | 0 |
 | ../engine/menu/init_menu_panel_blocks.c | w_8004A030 | 144 | 2.7.2-cdk | 3 | menu_draw.c | 0 |
 | ../engine/menu/find_panel_style_commands.c | w_8004A0C0 | 76 | 2.7.2-cdk | 3 | menu_draw.c | 0 |
-| ../engine/menu/count_tagged_records.c | w_8004A10C | 136 | 2.7.2-cdk | 5 | menu_draw.c | 0 |
+| ../engine/menu/sprite_part_list.c | w_8004A10C | 136 | 2.7.2-cdk | 5 | menu_draw.c | 0 |
 | ../engine/menu/init_menu_record_from_template.c | w_8004A170 | 220 | 2.7.2-cdk | 3 | menu_draw.c | 0 |
 | ../engine/window/init_menu_panel.c | w_8004A24C | 1116 | 2.7.2-cdk | 3 | menu_draw.c | 0 |
 | ../engine/window/create_animated_menu_panel.c | w_8004A330 | 1272 | 2.7.2-cdk | 3 | scene_runtime.c | 0 |
-| ../engine/menu/flag_object_and_release_inner.c | w_8004A464 | 152 | 2.7.2-cdk | 3 | menu_draw.c | 0 |
+| ../engine/menu/mark_animated_menu_panel_for_removal.c | w_8004A464 | 152 | 2.7.2-cdk | 3 | menu_draw.c | 0 |
 | ../engine/menu/apply_item_value_modifier.c | w_8004A4E4 | 80 | 2.7.2-cdk | 3 | menu_draw.c | 0 |
 | ../engine/menu/scale_value_by_item_multiplier.c | w_8004A534 | 64 | 2.7.2-cdk | 3 | menu_draw.c | 0 |
 | ../engine/item/calc_item_value.c | w_8004A574 | 164 | 2.7.2-cdk | 5 | menu_draw.c | 0 |
@@ -572,7 +572,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/scene/create_node_with_record_pair.c | w_8004B364 | 440 | 2.7.2-cdk | 5 | scene_runtime.c | 0 |
 | ../engine/util/alloc_buffer_array.c | w_8004B42C | 120 | 2.7.2-cdk | 3 | table_lookup.c | 0 |
 | ../engine/graphics/read_vram_blocks_to_buffer.c | w_8004B568 | 512 | 2.7.2-cdk | 3 | resource_load.c | 0 |
-| ../engine/item/open_view_primary.c | w_8004B660 | 208 | 2.7.2-cdk | 3 | game_core.c | 0 |
+| ../engine/item/open_non_familiar_item_view.c | w_8004B660 | 208 | 2.7.2-cdk | 3 | game_core.c | 0 |
 | ../engine/item/open_view_secondary.c | w_8004B6BC | 208 | 2.7.2-cdk | 3 | game_core.c | 0 |
 | ../engine/item/open_view_default.c | w_8004B718 | 208 | 2.7.2-cdk | 3 | game_core.c | 0 |
 | ../engine/item/open_view_alternate.c | w_8004B774 | 208 | 2.7.2-cdk | 3 | game_core.c | 0 |
@@ -585,7 +585,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/graphics/display_command_packets_and_traversal.c | w_8004C080 | 2584 | 2.7.2-cdk | 5 | ellipse_draw.c | 0 |
 | ../engine/graphics/draw_tinted_node_sprites.c | w_8004C36C | 2704 | 2.7.2-cdk | 3 | ellipse_draw.c | 0 |
 | ../engine/graphics/draw_tinted_node_sprites_scratch.c | w_8004CAA0 | 1916 | 2.7.2-cdk | 3 | ellipse_draw.c | 0 |
-| ../engine/graphics/find_flagged_record_by_id.c | w_8004CAE8 | 68 | 2.7.2-cdk | 3 | ellipse_draw.c | 0 |
+| ../engine/graphics/find_first_sprite_attachment_by_id.c | w_8004CAE8 | 68 | 2.7.2-cdk | 3 | ellipse_draw.c | 0 |
 | ../engine/graphics/advance_timed_tagged_stream.c | w_8004CB2C | 208 | 2.7.2-cdk | 5 | ellipse_draw.c | 0 |
 | ../engine/graphics/apply_display_block_defaults.c | w_8004CC38 | 132 | 2.7.2-cdk | 3 | ellipse_draw.c | 0 |
 | ../engine/graphics/apply_display_vector_defaults.c | w_8004CCBC | 108 | 2.7.2-cdk | 3 | ellipse_draw.c | 0 |
@@ -741,7 +741,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/audio/check_cd_stream_end.c | w_800546B0 | 752 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
 | ../engine/audio/start_cd_stream_and_mix_when_ready.c | w_80054704 | 872 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
 | ../engine/audio/dispatch_audio_event.c | w_80054788 | 1968 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
-| ../engine/audio/assign_sound_payload_and_release_channel.c | w_8005497C | 396 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/assign_payload_and_queue_bank_load.c | w_8005497C | 396 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
 | ../engine/audio/select_marker_table.c | w_800549FC | 576 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
 | ../engine/audio/dispatch_audio_mix_action.c | w_80054A7C | 420 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
 | ../engine/audio/audio_dispatch_stream_request.c | w_80054B08 | 1052 | 2.7.2-cdk -G0 | 5 | scene_runtime.c | 0 |
@@ -750,7 +750,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/audio/apply_scaled_cd_stream_volume.c | w_80054D64 | 248 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
 | ../engine/audio/audio_handle_stream_control_event.c | w_80054E00 | 1432 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
 | ../engine/audio/begin_sound_task_fade_out.c | w_80054F9C | 112 | 2.7.2-cdk -G0 | 5 | audio_playback.c | 0 |
-| ../engine/audio/dispatch_audio_command.c | w_8005500C | 1156 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/dispatch_sequence_command.c | w_8005500C | 1156 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
 | ../engine/audio/start_pending_selection.c | w_800550E8 | 1692 | 2.7.2-cdk -G0 | 5 | audio_playback.c | 0 |
 | ../engine/audio/slots/apply_scaled_sound_slot_volume.c | w_800552C8 | 296 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
 | ../engine/audio/sequence/set_sequence_volume_and_target.c | w_8005537C | 128 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
@@ -761,11 +761,11 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/audio/init_audio_staging_buffers.c | w_80055864 | 152 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
 | ../engine/audio/sound_assign_bank_payload.c | w_800558FC | 160 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
 | ../engine/audio/reset_audio_status.c | w_800559B4 | 668 | 2.7.2-cdk -G0 | 5 | audio_playback.c | 0 |
-| ../engine/audio/build_record_pointer_table.c | w_80055ADC | 104 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/build_sequence_pointer_table.c | w_80055ADC | 104 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
 | ../engine/audio/set_cd_audio_mix_mode.c | w_80055B44 | 176 | 2.7.2-cdk -G0 | 5 | audio_playback.c | 0 |
-| ../engine/audio/release_sound_channel_and_mark_pending.c | w_80055BD8 | 620 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
-| ../engine/audio/release_enabled_sound_channel.c | w_80055C50 | 604 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
-| ../engine/audio/process_first_pending_sound_channel.c | w_80055CF4 | 376 | 2.7.2-cdk -G0 | 5 | audio_playback.c | 0 |
+| ../engine/audio/release_sound_bank_and_mark_pending.c | w_80055BD8 | 620 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/release_loaded_sound_bank.c | w_80055C50 | 604 | 2.7.2-cdk -G0 | 3 | audio_playback.c | 0 |
+| ../engine/audio/pending_sound_banks.c | w_80055CF4 | 376 | 2.7.2-cdk -G0 | 5 | audio_playback.c | 0 |
 | ../engine/audio/sound_load_pending_bank_slot.c | w_80055D84 | 1024 | 2.7.2-cdk -G0 | 3 | scene_runtime.c | 0 |
 | ../engine/audio/sequence/audio_update_voice_tremolo.c | w_80055E84 | 2080 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/audio_update_voice_vibrato.c | w_80056098 | 320 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
@@ -776,8 +776,8 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/audio/sequence/sound_apply_changed_voice_volume_offsets.c | w_80056558 | 216 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/audio_compute_pitch_bend_offset.c | w_800565D8 | 124 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/audio_update_voice_pitch.c | w_80056654 | 2248 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/sound_step_bipolar_oscillation.c | w_80056800 | 180 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/sound_step_clamped_signed_ramp.c | w_800568B4 | 148 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/advance_channel_vibrato.c | w_80056800 | 180 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/advance_channel_portamento.c | w_800568B4 | 148 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/sound_update_voice_modulation_slots.c | w_80056948 | 1800 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/audio_reset_sequence_tracks_and_channels.c | w_80056A08 | 1152 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/audio_reset_all_voices.c | w_80056C30 | 1420 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
@@ -788,7 +788,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/audio/sequence/audio_get_current_bank_tone_record.c | w_80057A50 | 68 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/apply_tone_parameter_command.c | w_80057A94 | 2232 | 2.7.2-cdk -G0 | 5 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/audio_apply_channel_control.c | w_80057D20 | 4884 | 2.7.2-cdk -G0 | 5 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/set_channel_control_and_notify.c | w_80058494 | 88 | 2.7.2-cdk -G0 | 5 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/channel_event_handlers.c | w_80058494 | 88 | 2.7.2-cdk -G0 | 5 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/tick_sequences_and_service_voices.c | w_80058510 | 680 | 2.7.2-cdk -G0 | 5 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/open_timer_2_update_event.c | w_800585A0 | 300 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/close_timer_2_update_event.c | w_8005863C | 116 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
@@ -809,7 +809,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/audio/sequence/audio_dispatch_midi_event.c | w_8005914C | 5940 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/dispatch_sequence_event.c | w_8005947C | 1960 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
 | ../engine/audio/sequence/play_compact_sequence_event.c | w_800595C0 | 4636 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/playback_set_next.c | w_800597A8 | 340 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
+| ../engine/audio/sequence/find_track_and_set_bounds.c | w_800597A8 | 340 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
 | ../engine/audio/sequence/scale_value_with_remainder.c | w_80059814 | 412 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
 | ../engine/audio/sequence/initialize_audio_sequence_tracks.c | w_800599B0 | 1908 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
 | ../engine/audio/sequence/audio_tick_sequence_tracks.c | w_80059BC4 | 1688 | 2.7.2-cdk -G0 | 3 | sound_reader.c | 0 |
@@ -848,7 +848,7 @@ Files named `w_<address>.c` hold one executable row each whose code has no featu
 | ../engine/audio/slots/copy_sound_slot_info.c | w_8005B470 | 96 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
 | ../engine/audio/sequence/start_sound_effect_program_voices.c | w_8005B4D0 | 2340 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/audio_stop_matching_effect_voices.c | w_8005BAB0 | 952 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
-| ../engine/audio/sequence/start_voice_on_channel.c | w_8005BBFC | 2168 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
+| ../engine/audio/sequence/start_effect_tone_on_voice.c | w_8005BBFC | 2168 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/start_tone_in_free_voice.c | w_8005C130 | 1880 | 2.7.2-cdk -G0 | 3 | sound_memory.c | 0 |
 | ../engine/audio/sequence/audio_configure_explicit_voice.c | w_8005C2C0 | 1328 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |
 | ../engine/audio/sequence/audio_stop_effect_voice.c | w_8005C4D0 | 1116 | 2.7.2-cdk -G0 | 3 | sound_sequence.c | 0 |

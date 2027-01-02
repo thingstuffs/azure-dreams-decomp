@@ -22,11 +22,11 @@ func_80023E6C	unnamed	src/town/minigame/keima/update_race_track_minigame.c:4	inc
 func_800271C0	unnamed	src/frontend/libcard/prepare_save_heading_layout.c:1	include/frontend/libcard/message.h:1	two routines: init_card_continue_templates and card_dev_init_command_panel_frame
 func_8003B0B8	unnamed	src/town/old_minigame/old_gym_count_up.c:1 src/town/old_minigame/old_gym_initialize.c:1	include/town/devkit/old_minigame_imports.h:1	a routine of an older build; perhaps the print that the release has as return_zero_variadic
 func_80047938	unnamed	src/frontend/card/update_card_object_and_linked_value.c:1	include/frontend/card/server_imports.h:1	a routine of the older build that the card server was linked against; its counterpart in the release is not proven
-func_800484A4	unnamed	src/frontend/card/refresh_object_value.c:1	include/frontend/card/server_imports.h:1	a routine of the older build that the card server was linked against; its counterpart in the release is not proven
+func_800484A4	unnamed	src/frontend/card/store_card_result_and_mark_for_removal.c:1	include/frontend/card/server_imports.h:1	a routine of the older build that the card server was linked against; its counterpart in the release is not proven
 func_800542A4	unnamed	src/engine/audio/shut_down_audio.c:1	include/slus.h:1	no call, jump or pointer to it was found in the files of the disc that were searched
 func_800555FC	unnamed	src/engine/audio/effect_voice_commands.c:1	include/slus.h:1	no call, jump or pointer to it was found in the files of the disc that were searched
 func_80055604	unnamed	src/engine/audio/effect_voice_commands.c:1	include/slus.h:1	no call, jump or pointer to it was found in the files of the disc that were searched
-func_80055CEC	unnamed	src/engine/audio/process_first_pending_sound_channel.c:1	include/slus.h:1	no call, jump or pointer to it was found in the files of the disc that were searched
+func_80055CEC	unnamed	src/engine/audio/pending_sound_banks.c:1	include/slus.h:1	no call, jump or pointer to it was found in the files of the disc that were searched
 func_80055E6C	unnamed	src/engine/audio/sequence/sequence_hooks.c:1	include/slus.h:1	no call, jump or pointer to it was found in the files of the disc that were searched
 func_80056D3C	unnamed	src/engine/audio/sequence/sequence_hooks.c:1	include/slus.h:1	no call, jump or pointer to it was found in the files of the disc that were searched
 func_800587F8	unnamed	src/engine/audio/sequence/audio_initialize_resident_sequence.c:1	include/slus.h:1	no call, jump or pointer to it was found in the files of the disc that were searched

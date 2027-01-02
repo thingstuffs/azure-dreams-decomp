@@ -37,7 +37,7 @@ struct ItemMenuPart *build_reverse_indexed_chain(void *table, const u8 *indices,
 /* clear_marked_slot_entries.c */
 void clear_marked_slot_entries(void);
 
-/* flush_sprite_resource_slots.c */
+/* flush_pending_sprite_uploads.c */
 void flush_pending_sprite_uploads(void);
 
 /* sprite_resource_slots.c */
@@ -93,7 +93,7 @@ union CommandSlot *build_panel_rectangle_packets(union CommandSlot *slot, const 
 /* expand_six_bit_runs.c */
 void expand_six_bit_runs(u8 *source, u8 *output);
 
-/* texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags.c */
+/* set_sprite_frame_and_request_upload.c */
 void set_sprite_frame_and_request_upload(
     SpriteFrameState *sprite, s16 animation_index, s16 frame_index, s32 unused_context);
 

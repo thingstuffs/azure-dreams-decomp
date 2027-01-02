@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80D04448",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A600",
       "foff": "0xD24448",
       "vma": "0x8015DC48",

@@ -383,7 +383,7 @@ s32 init_sequence_playback(void);
 /* open_timer_2_update_event.c */
 void open_timer_2_update_event(void);
 
-/* playback_set_next.c */
+/* find_track_and_set_bounds.c */
 s32 find_track_and_set_bounds(SequenceTrack *track);
 
 /* read_sequence_data.c */
@@ -417,7 +417,7 @@ void sound_activate_loaded_sequence_slot(s16 slot_index, u8 start_playing, s16 s
 /* sound_apply_changed_voice_volume_offsets.c */
 void sound_apply_changed_voice_volume_offsets(void);
 
-/* assign_sound_payload_and_release_channel.c */
+/* assign_payload_and_queue_bank_load.c */
 void assign_payload_and_queue_bank_load(u16 event);
 
 /* sound_free_sequence_slot.c */
@@ -433,13 +433,13 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
 /* sound_reset_sequence_slot_to_idle.c */
 void sound_reset_sequence_slot_to_idle(s16 slot_index);
 
-/* set_channel_control_and_notify.c */
+/* channel_event_handlers.c */
 void set_channel_pitch_bend_and_notify(u8 index, s32 unused, s32 pitch_bend);
 
-/* sound_step_bipolar_oscillation.c */
+/* advance_channel_vibrato.c */
 void advance_channel_vibrato(AudioChannelControl *channel);
 
-/* sound_step_clamped_signed_ramp.c */
+/* advance_channel_portamento.c */
 void advance_channel_portamento(AudioChannelControl *channel);
 
 /* tick_sequences_and_service_voices.c */

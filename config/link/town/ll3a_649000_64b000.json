@@ -24,7 +24,7 @@
     },
     {
       "row": "town/func_806C9180",
-      "tu": "src/town/scene/houses/forward_pair_to_handler_b.c",
+      "tu": "src/town/scene/houses/forward_choice_flag_if_entry_flagged_houses.c",
       "home": "town/func_806C9180",
       "foff": "0x649180",
       "vma": "0x80016180",
@@ -107,7 +107,7 @@
     },
     {
       "row": "town/func_806C9388",
-      "tu": "src/town/scene/houses/bind_scene_pointer.c",
+      "tu": "src/town/scene/houses/install_house_object_sets.c",
       "home": "town/func_806C9388",
       "foff": "0x649388",
       "vma": "0x80016388",
@@ -213,7 +213,7 @@
     {
       "row": "town/func_806C9810",
       "home": "town/func_8032F158",
-      "tu": "src/town/scene/library_of_scenes/set_indexed_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/set_indexed_choice_flag.c",
       "foff": "0x00649810",
       "vma": "0x80016810",
       "size": 48,
@@ -226,7 +226,7 @@
     {
       "row": "town/func_806C9840",
       "home": "town/func_8032F188",
-      "tu": "src/town/scene/library_of_scenes/replace_record_flag_with_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/replace_entry_flag_with_choice_flag.c",
       "foff": "0x00649840",
       "vma": "0x80016840",
       "size": 84,

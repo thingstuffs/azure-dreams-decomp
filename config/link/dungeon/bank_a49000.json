@@ -64,7 +64,7 @@
     },
     {
       "row": "dungeon/func_80A29E24",
-      "tu": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+      "tu": "src/dungeon/monster/grineut/grineut.c",
       "home": "dungeon/func_80A71FB4",
       "foff": "0xa49e24",
       "vma": "0x80165624",
@@ -170,7 +170,7 @@
     },
     {
       "row": "dungeon/func_80A2AE70",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F88C30",
       "foff": "0xA4AE70",
       "vma": "0x80166670",
@@ -291,7 +291,7 @@
     },
     {
       "row": "dungeon/func_80A2C054",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F89D44",
       "foff": "0xA4C054",
       "vma": "0x80167854",
@@ -335,7 +335,7 @@
     },
     {
       "row": "dungeon/func_80A2C7F0",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A600",
       "foff": "0xA4C7F0",
       "vma": "0x80167FF0",
@@ -346,7 +346,7 @@
     },
     {
       "row": "dungeon/func_80A2C854",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A664",
       "foff": "0xA4C854",
       "vma": "0x80168054",
@@ -355,7 +355,7 @@
     },
     {
       "row": "dungeon/func_80A2C88C",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A69C",
       "foff": "0xA4C88C",
       "vma": "0x8016808C",
@@ -364,7 +364,7 @@
     },
     {
       "row": "dungeon/func_80A2C8C4",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A6D4",
       "foff": "0xA4C8C4",
       "vma": "0x801680C4",
@@ -373,7 +373,7 @@
     },
     {
       "row": "dungeon/func_80A2C8FC",
-      "tu": "src/dungeon/monster/ifrit/tick_object_motion_and_expire.c",
+      "tu": "src/dungeon/monster/ifrit/update_ifrit_particle.c",
       "home": "dungeon/func_80A208FC",
       "foff": "0xA4C8FC",
       "vma": "0x801680FC",
@@ -396,7 +396,7 @@
     {
       "row": "dungeon/func_80A2CA28",
       "home": "dungeon/func_80A20A28",
-      "tu": "src/dungeon/monster/ifrit/divide_tex.c",
+      "tu": "src/dungeon/monster/ifrit/draw_linked_textured_strips.c",
       "foff": "0x00A4CA28",
       "vma": "0x80168228",
       "size": 1408,

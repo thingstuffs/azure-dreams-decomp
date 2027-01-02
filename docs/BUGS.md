@@ -355,7 +355,7 @@ leap. If the first roll keeps the aim on a monster and the second does not, the 
 can still lose hit points. That is 7 of 64 attacks by the code; 4 of 40 were counted. Mostly the first roll already
 turns the aim away, and nothing is hit.
 
-Sources: [begin_player_frog_attack](../src/dungeon/actor/begin_actor_attack.c),
+Sources: [begin_player_frog_attack](../src/dungeon/player/frog/begin_player_frog_attack.c),
 [prepare_directional_attack](../src/dungeon/effect/screen/change.c),
 [update_player_frog_attack](../src/dungeon/player/frog/update_player_frog_attack.c).
 
@@ -503,7 +503,7 @@ Sources: [create_shaded_primitive_object](../src/town/menu/object/create_shaded_
   sky slowly gets brighter, and at that point it gets darker at one stroke, by 10 to 13 of 255 steps. It happens every
   112 updates in one layer and about every 50 in the other.
   Sources: [project_visible_textured_strips](../src/town/map/textured_resource_strips_g00571.c),
-  [update_animated_strip_display](../src/town/menu/animation/advance_animation_phase_and_frame.c).
+  [update_animated_strip_display](../src/town/menu/animation/update_animated_strip_display.c).
 - **The dark green ground outside a room in town:** the moving pattern should climb 64 rows over a cell. For every position
   but the first the numbers run 193 rows the other way, so the pattern is squeezed to about a third and upside down (that
   it is upside down is only read). Once in a round of 128 updates, about four seconds in town, it has its proper shape for a moment.

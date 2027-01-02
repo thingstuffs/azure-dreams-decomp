@@ -146,7 +146,7 @@ struct ObjectNodeHeader *open_familiar_assignment_item_view(struct ObjectNodeHea
 struct ObjectNodeHeader *open_familiar_item_view(struct ObjectNodeHeader *owner, s32 list_index,
                                                  struct DungeonItemEntry *item);
 
-/* open_view_primary.c */
+/* open_non_familiar_item_view.c */
 struct ObjectNodeHeader *open_non_familiar_item_view(struct ObjectNodeHeader *owner, s32 list_index,
                                                      struct DungeonItemEntry *item);
 

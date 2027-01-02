@@ -155,7 +155,7 @@ also holds versions that do not fit the released tower program:
   ([source](../../src/dungeon/monster/beldo_old/),
   [imports](../../include/dungeon/stale_bank_imports.h));
 * nine short programs near the start of the file, from `0x7800`, that belong to
-  another build
+  another build. Their C counts as C like that of the released programs
   ([addresses and evidence](../evidence/older_dungeon_head_banks.json)).
 
 There are also two older versions of the compressed menu program and ten pieces

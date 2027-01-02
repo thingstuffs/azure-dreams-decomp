@@ -23,7 +23,7 @@ src/town/devkit/load_scene_data_block.c	assembled with ASPSX 2.34, which confirm
 src/town/devkit/propagate_flag_pair_and_get_cursor_value.c	assembled with ASPSX 2.34, which confirms it; it runs only where dosemu and Psy-Q 3.5 are present
 src/town/devkit/record_devkit_input_and_advance_slot.c	assembled with ASPSX 2.34, which confirms it; it runs only where dosemu and Psy-Q 3.5 are present
 src/town/devkit/mark_devkit_list_busy_and_remap_callbacks.c	assembled with ASPSX 2.34, which confirms it; it runs only where dosemu and Psy-Q 3.5 are present
-src/town/devkit/rounded_bit_index.c	assembled with ASPSX 2.34, which confirms it; it runs only where dosemu and Psy-Q 3.5 are present
+src/town/devkit/clear_six_devkit_bitmap_bits.c	assembled with ASPSX 2.34, which confirms it; it runs only where dosemu and Psy-Q 3.5 are present
 src/town/devkit/run_devkit_page_1_failure_callback.c	assembled with ASPSX 2.34, which confirms it; it runs only where dosemu and Psy-Q 3.5 are present
 src/town/devkit/run_devkit_page_2_failed_test_callback.c	assembled with ASPSX 2.34, which confirms it; it runs only where dosemu and Psy-Q 3.5 are present
 src/town/devkit/run_devkit_page_3_flag_scan.c	assembled with ASPSX 2.34, which confirms it; it runs only where dosemu and Psy-Q 3.5 are present

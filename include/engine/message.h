@@ -10,16 +10,16 @@
 
 s32 is_message_skip_inactive(MessageWindow *window);
 
-/* advance_message_on_confirm_flag.c */
+/* update_single_column_choice_wait.c */
 void update_single_column_choice_wait(MessageWindow *window);
 
 /* advance_message_on_flag.c */
 void update_message_flag_wait(MessageWindow *window);
 
-/* advance_message_on_input_flag.c */
+/* update_timed_choice_wait.c */
 void update_timed_choice_wait(MessageWindow *window);
 
-/* advance_message_on_ready_flag.c */
+/* update_two_column_choice_wait.c */
 void update_two_column_choice_wait(MessageWindow *window);
 
 /* resume_message_after_stream_start.c */
@@ -44,7 +44,7 @@ s32 accept_message_motion_request(s32 motion_param, s32 target_x, s32 target_y, 
 /* fade_or_stop_cd_by_message_mode.c */
 s32 fade_or_stop_cd_by_message_mode(s32 mode);
 
-/* finish_message_when_idle.c */
+/* start_message_countdown_when_stream_idle.c */
 void start_message_countdown_when_stream_idle(MessageWindow *window);
 
 /* start_message_countdown.c */
@@ -68,7 +68,7 @@ void process_message_control_bytes(MessageWindow *window);
 /* render_message_glyphs.c */
 void draw_message_glyphs(MessageWindow *window);
 
-/* run_message_opcode_handler.c */
+/* poll_message_service.c */
 void poll_message_service(MessageWindow *window);
 
 /* run_message_table_handler.c */

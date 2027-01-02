@@ -119,7 +119,7 @@ byte first. These two numbers are stored high byte first and one byte at a
 time. The first counts the player's wins and sets Ghosh's level, the second
 counts the losses.
 [Source](../../src/dungeon/monster/ghosh/read_or_increment_capped_counter.c),
-[level](../../src/dungeon/monster/ghosh/clamp_level.c)
+[level](../../src/dungeon/monster/ghosh/update_ghosh_motion_and_facing.c)
 
 **18. Ghosh's second gift has a rhythm.** After every win Ghosh throws a herb
 (kind 1, type 15). Then the win is counted. While Ghosh leaves, a crystal

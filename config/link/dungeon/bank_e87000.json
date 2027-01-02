@@ -70,7 +70,7 @@
     },
     {
       "row": "dungeon/func_80E684A8",
-      "tu": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+      "tu": "src/dungeon/monster/grineut/grineut.c",
       "home": "dungeon/func_80A71D70",
       "foff": "0xE884A8",
       "vma": "0x8016BCA8",
@@ -136,7 +136,7 @@
     },
     {
       "row": "dungeon/func_80E6934C",
-      "tu": "src/dungeon/monster/barong/advance_arcing_actor_move.c",
+      "tu": "src/dungeon/monster/barong/update_barong_hop_to_tile.c",
       "home": "dungeon/func_80E6334C",
       "foff": "0xE8934C",
       "vma": "0x8016CB4C",
@@ -145,7 +145,7 @@
     },
     {
       "row": "dungeon/func_80E69730",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F88C30",
       "foff": "0xE89730",
       "vma": "0x8016CF30",
@@ -251,7 +251,7 @@
     },
     {
       "row": "dungeon/func_80E6A438",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F89D44",
       "foff": "0xE8A438",
       "vma": "0x8016DC38",
@@ -295,7 +295,7 @@
     },
     {
       "row": "dungeon/func_80E6ABD4",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A600",
       "foff": "0xE8ABD4",
       "vma": "0x8016E3D4",
@@ -306,7 +306,7 @@
     },
     {
       "row": "dungeon/func_80E6AC38",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A664",
       "foff": "0xE8AC38",
       "vma": "0x8016E438",
@@ -315,7 +315,7 @@
     },
     {
       "row": "dungeon/func_80E6AC70",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A69C",
       "foff": "0xE8AC70",
       "vma": "0x8016E470",
@@ -324,7 +324,7 @@
     },
     {
       "row": "dungeon/func_80E6ACA8",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A6D4",
       "foff": "0xE8ACA8",
       "vma": "0x8016E4A8",

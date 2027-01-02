@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80A72C78",
-      "tu": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+      "tu": "src/dungeon/monster/grineut/grineut.c",
       "home": "dungeon/func_80A72C78",
       "foff": "0xa92c78",
       "vma": "0x80172478",

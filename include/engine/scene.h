@@ -69,7 +69,7 @@ struct CdReadCommand;
 /* file_load_com.c */
 void file_load_com(struct CdReadCommand *descriptor);
 
-/* find_last_flagged_record_by_id.c */
+/* find_last_sprite_attachment_by_id.c */
 struct SpritePartCommand *find_last_sprite_attachment_by_id(struct SpritePartCommand *entry, s32 target_id,
                                                             u16 *idx_out);
 
@@ -85,7 +85,7 @@ void init_hardware_and_game_state(void);
 /* reset_scene_sprite_history.c */
 void reset_scene_sprite_history(void);
 
-/* inline_fn.c */
+/* scene_object_init.c */
 inline s32 inline_fn(s32 value);
 void *init_scene_object_in_buffer(s32 flags, void *buffer, s16 word_count);
 

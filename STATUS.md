@@ -2,7 +2,7 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; the counts are computed, none is typed in.
 
-Generated 2027-01-01T22:21:49Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2027-01-02T02:16:53Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
@@ -11,7 +11,7 @@ Generated 2027-01-01T22:21:49Z. Baseline: first-pass text frozen 2026-09-07.
 |---|---|
 | **Matched** | 21,649 functions and data rows, 8,268,412 bytes, in 5 containers (`slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town` = TOWN overlays, `dungeon` = DUNGEON overlays, `ovmovie` = OVMOVIE overlay) |
 | **Compared with retail** | every row: `make check` compares the whole images and stops when an overlay row lies outside the images. 21,014 rows also have a first score of their own; 635 were registered later without one |
-| **Code that is C** | 99.9% as C; 99.9% counting byte-identical copies of C functions proven elsewhere (of 7,781,148 bytes of classified or estimated code in `dungeon`, `main`, `ovmovie`, `town`; `slus` is accounted by its own rows; breakdown under Not yet C) |
+| **Code that is C** | 99.9% as C; 99.9% counting byte-identical copies of C functions proven elsewhere (of 7,793,232 bytes of classified or estimated code in `dungeon`, `main`, `ovmovie`, `town`; `slus` is accounted by its own rows; breakdown under Not yet C) |
 | **Assembler scaffolding left** | 0 pin sites in 0 rows (from 25,850 at the first pass) |
 | **Readability** | L3 87.9% of bytes (levels below) |
 
@@ -25,11 +25,11 @@ Code bytes per binary: `slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town
 | `slus` (SLUS_006.14) | 225,000 | 170,140 | 75.6% | 0 | 0 | 54,852 | 8 | 0 | 8 |
 | `main` (MAIN.BIN) | 73,100 | 72,268 | 98.9% | 0 | 0 | 832 | 0 | 0 | 0 |
 | `town` (TOWN overlays) | 835,472 | 835,096 | 100.0% | 0 | 0 | 376 | 0 | 0 | 0 |
-| `dungeon` (DUNGEON overlays) | 6,866,140 | 6,866,140 | 100.0% | 0 | 0 | 0 | 0 | 0 | 0 |
+| `dungeon` (DUNGEON overlays) | 6,878,224 | 6,878,224 | 100.0% | 0 | 0 | 0 | 0 | 0 | 0 |
 | `ovmovie` (OVMOVIE overlay) | 6,436 | 3,628 | 56.4% | 0 | 0 | 2,808 | 0 | 0 | 0 |
-| **total** | 8,006,148 | 7,947,272 | 99.3% | 0 | 0 | 58,868 | 8 | 0 | 8 |
+| **total** | 8,018,232 | 7,959,356 | 99.3% | 0 | 0 | 58,868 | 8 | 0 | 8 |
 
-Older DUNGEON head-bank program: 12,156 bytes of separately reproduced code, outside the game-code totals.
+Older DUNGEON head banks: 72 bytes without C, outside the game-code totals; their C counts as C.
 
 - **in C**: code whose C is compiled and compared byte for byte with retail.
 - **byte-identical copies of C**: a span proven identical to a C function elsewhere in the images; it becomes a link-list placement of that function's source, not new C.

@@ -121,7 +121,7 @@ void remove_animated_selection_menu_owner(AnimatedSelectionMenuOwnerBody *menu_o
 /* find_resolved_selection_menu_index.c */
 s32 find_resolved_selection_menu_index(AnimatedSelectionMenuBody *menu, s32 requested_id);
 
-/* flag_object_and_release_inner.c */
+/* mark_animated_menu_panel_for_removal.c */
 void mark_animated_menu_panel_for_removal(AnimatedMenuPanelNode *obj, s32 unused);
 
 /* handle_animated_selection_menu_cancel.c */

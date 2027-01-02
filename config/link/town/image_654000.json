@@ -25,7 +25,7 @@
     },
     {
       "row": "town/func_806D49D0",
-      "tu": "src/town/scene/nico_house/forward_scene_request_arguments.c",
+      "tu": "src/town/scene/nico_house/forward_unblocked_choice_k.c",
       "home": "town/func_806D49D0",
       "foff": "0x6549D0",
       "vma": "0x800169D0",
@@ -41,7 +41,7 @@
     },
     {
       "row": "town/func_806D4A90",
-      "tu": "src/town/scene/nico_house/forward_scene_request_arguments.c",
+      "tu": "src/town/scene/nico_house/forward_unblocked_choice_k.c",
       "home": "town/func_806D49D0",
       "foff": "0x654A90",
       "vma": "0x80016A90",

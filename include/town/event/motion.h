@@ -19,11 +19,11 @@ struct Subject;
 struct MovingCollider;
 void throw_carried_object(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion);
 
-/* initialize_target_motion.c */
+/* init_target_motion.c */
 void init_target_motion(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion,
                         SpriteFrameState *sprite);
 
-/* initialize_target_motion_state.c */
+/* init_target_motion_state.c */
 void init_target_motion_state(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion,
                               struct SpriteFrameState *unused_sprite);
 

@@ -10924,7 +10924,7 @@
       "key": "dungeon_ovl_fa7000",
       "container": "dungeon",
       "name": "ovl_7f1c9800.c",
-      "source": "src/dungeon/monster/zu/update_zu_movement.c",
+      "source": "src/dungeon/monster/zu/zu.c",
       "region": "native_fa7000_80170800",
       "headers": [
         "include/modules/dungeon_ovl_fa7000.h",
@@ -10937,7 +10937,7 @@
       "members": [
         {
           "id": "dungeon/func_80F87000",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80170880",
           "foff": 16412672,
           "vma": 2148993024,
@@ -10946,7 +10946,7 @@
         },
         {
           "id": "dungeon/func_80F87270",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80170A70",
           "foff": 16413296,
           "vma": 2148993648,
@@ -10955,7 +10955,7 @@
         },
         {
           "id": "dungeon/func_80F87938",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80171138",
           "foff": 16415032,
           "vma": 2148995384,
@@ -10964,7 +10964,7 @@
         },
         {
           "id": "dungeon/func_80F87E70",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80171670",
           "foff": 16416368,
           "vma": 2148996720,
@@ -10973,7 +10973,7 @@
         },
         {
           "id": "dungeon/func_80F8802C",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_8017182C",
           "foff": 16416812,
           "vma": 2148997164,
@@ -10982,7 +10982,7 @@
         },
         {
           "id": "dungeon/func_80F88774",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80171F74",
           "foff": 16418676,
           "vma": 2148999028,
@@ -10991,7 +10991,7 @@
         },
         {
           "id": "dungeon/func_80F88938",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80172138",
           "foff": 16419128,
           "vma": 2148999480,
@@ -11000,7 +11000,7 @@
         },
         {
           "id": "dungeon/func_80F88A58",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80172258",
           "foff": 16419416,
           "vma": 2148999768,
@@ -11009,7 +11009,7 @@
         },
         {
           "id": "dungeon/func_80F88B9C",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_8017239C",
           "foff": 16419740,
           "vma": 2149000092,
@@ -11018,7 +11018,7 @@
         },
         {
           "id": "dungeon/func_80F88C30",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80172430",
           "foff": 16419888,
           "vma": 2149000240,
@@ -11027,7 +11027,7 @@
         },
         {
           "id": "dungeon/func_80F88C94",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80172494",
           "foff": 16419988,
           "vma": 2149000340,
@@ -11036,7 +11036,7 @@
         },
         {
           "id": "dungeon/func_80F89240",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80172A40",
           "foff": 16421440,
           "vma": 2149001792,
@@ -11045,7 +11045,7 @@
         },
         {
           "id": "dungeon/func_80F89700",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80172F00",
           "foff": 16422656,
           "vma": 2149003008,
@@ -11054,7 +11054,7 @@
         },
         {
           "id": "dungeon/func_80F89A94",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80173294",
           "foff": 16423572,
           "vma": 2149003924,
@@ -11063,7 +11063,7 @@
         },
         {
           "id": "dungeon/func_80F89D04",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80173504",
           "foff": 16424196,
           "vma": 2149004548,
@@ -11072,7 +11072,7 @@
         },
         {
           "id": "dungeon/func_80F89D24",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80173524",
           "foff": 16424228,
           "vma": 2149004580,
@@ -11081,7 +11081,7 @@
         },
         {
           "id": "dungeon/func_80F89D44",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80173544",
           "foff": 16424260,
           "vma": 2149004612,
@@ -11090,7 +11090,7 @@
         },
         {
           "id": "dungeon/func_80F89D7C",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_8017357C",
           "foff": 16424316,
           "vma": 2149004668,
@@ -11099,7 +11099,7 @@
         },
         {
           "id": "dungeon/func_80F8A1F8",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_801739F8",
           "foff": 16425464,
           "vma": 2149005816,
@@ -11108,7 +11108,7 @@
         },
         {
           "id": "dungeon/func_80F8A538",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80173D38",
           "foff": 16426296,
           "vma": 2149006648,
@@ -11117,7 +11117,7 @@
         },
         {
           "id": "dungeon/func_80F8A600",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80173E00",
           "foff": 16426496,
           "vma": 2149006848,
@@ -11126,7 +11126,7 @@
         },
         {
           "id": "dungeon/func_80F8A664",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80173E64",
           "foff": 16426596,
           "vma": 2149006948,
@@ -11135,7 +11135,7 @@
         },
         {
           "id": "dungeon/func_80F8A69C",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80173E9C",
           "foff": 16426652,
           "vma": 2149007004,
@@ -11144,7 +11144,7 @@
         },
         {
           "id": "dungeon/func_80F8A6D4",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80173ED4",
           "foff": 16426708,
           "vma": 2149007060,
@@ -11153,7 +11153,7 @@
         },
         {
           "id": "dungeon/func_80F8A70C",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80173F0C",
           "foff": 16426764,
           "vma": 2149007116,
@@ -11162,7 +11162,7 @@
         },
         {
           "id": "dungeon/func_80F8A8F4",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_801740F4",
           "foff": 16427252,
           "vma": 2149007604,
@@ -11171,7 +11171,7 @@
         },
         {
           "id": "dungeon/func_80F8AA60",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_80174260",
           "foff": 16427616,
           "vma": 2149007968,
@@ -11180,7 +11180,7 @@
         },
         {
           "id": "dungeon/func_80F8ADE0",
-          "source": "src/dungeon/monster/zu/update_zu_movement.c",
+          "source": "src/dungeon/monster/zu/zu.c",
           "function": "func_801745E0",
           "foff": 16428512,
           "vma": 2149008864,
@@ -27453,7 +27453,7 @@
       "key": "dungeon_ovl_16b08_local",
       "container": "dungeon",
       "name": "ovl_16b08_local.c",
-      "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "source": "src/dungeon/actor/object/begin_town_player_actions.c",
       "region": "img_16ae8_80094248",
       "headers": [
         "include/town/player/begin_town_player_actions.h"
@@ -27465,7 +27465,7 @@
       "members": [
         {
           "id": "dungeon/func_7FFF6B08",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_80094268",
           "foff": 92936,
           "vma": 2148090472,
@@ -27473,7 +27473,7 @@
         },
         {
           "id": "dungeon/func_7FFF6B50",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_800942B0",
           "foff": 93008,
           "vma": 2148090544,
@@ -27481,7 +27481,7 @@
         },
         {
           "id": "dungeon/func_7FFF6BBC",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_8009431C",
           "foff": 93116,
           "vma": 2148090652,
@@ -27489,7 +27489,7 @@
         },
         {
           "id": "dungeon/func_7FFF6BD0",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_80094330",
           "foff": 93136,
           "vma": 2148090672,
@@ -27497,7 +27497,7 @@
         },
         {
           "id": "dungeon/func_7FFF6C18",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_80094378",
           "foff": 93208,
           "vma": 2148090744,
@@ -27505,7 +27505,7 @@
         },
         {
           "id": "dungeon/func_7FFF6C58",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_800943B8",
           "foff": 93272,
           "vma": 2148090808,
@@ -27513,7 +27513,7 @@
         },
         {
           "id": "dungeon/func_7FFF6CB4",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_80094414",
           "foff": 93364,
           "vma": 2148090900,
@@ -27521,7 +27521,7 @@
         },
         {
           "id": "dungeon/func_7FFF6D14",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_80094474",
           "foff": 93460,
           "vma": 2148090996,
@@ -27529,7 +27529,7 @@
         },
         {
           "id": "dungeon/func_7FFF6D5C",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_800944BC",
           "foff": 93532,
           "vma": 2148091068,
@@ -27537,7 +27537,7 @@
         },
         {
           "id": "dungeon/func_7FFF6DBC",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_8009451C",
           "foff": 93628,
           "vma": 2148091164,
@@ -27545,7 +27545,7 @@
         },
         {
           "id": "dungeon/func_7FFF6DFC",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_8009455C",
           "foff": 93692,
           "vma": 2148091228,
@@ -27553,7 +27553,7 @@
         },
         {
           "id": "dungeon/func_7FFF6E58",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_800945B8",
           "foff": 93784,
           "vma": 2148091320,
@@ -27561,7 +27561,7 @@
         },
         {
           "id": "dungeon/func_7FFF6EC0",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_80094620",
           "foff": 93888,
           "vma": 2148091424,
@@ -27569,7 +27569,7 @@
         },
         {
           "id": "dungeon/func_7FFF6F00",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_80094660",
           "foff": 93952,
           "vma": 2148091488,
@@ -27577,7 +27577,7 @@
         },
         {
           "id": "dungeon/func_7FFF6F40",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_800946A0",
           "foff": 94016,
           "vma": 2148091552,
@@ -27585,7 +27585,7 @@
         },
         {
           "id": "dungeon/func_7FFF6F9C",
-          "source": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+          "source": "src/dungeon/actor/object/begin_town_player_actions.c",
           "function": "func_800946FC",
           "foff": 94108,
           "vma": 2148091644,
@@ -42635,7 +42635,7 @@
       "key": "dungeon_resource07_slot0",
       "container": "dungeon",
       "name": "resource07_slot0.c",
-      "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+      "source": "src/dungeon/monster/grineut/grineut.c",
       "region": "native_resource_07_slot_0",
       "headers": [
         "include/dungeon/monster/grineut.h"
@@ -42647,7 +42647,7 @@
       "members": [
         {
           "id": "dungeon/func_80A71054",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80170854",
           "foff": 11079680,
           "vma": 2148993024,
@@ -42656,7 +42656,7 @@
         },
         {
           "id": "dungeon/func_80A71228",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80170A28",
           "foff": 11080232,
           "vma": 2148993576,
@@ -42665,7 +42665,7 @@
         },
         {
           "id": "dungeon/func_80A71654",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80170E54",
           "foff": 11081300,
           "vma": 2148994644,
@@ -42674,7 +42674,7 @@
         },
         {
           "id": "dungeon/func_80A71D70",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80171570",
           "foff": 11083120,
           "vma": 2148996464,
@@ -42683,7 +42683,7 @@
         },
         {
           "id": "dungeon/func_80A71FB4",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_801717B4",
           "foff": 11083700,
           "vma": 2148997044,
@@ -42692,7 +42692,7 @@
         },
         {
           "id": "dungeon/func_80A726FC",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80171EFC",
           "foff": 11085564,
           "vma": 2148998908,
@@ -42701,7 +42701,7 @@
         },
         {
           "id": "dungeon/func_80A727C0",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80171FC0",
           "foff": 11085760,
           "vma": 2148999104,
@@ -42710,7 +42710,7 @@
         },
         {
           "id": "dungeon/func_80A72984",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80172184",
           "foff": 11086212,
           "vma": 2148999556,
@@ -42719,7 +42719,7 @@
         },
         {
           "id": "dungeon/func_80A72A9C",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_8017229C",
           "foff": 11086492,
           "vma": 2148999836,
@@ -42728,7 +42728,7 @@
         },
         {
           "id": "dungeon/func_80A72BE0",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_801723E0",
           "foff": 11086816,
           "vma": 2149000160,
@@ -42737,7 +42737,7 @@
         },
         {
           "id": "dungeon/func_80A72C78",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80172478",
           "foff": 11086968,
           "vma": 2149000312,
@@ -42746,7 +42746,7 @@
         },
         {
           "id": "dungeon/func_80A72FE8",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_801727E8",
           "foff": 11087848,
           "vma": 2149001192,
@@ -42755,7 +42755,7 @@
         },
         {
           "id": "dungeon/func_80A7304C",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_8017284C",
           "foff": 11087948,
           "vma": 2149001292,
@@ -42764,7 +42764,7 @@
         },
         {
           "id": "dungeon/func_80A734C0",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80172CC0",
           "foff": 11089088,
           "vma": 2149002432,
@@ -42773,7 +42773,7 @@
         },
         {
           "id": "dungeon/func_80A73A38",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80173238",
           "foff": 11090488,
           "vma": 2149003832,
@@ -42782,7 +42782,7 @@
         },
         {
           "id": "dungeon/func_80A73E5C",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_8017365C",
           "foff": 11091548,
           "vma": 2149004892,
@@ -42791,7 +42791,7 @@
         },
         {
           "id": "dungeon/func_80A73E7C",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_8017367C",
           "foff": 11091580,
           "vma": 2149004924,
@@ -42800,7 +42800,7 @@
         },
         {
           "id": "dungeon/func_80A73E9C",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_8017369C",
           "foff": 11091612,
           "vma": 2149004956,
@@ -42809,7 +42809,7 @@
         },
         {
           "id": "dungeon/func_80A73EBC",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_801736BC",
           "foff": 11091644,
           "vma": 2149004988,
@@ -42818,7 +42818,7 @@
         },
         {
           "id": "dungeon/func_80A73EF4",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_801736F4",
           "foff": 11091700,
           "vma": 2149005044,
@@ -42827,7 +42827,7 @@
         },
         {
           "id": "dungeon/func_80A743B8",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80173BB8",
           "foff": 11092920,
           "vma": 2149006264,
@@ -42836,7 +42836,7 @@
         },
         {
           "id": "dungeon/func_80A746F4",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80173EF4",
           "foff": 11093748,
           "vma": 2149007092,
@@ -42845,7 +42845,7 @@
         },
         {
           "id": "dungeon/func_80A747BC",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80173FBC",
           "foff": 11093948,
           "vma": 2149007292,
@@ -42854,7 +42854,7 @@
         },
         {
           "id": "dungeon/func_80A74820",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80174020",
           "foff": 11094048,
           "vma": 2149007392,
@@ -42863,7 +42863,7 @@
         },
         {
           "id": "dungeon/func_80A74858",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80174058",
           "foff": 11094104,
           "vma": 2149007448,
@@ -42872,7 +42872,7 @@
         },
         {
           "id": "dungeon/func_80A74890",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80174090",
           "foff": 11094160,
           "vma": 2149007504,
@@ -42881,7 +42881,7 @@
         },
         {
           "id": "dungeon/func_80A748C8",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_801740C8",
           "foff": 11094216,
           "vma": 2149007560,
@@ -42890,7 +42890,7 @@
         },
         {
           "id": "dungeon/func_80A74900",
-          "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c",
+          "source": "src/dungeon/monster/grineut/grineut.c",
           "function": "func_80174100",
           "foff": 11094272,
           "vma": 2149007616,
@@ -44911,7 +44911,7 @@
       "key": "dungeon_resource10_slot0",
       "container": "dungeon",
       "name": "resource10_slot0.c",
-      "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "source": "src/dungeon/monster/snowman/snowman.c",
       "region": "native_resource_10_slot_0",
       "headers": [
         "include/dungeon/monster/snowman.h",
@@ -44924,7 +44924,7 @@
       "members": [
         {
           "id": "dungeon/func_80AEF12C",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_8017092C",
           "foff": 11595776,
           "vma": 2148993024,
@@ -44933,7 +44933,7 @@
         },
         {
           "id": "dungeon/func_80AEF30C",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80170B0C",
           "foff": 11596556,
           "vma": 2148993804,
@@ -44942,7 +44942,7 @@
         },
         {
           "id": "dungeon/func_80AEF4F8",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80170CF8",
           "foff": 11597048,
           "vma": 2148994296,
@@ -44951,7 +44951,7 @@
         },
         {
           "id": "dungeon/func_80AEF73C",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80170F3C",
           "foff": 11597628,
           "vma": 2148994876,
@@ -44960,7 +44960,7 @@
         },
         {
           "id": "dungeon/func_80AEF904",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80171104",
           "foff": 11598084,
           "vma": 2148995332,
@@ -44969,7 +44969,7 @@
         },
         {
           "id": "dungeon/func_80AEFFF4",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_801717F4",
           "foff": 11599860,
           "vma": 2148997108,
@@ -44978,7 +44978,7 @@
         },
         {
           "id": "dungeon/func_80AF057C",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80171D7C",
           "foff": 11601276,
           "vma": 2148998524,
@@ -44987,7 +44987,7 @@
         },
         {
           "id": "dungeon/func_80AF07E8",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80171FE8",
           "foff": 11601896,
           "vma": 2148999144,
@@ -44996,7 +44996,7 @@
         },
         {
           "id": "dungeon/func_80AF0F30",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80172730",
           "foff": 11603760,
           "vma": 2149001008,
@@ -45005,7 +45005,7 @@
         },
         {
           "id": "dungeon/func_80AF0FB8",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_801727B8",
           "foff": 11603896,
           "vma": 2149001144,
@@ -45014,7 +45014,7 @@
         },
         {
           "id": "dungeon/func_80AF117C",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_8017297C",
           "foff": 11604348,
           "vma": 2149001596,
@@ -45023,7 +45023,7 @@
         },
         {
           "id": "dungeon/func_80AF1294",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80172A94",
           "foff": 11604628,
           "vma": 2149001876,
@@ -45032,7 +45032,7 @@
         },
         {
           "id": "dungeon/func_80AF13D8",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80172BD8",
           "foff": 11604952,
           "vma": 2149002200,
@@ -45041,7 +45041,7 @@
         },
         {
           "id": "dungeon/func_80AF1454",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80172C54",
           "foff": 11605076,
           "vma": 2149002324,
@@ -45050,7 +45050,7 @@
         },
         {
           "id": "dungeon/func_80AF181C",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_8017301C",
           "foff": 11606044,
           "vma": 2149003292,
@@ -45059,7 +45059,7 @@
         },
         {
           "id": "dungeon/func_80AF1880",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80173080",
           "foff": 11606144,
           "vma": 2149003392,
@@ -45068,7 +45068,7 @@
         },
         {
           "id": "dungeon/func_80AF1A80",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80173280",
           "foff": 11606656,
           "vma": 2149003904,
@@ -45077,7 +45077,7 @@
         },
         {
           "id": "dungeon/func_80AF200C",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_8017380C",
           "foff": 11608076,
           "vma": 2149005324,
@@ -45086,7 +45086,7 @@
         },
         {
           "id": "dungeon/func_80AF2324",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80173B24",
           "foff": 11608868,
           "vma": 2149006116,
@@ -45095,7 +45095,7 @@
         },
         {
           "id": "dungeon/func_80AF2344",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80173B44",
           "foff": 11608900,
           "vma": 2149006148,
@@ -45104,7 +45104,7 @@
         },
         {
           "id": "dungeon/func_80AF2364",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80173B64",
           "foff": 11608932,
           "vma": 2149006180,
@@ -45113,7 +45113,7 @@
         },
         {
           "id": "dungeon/func_80AF2384",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80173B84",
           "foff": 11608964,
           "vma": 2149006212,
@@ -45122,7 +45122,7 @@
         },
         {
           "id": "dungeon/func_80AF23BC",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80173BBC",
           "foff": 11609020,
           "vma": 2149006268,
@@ -45131,7 +45131,7 @@
         },
         {
           "id": "dungeon/func_80AF274C",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80173F4C",
           "foff": 11609932,
           "vma": 2149007180,
@@ -45140,7 +45140,7 @@
         },
         {
           "id": "dungeon/func_80AF2A58",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80174258",
           "foff": 11610712,
           "vma": 2149007960,
@@ -45149,7 +45149,7 @@
         },
         {
           "id": "dungeon/func_80AF2B20",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80174320",
           "foff": 11610912,
           "vma": 2149008160,
@@ -45158,7 +45158,7 @@
         },
         {
           "id": "dungeon/func_80AF2B84",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80174384",
           "foff": 11611012,
           "vma": 2149008260,
@@ -45167,7 +45167,7 @@
         },
         {
           "id": "dungeon/func_80AF2BBC",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_801743BC",
           "foff": 11611068,
           "vma": 2149008316,
@@ -45176,7 +45176,7 @@
         },
         {
           "id": "dungeon/func_80AF2BF4",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_801743F4",
           "foff": 11611124,
           "vma": 2149008372,
@@ -45185,7 +45185,7 @@
         },
         {
           "id": "dungeon/func_80AF2C2C",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_8017442C",
           "foff": 11611180,
           "vma": 2149008428,
@@ -45194,7 +45194,7 @@
         },
         {
           "id": "dungeon/func_80AF2E70",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80174670",
           "foff": 11611760,
           "vma": 2149009008,
@@ -45203,7 +45203,7 @@
         },
         {
           "id": "dungeon/func_80AF2F98",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80174798",
           "foff": 11612056,
           "vma": 2149009304,
@@ -45212,7 +45212,7 @@
         },
         {
           "id": "dungeon/func_80AF3098",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80174898",
           "foff": 11612312,
           "vma": 2149009560,
@@ -45221,7 +45221,7 @@
         },
         {
           "id": "dungeon/func_80AF33E4",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80174BE4",
           "foff": 11613156,
           "vma": 2149010404,
@@ -45230,7 +45230,7 @@
         },
         {
           "id": "dungeon/func_80AF3470",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80174C70",
           "foff": 11613296,
           "vma": 2149010544,
@@ -45239,7 +45239,7 @@
         },
         {
           "id": "dungeon/func_80AF3724",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80174F24",
           "foff": 11613988,
           "vma": 2149011236,
@@ -45248,7 +45248,7 @@
         },
         {
           "id": "dungeon/func_80AF39C0",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_801751C0",
           "foff": 11614656,
           "vma": 2149011904,
@@ -45257,7 +45257,7 @@
         },
         {
           "id": "dungeon/func_80AF3A6C",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_8017526C",
           "foff": 11614828,
           "vma": 2149012076,
@@ -45266,7 +45266,7 @@
         },
         {
           "id": "dungeon/func_80AF3B98",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80175398",
           "foff": 11615128,
           "vma": 2149012376,
@@ -45275,7 +45275,7 @@
         },
         {
           "id": "dungeon/func_80AF4110",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80175910",
           "foff": 11616528,
           "vma": 2149013776,
@@ -45284,7 +45284,7 @@
         },
         {
           "id": "dungeon/func_80AF4148",
-          "source": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+          "source": "src/dungeon/monster/snowman/snowman.c",
           "function": "func_80175948",
           "foff": 11616584,
           "vma": 2149013832,
@@ -57190,7 +57190,7 @@
       "container": "main",
       "name": "card_slot_menu_request.c",
       "region": "xfer_main_25CA6C",
-      "source": "src/frontend/libcard/slot_menu_request.c",
+      "source": "src/frontend/libcard/card_boot_forward_load_and_manage_screen_request.c",
       "headers": [
         "include/common.h"
       ],
@@ -57201,7 +57201,7 @@
       "members": [
         {
           "id": "main/func_80012B38",
-          "source": "src/frontend/libcard/slot_menu_request.c",
+          "source": "src/frontend/libcard/card_boot_forward_load_and_manage_screen_request.c",
           "function": "func_80025B38",
           "foff": 2501432,
           "vma": 2147638072,
@@ -57209,7 +57209,7 @@
         },
         {
           "id": "main/func_80012B40",
-          "source": "src/frontend/libcard/slot_menu_request.c",
+          "source": "src/frontend/libcard/card_boot_forward_load_and_manage_screen_request.c",
           "function": "func_80025B40",
           "foff": 2501440,
           "vma": 2147638080,
@@ -58491,7 +58491,7 @@
       "container": "town",
       "name": "paged_entry_brightness.c",
       "region": "xfer_town_B000",
-      "source": "src/town/system/paged_entry_brightness.c",
+      "source": "src/town/system/populate_carried_item_page_names.c",
       "headers": [
         "include/common.h"
       ],
@@ -58502,7 +58502,7 @@
       "members": [
         {
           "id": "town/func_800B5A18",
-          "source": "src/town/system/paged_entry_brightness.c",
+          "source": "src/town/system/populate_carried_item_page_names.c",
           "function": "func_800B3178",
           "foff": 219672,
           "vma": 2148217208,
@@ -58510,7 +58510,7 @@
         },
         {
           "id": "town/func_800B5B74",
-          "source": "src/town/system/paged_entry_brightness.c",
+          "source": "src/town/system/populate_carried_item_page_names.c",
           "function": "func_800B32D4",
           "foff": 220020,
           "vma": 2148217556,
@@ -61364,7 +61364,7 @@
       "container": "town",
       "name": "scene_slot_pair_initialization_g00694.c",
       "region": "xfer_town_B000",
-      "source": "src/town/person/scene_slot_pair_initialization_g00694.c",
+      "source": "src/town/person/init_km_brothers_with_clut_row_one.c",
       "headers": [
         "include/town/scene/scene_slot_pair_initialization_g00694.h",
         "include/common.h"
@@ -61376,7 +61376,7 @@
       "members": [
         {
           "id": "town/func_800D1C28",
-          "source": "src/town/person/scene_slot_pair_initialization_g00694.c",
+          "source": "src/town/person/init_km_brothers_with_clut_row_one.c",
           "function": "func_800CF388",
           "foff": 334888,
           "vma": 2148332424,
@@ -61384,7 +61384,7 @@
         },
         {
           "id": "town/func_800D1C84",
-          "source": "src/town/person/scene_slot_pair_initialization_g00694.c",
+          "source": "src/town/person/init_km_brothers_with_clut_row_one.c",
           "function": "func_800CF3E4",
           "foff": 334980,
           "vma": 2148332516,
@@ -68427,7 +68427,7 @@
       "container": "town",
       "name": "scene_slot_pair_offsets_g00693.c",
       "region": "xfer_town_B000",
-      "source": "src/town/person/scene_slot_pair_offsets_g00693.c",
+      "source": "src/town/person/init_pop_and_big_brother_with_clut_row_one.c",
       "headers": [
         "include/town/person/scene_slot_pair_offsets_g00693.h",
         "include/common.h"
@@ -68439,7 +68439,7 @@
       "members": [
         {
           "id": "town/func_800D1880",
-          "source": "src/town/person/scene_slot_pair_offsets_g00693.c",
+          "source": "src/town/person/init_pop_and_big_brother_with_clut_row_one.c",
           "function": "func_800CEFE0",
           "foff": 333952,
           "vma": 2148331488,
@@ -68447,7 +68447,7 @@
         },
         {
           "id": "town/func_800D18DC",
-          "source": "src/town/person/scene_slot_pair_offsets_g00693.c",
+          "source": "src/town/person/init_pop_and_big_brother_with_clut_row_one.c",
           "function": "func_800CF03C",
           "foff": 334044,
           "vma": 2148331580,
@@ -84051,7 +84051,7 @@
       "key": "town_square_record_choices",
       "container": "town",
       "name": "square_record_choices",
-      "source": "src/town/scene/outside/flag_entry_if_record_eleven.c",
+      "source": "src/town/scene/outside/set_choice_flag_if_theater_built.c",
       "region": "sweep_2AB9C0",
       "headers": [
         "include/town/scene.h",
@@ -84063,7 +84063,7 @@
       },
       "owned_data": [],
       "review_inputs": [
-        "src/town/scene/outside/flag_entry_if_record_eleven.c",
+        "src/town/scene/outside/set_choice_flag_if_theater_built.c",
         "docs/evidence/square_record_choices.json",
         "docs/evidence/r124w_carve1_run12.md",
         "src/town/scene/library_of_scenes/find_eligible_entry.c",
@@ -84075,7 +84075,7 @@
       "data_members": [
         {
           "id": "town/D_803315C4",
-          "source": "src/town/scene/outside/flag_entry_if_record_eleven.c",
+          "source": "src/town/scene/outside/set_choice_flag_if_theater_built.c",
           "symbol": "D_8001BDC4",
           "foff": 2823620,
           "vma": 2147597764,
@@ -84085,7 +84085,7 @@
       "members": [
         {
           "id": "town/func_8032DB70",
-          "source": "src/town/scene/outside/flag_entry_if_record_eleven.c",
+          "source": "src/town/scene/outside/set_choice_flag_if_theater_built.c",
           "function": "func_80018370",
           "foff": 2808688,
           "vma": 2147582832,
@@ -84112,7 +84112,7 @@
               "symbol": "D_8001BDC4",
               "offset": 0,
               "size": 64,
-              "source": "src/town/scene/outside/flag_entry_if_record_eleven.c",
+              "source": "src/town/scene/outside/set_choice_flag_if_theater_built.c",
               "type": "SceneChoice",
               "declaration": "include/town/scene/object.h",
               "owner": "town/func_8032DB70",

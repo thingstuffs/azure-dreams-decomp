@@ -96,10 +96,12 @@ class PhysicalCensusTests(unittest.TestCase):
             args = ['physical_census.py', '--root', temporary, '--slus-map', 'fixture.map',
                     '--slus-image', 'fixture.bin', '--check']
             stdout = io.StringIO()
-            with patch('sys.argv', args), patch.object(census, 'census', return_value=report):
+            # the fixture has no programs: what stands in them without C has tests of its own (test_code_without_c.py)
+            with patch('sys.argv', args), patch.object(census, 'census', return_value=report), \
+                    patch.object(census.code_without_c, 'check', return_value={'town': [(0, 8), (8, 4)]}):
                 with contextlib.redirect_stdout(stdout):
                     census.main()
-            headline, *notes, repeats, first, floor, id_control = stdout.getvalue().splitlines()
+            headline, *notes, repeats, first, floor, without_c, id_control = stdout.getvalue().splitlines()
             self.assertEqual(headline, census.headline(report))
             self.assertEqual([line.split('\t', 2)[:2] for line in notes],
                              [['NOTE', key] for key, _ in census.SCAN_NOTES])
@@ -107,6 +109,7 @@ class PhysicalCensusTests(unittest.TestCase):
             self.assertEqual(repeats, 'NOTE\tverified_copies\t16 unclassed physical bytes lie in verified copy ranges.')
             self.assertEqual(first, 'NOTE\tfirst_instances\t0 unclassed physical bytes are first instances of repeated blocks.')
             self.assertTrue(floor.startswith('NOTE\tstream_floor\tThe stream scan accepts 0 parses'))
+            self.assertTrue(without_c.startswith('NOTE\tcode_without_c\ttown: 2 routines, 12 bytes'))
             self.assertTrue(id_control.startswith('NOTE\tname_record_id_control\t0/512 shuffled trials'))
         self.assertIn('sixteen leading zero bytes', next(line for line in notes if '\tcompressed_streams\t' in line))
         self.assertIn('GPU drawing', next(line for line in notes if '\tvideo_readback\t' in line))

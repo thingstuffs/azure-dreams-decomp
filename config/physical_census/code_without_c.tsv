@@ -1,0 +1,13 @@
+# Routines on the disc that have no C, each with the reason (tools/code_without_c.py).  A row goes when its routine has C; no row comes without a reason.
+# offset * stands for a whole program: size and routines are its sums, and they may only fall.
+program	offset	size	routines	reason
+dungeon	0xF41C	0x78	1	the end of a routine of TOWN.BIN, equal to it from +0xF424 on; its beginning was overwritten (docs/evidence/retail_byte_ownership.json)
+dungeon	0x16AE4	0x24	1	the end of a routine of TOWN.BIN, equal to it from +0x16AE8 on; its beginning was overwritten (docs/evidence/retail_byte_ownership.json)
+dungeon	0x1E0F4	0x94	1	the end of a routine of TOWN.BIN, equal to it from +0x1E0FC on; its beginning was overwritten (docs/evidence/retail_byte_ownership.json)
+dungeon	0x20C74	0x340	1	the end of a routine of TOWN.BIN, equal to it from +0x20E20 on; its beginning was overwritten (docs/evidence/retail_byte_ownership.json)
+dungeon	0x4DAD4	0x48	1	the end of a routine of TOWN.BIN, equal to it from +0x4DAE0 on; its beginning was overwritten (docs/evidence/retail_byte_ownership.json)
+dungeon	0x8D15AC	0xF4	1	the end of a routine of TOWN.BIN, equal to it from +0x8D1694 on; its beginning was overwritten (docs/evidence/retail_byte_ownership.json)
+dungeon	0x8EAF54	0x218	1	no routine: data of the program in C up to +0x8EB154, which decodes as instructions, and then a whole routine of TOWN.BIN (+0x8EB154, 0x18 bytes) that has C
+town	0x26E120	0x280	1	the end of a routine of the card program in MAIN.BIN, equal to it word for word (ledger/coverage_regions.jsonl)
+town	0x271070	0x324	1	the end of a routine of MAIN.BIN, equal to it from +0x271220 on; its beginning was overwritten (docs/evidence/retail_byte_ownership.json)
+older menu	*	53604	331	the older build of the packed menu program in DUNGEON.BIN (+0xF824 and +0x13824): its C is still to be written

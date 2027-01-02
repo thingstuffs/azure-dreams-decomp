@@ -32,7 +32,7 @@
     {
       "row": "main/func_8001B5F8",
       "home": "main/func_8001B5F8",
-      "tu": "src/frontend/card/card_dev_mark_row_entry_range.c",
+      "tu": "src/frontend/card/card_dev_highlight_dialog_text_range.c",
       "foff": "0x26B5F8",
       "vma": "0x804025F8",
       "size": 120,
@@ -239,7 +239,7 @@
     {
       "row": "main/func_8001E53C",
       "home": "town/func_802EE53C",
-      "tu": "src/town/menu/initialize_menu_item_positions.c",
+      "tu": "src/town/menu/card_dev_init_slot_details_frame.c",
       "foff": "0x26E53C",
       "vma": "0x8040553C",
       "size": 232,
@@ -301,7 +301,7 @@
     {
       "row": "main/func_8001E900",
       "home": "main/func_8001E900",
-      "tu": "src/frontend/card/card_dev_release_slot_detail_texts.c",
+      "tu": "src/frontend/card/card_dev_clear_slot_detail_draw_commands.c",
       "foff": "0x26E900",
       "vma": "0x80405900",
       "size": 168,

@@ -18,7 +18,7 @@ struct SpriteFrameState;
 #include "dungeon/actor/motion.h"
 #include "dungeon/menu/textured_quad_batches.h"
 
-/* advance_actor_movement_to_tile.c */
+/* walk_salaman_to_tile.c */
 void walk_salaman_to_tile(ActorRecord *body, struct ObjectPosition *position, SpriteFrameState *sprite,
                           struct ActorRecord *actor);
 
@@ -41,7 +41,7 @@ ActorRecord *spawn_salaman(u16 tile_x, u16 tile_y, s16 height);
 extern struct SpriteSourceEntry *salam_tile_actor_frames[8];
 extern const u8 salam_actor_name[11] __attribute__((aligned(4)));
 
-/* move_actor_to_destination_tile.c */
+/* update_player_frog_walk.c */
 void update_player_frog_walk(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
                              ActorRecord *actor);
 

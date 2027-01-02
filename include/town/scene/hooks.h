@@ -18,31 +18,31 @@ void update_resident_flags_node(void *unused_body, struct ObjectPosition *unused
 /* forward_context_value_to_handler.c */
 s32 forward_choice_flag_if_entry_flagged_general_store_f(struct SceneObjectSet *first_arg, s32 second_arg);
 
-/* forward_context_value_to_handler_a.c */
+/* forward_choice_flag_if_entry_flagged_general_store_b.c */
 s32 forward_choice_flag_if_entry_flagged_general_store_b(struct SceneObjectSet *input_a, s32 input_b);
 
-/* forward_context_value_to_handler_b.c */
+/* forward_choice_flag_if_entry_flagged_f.c */
 s32 forward_choice_flag_if_entry_flagged_f(struct SceneObjectSet *first_value, s32 second_value);
 
-/* forward_context_value_to_handler_c.c */
+/* forward_choice_flag_if_entry_flagged_g.c */
 s32 forward_choice_flag_if_entry_flagged_g(struct SceneObjectSet *set, s32 entry_index);
 
-/* forward_context_value_to_handler_e.c */
+/* forward_choice_flag_if_entry_flagged_j.c */
 s32 forward_choice_flag_if_entry_flagged_j(struct SceneObjectSet *first_input, s32 second_input);
 
-/* forward_data_and_value.c */
+/* forward_unblocked_choice_h.c */
 s32 forward_unblocked_choice_h(struct SceneObjectSet *set, s32 entry_index);
 
-/* forward_data_and_value_b.c */
+/* forward_unblocked_choice_i.c */
 s32 forward_unblocked_choice_i(struct SceneObjectSet *set, s32 entry_index);
 
-/* forward_entry_index.c */
+/* forward_choice_flag_if_entry_flagged_weapon_shop.c */
 s32 forward_choice_flag_if_entry_flagged_weapon_shop(struct SceneObjectSet *set, s32 entry_index);
 
-/* forward_pair_to_handler.c */
+/* forward_choice_flag_if_entry_flagged_carpenter.c */
 s32 forward_choice_flag_if_entry_flagged_carpenter(struct SceneObjectSet *set, s32 entry_index);
 
-/* forward_pair_to_handler_b.c */
+/* forward_choice_flag_if_entry_flagged_houses.c */
 s32 forward_choice_flag_if_entry_flagged_houses(struct SceneObjectSet *set, s32 entry_index);
 
 /* check_object_set_in_chosen_building.c */
@@ -54,13 +54,13 @@ u8 *get_response_from_local_entry_pair(struct SceneObjectSet *request, s32 unuse
 /* dispatch_scene_alt_tables.c */
 u8 *dispatch_scene_alt_tables(struct SceneObjectSet *request, s32 unused, s32 selection);
 
-/* forward_scene_inputs.c */
+/* forward_unblocked_choice_j.c */
 s32 forward_unblocked_choice_j(struct SceneObjectSet *set, s32 entry_index);
 
 /* change_to_selected_home_map.c */
 void change_to_selected_home_map(void);
 
-/* forward_shared_data.c */
+/* buy_selected_weapon_shop_items.c */
 void buy_selected_weapon_shop_items(void);
 
 /* get_shared_entry_buffer_aa.c */
@@ -84,7 +84,7 @@ s32 has_carried_item(s32 item_kind, s32 item_id);
 /* no_op_callback.c */
 void noop_script_callback(void);
 
-/* point_shared_buffer_at_data.c */
+/* install_clinic_object_sets.c */
 void install_clinic_object_sets(void);
 
 /* install_object_set_table.c */

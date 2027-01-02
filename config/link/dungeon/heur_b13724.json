@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80AF3724",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AF3724",
       "foff": "0xb13724",
       "vma": "0x80174f24",

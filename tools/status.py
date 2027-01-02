@@ -120,7 +120,7 @@ def decoded_coverage_section(summary):
 def not_yet_c(root):
     """Per-container split of the code that is not (yet) C, from the ledger alone, with the same interval arithmetic and priorities as
     tools/coverage.py (loaded by path; its helpers do the set work) extended by the undecompiled split segments inside overlay windows:
-    Returns disjoint code classes and the older head-bank byte count for each container."""
+    Returns disjoint code classes and the bytes of the older head banks that have no C for each container."""
     import importlib.util
     root = Path(root)
     spec = importlib.util.spec_from_file_location("azure_coverage", root / "tools" / "coverage.py")
@@ -156,8 +156,9 @@ def not_yet_c(root):
         for r in regs:
             if r["container"] == c: cats[r["category"]].append(ext(r))
         win = merge(cats["window"] + ywin.get(c, []))
-        excluded = [ext(r) for r in residue if r["container"] == c]
         text, drow, alignment = cv.overlay_c_ranges(rows_, c, native)
+        residue_by_class = cv.residue_spans(residue, c, text)
+        excluded = [iv for spans in residue_by_class.values() for iv in spans]
         C = subtract(text, excluded)
         data = merge(cats["data_excluded"] + cats["sdk_data"] + drow + alignment + excluded)
         cop = subtract([ext(r) for r in proven if r["container"] == c], C + data)
@@ -182,7 +183,7 @@ def not_yet_c(root):
             got_[k] = subtract(cats[k], occ + excluded_data)
             occ = merge(occ + got_[k])
         res[c] = dict(in_c=size(C), copies=size(cop), split=size(raw), sdk=size(got_["sdk_asm"]), unported=size(got_["unported"]), heuristic=size(got_["estimated_code"]),
-                      older_head_bank=size([ext(r) for r in residue if r["container"] == c and r["category"] == "older_dungeon_head_bank"]))
+                      older_head_bank=size(residue_by_class.get("older_dungeon_head_bank", [])))
     return res
 
 
@@ -257,7 +258,7 @@ def not_yet_c_section(root):
         out.append(f"| **total** | {code:,} | {tot['in_c']:,} | {100 * tot['in_c'] / code:.1f}% | {tot['copies']:,} | {tot['split']:,} | {tot['sdk']:,} | {tot['unported']:,} | {tot['heuristic']:,} | {rest:,} |")
     sdk_objs = sum(1 for _ in read_jsonl(LEDGER / "sdk_objects.jsonl")) if (LEDGER / "sdk_objects.jsonl").exists() else 0
     if tot["older_head_bank"]:
-        out.append(f"\nOlder DUNGEON head-bank program: {tot['older_head_bank']:,} bytes of separately reproduced code, outside the game-code totals.")
+        out.append(f"\nOlder DUNGEON head banks: {tot['older_head_bank']:,} bytes without C, outside the game-code totals; their C counts as C.")
     out += ["",
             "- **in C**: code whose C is compiled and compared byte for byte with retail.",
             "- **byte-identical copies of C**: a span proven identical to a C function elsewhere in the images; it becomes a link-list placement of that function's source, not new C.",

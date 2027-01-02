@@ -349,7 +349,7 @@
    "func_80171570": {
     "copy": "func_80174924",
     "foff": "0xCE1124",
-    "source": "src/dungeon/monster/grineut/spawn_mode_dependent_object.c"
+    "source": "src/dungeon/monster/grineut/grineut.c"
    }
   },
   "dungeon/func_80CC085C": {
@@ -541,7 +541,7 @@
    "func_8017169C": "func_801716CC",
    "func_8017182C": {
     "copy": "func_80171884",
-    "source": "src/dungeon/monster/zu/update_zu_movement.c"
+    "source": "src/dungeon/monster/zu/zu.c"
    },
    "func_80171DA0": "func_80171FCC",
    "func_80172428": "func_80172190",
@@ -715,11 +715,11 @@
   "dungeon/func_80F90A60": {
    "func_80171138": {
     "copy": "func_8016B138",
-    "source": "src/dungeon/monster/zu/update_zu_movement.c"
+    "source": "src/dungeon/monster/zu/zu.c"
    },
    "func_801745E0": {
     "copy": "func_8016E5E0",
-    "source": "src/dungeon/monster/zu/update_zu_movement.c"
+    "source": "src/dungeon/monster/zu/zu.c"
    }
   },
   "dungeon/func_80FB1000": {
@@ -860,7 +860,7 @@
   "dungeon/func_81251D14": {
    "func_800DA660": {
     "copy": "func_801736B8",
-    "source": "src/dungeon/actor/finish_actor_parent_motion.c"
+    "source": "src/dungeon/actor/update_carried_actor_until_set_down.c"
    },
    "func_80172628": "func_80172330"
   },

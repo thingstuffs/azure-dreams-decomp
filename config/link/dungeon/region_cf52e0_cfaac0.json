@@ -18,7 +18,7 @@
     },
     {
       "row": "dungeon/func_80CD7F20",
-      "tu": "src/dungeon/monster/pulunpa/update_pulunpa_parent_motion.c",
+      "tu": "src/dungeon/monster/pulunpa/update_carried_pulunpa.c",
       "home": "dungeon/func_80CBFF20",
       "foff": "0xCF7F20",
       "vma": "0x8015b720",

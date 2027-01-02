@@ -128,7 +128,7 @@
     },
     {
       "row": "dungeon/func_80E27434",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F88C30",
       "foff": "0xE47434",
       "vma": "0x8015AC34",
@@ -182,7 +182,7 @@
     },
     {
       "row": "dungeon/func_80E2859C",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F89D44",
       "foff": "0xE4859C",
       "vma": "0x8015BD9C",
@@ -220,7 +220,7 @@
     },
     {
       "row": "dungeon/func_80E28DE8",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A600",
       "foff": "0xE48DE8",
       "vma": "0x8015C5E8",
@@ -228,7 +228,7 @@
     },
     {
       "row": "dungeon/func_80E28E4C",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A664",
       "foff": "0xE48E4C",
       "vma": "0x8015C64C",
@@ -237,7 +237,7 @@
     },
     {
       "row": "dungeon/func_80E28E84",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A69C",
       "foff": "0xE48E84",
       "vma": "0x8015C684",
@@ -246,7 +246,7 @@
     },
     {
       "row": "dungeon/func_80E28EBC",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A6D4",
       "foff": "0xE48EBC",
       "vma": "0x8015C6BC",

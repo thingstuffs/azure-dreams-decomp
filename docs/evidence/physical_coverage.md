@@ -784,7 +784,7 @@ required for this structure check.
 Check the four command labels, two slot titles and selected and optional labels read
 under `src/frontend/card/` by `card_dev_bind_row_labels.c:13-19`,
 `card_dev_layout_title_entries.c:13-15`, `card_dev_layout_selected_slot_entries.c:23-24`
-and `card_dev_layout_option_entries.c:17-18`. For
+and `card_dev_layout_dungeon_save_badge.c:17-18`. For
 `card_build_selected_slot_details.c:44-64,83-88,108-115` and
 `build_memory_task_text.c:25-40`, check the 42-, three- and five-byte copies, glyph
 boundaries, controls and numeric fields. Only the first of the two prefix pointers is
@@ -795,14 +795,15 @@ the fixed-length copies. None of 512 shuffles of the detail and prefix group par
 
 **`card_dialog_layout` (208 bytes checked including 120 opaque, 18 structural only).**
 The compiled functions in `src/frontend/card/` address all four layout fields. See
-`message/card_boot_build_four_layout_command_groups.c:33-48,58-78`,
-`message/card_boot_position_four_display_items.c:15-33`, `layout_last_row_item.c:12-17`
-and `init_menu_object.c:15-19`. The two table lengths agree on 20 rows. Check ordered
-command IDs, the copied quad template and all 80 text pointers. The longest line exactly
-fills each width. Unused entries point to empty text. The last active lines of the three
-choice dialogs have the same two words under `find_text_word_bounds.c:18-48`. None of
-512 permutations of the pointers fit all the layouts. The strings, variable row heights,
-initial choices and copied quad dimensions are opaque reads.
+`message/card_dev_build_message_window_packets.c:33-48,58-78`,
+`message/card_dev_position_dialog_text.c:15-33`,
+`card_dev_update_message_choice_highlight.c:12-17` and `init_menu_object.c:15-19`. The
+two table lengths agree on 20 rows. Check ordered command IDs, the copied quad template
+and all 80 text pointers. The longest line exactly fills each width. Unused entries
+point to empty text. The last active lines of the three choice dialogs have the same two
+words under `find_text_word_bounds.c:18-48`. None of 512 permutations of the pointers
+fit all the layouts. The strings, variable row heights, initial choices and copied quad
+dimensions are opaque reads.
 
 **`card_file_parameters` (70 bytes checked including 45 opaque, 18 structural only).**
 Under `src/frontend/card/`, `card_dev_build_slot_path.c:11-17` and
@@ -831,8 +832,8 @@ follow two identical timing cycles and point to consecutive centered parts shari
 palette and disjoint texture rectangles. The stationary cursor uses the first part. Both
 slots start selected but disabled
 (`src/frontend/card/menu/card_dev_init_slot_pair.c:10-13`,
-`src/frontend/card/card_boot_update_slot_outputs.c:14-28`). None of 512 shuffles of the
-eight rows kept that order.
+`src/frontend/card/card_dev_set_paired_choice_animations.c:14-28`). None of 512 shuffles
+of the eight rows kept that order.
 
 **`card_header_template` (269 bytes checked including 2 opaque).**
 `src/frontend/card/save/init_save_header_buffer.c:11-21` copies 512 bytes and then
@@ -1405,9 +1406,10 @@ run only where the disc is present.
 - **`formatter_build_string`.** Extent: three DUNGEON records in the same
   evidence file. Checked: a valid `retail_sha256` against the disc. Limit: the
   digest fixes the bytes and the tool reads no text from them.
-- **`older_dungeon_head_bank`.** Extent: nine banks recorded in
-  `docs/evidence/older_dungeon_head_banks.json`, with one ledger record per
-  bank (scope `bank`). Checked by
+- **`older_dungeon_head_bank`.** Extent: what has no C of the nine banks recorded
+  in `docs/evidence/older_dungeon_head_banks.json`, with one ledger record per
+  bank (scope `bank`): the word at the start of each and what lies between its
+  routines. The routines count as `c_text`. Checked by
   `older_head_bank_problems` in `tools/lint/ledger_integrity.py`: each record
   spans its complete bank; each bank's entry word,
   both call targets, the resident function's body hash, the hash of the call

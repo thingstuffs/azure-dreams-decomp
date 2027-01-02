@@ -202,7 +202,7 @@
     },
     {
       "row": "town/func_8051FED4",
-      "tu": "src/town/scene/common/run_service_callback_0x238.c",
+      "tu": "src/town/scene/common/load_indoor_sound_sequence_d.c",
       "home": "town/func_8051FED4",
       "foff": "0x49FED4",
       "vma": "0x800176d4",
@@ -307,7 +307,7 @@
     },
     {
       "row": "town/func_80520384",
-      "tu": "src/town/scene/library_of_scenes/set_indexed_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/set_indexed_choice_flag.c",
       "home": "town/func_8032F158",
       "foff": "0x4A0384",
       "vma": "0x80017B84",
@@ -320,7 +320,7 @@
     },
     {
       "row": "town/func_805203B4",
-      "tu": "src/town/scene/library_of_scenes/replace_record_flag_with_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/replace_entry_flag_with_choice_flag.c",
       "home": "town/func_8032F188",
       "foff": "0x4A03B4",
       "vma": "0x80017BB4",

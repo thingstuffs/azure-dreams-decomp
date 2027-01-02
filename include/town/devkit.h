@@ -258,7 +258,7 @@ void bind_setup_scene_rows_and_remap_ids(s32 unused_cursor_index, s32 unused_rec
 /* reset_devkit_cursor_and_prepare_list.c */
 s32 reset_devkit_cursor_and_prepare_list(void);
 
-/* rounded_bit_index.c */
+/* clear_six_devkit_bitmap_bits.c */
 void clear_six_devkit_bitmap_bits(void);
 
 /* scale_index_and_add_offset.c */

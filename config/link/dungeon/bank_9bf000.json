@@ -94,7 +94,7 @@
     },
     {
       "row": "dungeon/func_809A1044",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F88C30",
       "foff": "0x9C1044",
       "vma": "0x80172844",
@@ -189,7 +189,7 @@
     },
     {
       "row": "dungeon/func_809A2618",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F89D44",
       "foff": "0x9C2618",
       "vma": "0x80173E18",
@@ -226,7 +226,7 @@
     },
     {
       "row": "dungeon/func_809A2E3C",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A600",
       "foff": "0x9C2E3C",
       "vma": "0x8017463C",
@@ -239,7 +239,7 @@
     },
     {
       "row": "dungeon/func_809A2EA0",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A664",
       "foff": "0x9C2EA0",
       "vma": "0x801746A0",
@@ -248,7 +248,7 @@
     },
     {
       "row": "dungeon/func_809A2ED8",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A69C",
       "foff": "0x9C2ED8",
       "vma": "0x801746D8",
@@ -257,7 +257,7 @@
     },
     {
       "row": "dungeon/func_809A2F10",
-      "tu": "src/dungeon/monster/snowman/move_and_shrink_fading_effect.c",
+      "tu": "src/dungeon/monster/snowman/snowman.c",
       "home": "dungeon/func_80AF4148",
       "foff": "0x9C2F10",
       "vma": "0x80174710",
@@ -270,7 +270,7 @@
     },
     {
       "row": "dungeon/func_809A2F48",
-      "tu": "src/dungeon/monster/zu/update_zu_movement.c",
+      "tu": "src/dungeon/monster/zu/zu.c",
       "home": "dungeon/func_80F8A6D4",
       "foff": "0x9C2F48",
       "vma": "0x80174748",
@@ -341,7 +341,7 @@
     },
     {
       "row": "dungeon/func_809A4014",
-      "tu": "src/dungeon/monster/kewne/create_linked_source_object.c",
+      "tu": "src/dungeon/monster/kewne/create_kewne_spell_particle_controller.c",
       "home": "dungeon/func_809A4014",
       "foff": "0x9C4014",
       "vma": "0x80175814",

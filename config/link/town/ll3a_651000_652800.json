@@ -23,7 +23,7 @@
     },
     {
       "row": "town/func_806D1100",
-      "tu": "src/town/scene/houses/bind_scene_pointer.c",
+      "tu": "src/town/scene/houses/install_house_object_sets.c",
       "home": "town/func_806C9388",
       "foff": "0x651100",
       "vma": "0x80016100",
@@ -135,7 +135,7 @@
     {
       "row": "town/func_806D1588",
       "home": "town/func_8032F158",
-      "tu": "src/town/scene/library_of_scenes/set_indexed_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/set_indexed_choice_flag.c",
       "foff": "0x00651588",
       "vma": "0x80016588",
       "size": 48,
@@ -148,7 +148,7 @@
     {
       "row": "town/func_806D15B8",
       "home": "town/func_8032F188",
-      "tu": "src/town/scene/library_of_scenes/replace_record_flag_with_entry_flag.c",
+      "tu": "src/town/scene/library_of_scenes/replace_entry_flag_with_choice_flag.c",
       "foff": "0x006515B8",
       "vma": "0x800165B8",
       "size": 84,

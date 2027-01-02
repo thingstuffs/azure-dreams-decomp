@@ -32,7 +32,7 @@ void set_flag_object_heading_zero(TownObjectRecord *object);
 /* restore_handler_when_animation_done.c */
 void restore_handler_when_animation_done(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* forward_flag_state_update.c */
+/* apply_object_setup_update_d.c */
 void apply_object_setup_update_d(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* increment_flag_object_counter.c */
@@ -51,7 +51,7 @@ void start_actor_reaction_jump(TownObjectRecord *actor, struct ObjectPosition *p
 /* start_one_shot_person_animation.c */
 void start_one_shot_person_animation(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* initialize_entity_action_state.c */
+/* start_attached_variant_countdown.c */
 void start_attached_variant_countdown(TownObjectRecord *entity, ObjectPosition *unused_position,
                                       SpriteFrameState *sprite);
 
@@ -94,13 +94,13 @@ void restore_cherrl_tables_after_animation(TownObjectRecord *object, ObjectPosit
 /* reset_mother_event_global_state.c */
 void reset_mother_event_global_state(TownObjectRecord *object);
 
-/* reset_object_flag_and_set_countdown.c */
+/* reset_person_slot_flag_and_angle.c */
 void reset_person_slot_flag_and_angle(TownObjectRecord *object);
 
 /* init_mee_person.c */
 void init_mee_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
-/* reset_reaction_global_flag_and_angle.c */
+/* clear_nico_motion_and_set_origin_heading.c */
 void clear_nico_motion_and_set_origin_heading(TownObjectRecord *object);
 
 /* create_timed_effect_and_move_to_target.c */

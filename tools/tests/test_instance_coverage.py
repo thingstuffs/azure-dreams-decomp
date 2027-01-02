@@ -8,7 +8,7 @@ import status
 def write(p,rs):p.parent.mkdir(parents=True,exist_ok=True);p.write_text(''.join(json.dumps(r)+'\n' for r in rs))
 class CoverageTests(unittest.TestCase):
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory(dir=LANE/'tmp');self.root=Path(self.tmp.name);self.led=self.root/'ledger'
+        self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);self.led=self.root/'ledger'
         write(self.led/'containers.jsonl',[{'container':'dungeon','bytes':100}])
         write(self.led/'rows.jsonl',[{'container':'dungeon','func':'func_A','foff':0,'size':20},{'container':'dungeon','func':'func_B','foff':10,'size':20},{'container':'dungeon','func':'D_A','foff':90,'size':10}])
         write(self.led/'instances.jsonl',[{'container':'dungeon','foff':20,'size':30,'result':'proven'},{'container':'dungeon','foff':40,'size':20,'result':'proven'},{'container':'dungeon','foff':60,'size':20,'result':'mismatch'}]*2)
@@ -69,18 +69,26 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(tally['unported'], report['unported'])
         self.assertEqual(tally['split'], 4)
 
-    def test_older_head_bank_is_reported_apart_from_game_c(self):
+    def test_c_inside_an_older_head_bank_counts_as_c(self):
         (self.root / 'tools').mkdir()
         (self.root / 'tools/coverage.py').write_bytes((LANE / 'tools/coverage.py').read_bytes())
         write(self.led / 'coverage_regions.jsonl', [
-            {'container': 'dungeon', 'foff': 0, 'size': 20, 'category': 'older_dungeon_head_bank'},
+            {'container': 'dungeon', 'foff': 20, 'size': 40, 'category': 'older_dungeon_head_bank'},
         ])
         report = self.report()['whole_image']
         tally = status.not_yet_c(self.root)['dungeon']
-        self.assertEqual(report['retail_residue_by_class'], {'older_dungeon_head_bank': 20})
-        self.assertEqual(tally['older_head_bank'], 20)
+        self.assertEqual(report['retail_residue_by_class'], {'older_dungeon_head_bank': 30})
+        self.assertEqual(tally['older_head_bank'], 30)
         self.assertEqual(tally['in_c'], report['c_rows'])
-        self.assertEqual(tally['in_c'], 10)
+        self.assertEqual(tally['in_c'], 30)
+
+    def test_c_inside_a_copy_stays_a_copy(self):
+        write(self.led / 'coverage_regions.jsonl', [
+            {'container': 'dungeon', 'foff': 0, 'size': 20, 'category': 'stale_town_copy'},
+        ])
+        report = self.report()['whole_image']
+        self.assertEqual(report['retail_residue_by_class'], {'stale_town_copy': 20})
+        self.assertEqual(report['c_rows'], 10)
     def test_out_of_file_proof_is_rejected(self):
         write(self.led/'instances.jsonl',[{'container':'dungeon','foff':99,'size':4,'result':'proven'}]);self.assertRaises(ValueError,self.report)
     def test_subtract_and_intersection_boundaries(self):

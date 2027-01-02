@@ -23,7 +23,7 @@
     {
       "row": "town/func_802EE53C",
       "home": "town/func_802EE53C",
-      "tu": "src/town/menu/initialize_menu_item_positions.c",
+      "tu": "src/town/menu/card_dev_init_slot_details_frame.c",
       "foff": "0x26e53c",
       "vma": "0x8040553c",
       "size": 232,

@@ -95,7 +95,7 @@
     },
     {
       "row": "town/func_803D19FC",
-      "tu": "src/town/scene/common/sum_flagged_terminated_entries.c",
+      "tu": "src/town/scene/common/sum_selected_item_prices.c",
       "home": "town/func_8032E44C",
       "foff": "0x3F19FC",
       "vma": "0x800189FC",

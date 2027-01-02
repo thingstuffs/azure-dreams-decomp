@@ -16,7 +16,7 @@ struct SpriteFrameState;
 /* fall_person_until_landing.c */
 void fall_person_until_landing(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* advance_entity_countdown.c */
+/* run_setup_on_timer_expiry_f.c */
 void run_setup_on_timer_expiry_f(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* advance_object_and_run_follow_up.c */
@@ -61,14 +61,14 @@ void create_kewne_follower(void);
 void retire_person_or_run_state_callback(struct TownObjectRecord *object, ObjectPosition *position,
                                          struct SpriteFrameState *sprite);
 
-/* forward_object_setup_arguments.c */
+/* apply_object_setup_update_e.c */
 void apply_object_setup_update_e(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* forward_to_select_setup_path.c */
 void forward_to_select_setup_path(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite,
                                   s32 value_3);
 
-/* update_reaction_vertical_ease.c */
+/* start_reaction_approach.c */
 void start_reaction_approach(TownObjectRecord *object);
 
 /* initialize_mother_event_object.c */
@@ -141,7 +141,7 @@ void init_reaction_object_with_timer(TownObjectRecord *object, ObjectPosition *p
 /* init_roam_range_and_collider.c */
 void init_roam_range_and_collider(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite);
 
-/* is_default_object_data.c */
+/* has_default_first_animation_list.c */
 s32 has_default_first_animation_list(TownObjectRecord *object);
 
 /* remove_selected_person_on_script.c */
@@ -153,7 +153,7 @@ void remove_person_when_script_idle(struct TownObjectRecord *object);
 /* reset_matching_transform_object.c */
 void reset_matching_transform_object(TownObjectRecord *object);
 
-/* reset_object_handler_after_update.c */
+/* start_person_return_to_saved_position.c */
 void start_person_return_to_saved_position(TownObjectRecord *object, ObjectPosition *unused_position,
                                            SpriteFrameState *sprite);
 
@@ -196,7 +196,7 @@ void restore_collider_mode_when_not_current(TownObjectRecord *object);
 /* store_person_in_slot_and_reset.c */
 void store_person_in_slot_and_reset(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* update_entity_countdown_completion.c */
+/* spawn_attached_variant_on_timeout.c */
 void spawn_attached_variant_on_timeout(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_object_orbit_and_timer.c */

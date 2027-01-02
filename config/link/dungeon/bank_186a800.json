@@ -19,7 +19,7 @@
     {
       "row": "dungeon/func_8184A848",
       "home": "dungeon/func_8184A848",
-      "tu": "src/dungeon/spell/rise/advance_sprite_random_number_of_frames.c",
+      "tu": "src/dungeon/spell/rise/update_flight_sprite_at_random_rate.c",
       "foff": "0x186a848",
       "vma": "0x80024048",
       "size": 232,
